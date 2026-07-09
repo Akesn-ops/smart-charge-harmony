@@ -67,7 +67,7 @@ function Landing() {
             </div>
           </div>
           <div className="relative">
-            <div className="brut-lg bg-card p-6">
+            <div className="brut-lg rounded-2xl bg-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live network</span>
                 <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-electric">
@@ -80,7 +80,7 @@ function Landing() {
                 <Stat label="Países" value="2" />
                 <Stat label="IA-picks" value="24/7" />
               </div>
-              <div className="mt-4 brut-inset p-4">
+              <div className="mt-4 brut-inset rounded-xl p-4">
                 <div className="font-mono text-[10px] uppercase text-muted-foreground">Ejemplo</div>
                 <div className="mt-1 font-display text-xl font-bold text-electric">Hub Providencia</div>
                 <div className="mt-1 font-mono text-xs text-foreground/70">150kW CCS · 280 CLP/kWh</div>
