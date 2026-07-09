@@ -23,13 +23,13 @@ export type MapCharger = {
 };
 
 function makePin(charger: MapCharger, selected: boolean) {
-  const color = charger.is_available ? "#F5FF00" : "#525252";
-  const border = selected ? "#F5FF00" : "#0A0A0A";
+  const color = charger.is_available ? "#38FFB0" : "#4A5C55";
+  const glow = selected ? "0 0 18px rgba(56,255,176,0.9)" : "0 0 10px rgba(56,255,176,0.5)";
   const label = `${charger.currency === "USD" ? "$" : ""}${charger.price_per_kwh}${charger.currency !== "USD" ? " " + charger.currency : ""}/kWh`;
   const html = `
     <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
-      <div style="background:${color};color:#0A0A0A;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;padding:3px 6px;border:2px solid #0A0A0A;box-shadow:2px 2px 0 0 #0A0A0A;white-space:nowrap;">${label}</div>
-      <div style="width:14px;height:14px;background:${color};border:3px solid ${border};border-radius:9999px;margin-top:2px;box-shadow:2px 2px 0 0 #0A0A0A;"></div>
+      <div style="background:${color};color:#04100B;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;padding:3px 6px;border:1px solid ${color};box-shadow:${glow};white-space:nowrap;border-radius:2px;">${label}</div>
+      <div style="width:12px;height:12px;background:${color};border:2px solid rgba(56,255,176,0.9);border-radius:9999px;margin-top:3px;box-shadow:${glow};"></div>
     </div>`;
   return L.divIcon({ html, className: "", iconSize: [0, 0], iconAnchor: [0, 0] });
 }
@@ -59,7 +59,7 @@ export default function ChargerMap({
       zoom={12}
       className="h-full w-full"
       zoomControl={false}
-      style={{ background: "#0A0A0A" }}
+      style={{ background: "#04100B" }}
     >
       <TileLayer
         attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
