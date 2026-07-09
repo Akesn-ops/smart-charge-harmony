@@ -23,7 +23,7 @@ export type Database = {
           created_at: string
           currency: string
           description: string | null
-          host_id: string
+          host_id: string | null
           id: string
           is_available: boolean
           latitude: number
@@ -45,7 +45,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
-          host_id: string
+          host_id?: string | null
           id?: string
           is_available?: boolean
           latitude: number
@@ -67,7 +67,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
-          host_id?: string
+          host_id?: string | null
           id?: string
           is_available?: boolean
           latitude?: number
