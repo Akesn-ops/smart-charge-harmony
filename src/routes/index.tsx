@@ -141,7 +141,7 @@ function Landing() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="brut-inset p-3">
+    <div className="brut-inset rounded-xl p-3">
       <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
       <div className="mt-1 font-display text-2xl font-extrabold text-electric">{value}</div>
     </div>
