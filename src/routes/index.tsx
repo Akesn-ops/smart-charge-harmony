@@ -118,7 +118,7 @@ function Landing() {
           </div>
           <Link
             to="/auth"
-            className="brut-lg inline-flex items-center justify-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep"
+            className="brut-lg rounded-2xl inline-flex items-center justify-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep"
           >
             {t("landing.cta_host")} <ArrowRight className="size-4" strokeWidth={3} />
           </Link>
