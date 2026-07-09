@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Zap, MapPin, Calendar, Wallet } from "lucide-react";
+import { Zap, MapPin, Calendar, Wallet, ArrowRight } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 
@@ -22,55 +22,56 @@ function Landing() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Nav */}
-      <header className="border-b-2 border-ink">
+      <header className="border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <Logo />
           <div className="flex items-center gap-4">
             <LanguageSwitcher />
             <Link
               to="/auth"
-              className="brut bg-electric px-4 py-2 font-bold uppercase text-xs text-ink hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_0_#0A0A0A] transition-all"
+              className="inline-flex items-center gap-1.5 bg-electric px-4 py-2 font-bold uppercase text-xs text-deep hover:shadow-[0_0_24px_rgba(56,255,176,0.6)] transition-shadow"
             >
-              {t("auth.sign_in")}
+              {t("auth.sign_in")} <ArrowRight className="size-3.5" strokeWidth={3} />
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b-2 border-ink bg-electric">
+      <section className="relative overflow-hidden border-b border-border">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <span className="inline-block bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+            <span className="inline-flex items-center gap-2 border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+              <span className="size-1.5 rounded-full bg-electric animate-pulse" />
               CL · LB · GLOBAL
             </span>
             <h1 className="mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tighter md:text-7xl">
               {t("landing.hero_title")}
             </h1>
-            <p className="mt-6 max-w-lg text-lg text-ink/80">
+            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
               {t("landing.hero_subtitle")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/auth"
-                className="brut-lg inline-flex items-center gap-2 bg-ink px-6 py-4 font-display font-extrabold uppercase text-background hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[4px_4px_0_0_#0A0A0A] transition-all"
+                className="brut-lg inline-flex items-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep hover:shadow-[0_0_60px_rgba(56,255,176,0.7)] transition-shadow"
               >
                 <Zap className="size-5" strokeWidth={3} /> {t("landing.cta_driver")}
               </Link>
               <Link
                 to="/auth"
-                className="brut-lg inline-flex items-center gap-2 bg-background px-6 py-4 font-display font-extrabold uppercase text-ink hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[4px_4px_0_0_#0A0A0A] transition-all"
+                className="inline-flex items-center gap-2 border border-electric/50 px-6 py-4 font-display font-extrabold uppercase text-electric hover:bg-electric/10 transition-colors"
               >
                 {t("landing.cta_host")}
               </Link>
             </div>
           </div>
           <div className="relative">
-            <div className="brut-lg bg-background p-6">
+            <div className="brut-lg bg-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live network</span>
-                <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-success">
-                  <span className="size-2 bg-success animate-pulse" /> Online
+                <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-electric">
+                  <span className="size-2 rounded-full bg-electric animate-pulse shadow-[0_0_10px_rgba(56,255,176,0.9)]" /> Online
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -79,10 +80,10 @@ function Landing() {
                 <Stat label="Países" value="2" />
                 <Stat label="IA-picks" value="24/7" />
               </div>
-              <div className="mt-4 brut-inset bg-ink p-4">
+              <div className="mt-4 brut-inset p-4">
                 <div className="font-mono text-[10px] uppercase text-muted-foreground">Ejemplo</div>
                 <div className="mt-1 font-display text-xl font-bold text-electric">Hub Providencia</div>
-                <div className="mt-1 font-mono text-xs text-background">150kW CCS · 280 CLP/kWh</div>
+                <div className="mt-1 font-mono text-xs text-foreground/70">150kW CCS · 280 CLP/kWh</div>
               </div>
             </div>
           </div>
@@ -90,7 +91,7 @@ function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="border-b-2 border-ink">
+      <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-16">
           <h2 className="font-display text-3xl font-extrabold uppercase tracking-tight md:text-4xl">
             {t("landing.how_title")}
@@ -104,28 +105,28 @@ function Landing() {
       </section>
 
       {/* Host CTA */}
-      <section className="border-b-2 border-ink bg-ink">
+      <section className="border-b border-border">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 md:grid-cols-[2fr_1fr] md:items-end">
           <div>
-            <span className="inline-block bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink">
+            <span className="inline-block border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
               HOST
             </span>
-            <h2 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight text-background md:text-5xl">
+            <h2 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight md:text-5xl">
               {t("landing.hosts_title")}
             </h2>
-            <p className="mt-4 max-w-xl text-background/70">{t("landing.hosts_desc")}</p>
+            <p className="mt-4 max-w-xl text-muted-foreground">{t("landing.hosts_desc")}</p>
           </div>
           <Link
             to="/auth"
-            className="brut-lg inline-flex items-center justify-center bg-electric px-6 py-4 font-display font-extrabold uppercase text-ink"
+            className="brut-lg inline-flex items-center justify-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep"
           >
-            {t("landing.cta_host")}
+            {t("landing.cta_host")} <ArrowRight className="size-4" strokeWidth={3} />
           </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-background">
+      <footer>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8">
           <Logo />
           <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
@@ -140,9 +141,9 @@ function Landing() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="brut-inset bg-background p-3">
+    <div className="brut-inset p-3">
       <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1 font-display text-2xl font-extrabold">{value}</div>
+      <div className="mt-1 font-display text-2xl font-extrabold text-electric">{value}</div>
     </div>
   );
 }
@@ -151,7 +152,7 @@ function Step({ icon, num, title, desc }: { icon: React.ReactNode; num: string; 
   return (
     <div className="brut bg-card p-6">
       <div className="mb-4 flex items-center justify-between">
-        <span className="grid size-10 place-items-center bg-electric border-2 border-ink text-ink">{icon}</span>
+        <span className="grid size-10 place-items-center bg-electric/15 border border-electric/50 text-electric">{icon}</span>
         <span className="font-mono text-xs text-muted-foreground">{num}</span>
       </div>
       <h3 className="font-display text-xl font-extrabold uppercase">{title}</h3>

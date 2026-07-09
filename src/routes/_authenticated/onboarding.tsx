@@ -22,7 +22,7 @@ function Onboarding() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b-2 border-ink">
+      <header className="border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <Logo />
           <LanguageSwitcher />

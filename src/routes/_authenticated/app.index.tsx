@@ -99,9 +99,9 @@ function DriverExplore() {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
       {/* Left panel (filters + AI + results) */}
-      <aside className="w-full border-r-2 border-ink bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+      <aside className="w-full border-r border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
         {/* Filters */}
-        <div className="border-b-2 border-ink p-4">
+        <div className="border-b border-border p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               <Filter className="size-3" /> {t("driver.filter")}
@@ -138,7 +138,7 @@ function DriverExplore() {
         </div>
 
         {/* AI Pick */}
-        <div className="border-b-2 border-ink bg-electric p-4">
+        <div className="border-b border-border bg-electric p-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase text-electric">
               <Sparkles className="size-3" /> {t("driver.ai_pick")}
@@ -165,7 +165,7 @@ function DriverExplore() {
             <button
               key={c.id}
               onClick={() => setSelectedId(c.id)}
-              className={`block w-full border-b-2 border-ink p-4 text-left transition-colors ${selectedId === c.id ? "bg-electric" : "hover:bg-muted"}`}
+              className={`block w-full border-b border-border p-4 text-left transition-colors ${selectedId === c.id ? "bg-electric" : "hover:bg-muted"}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
