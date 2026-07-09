@@ -41,7 +41,7 @@ function Landing() {
       <section className="relative overflow-hidden border-b border-border">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <span className="inline-flex items-center gap-2 border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+            <span className="inline-flex items-center gap-2 rounded-2xl border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
               <span className="size-1.5 rounded-full bg-electric animate-pulse" />
               CL · LB · GLOBAL
             </span>
@@ -54,20 +54,20 @@ function Landing() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/auth"
-                className="brut-lg inline-flex items-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep hover:shadow-[0_0_60px_rgba(56,255,176,0.7)] transition-shadow"
+                className="brut-lg rounded-2xl inline-flex items-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep hover:shadow-[0_0_60px_rgba(56,255,176,0.7)] transition-shadow"
               >
                 <Zap className="size-5" strokeWidth={3} /> {t("landing.cta_driver")}
               </Link>
               <Link
                 to="/auth"
-                className="inline-flex items-center gap-2 border border-electric/50 px-6 py-4 font-display font-extrabold uppercase text-electric hover:bg-electric/10 transition-colors"
+                className="rounded-2xl inline-flex items-center gap-2 border border-electric/50 px-6 py-4 font-display font-extrabold uppercase text-electric hover:bg-electric/10 transition-colors"
               >
                 {t("landing.cta_host")}
               </Link>
             </div>
           </div>
           <div className="relative">
-            <div className="brut-lg bg-card p-6">
+            <div className="brut-lg rounded-2xl bg-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live network</span>
                 <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-electric">
@@ -80,7 +80,7 @@ function Landing() {
                 <Stat label="Países" value="2" />
                 <Stat label="IA-picks" value="24/7" />
               </div>
-              <div className="mt-4 brut-inset p-4">
+              <div className="mt-4 brut-inset rounded-xl p-4">
                 <div className="font-mono text-[10px] uppercase text-muted-foreground">Ejemplo</div>
                 <div className="mt-1 font-display text-xl font-bold text-electric">Hub Providencia</div>
                 <div className="mt-1 font-mono text-xs text-foreground/70">150kW CCS · 280 CLP/kWh</div>
@@ -141,7 +141,7 @@ function Landing() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="brut-inset p-3">
+    <div className="brut-inset rounded-xl p-3">
       <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
       <div className="mt-1 font-display text-2xl font-extrabold text-electric">{value}</div>
     </div>
