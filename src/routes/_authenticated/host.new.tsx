@@ -1,0 +1,163 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Sparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { suggestDynamicPrice } from "@/lib/ai.functions";
+import type { Database } from "@/integrations/supabase/types";
+
+type ConnectorType = Database["public"]["Enums"]["connector_type"];
+
+export const Route = createFileRoute("/_authenticated/host/new")({
+  component: NewCharger,
+});
+
+function NewCharger() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("Santiago");
+  const [country, setCountry] = useState<"CL" | "LB">("CL");
+  const [connector, setConnector] = useState<ConnectorType>("type2");
+  const [powerKw, setPowerKw] = useState(22);
+  const [price, setPrice] = useState(200);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+  }, []);
+
+  const priceFn = useServerFn(suggestDynamicPrice);
+  const priceSuggestion = useMutation({
+    mutationFn: () => priceFn({ data: { city, power_kw: powerKw, connector, avgLocalPrice: country === "CL" ? 250 : 40 } }),
+  });
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userId) return;
+    setSaving(true);
+    setError(null);
+    // approximate coords per city
+    const coords: Record<string, [number, number]> = {
+      Santiago: [-33.44, -70.65],
+      Beirut: [33.89, 35.5],
+      Valparaíso: [-33.05, -71.61],
+    };
+    const [lat, lng] = coords[city] ?? [-33.44, -70.65];
+    const { error: err } = await supabase.from("chargers").insert({
+      host_id: userId,
+      name,
+      address,
+      city,
+      country,
+      latitude: lat,
+      longitude: lng,
+      connector,
+      power_kw: powerKw,
+      price_per_kwh: price,
+      currency: country === "CL" ? "CLP" : "USD",
+      visibility: "public",
+      is_available: true,
+    });
+    setSaving(false);
+    if (err) return setError(err.message);
+    void navigate({ to: "/host" });
+  };
+
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+      <span className="inline-block bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink">
+        NEW
+      </span>
+      <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tighter">{t("host.add_charger")}</h1>
+
+      <form onSubmit={submit} className="mt-8 brut bg-card p-6 space-y-4">
+        <Field label="Nombre">
+          <input required value={name} onChange={(e) => setName(e.target.value)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
+        </Field>
+        <Field label="Dirección">
+          <input required value={address} onChange={(e) => setAddress(e.target.value)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="País">
+            <select value={country} onChange={(e) => { const v = e.target.value as "CL" | "LB"; setCountry(v); setCity(v === "CL" ? "Santiago" : "Beirut"); }} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm">
+              <option value="CL">Chile</option>
+              <option value="LB">Líbano</option>
+            </select>
+          </Field>
+          <Field label="Ciudad">
+            <select value={city} onChange={(e) => setCity(e.target.value)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm">
+              {country === "CL" ? (
+                <>
+                  <option>Santiago</option>
+                  <option>Valparaíso</option>
+                </>
+              ) : (
+                <option>Beirut</option>
+              )}
+            </select>
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <Field label={t("driver.connector")}>
+            <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm">
+              <option value="type2">Type 2</option>
+              <option value="ccs">CCS</option>
+              <option value="chademo">CHAdeMO</option>
+              <option value="nacs">NACS</option>
+              <option value="tesla">Tesla</option>
+              <option value="schuko">Schuko</option>
+            </select>
+          </Field>
+          <Field label="Potencia (kW)">
+            <input type="number" min={3} max={400} required value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
+          </Field>
+          <Field label={`Precio ${country === "CL" ? "CLP" : "USD"}/kWh`}>
+            <input type="number" min={0} step="0.01" required value={price} onChange={(e) => setPrice(Number(e.target.value))} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
+          </Field>
+        </div>
+
+        <div className="brut-inset bg-ink p-3">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-electric">
+              <Sparkles className="size-3" /> {t("host.ai_price")}
+            </span>
+            <button
+              type="button"
+              onClick={() => priceSuggestion.mutate()}
+              disabled={priceSuggestion.isPending}
+              className="bg-electric px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink"
+            >
+              {priceSuggestion.isPending ? "..." : "Run"}
+            </button>
+          </div>
+          {priceSuggestion.data && (
+            <p className="mt-2 font-mono text-xs text-background">{priceSuggestion.data.text}</p>
+          )}
+        </div>
+
+        {error && <div className="brut-inset bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</div>}
+
+        <button disabled={saving} className="brut-lg w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50">
+          {saving ? t("common.loading") : t("common.save")}
+        </button>
+      </form>
+    </main>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
+      {children}
+    </label>
+  );
+}

@@ -1,0 +1,154 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Ingresar · ChargeLink" },
+      { name: "description", content: "Ingresa a ChargeLink para reservar cargadores y gestionar tus puntos de carga." },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      if (mode === "signup") {
+        const { error: err } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/onboarding`,
+            data: { full_name: name },
+          },
+        });
+        if (err) throw err;
+        void navigate({ to: "/onboarding" });
+      } else {
+        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        if (err) throw err;
+        void navigate({ to: "/onboarding" });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b-2 border-ink">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+          <Logo />
+          <LanguageSwitcher />
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12">
+        <div>
+          <span className="inline-block bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+            {mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
+          </span>
+          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tighter">{t("auth.welcome")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("auth.welcome_sub")}</p>
+        </div>
+
+        <form onSubmit={submit} className="brut bg-card p-6 space-y-4">
+          {mode === "signup" && (
+            <Field label={t("auth.full_name")}>
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:bg-electric/20"
+              />
+            </Field>
+          )}
+          <Field label={t("auth.email")}>
+            <input
+              required
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:bg-electric/20"
+            />
+          </Field>
+          <Field label={t("auth.password")}>
+            <input
+              required
+              type="password"
+              minLength={6}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:bg-electric/20"
+            />
+          </Field>
+
+          {error && (
+            <div className="brut-inset bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
+              {error}
+            </div>
+          )}
+
+          <button
+            disabled={loading}
+            className="brut-lg w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+          >
+            {loading ? t("common.loading") : mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
+          </button>
+        </form>
+
+        <div className="text-center text-sm">
+          {mode === "signin" ? (
+            <>
+              <span className="text-muted-foreground">{t("auth.no_account")} </span>
+              <button onClick={() => setMode("signup")} className="font-bold underline">
+                {t("auth.sign_up")}
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="text-muted-foreground">{t("auth.have_account")} </span>
+              <button onClick={() => setMode("signin")} className="font-bold underline">
+                {t("auth.sign_in")}
+              </button>
+            </>
+          )}
+        </div>
+
+        <Link to="/" className="text-center font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline">
+          ← {t("common.back")}
+        </Link>
+      </main>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
+      {children}
+    </label>
+  );
+}

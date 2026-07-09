@@ -1,0 +1,85 @@
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import L from "leaflet";
+import { useEffect } from "react";
+
+// Fix default marker icon paths (Leaflet + bundler)
+delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
+
+export type MapCharger = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  price_per_kwh: number;
+  currency: string;
+  power_kw: number;
+  is_available: boolean;
+  city?: string | null;
+};
+
+function makePin(charger: MapCharger, selected: boolean) {
+  const color = charger.is_available ? "#F5FF00" : "#525252";
+  const border = selected ? "#F5FF00" : "#0A0A0A";
+  const label = `${charger.currency === "USD" ? "$" : ""}${charger.price_per_kwh}${charger.currency !== "USD" ? " " + charger.currency : ""}/kWh`;
+  const html = `
+    <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
+      <div style="background:${color};color:#0A0A0A;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;padding:3px 6px;border:2px solid #0A0A0A;box-shadow:2px 2px 0 0 #0A0A0A;white-space:nowrap;">${label}</div>
+      <div style="width:14px;height:14px;background:${color};border:3px solid ${border};border-radius:9999px;margin-top:2px;box-shadow:2px 2px 0 0 #0A0A0A;"></div>
+    </div>`;
+  return L.divIcon({ html, className: "", iconSize: [0, 0], iconAnchor: [0, 0] });
+}
+
+function Recenter({ center }: { center: [number, number] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, map.getZoom(), { animate: true });
+  }, [center, map]);
+  return null;
+}
+
+export default function ChargerMap({
+  chargers,
+  center = [-33.44, -70.65],
+  selectedId,
+  onSelect,
+}: {
+  chargers: MapCharger[];
+  center?: [number, number];
+  selectedId?: string;
+  onSelect?: (id: string) => void;
+}) {
+  return (
+    <MapContainer
+      center={center}
+      zoom={12}
+      className="h-full w-full"
+      zoomControl={false}
+      style={{ background: "#0A0A0A" }}
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+      />
+      <Recenter center={center} />
+      {chargers.map((c) => (
+        <Marker
+          key={c.id}
+          position={[c.latitude, c.longitude]}
+          icon={makePin(c, selectedId === c.id)}
+          eventHandlers={{ click: () => onSelect?.(c.id) }}
+        >
+          <Popup>
+            <strong>{c.name}</strong>
+            <br />
+            {c.power_kw}kW · {c.currency === "USD" ? "$" : ""}{c.price_per_kwh}{c.currency !== "USD" ? " " + c.currency : ""}/kWh
+          </Popup>
+        </Marker>
+      ))}
+    </MapContainer>
+  );
+}

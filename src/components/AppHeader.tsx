@@ -1,0 +1,76 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { LogOut } from "lucide-react";
+import type { ReactNode } from "react";
+
+export function AppHeader({ role }: { role: "driver" | "host" }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    void navigate({ to: "/" });
+  };
+
+  const links: { to: string; label: string }[] =
+    role === "driver"
+      ? [
+          { to: "/app", label: t("nav.explore") },
+          { to: "/app/ai", label: t("driver.ask_ai") },
+        ]
+      : [
+          { to: "/host", label: t("nav.dashboard") },
+          { to: "/host/new", label: t("host.add_charger") },
+        ];
+
+  return (
+    <header className="sticky top-0 z-40 border-b-2 border-ink bg-background">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-6">
+          <Logo />
+          <nav className="hidden md:flex gap-1">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} active={pathname === l.to}>
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            {role === "driver" ? "DRIVER MODE" : "HOST MODE"}
+          </span>
+          <LanguageSwitcher />
+          <Link
+            to={role === "driver" ? "/host" : "/app"}
+            className="brut bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-ink hover:bg-electric transition-colors"
+          >
+            {role === "driver" ? "Host" : "Driver"} →
+          </Link>
+          <button
+            onClick={signOut}
+            aria-label={t("auth.sign_out")}
+            className="brut grid size-8 place-items-center bg-background hover:bg-destructive hover:text-destructive-foreground transition-colors"
+          >
+            <LogOut className="size-4" />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function NavLink({ to, active, children }: { to: string; active: boolean; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className={`px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-tight ${active ? "bg-electric text-ink" : "hover:underline"}`}
+    >
+      {children}
+    </Link>
+  );
+}
