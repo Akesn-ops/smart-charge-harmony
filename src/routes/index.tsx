@@ -41,7 +41,7 @@ function Landing() {
       <section className="relative overflow-hidden border-b border-border">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <span className="inline-flex items-center gap-2 border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+            <span className="inline-flex items-center gap-2 rounded-2xl border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
               <span className="size-1.5 rounded-full bg-electric animate-pulse" />
               CL · LB · GLOBAL
             </span>
