@@ -54,13 +54,13 @@ function Landing() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/auth"
-                className="brut-lg inline-flex items-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep hover:shadow-[0_0_60px_rgba(56,255,176,0.7)] transition-shadow"
+                className="brut-lg rounded-2xl inline-flex items-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep hover:shadow-[0_0_60px_rgba(56,255,176,0.7)] transition-shadow"
               >
                 <Zap className="size-5" strokeWidth={3} /> {t("landing.cta_driver")}
               </Link>
               <Link
                 to="/auth"
-                className="inline-flex items-center gap-2 border border-electric/50 px-6 py-4 font-display font-extrabold uppercase text-electric hover:bg-electric/10 transition-colors"
+                className="rounded-2xl inline-flex items-center gap-2 border border-electric/50 px-6 py-4 font-display font-extrabold uppercase text-electric hover:bg-electric/10 transition-colors"
               >
                 {t("landing.cta_host")}
               </Link>
