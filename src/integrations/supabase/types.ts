@@ -14,16 +14,425 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      chargers: {
+        Row: {
+          address: string
+          city: string | null
+          connector: Database["public"]["Enums"]["connector_type"]
+          country: string
+          created_at: string
+          currency: string
+          description: string | null
+          host_id: string
+          id: string
+          is_available: boolean
+          latitude: number
+          longitude: number
+          name: string
+          photo_url: string | null
+          power_kw: number
+          price_per_kwh: number
+          rating: number | null
+          total_sessions: number | null
+          updated_at: string
+          visibility: Database["public"]["Enums"]["charger_visibility"]
+        }
+        Insert: {
+          address: string
+          city?: string | null
+          connector: Database["public"]["Enums"]["connector_type"]
+          country?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          host_id: string
+          id?: string
+          is_available?: boolean
+          latitude: number
+          longitude: number
+          name: string
+          photo_url?: string | null
+          power_kw: number
+          price_per_kwh: number
+          rating?: number | null
+          total_sessions?: number | null
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["charger_visibility"]
+        }
+        Update: {
+          address?: string
+          city?: string | null
+          connector?: Database["public"]["Enums"]["connector_type"]
+          country?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          host_id?: string
+          id?: string
+          is_available?: boolean
+          latitude?: number
+          longitude?: number
+          name?: string
+          photo_url?: string | null
+          power_kw?: number
+          price_per_kwh?: number
+          rating?: number | null
+          total_sessions?: number | null
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["charger_visibility"]
+        }
+        Relationships: []
+      }
+      charging_sessions: {
+        Row: {
+          charger_id: string
+          created_at: string
+          currency: string
+          driver_id: string
+          ended_at: string | null
+          id: string
+          kwh_delivered: number | null
+          reservation_id: string | null
+          started_at: string
+          status: string
+          total_cost: number | null
+        }
+        Insert: {
+          charger_id: string
+          created_at?: string
+          currency?: string
+          driver_id: string
+          ended_at?: string | null
+          id?: string
+          kwh_delivered?: number | null
+          reservation_id?: string | null
+          started_at?: string
+          status?: string
+          total_cost?: number | null
+        }
+        Update: {
+          charger_id?: string
+          created_at?: string
+          currency?: string
+          driver_id?: string
+          ended_at?: string | null
+          id?: string
+          kwh_delivered?: number | null
+          reservation_id?: string | null
+          started_at?: string
+          status?: string
+          total_cost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charging_sessions_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "charging_sessions_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      favorites: {
+        Row: {
+          charger_id: string
+          created_at: string
+          driver_id: string
+        }
+        Insert: {
+          charger_id: string
+          created_at?: string
+          driver_id: string
+        }
+        Update: {
+          charger_id?: string
+          created_at?: string
+          driver_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          provider: string
+          session_id: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          provider?: string
+          session_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          provider?: string
+          session_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "charging_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          country: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          preferred_language: string | null
+          updated_at: string
+          vehicle_battery_kwh: number | null
+          vehicle_connector:
+            | Database["public"]["Enums"]["connector_type"]
+            | null
+          vehicle_make: string | null
+          vehicle_model: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          preferred_language?: string | null
+          updated_at?: string
+          vehicle_battery_kwh?: number | null
+          vehicle_connector?:
+            | Database["public"]["Enums"]["connector_type"]
+            | null
+          vehicle_make?: string | null
+          vehicle_model?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          preferred_language?: string | null
+          updated_at?: string
+          vehicle_battery_kwh?: number | null
+          vehicle_connector?:
+            | Database["public"]["Enums"]["connector_type"]
+            | null
+          vehicle_make?: string | null
+          vehicle_model?: string | null
+        }
+        Relationships: []
+      }
+      reservations: {
+        Row: {
+          charger_id: string
+          created_at: string
+          driver_id: string
+          end_at: string
+          estimated_cost: number | null
+          estimated_kwh: number | null
+          id: string
+          start_at: string
+          status: Database["public"]["Enums"]["reservation_status"]
+          updated_at: string
+        }
+        Insert: {
+          charger_id: string
+          created_at?: string
+          driver_id: string
+          end_at: string
+          estimated_cost?: number | null
+          estimated_kwh?: number | null
+          id?: string
+          start_at: string
+          status?: Database["public"]["Enums"]["reservation_status"]
+          updated_at?: string
+        }
+        Update: {
+          charger_id?: string
+          created_at?: string
+          driver_id?: string
+          end_at?: string
+          estimated_cost?: number | null
+          estimated_kwh?: number | null
+          id?: string
+          start_at?: string
+          status?: Database["public"]["Enums"]["reservation_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          charger_id: string
+          comment: string | null
+          created_at: string
+          driver_id: string
+          id: string
+          rating: number
+        }
+        Insert: {
+          charger_id: string
+          comment?: string | null
+          created_at?: string
+          driver_id: string
+          id?: string
+          rating: number
+        }
+        Update: {
+          charger_id?: string
+          comment?: string | null
+          created_at?: string
+          driver_id?: string
+          id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          kind?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallets: {
+        Row: {
+          balance: number
+          currency: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          currency?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          currency?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "driver" | "host" | "admin"
+      charger_visibility: "public" | "community" | "private"
+      connector_type: "type2" | "ccs" | "chademo" | "nacs" | "tesla" | "schuko"
+      payment_status: "pending" | "succeeded" | "failed" | "refunded"
+      reservation_status:
+        | "pending"
+        | "confirmed"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +559,18 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["driver", "host", "admin"],
+      charger_visibility: ["public", "community", "private"],
+      connector_type: ["type2", "ccs", "chademo", "nacs", "tesla", "schuko"],
+      payment_status: ["pending", "succeeded", "failed", "refunded"],
+      reservation_status: [
+        "pending",
+        "confirmed",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ],
+    },
   },
 } as const
