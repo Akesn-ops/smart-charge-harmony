@@ -27,12 +27,12 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   };
 
   return (
-    <div className={`inline-flex gap-1 font-mono text-[11px] font-bold uppercase tracking-tight ${dark ? "text-background" : "text-foreground"}`}>
+    <div className={`inline-flex gap-0.5 rounded-2xl border border-electric/30 p-0.5 font-mono text-[11px] font-bold uppercase tracking-tight ${dark ? "text-background" : "text-foreground"}`}>
       {LANGS.map((l) => (
         <button
           key={l.code}
           onClick={() => change(l.code)}
-          className={`px-2 py-1 transition-colors ${current.startsWith(l.code) ? "bg-electric text-deep" : "hover:underline"}`}
+          className={`rounded-xl px-2 py-1 transition-colors ${current.startsWith(l.code) ? "bg-electric text-deep" : "hover:bg-electric/10"}`}
         >
           {l.label}
         </button>
