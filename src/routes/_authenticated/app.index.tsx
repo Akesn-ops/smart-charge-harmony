@@ -168,7 +168,17 @@ function DriverExplore() {
         {/* Results */}
         <div>
           {filtered.length === 0 && (
-            <div className="p-6 text-center font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</div>
+            <div className="p-6 text-center">
+              <p className="mb-3 font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
+              <button
+                onClick={() => seed.mutate()}
+                disabled={seed.isPending}
+                className="brut inline-flex items-center gap-2 rounded-2xl bg-electric px-4 py-2 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+              >
+                <Plus className="size-4" strokeWidth={3} />
+                {seed.isPending ? "Cargando demo…" : "Cargar 6 cargadores de demo"}
+              </button>
+            </div>
           )}
           {filtered.map((c) => (
             <button
@@ -226,7 +236,8 @@ function DriverExplore() {
               </div>
               <button
                 disabled={!selected.is_available}
-                className="brut-lg mt-4 w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                onClick={() => navigate({ to: "/app/chargers/$id", params: { id: selected.id } })}
+                className="brut-lg rounded-2xl mt-4 w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
               >
                 <Zap className="size-4" strokeWidth={3} /> {t("driver.book")}
               </button>
