@@ -38,11 +38,19 @@ function haversine(a: [number, number], b: [number, number]) {
 
 function DriverExplore() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
   const { data: chargers } = useSuspenseQuery(chargersQuery());
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
   const [availableOnly, setAvailableOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
+
+  const seedFn = useServerFn(seedDemoChargers);
+  const seed = useMutation({
+    mutationFn: () => seedFn(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["chargers", "public"] }),
+  });
 
   const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
 
