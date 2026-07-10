@@ -93,13 +93,13 @@ function HostDashboard() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {chargers.map((c) => (
-              <div key={c.id} className="brut bg-card p-4">
+              <div key={c.id} className="brut rounded-2xl bg-card p-4">
                 <div className="flex justify-between">
                   <div>
                     <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
                     <div className="font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
                   </div>
-                  <span className={`brut-inset px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "bg-success text-ink" : "bg-muted"}`}>
+                  <span className={`brut-inset rounded-xl px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "bg-success text-ink" : "bg-muted"}`}>
                     {c.is_available ? "ON" : "OFF"}
                   </span>
                 </div>
@@ -108,6 +108,13 @@ function HostDashboard() {
                   <span>{c.price_per_kwh} {c.currency}</span>
                   <span>{c.connector.toUpperCase()}</span>
                 </div>
+                <Link
+                  to="/host/chargers/$id/qr"
+                  params={{ id: c.id }}
+                  className="brut mt-3 inline-block rounded-xl bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:bg-electric"
+                >
+                  Ver QR de check-in →
+                </Link>
               </div>
             ))}
           </div>

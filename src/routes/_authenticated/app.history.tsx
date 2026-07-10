@@ -1,0 +1,68 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listMySessions } from "@/lib/sessions.functions";
+import { listMyReservations } from "@/lib/reservations.functions";
+
+export const Route = createFileRoute("/_authenticated/app/history")({
+  component: HistoryPage,
+});
+
+function HistoryPage() {
+  const sFn = useServerFn(listMySessions);
+  const rFn = useServerFn(listMyReservations);
+  const { data: sessions = [] } = useQuery({ queryKey: ["my-sessions"], queryFn: () => sFn() });
+  const { data: reservations = [] } = useQuery({ queryKey: ["my-reservations"], queryFn: () => rFn() });
+
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">Historial</h1>
+
+      <section className="mt-6">
+        <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Sesiones</h2>
+        {sessions.length === 0 && <p className="font-mono text-sm text-muted-foreground">Sin sesiones aún.</p>}
+        <div className="space-y-2">
+          {sessions.map((s) => (
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            <div key={s.id} className="brut flex items-center justify-between rounded-2xl bg-card p-3">
+              <div>
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                <div className="font-display font-extrabold uppercase">{(s as any).chargers?.name}</div>
+                <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                  {new Date(s.created_at).toLocaleString()} · {Number(s.live_kwh ?? 0).toFixed(1)} kWh · {s.status}
+                </div>
+              </div>
+              <div className="font-display text-lg font-extrabold">
+                {Number(s.final_cost ?? s.total_cost ?? 0).toLocaleString()} {s.currency}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Reservas</h2>
+        {reservations.length === 0 && <p className="font-mono text-sm text-muted-foreground">Sin reservas.</p>}
+        <div className="space-y-2">
+          {reservations.map((r) => (
+            <Link
+              key={r.id}
+              to="/app/reservations/$id"
+              params={{ id: r.id }}
+              className="brut flex items-center justify-between rounded-2xl bg-card p-3 hover:bg-electric"
+            >
+              <div>
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                <div className="font-display font-extrabold uppercase">{(r as any).chargers?.name}</div>
+                <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                  {new Date(r.start_at).toLocaleString()} · {r.status}
+                </div>
+              </div>
+              <span className="font-display text-sm font-extrabold">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}

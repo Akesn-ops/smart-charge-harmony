@@ -32,6 +32,7 @@ export type Database = {
           photo_url: string | null
           power_kw: number
           price_per_kwh: number
+          qr_code: string
           rating: number | null
           total_sessions: number | null
           updated_at: string
@@ -54,6 +55,7 @@ export type Database = {
           photo_url?: string | null
           power_kw: number
           price_per_kwh: number
+          qr_code?: string
           rating?: number | null
           total_sessions?: number | null
           updated_at?: string
@@ -76,6 +78,7 @@ export type Database = {
           photo_url?: string | null
           power_kw?: number
           price_per_kwh?: number
+          qr_code?: string
           rating?: number | null
           total_sessions?: number | null
           updated_at?: string
@@ -90,8 +93,11 @@ export type Database = {
           currency: string
           driver_id: string
           ended_at: string | null
+          final_cost: number | null
           id: string
           kwh_delivered: number | null
+          live_kwh: number
+          live_percent: number
           reservation_id: string | null
           started_at: string
           status: string
@@ -103,8 +109,11 @@ export type Database = {
           currency?: string
           driver_id: string
           ended_at?: string | null
+          final_cost?: number | null
           id?: string
           kwh_delivered?: number | null
+          live_kwh?: number
+          live_percent?: number
           reservation_id?: string | null
           started_at?: string
           status?: string
@@ -116,8 +125,11 @@ export type Database = {
           currency?: string
           driver_id?: string
           ended_at?: string | null
+          final_cost?: number | null
           id?: string
           kwh_delivered?: number | null
+          live_kwh?: number
+          live_percent?: number
           reservation_id?: string | null
           started_at?: string
           status?: string
@@ -264,8 +276,9 @@ export type Database = {
           estimated_cost: number | null
           estimated_kwh: number | null
           id: string
+          qr_token: string
           start_at: string
-          status: Database["public"]["Enums"]["reservation_status"]
+          status: string
           updated_at: string
         }
         Insert: {
@@ -276,8 +289,9 @@ export type Database = {
           estimated_cost?: number | null
           estimated_kwh?: number | null
           id?: string
+          qr_token?: string
           start_at: string
-          status?: Database["public"]["Enums"]["reservation_status"]
+          status?: string
           updated_at?: string
         }
         Update: {
@@ -288,8 +302,9 @@ export type Database = {
           estimated_cost?: number | null
           estimated_kwh?: number | null
           id?: string
+          qr_token?: string
           start_at?: string
-          status?: Database["public"]["Enums"]["reservation_status"]
+          status?: string
           updated_at?: string
         }
         Relationships: [
@@ -304,28 +319,40 @@ export type Database = {
       }
       reviews: {
         Row: {
+          author_id: string | null
+          author_role: string | null
           charger_id: string
           comment: string | null
           created_at: string
-          driver_id: string
+          driver_id: string | null
           id: string
           rating: number
+          session_id: string | null
+          target_user_id: string | null
         }
         Insert: {
+          author_id?: string | null
+          author_role?: string | null
           charger_id: string
           comment?: string | null
           created_at?: string
-          driver_id: string
+          driver_id?: string | null
           id?: string
           rating: number
+          session_id?: string | null
+          target_user_id?: string | null
         }
         Update: {
+          author_id?: string | null
+          author_role?: string | null
           charger_id?: string
           comment?: string | null
           created_at?: string
-          driver_id?: string
+          driver_id?: string | null
           id?: string
           rating?: number
+          session_id?: string | null
+          target_user_id?: string | null
         }
         Relationships: [
           {
@@ -333,6 +360,13 @@ export type Database = {
             columns: ["charger_id"]
             isOneToOne: false
             referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "charging_sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -421,6 +455,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      seed_demo_chargers: { Args: never; Returns: number }
+      simulate_payment: { Args: { _session_id: string }; Returns: Json }
     }
     Enums: {
       app_role: "driver" | "host" | "admin"

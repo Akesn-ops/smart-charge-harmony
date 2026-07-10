@@ -1,26 +1,79 @@
-Ajustar los componentes visuales de la landing y el logo para suavizar las esquinas e intensificar el icono de rayo.
 
-**Cambios visuales**
+# ChargeLink MVP — Viaje completo del conductor (Chile)
 
-1. **Logo**
-   - Redondear el contenedor del icono a `rounded-2xl` (~10-12 px) para un toque suavemente ovalado.
-   - Intensificar el rayo: aumentar el tamaño del icono `Zap`, subir el `strokeWidth` y/o añadir un glow sutil (drop-shadow eléctrico) para que el rayo sea más prominente.
+Objetivo: demostrar una transacción de carga completa, desde que el conductor descubre un cargador hasta que ambos (conductor y host) se califican, con wallet simulado.
 
-2. **Selector de idiomas** (`LanguageSwitcher.tsx`)
-   - Envolver los botones en un contenedor con `rounded-2xl` y borde sutil eléctrico.
-   - Redondear ligeramente cada botón individual (`rounded-xl`) para que se perciba como un grupo compacto y moderno.
+## Alcance de este sprint
 
-3. **Landing page** (`src/routes/index.tsx`)
-   - **Badge CL · LB · GLOBAL**: aplicar `rounded-2xl` en lugar de bordes rectos.
-   - **Botón "Soy conductor"**: aplicar `rounded-2xl` para mantener consistencia con el badge.
-   - **Botón "Tengo un cargador"**: aplicar `rounded-2xl`.
-   - **Panel "Live network"**: aplicar `rounded-2xl` al contenedor principal; las tarjetas internas (`Stat` y ejemplo) pueden mantenerse ligeramente redondeadas (`rounded-xl`) para no romper la jerarquía visual.
+- Mercado: **Chile** (CLP, conectores CCS2/Tipo 2/CHAdeMO). Líbano queda visible en i18n pero fuera del flujo transaccional.
+- Pagos: **wallet interno simulado** (nada de Stripe/Paddle todavía).
+- Roles activos: **Conductor + Host**. Admin queda para después.
 
-**Reglas de diseño aplicadas**
-- Mantener la paleta actual (obsidiana negra + verde neón) y el sistema de tokens existente.
-- No modificar arquitectura, rutas, backend, i18n ni funciones de servidor.
-- Usar clases de Tailwind v4 (`rounded-xl`, `rounded-2xl`) con los valores del tema actual (`--radius-xl: 8px`, `--radius-2xl: 10px`); si se requiere un radio mayor, extender el tema con `--radius-3xl`.
+## Flujo end-to-end a construir
 
-**Verificación**
-- Ejecutar `bun run build` para confirmar que el build sigue limpio.
-- Revisar el preview para validar que los recuadros se ven levemente ovalados y el logo de rayo es más intenso.
+```text
+Conductor                                    Host
+─────────                                    ────
+1. Descubrir (mapa + filtros)
+2. Recomendación IA
+3. Detalle del cargador
+4. Reservar (instantánea o programada) ───►  Ve reserva entrante
+5. Navegar (deep link a Google/Apple Maps)
+6. QR Check-in en el sitio           ◄────   Genera/valida QR del cargador
+7. Iniciar sesión de carga
+8. Estado en vivo (kWh, %, tiempo, costo)
+9. Detener sesión
+10. Pago simulado (débito wallet)    ────►   Payout simulado (crédito wallet)
+11. Historial actualizado                    Historial actualizado
+12. Reviews mutuos (5★ + texto)
+```
+
+## Cambios técnicos
+
+**Base de datos (migración única)**
+- `reservations`: añadir `status` (pending/confirmed/checked_in/completed/cancelled/no_show), `qr_token` (uuid), `scheduled_start`, `scheduled_end`.
+- `charging_sessions`: añadir `status` (active/stopped/settled), `live_kwh`, `live_percent`, `started_at`, `stopped_at`, `final_cost`.
+- `chargers`: añadir `qr_code` (uuid único por cargador).
+- `reviews`: soportar review bidireccional (`author_role`: driver/host, `target_user_id`).
+- Función RPC `simulate_payment(session_id)` que en una sola transacción: debita wallet conductor, credita wallet host (menos fee de plataforma 10%), inserta filas en `wallet_transactions` y `payments`, marca sesión `settled`.
+- Realtime habilitado en `reservations` y `charging_sessions` para el host.
+
+**Server functions nuevas** (`src/lib/reservations.functions.ts`, `sessions.functions.ts`, `reviews.functions.ts`)
+- `createReservation`, `cancelReservation`, `hostConfirmReservation`.
+- `checkInWithQr(qr_token)` → valida y crea `charging_session`.
+- `startSession`, `tickSession` (simula kWh acumulados), `stopSession`.
+- `settleSession` → llama a `simulate_payment`.
+- `submitReview` (driver→host y host→driver).
+
+**UI conductor** (`src/routes/_authenticated/app/*`)
+- `chargers/$id` — detalle con fotos, precio, potencia, disponibilidad, reviews, botón Reservar.
+- `reservations/$id` — estado de reserva, botón "Navegar", escáner QR.
+- `sessions/$id` — dashboard en vivo (kWh, %, costo estimado, botón Stop).
+- `sessions/$id/pay` — resumen + confirmar pago simulado.
+- `history` — lista de sesiones pasadas con acceso a review.
+
+**UI host** (`src/routes/_authenticated/host/*`)
+- `reservations` — inbox en vivo de reservas entrantes (realtime).
+- `chargers/$id/qr` — QR imprimible del cargador.
+- `sessions/$id` — vista en vivo de sesión activa en su cargador.
+- `earnings` — historial de payouts simulados.
+
+**Componentes compartidos**
+- `<QrCodeDisplay>` y `<QrScanner>` (usar `qrcode` + `html5-qrcode` o input manual del código para fallback sin cámara).
+- `<LiveSessionMeter>` con polling/realtime.
+- `<ReviewForm>` con estrellas + texto.
+- `<WalletBadge>` en el header mostrando saldo.
+
+**IA (ya existe, extender)**
+- `recommendCharger` sigue igual.
+- Nuevo: `estimateSessionCost({charger, batteryPercent, targetPercent})` para mostrar costo previo a reservar.
+
+## Fuera de alcance (siguientes sprints)
+
+- Pagos reales, KYC de hosts, precios dinámicos automáticos, panel admin, flotas, notificaciones push, app nativa, integración OCPP con hardware real, Líbano.
+
+## Verificación
+
+1. Seed de 8-10 cargadores en Santiago con hosts demo.
+2. Recorrido manual: login como conductor → reservar → check-in QR → correr sesión simulada → pagar → review → verificar que el host ve el payout.
+3. `bun run build` limpio.

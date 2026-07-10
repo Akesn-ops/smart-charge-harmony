@@ -1,0 +1,99 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect } from "react";
+import { Zap, Square } from "lucide-react";
+import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
+
+export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
+  component: SessionLive,
+});
+
+function SessionLive() {
+  const { id } = Route.useParams();
+  const navigate = useNavigate();
+  const getFn = useServerFn(getSession);
+  const tickFn = useServerFn(tickSession);
+  const stopFn = useServerFn(stopSession);
+
+  const { data: s, refetch } = useQuery({
+    queryKey: ["session", id],
+    queryFn: () => getFn({ data: { id } }),
+    refetchInterval: 3000,
+  });
+
+  useEffect(() => {
+    if (s?.status !== "active") return;
+    const t = setInterval(() => {
+      void tickFn({ data: { id } }).then(() => refetch());
+    }, 4000);
+    return () => clearInterval(t);
+  }, [id, s?.status, tickFn, refetch]);
+
+  const stop = useMutation({
+    mutationFn: () => stopFn({ data: { id } }),
+    onSuccess: () => navigate({ to: "/app/sessions/$id/pay", params: { id } }),
+  });
+
+  if (!s) return <div className="p-10 text-center font-mono text-xs">Cargando…</div>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const c = (s as any).chargers as { name: string; power_kw: number; price_per_kwh: number; currency: string };
+  const kwh = Number(s.live_kwh ?? 0);
+  const pct = Number(s.live_percent ?? 0);
+  const est = Math.round(kwh * c.price_per_kwh);
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+      <div className="brut rounded-2xl bg-ink p-6 text-electric">
+        <div className="flex items-center justify-between">
+          <span className="rounded-xl bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase text-ink">
+            {s.status === "active" ? "CARGANDO" : s.status.toUpperCase()}
+          </span>
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase">
+            <Zap className="size-3" strokeWidth={3} /> {c.power_kw} kW
+          </span>
+        </div>
+        <h1 className="mt-3 font-display text-2xl font-extrabold uppercase">{c.name}</h1>
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <Big label="Energía" value={`${kwh.toFixed(1)} kWh`} />
+          <Big label="Batería" value={`${pct.toFixed(0)}%`} />
+          <Big label="Costo estimado" value={`${est.toLocaleString()} ${c.currency}`} />
+          <Big label="Precio" value={`${c.price_per_kwh} ${c.currency}/kWh`} />
+        </div>
+
+        <div className="mt-6 h-3 overflow-hidden rounded-full border-2 border-electric bg-ink">
+          <div className="h-full bg-electric transition-all" style={{ width: `${Math.min(100, pct)}%` }} />
+        </div>
+
+        {s.status === "active" && (
+          <button
+            onClick={() => stop.mutate()}
+            disabled={stop.isPending}
+            className="brut mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-3 font-display font-extrabold uppercase text-destructive-foreground disabled:opacity-50"
+          >
+            <Square className="size-4" strokeWidth={3} fill="currentColor" />
+            {stop.isPending ? "Deteniendo…" : "Detener carga"}
+          </button>
+        )}
+        {(s.status === "stopped") && (
+          <button
+            onClick={() => navigate({ to: "/app/sessions/$id/pay", params: { id } })}
+            className="brut mt-6 w-full rounded-2xl bg-electric py-3 font-display font-extrabold uppercase text-ink"
+          >
+            Ir a pagar →
+          </button>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Big({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border-2 border-electric bg-ink/50 p-3">
+      <div className="font-mono text-[9px] uppercase tracking-widest opacity-70">{label}</div>
+      <div className="mt-1 font-display text-2xl font-extrabold">{value}</div>
+    </div>
+  );
+}

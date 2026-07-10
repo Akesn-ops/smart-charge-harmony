@@ -1,11 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery, useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Filter } from "lucide-react";
+import { Sparkles, Zap, Filter, Plus } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { recommendCharger } from "@/lib/ai.functions";
+import { seedDemoChargers } from "@/lib/sessions.functions";
 import type { MapCharger } from "@/components/ChargerMap";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
@@ -37,11 +38,19 @@ function haversine(a: [number, number], b: [number, number]) {
 
 function DriverExplore() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
   const { data: chargers } = useSuspenseQuery(chargersQuery());
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
   const [availableOnly, setAvailableOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
+
+  const seedFn = useServerFn(seedDemoChargers);
+  const seed = useMutation({
+    mutationFn: () => seedFn(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["chargers", "public"] }),
+  });
 
   const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
 
@@ -159,7 +168,17 @@ function DriverExplore() {
         {/* Results */}
         <div>
           {filtered.length === 0 && (
-            <div className="p-6 text-center font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</div>
+            <div className="p-6 text-center">
+              <p className="mb-3 font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
+              <button
+                onClick={() => seed.mutate()}
+                disabled={seed.isPending}
+                className="brut inline-flex items-center gap-2 rounded-2xl bg-electric px-4 py-2 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+              >
+                <Plus className="size-4" strokeWidth={3} />
+                {seed.isPending ? "Cargando demo…" : "Cargar 6 cargadores de demo"}
+              </button>
+            </div>
           )}
           {filtered.map((c) => (
             <button
@@ -217,7 +236,8 @@ function DriverExplore() {
               </div>
               <button
                 disabled={!selected.is_available}
-                className="brut-lg mt-4 w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                onClick={() => navigate({ to: "/app/chargers/$id", params: { id: selected.id } })}
+                className="brut-lg rounded-2xl mt-4 w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
               >
                 <Zap className="size-4" strokeWidth={3} /> {t("driver.book")}
               </button>
