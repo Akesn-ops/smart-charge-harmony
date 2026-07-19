@@ -139,7 +139,7 @@ function NewCharger() {
             </button>
           </div>
           {priceSuggestion.data && (
-            <p className="mt-2 font-mono text-xs text-background">{priceSuggestion.data.text}</p>
+            <p className="mt-2 font-mono text-sm font-semibold text-electric">{priceSuggestion.data.text}</p>
           )}
         </div>
 
