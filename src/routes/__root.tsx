@@ -14,12 +14,15 @@ import { applyLanguage, detectStoredLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
+  const label = typeof document !== "undefined" ? document.documentElement.lang : "es";
+  const notFound = label === "en" ? "Page not found" : label === "ar" ? "الصفحة غير موجودة" : "Página no encontrada";
+  const back = label === "en" ? "Back" : label === "ar" ? "رجوع" : "Volver";
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-display font-extrabold">404</h1>
-        <p className="mt-4 text-sm text-muted-foreground uppercase tracking-widest">Página no encontrada</p>
-        <a href="/" className="mt-6 inline-block brut bg-electric px-4 py-2 font-bold uppercase text-sm text-ink">Volver</a>
+        <p className="mt-4 text-sm text-muted-foreground uppercase tracking-widest">{notFound}</p>
+        <a href="/" className="mt-6 inline-block brut bg-electric px-4 py-2 font-bold uppercase text-sm text-ink">{back}</a>
       </div>
     </div>
   );
@@ -31,14 +34,19 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+  const label = typeof document !== "undefined" ? document.documentElement.lang : "es";
+  const title = label === "en" ? "Something went wrong" : label === "ar" ? "حدث خطأ ما" : "Algo falló";
+  const sub = label === "en" ? "Retry or go home." : label === "ar" ? "أعد المحاولة أو عد للرئيسية." : "Reintenta o vuelve al inicio.";
+  const retry = label === "en" ? "Retry" : label === "ar" ? "إعادة المحاولة" : "Reintentar";
+  const home = label === "en" ? "Home" : label === "ar" ? "الرئيسية" : "Inicio";
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-display font-bold uppercase">Algo falló</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Reintenta o vuelve al inicio.</p>
+        <h1 className="text-xl font-display font-bold uppercase">{title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{sub}</p>
         <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="brut bg-electric px-4 py-2 font-bold uppercase text-sm text-ink">Reintentar</button>
-          <a href="/" className="brut bg-background px-4 py-2 font-bold uppercase text-sm">Inicio</a>
+          <button onClick={() => { router.invalidate(); reset(); }} className="brut bg-electric px-4 py-2 font-bold uppercase text-sm text-ink">{retry}</button>
+          <a href="/" className="brut bg-background px-4 py-2 font-bold uppercase text-sm">{home}</a>
         </div>
       </div>
     </div>
