@@ -165,6 +165,15 @@
     "not_yours": "هذا الشاحن ليس ملكك.",
     "generating": "جارٍ الإنشاء…"
   },
+  "review": {
+    "rate_host": "قيّم المضيف",
+    "rate_driver": "قيّم السائق",
+    "stars_label": "{{n}} نجوم",
+    "comment_placeholder": "تعليق اختياري…",
+    "sent": "✓ تم الإرسال",
+    "sending": "جارٍ الإرسال…",
+    "submit": "إرسال التقييم"
+  },
   "common": {
     "loading": "جارٍ التحميل…",
     "cancel": "إلغاء",

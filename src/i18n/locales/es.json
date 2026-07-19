@@ -165,6 +165,15 @@
     "not_yours": "Este cargador no es tuyo.",
     "generating": "Generando…"
   },
+  "review": {
+    "rate_host": "Calificar al anfitrión",
+    "rate_driver": "Calificar al conductor",
+    "stars_label": "{{n}} estrellas",
+    "comment_placeholder": "Comentario opcional…",
+    "sent": "✓ Enviada",
+    "sending": "Enviando…",
+    "submit": "Enviar reseña"
+  },
   "common": {
     "loading": "Cargando…",
     "cancel": "Cancelar",

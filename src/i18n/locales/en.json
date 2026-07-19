@@ -165,6 +165,15 @@
     "not_yours": "This charger is not yours.",
     "generating": "Generating…"
   },
+  "review": {
+    "rate_host": "Rate the host",
+    "rate_driver": "Rate the driver",
+    "stars_label": "{{n}} stars",
+    "comment_placeholder": "Optional comment…",
+    "sent": "✓ Sent",
+    "sending": "Sending…",
+    "submit": "Submit review"
+  },
   "common": {
     "loading": "Loading…",
     "cancel": "Cancel",
