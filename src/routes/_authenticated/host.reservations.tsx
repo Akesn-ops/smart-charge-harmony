@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { listHostReservations } from "@/lib/reservations.functions";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/_authenticated/host/reservations")({
 });
 
 function HostReservations() {
+  const { t } = useTranslation();
   const fn = useServerFn(listHostReservations);
   const { data = [], refetch } = useQuery({
     queryKey: ["host-reservations"],
@@ -29,13 +31,13 @@ function HostReservations() {
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">Reservas entrantes</h1>
-      <p className="mt-1 font-mono text-xs uppercase text-muted-foreground">Live · actualiza en tiempo real</p>
+      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("host.reservations_title")}</h1>
+      <p className="mt-1 font-mono text-xs uppercase text-muted-foreground">{t("host.reservations_live")}</p>
 
       <div className="mt-6 space-y-2">
         {data.length === 0 && (
           <div className="brut rounded-2xl bg-card p-8 text-center font-mono text-sm text-muted-foreground">
-            Aún no tienes reservas. <Link to="/host/new" className="underline">Agrega un cargador →</Link>
+            {t("host.no_reservations")} <Link to="/host/new" className="underline">{t("host.add_charger_link")}</Link>
           </div>
         )}
         {data.map((r) => (
