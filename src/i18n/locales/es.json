@@ -9,7 +9,9 @@
     "dashboard": "Panel",
     "chargers": "Cargadores",
     "reservations": "Reservas",
-    "earnings": "Ingresos"
+    "earnings": "Ingresos",
+    "switch_to_host": "Modo host",
+    "switch_to_driver": "Modo conductor"
   },
   "landing": {
     "hero_title": "El marketplace global de carga eléctrica.",
@@ -54,6 +56,7 @@
     "filter": "Filtrar",
     "ai_pick": "Elección IA",
     "ai_pick_reason": "El mejor cargador para ti ahora",
+    "run_ai": "Correr IA",
     "book": "Reservar",
     "power": "Potencia",
     "price": "Precio",
@@ -64,10 +67,13 @@
     "rating": "Rating",
     "sessions": "Sesiones",
     "no_results": "No hay cargadores que coincidan.",
+    "seed_cta": "Cargar 6 cargadores de demo",
+    "seeding": "Cargando demo…",
     "ask_ai": "Pregúntale a la IA",
     "ai_placeholder": "Necesito cargar rumbo a Valparaíso con 30% de batería...",
     "asking": "Pensando...",
-    "ai_intro": "Cuéntame qué necesitas y encuentro la mejor opción."
+    "ai_intro": "Cuéntame qué necesitas y encuentro la mejor opción.",
+    "loading_map": "Cargando mapa..."
   },
   "host": {
     "dashboard_title": "Panel del anfitrión",
@@ -79,10 +85,97 @@
     "add_charger": "Añadir cargador",
     "no_chargers": "Aún no has publicado cargadores.",
     "ai_price": "Precio sugerido por IA",
-    "ai_forecast": "Proyección de ingresos (30 días)"
+    "ai_forecast": "Proyección de ingresos (30 días)",
+    "forecast_note": "Basado en histórico + demanda prevista. La IA sugiere aumentar +12% en horarios pico (18–22h).",
+    "view_qr": "Ver QR de check-in",
+    "on": "ON",
+    "off": "OFF",
+    "form": {
+      "new_badge": "NUEVO",
+      "name": "Nombre",
+      "address": "Dirección",
+      "country": "País",
+      "city": "Ciudad",
+      "power_kw": "Potencia (kW)",
+      "price_label": "Precio {{currency}}/kWh",
+      "run": "Correr",
+      "chile": "Chile",
+      "lebanon": "Líbano"
+    },
+    "reservations_title": "Reservas entrantes",
+    "reservations_live": "Live · actualiza en tiempo real",
+    "no_reservations": "Aún no tienes reservas.",
+    "add_charger_link": "Agrega un cargador →",
+    "earnings_title": "Ingresos",
+    "wallet_balance": "Saldo wallet",
+    "cumulative_payouts": "Payouts acumulados",
+    "sessions_count": "{{count}} sesiones",
+    "no_payouts": "Sin payouts todavía."
+  },
+  "reservation": {
+    "back_to_map": "← Mapa",
+    "id_short": "Reserva #{{id}}",
+    "estimated_cost": "Costo estimado",
+    "navigate": "Navegar",
+    "cancel": "Cancelar",
+    "checkin_title": "Check-in en el cargador",
+    "checkin_desc": "Escanea o escribe el código impreso en el cargador para iniciar la sesión.",
+    "code_placeholder": "Pega aquí el código del cargador",
+    "start_charging": "Iniciar carga",
+    "validating": "Validando…"
+  },
+  "charger_detail": {
+    "back": "Volver al mapa",
+    "instant_reservation": "Reserva instantánea (60 min)",
+    "estimated_kwh": "kWh estimados:",
+    "reserving": "Reservando…",
+    "reserve_and_pay_later": "Reservar y pagar después",
+    "unavailable": "No disponible"
+  },
+  "session": {
+    "charging": "CARGANDO",
+    "energy": "Energía",
+    "battery": "Batería",
+    "estimated_cost": "Costo estimado",
+    "price": "Precio",
+    "stop": "Detener carga",
+    "stopping": "Deteniendo…",
+    "go_to_pay": "Ir a pagar →",
+    "summary": "Resumen",
+    "total": "Total",
+    "your_wallet": "Tu wallet",
+    "processing": "Procesando…",
+    "insufficient_balance": "Saldo insuficiente",
+    "pay_amount": "Pagar {{amount}} {{currency}}",
+    "simulated_pay_note": "Pago simulado desde tu wallet",
+    "payment_confirmed": "✓ Pago confirmado",
+    "view_history": "Ver historial →"
+  },
+  "history": {
+    "title": "Historial",
+    "sessions": "Sesiones",
+    "no_sessions": "Sin sesiones aún.",
+    "reservations": "Reservas",
+    "no_reservations": "Sin reservas."
+  },
+  "qr_page": {
+    "checkin_code": "Código de check-in",
+    "manual_code": "Código manual",
+    "print_note": "Imprime y pega este QR en tu cargador. Los conductores lo escanean para iniciar la sesión.",
+    "not_yours": "Este cargador no es tuyo.",
+    "generating": "Generando…"
+  },
+  "review": {
+    "rate_host": "Calificar al anfitrión",
+    "rate_driver": "Calificar al conductor",
+    "stars_label": "{{n}} estrellas",
+    "comment_placeholder": "Comentario opcional…",
+    "sent": "✓ Enviada",
+    "sending": "Enviando…",
+    "submit": "Enviar reseña"
   },
   "common": {
-    "loading": "Cargando...",
+    "loading": "Cargando…",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
     "save": "Guardar",
@@ -90,6 +183,10 @@
     "language": "Idioma",
     "close": "Cerrar",
     "wallet": "Wallet",
-    "balance": "Saldo"
+    "balance": "Saldo",
+    "error_generic": "Algo falló",
+    "retry": "Reintentar",
+    "home": "Inicio",
+    "not_found": "Página no encontrada"
   }
 }

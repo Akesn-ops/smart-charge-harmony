@@ -9,7 +9,9 @@
     "dashboard": "لوحة التحكم",
     "chargers": "الشواحن",
     "reservations": "الحجوزات",
-    "earnings": "الأرباح"
+    "earnings": "الأرباح",
+    "switch_to_host": "وضع المضيف",
+    "switch_to_driver": "وضع السائق"
   },
   "landing": {
     "hero_title": "السوق العالمي لشحن السيارات الكهربائية.",
@@ -54,6 +56,7 @@
     "filter": "تصفية",
     "ai_pick": "اختيار الذكاء",
     "ai_pick_reason": "أفضل شاحن لك الآن",
+    "run_ai": "شغّل الذكاء",
     "book": "احجز",
     "power": "القدرة",
     "price": "السعر",
@@ -64,10 +67,13 @@
     "rating": "التقييم",
     "sessions": "الجلسات",
     "no_results": "لا توجد نتائج مطابقة.",
+    "seed_cta": "تحميل 6 شواحن تجريبية",
+    "seeding": "جارٍ التحميل…",
     "ask_ai": "اسأل الذكاء الاصطناعي",
     "ai_placeholder": "أحتاج للشحن باتجاه جونية وبطاريتي 30%...",
     "asking": "أفكر...",
-    "ai_intro": "أخبرني ما تحتاج وسأجد الخيار الأفضل."
+    "ai_intro": "أخبرني ما تحتاج وسأجد الخيار الأفضل.",
+    "loading_map": "جارٍ تحميل الخريطة..."
   },
   "host": {
     "dashboard_title": "لوحة المضيف",
@@ -79,10 +85,97 @@
     "add_charger": "إضافة شاحن",
     "no_chargers": "لم تنشر أي شواحن بعد.",
     "ai_price": "السعر المقترح بالذكاء",
-    "ai_forecast": "توقع الإيرادات (30 يوماً)"
+    "ai_forecast": "توقع الإيرادات (30 يوماً)",
+    "forecast_note": "بناءً على السجل والطلب المتوقع. يقترح الذكاء زيادة 12% في ساعات الذروة (18–22).",
+    "view_qr": "عرض رمز الدخول QR",
+    "on": "تشغيل",
+    "off": "إيقاف",
+    "form": {
+      "new_badge": "جديد",
+      "name": "الاسم",
+      "address": "العنوان",
+      "country": "الدولة",
+      "city": "المدينة",
+      "power_kw": "القدرة (كيلوواط)",
+      "price_label": "السعر {{currency}}/كيلوواط ساعة",
+      "run": "تشغيل",
+      "chile": "تشيلي",
+      "lebanon": "لبنان"
+    },
+    "reservations_title": "الحجوزات الواردة",
+    "reservations_live": "مباشر · يتحدث فوراً",
+    "no_reservations": "لا توجد حجوزات بعد.",
+    "add_charger_link": "أضف شاحناً →",
+    "earnings_title": "الأرباح",
+    "wallet_balance": "رصيد المحفظة",
+    "cumulative_payouts": "المدفوعات المتراكمة",
+    "sessions_count": "{{count}} جلسات",
+    "no_payouts": "لا مدفوعات بعد."
+  },
+  "reservation": {
+    "back_to_map": "← الخريطة",
+    "id_short": "حجز رقم {{id}}",
+    "estimated_cost": "التكلفة المقدّرة",
+    "navigate": "التنقّل",
+    "cancel": "إلغاء",
+    "checkin_title": "تسجيل الوصول عند الشاحن",
+    "checkin_desc": "امسح أو اكتب الرمز المطبوع على الشاحن لبدء الجلسة.",
+    "code_placeholder": "الصق رمز الشاحن هنا",
+    "start_charging": "ابدأ الشحن",
+    "validating": "جارٍ التحقق…"
+  },
+  "charger_detail": {
+    "back": "العودة للخريطة",
+    "instant_reservation": "حجز فوري (60 دقيقة)",
+    "estimated_kwh": "كيلوواط/ساعة مقدرة:",
+    "reserving": "جارٍ الحجز…",
+    "reserve_and_pay_later": "احجز وادفع لاحقاً",
+    "unavailable": "غير متاح"
+  },
+  "session": {
+    "charging": "جاري الشحن",
+    "energy": "الطاقة",
+    "battery": "البطارية",
+    "estimated_cost": "التكلفة المقدّرة",
+    "price": "السعر",
+    "stop": "أوقف الشحن",
+    "stopping": "جارٍ الإيقاف…",
+    "go_to_pay": "الذهاب للدفع →",
+    "summary": "ملخّص",
+    "total": "المجموع",
+    "your_wallet": "محفظتك",
+    "processing": "جارٍ المعالجة…",
+    "insufficient_balance": "الرصيد غير كافٍ",
+    "pay_amount": "ادفع {{amount}} {{currency}}",
+    "simulated_pay_note": "دفع محاكى من محفظتك",
+    "payment_confirmed": "✓ تم تأكيد الدفع",
+    "view_history": "عرض السجل →"
+  },
+  "history": {
+    "title": "السجل",
+    "sessions": "الجلسات",
+    "no_sessions": "لا جلسات بعد.",
+    "reservations": "الحجوزات",
+    "no_reservations": "لا حجوزات."
+  },
+  "qr_page": {
+    "checkin_code": "رمز تسجيل الوصول",
+    "manual_code": "الرمز اليدوي",
+    "print_note": "اطبع هذا الرمز والصقه على شاحنك. يمسحه السائقون لبدء الجلسة.",
+    "not_yours": "هذا الشاحن ليس ملكك.",
+    "generating": "جارٍ الإنشاء…"
+  },
+  "review": {
+    "rate_host": "قيّم المضيف",
+    "rate_driver": "قيّم السائق",
+    "stars_label": "{{n}} نجوم",
+    "comment_placeholder": "تعليق اختياري…",
+    "sent": "✓ تم الإرسال",
+    "sending": "جارٍ الإرسال…",
+    "submit": "إرسال التقييم"
   },
   "common": {
-    "loading": "جارٍ التحميل...",
+    "loading": "جارٍ التحميل…",
     "cancel": "إلغاء",
     "confirm": "تأكيد",
     "save": "حفظ",
@@ -90,6 +183,10 @@
     "language": "اللغة",
     "close": "إغلاق",
     "wallet": "المحفظة",
-    "balance": "الرصيد"
+    "balance": "الرصيد",
+    "error_generic": "حدث خطأ ما",
+    "retry": "إعادة المحاولة",
+    "home": "الرئيسية",
+    "not_found": "الصفحة غير موجودة"
   }
 }

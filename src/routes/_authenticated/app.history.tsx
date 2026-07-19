@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useTranslation } from "react-i18next";
 import { listMySessions } from "@/lib/sessions.functions";
 import { listMyReservations } from "@/lib/reservations.functions";
 
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/_authenticated/app/history")({
 });
 
 function HistoryPage() {
+  const { t } = useTranslation();
   const sFn = useServerFn(listMySessions);
   const rFn = useServerFn(listMyReservations);
   const { data: sessions = [] } = useQuery({ queryKey: ["my-sessions"], queryFn: () => sFn() });
@@ -16,11 +18,11 @@ function HistoryPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">Historial</h1>
+      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("history.title")}</h1>
 
       <section className="mt-6">
-        <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Sesiones</h2>
-        {sessions.length === 0 && <p className="font-mono text-sm text-muted-foreground">Sin sesiones aún.</p>}
+        <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("history.sessions")}</h2>
+        {sessions.length === 0 && <p className="font-mono text-sm text-muted-foreground">{t("history.no_sessions")}</p>}
         <div className="space-y-2">
           {sessions.map((s) => (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,8 +43,8 @@ function HistoryPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Reservas</h2>
-        {reservations.length === 0 && <p className="font-mono text-sm text-muted-foreground">Sin reservas.</p>}
+        <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("history.reservations")}</h2>
+        {reservations.length === 0 && <p className="font-mono text-sm text-muted-foreground">{t("history.no_reservations")}</p>}
         <div className="space-y-2">
           {reservations.map((r) => (
             <Link

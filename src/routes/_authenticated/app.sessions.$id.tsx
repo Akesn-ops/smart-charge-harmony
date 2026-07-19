@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Zap, Square } from "lucide-react";
 import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
 
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
 });
 
 function SessionLive() {
+  const { t } = useTranslation();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const getFn = useServerFn(getSession);
@@ -24,10 +26,10 @@ function SessionLive() {
 
   useEffect(() => {
     if (s?.status !== "active") return;
-    const t = setInterval(() => {
+    const tm = setInterval(() => {
       void tickFn({ data: { id } }).then(() => refetch());
     }, 4000);
-    return () => clearInterval(t);
+    return () => clearInterval(tm);
   }, [id, s?.status, tickFn, refetch]);
 
   const stop = useMutation({
@@ -35,7 +37,7 @@ function SessionLive() {
     onSuccess: () => navigate({ to: "/app/sessions/$id/pay", params: { id } }),
   });
 
-  if (!s) return <div className="p-10 text-center font-mono text-xs">Cargando…</div>;
+  if (!s) return <div className="p-10 text-center font-mono text-xs">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const c = (s as any).chargers as { name: string; power_kw: number; price_per_kwh: number; currency: string };
   const kwh = Number(s.live_kwh ?? 0);
@@ -47,7 +49,7 @@ function SessionLive() {
       <div className="brut rounded-2xl bg-ink p-6 text-electric">
         <div className="flex items-center justify-between">
           <span className="rounded-xl bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase text-ink">
-            {s.status === "active" ? "CARGANDO" : s.status.toUpperCase()}
+            {s.status === "active" ? t("session.charging") : s.status.toUpperCase()}
           </span>
           <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase">
             <Zap className="size-3" strokeWidth={3} /> {c.power_kw} kW
@@ -56,10 +58,10 @@ function SessionLive() {
         <h1 className="mt-3 font-display text-2xl font-extrabold uppercase">{c.name}</h1>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Big label="Energía" value={`${kwh.toFixed(1)} kWh`} />
-          <Big label="Batería" value={`${pct.toFixed(0)}%`} />
-          <Big label="Costo estimado" value={`${est.toLocaleString()} ${c.currency}`} />
-          <Big label="Precio" value={`${c.price_per_kwh} ${c.currency}/kWh`} />
+          <Big label={t("session.energy")} value={`${kwh.toFixed(1)} kWh`} />
+          <Big label={t("session.battery")} value={`${pct.toFixed(0)}%`} />
+          <Big label={t("session.estimated_cost")} value={`${est.toLocaleString()} ${c.currency}`} />
+          <Big label={t("session.price")} value={`${c.price_per_kwh} ${c.currency}/kWh`} />
         </div>
 
         <div className="mt-6 h-3 overflow-hidden rounded-full border-2 border-electric bg-ink">
@@ -73,7 +75,7 @@ function SessionLive() {
             className="brut mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-3 font-display font-extrabold uppercase text-destructive-foreground disabled:opacity-50"
           >
             <Square className="size-4" strokeWidth={3} fill="currentColor" />
-            {stop.isPending ? "Deteniendo…" : "Detener carga"}
+            {stop.isPending ? t("session.stopping") : t("session.stop")}
           </button>
         )}
         {(s.status === "stopped") && (
@@ -81,7 +83,7 @@ function SessionLive() {
             onClick={() => navigate({ to: "/app/sessions/$id/pay", params: { id } })}
             className="brut mt-6 w-full rounded-2xl bg-electric py-3 font-display font-extrabold uppercase text-ink"
           >
-            Ir a pagar →
+            {t("session.go_to_pay")}
           </button>
         )}
       </div>

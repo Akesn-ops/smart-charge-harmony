@@ -9,7 +9,9 @@
     "dashboard": "Dashboard",
     "chargers": "Chargers",
     "reservations": "Reservations",
-    "earnings": "Earnings"
+    "earnings": "Earnings",
+    "switch_to_host": "Host mode",
+    "switch_to_driver": "Driver mode"
   },
   "landing": {
     "hero_title": "The global marketplace for EV charging.",
@@ -54,6 +56,7 @@
     "filter": "Filter",
     "ai_pick": "AI Pick",
     "ai_pick_reason": "The best charger for you right now",
+    "run_ai": "Run AI",
     "book": "Book",
     "power": "Power",
     "price": "Price",
@@ -64,10 +67,13 @@
     "rating": "Rating",
     "sessions": "Sessions",
     "no_results": "No chargers match your filters.",
+    "seed_cta": "Load 6 demo chargers",
+    "seeding": "Loading demo…",
     "ask_ai": "Ask the AI",
     "ai_placeholder": "I need to charge on the way to Valparaíso with 30% battery...",
     "asking": "Thinking...",
-    "ai_intro": "Tell me what you need and I'll find the best option."
+    "ai_intro": "Tell me what you need and I'll find the best option.",
+    "loading_map": "Loading map..."
   },
   "host": {
     "dashboard_title": "Host dashboard",
@@ -79,10 +85,97 @@
     "add_charger": "Add charger",
     "no_chargers": "You haven't published chargers yet.",
     "ai_price": "AI-suggested price",
-    "ai_forecast": "Revenue forecast (30 days)"
+    "ai_forecast": "Revenue forecast (30 days)",
+    "forecast_note": "Based on history + forecast demand. AI suggests +12% during peak hours (6–10 PM).",
+    "view_qr": "View check-in QR",
+    "on": "ON",
+    "off": "OFF",
+    "form": {
+      "new_badge": "NEW",
+      "name": "Name",
+      "address": "Address",
+      "country": "Country",
+      "city": "City",
+      "power_kw": "Power (kW)",
+      "price_label": "Price {{currency}}/kWh",
+      "run": "Run",
+      "chile": "Chile",
+      "lebanon": "Lebanon"
+    },
+    "reservations_title": "Incoming reservations",
+    "reservations_live": "Live · updates in real time",
+    "no_reservations": "No reservations yet.",
+    "add_charger_link": "Add a charger →",
+    "earnings_title": "Earnings",
+    "wallet_balance": "Wallet balance",
+    "cumulative_payouts": "Cumulative payouts",
+    "sessions_count": "{{count}} sessions",
+    "no_payouts": "No payouts yet."
+  },
+  "reservation": {
+    "back_to_map": "← Map",
+    "id_short": "Reservation #{{id}}",
+    "estimated_cost": "Estimated cost",
+    "navigate": "Navigate",
+    "cancel": "Cancel",
+    "checkin_title": "Check in at the charger",
+    "checkin_desc": "Scan or type the code printed on the charger to start the session.",
+    "code_placeholder": "Paste the charger code here",
+    "start_charging": "Start charging",
+    "validating": "Validating…"
+  },
+  "charger_detail": {
+    "back": "Back to map",
+    "instant_reservation": "Instant reservation (60 min)",
+    "estimated_kwh": "Estimated kWh:",
+    "reserving": "Reserving…",
+    "reserve_and_pay_later": "Reserve and pay later",
+    "unavailable": "Unavailable"
+  },
+  "session": {
+    "charging": "CHARGING",
+    "energy": "Energy",
+    "battery": "Battery",
+    "estimated_cost": "Estimated cost",
+    "price": "Price",
+    "stop": "Stop charging",
+    "stopping": "Stopping…",
+    "go_to_pay": "Go to pay →",
+    "summary": "Summary",
+    "total": "Total",
+    "your_wallet": "Your wallet",
+    "processing": "Processing…",
+    "insufficient_balance": "Insufficient balance",
+    "pay_amount": "Pay {{amount}} {{currency}}",
+    "simulated_pay_note": "Simulated payment from your wallet",
+    "payment_confirmed": "✓ Payment confirmed",
+    "view_history": "View history →"
+  },
+  "history": {
+    "title": "History",
+    "sessions": "Sessions",
+    "no_sessions": "No sessions yet.",
+    "reservations": "Reservations",
+    "no_reservations": "No reservations."
+  },
+  "qr_page": {
+    "checkin_code": "Check-in code",
+    "manual_code": "Manual code",
+    "print_note": "Print and stick this QR on your charger. Drivers scan it to start the session.",
+    "not_yours": "This charger is not yours.",
+    "generating": "Generating…"
+  },
+  "review": {
+    "rate_host": "Rate the host",
+    "rate_driver": "Rate the driver",
+    "stars_label": "{{n}} stars",
+    "comment_placeholder": "Optional comment…",
+    "sent": "✓ Sent",
+    "sending": "Sending…",
+    "submit": "Submit review"
   },
   "common": {
-    "loading": "Loading...",
+    "loading": "Loading…",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "save": "Save",
@@ -90,6 +183,10 @@
     "language": "Language",
     "close": "Close",
     "wallet": "Wallet",
-    "balance": "Balance"
+    "balance": "Balance",
+    "error_generic": "Something went wrong",
+    "retry": "Retry",
+    "home": "Home",
+    "not_found": "Page not found"
   }
 }

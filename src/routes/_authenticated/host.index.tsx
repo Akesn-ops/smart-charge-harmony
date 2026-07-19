@@ -76,7 +76,7 @@ function HostDashboard() {
           {(revenue * 1.15).toLocaleString()} CLP
         </div>
         <p className="mt-2 text-sm text-background/70">
-          Basado en histórico + demanda prevista. La IA sugiere aumentar +12% en horarios pico (18–22h).
+          {t("host.forecast_note")}
         </p>
       </div>
 
@@ -100,7 +100,7 @@ function HostDashboard() {
                     <div className="font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
                   </div>
                   <span className={`brut-inset rounded-xl px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "bg-success text-ink" : "bg-muted"}`}>
-                    {c.is_available ? "ON" : "OFF"}
+                    {c.is_available ? t("host.on") : t("host.off")}
                   </span>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs">
@@ -113,7 +113,7 @@ function HostDashboard() {
                   params={{ id: c.id }}
                   className="brut mt-3 inline-block rounded-xl bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:bg-electric"
                 >
-                  Ver QR de check-in →
+                  {t("host.view_qr")} →
                 </Link>
               </div>
             ))}
