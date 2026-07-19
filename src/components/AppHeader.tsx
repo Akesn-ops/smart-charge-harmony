@@ -21,13 +21,13 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
     role === "driver"
       ? [
           { to: "/app", label: t("nav.explore") },
-          { to: "/app/history", label: "Historial" },
+          { to: "/app/history", label: t("nav.history") },
           { to: "/app/ai", label: t("driver.ask_ai") },
         ]
       : [
           { to: "/host", label: t("nav.dashboard") },
-          { to: "/host/reservations", label: "Reservas" },
-          { to: "/host/earnings", label: "Ingresos" },
+          { to: "/host/reservations", label: t("nav.reservations") },
+          { to: "/host/earnings", label: t("nav.earnings") },
           { to: "/host/new", label: t("host.add_charger") },
         ];
 
@@ -51,7 +51,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
             to={role === "driver" ? "/host" : "/app"}
             className="brut rounded-2xl bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-ink hover:bg-electric transition-colors"
           >
-            {role === "driver" ? "Host" : "Driver"} →
+            {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
           </Link>
           <button
             onClick={signOut}
