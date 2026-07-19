@@ -157,7 +157,7 @@ function DriverExplore() {
               disabled={rec.isPending || filtered.length === 0}
               className="brut bg-ink px-3 py-1 font-mono text-[10px] font-bold uppercase text-electric disabled:opacity-50"
             >
-              {rec.isPending ? t("driver.asking") : "Run IA"}
+              {rec.isPending ? t("driver.asking") : t("driver.run_ai")}
             </button>
           </div>
           <p className="font-display text-sm font-bold text-ink">
@@ -176,7 +176,7 @@ function DriverExplore() {
                 className="brut inline-flex items-center gap-2 rounded-2xl bg-electric px-4 py-2 font-display font-extrabold uppercase text-ink disabled:opacity-50"
               >
                 <Plus className="size-4" strokeWidth={3} />
-                {seed.isPending ? "Cargando demo…" : "Cargar 6 cargadores de demo"}
+                {seed.isPending ? t("driver.seeding") : t("driver.seed_cta")}
               </button>
             </div>
           )}
@@ -209,7 +209,7 @@ function DriverExplore() {
 
       {/* Map */}
       <section className="relative flex-1 min-h-[400px] lg:h-[calc(100vh-57px)]">
-        <Suspense fallback={<div className="grid h-full place-items-center bg-ink text-electric font-mono text-xs uppercase">Cargando mapa...</div>}>
+        <Suspense fallback={<div className="grid h-full place-items-center bg-ink text-electric font-mono text-xs uppercase">{t("driver.loading_map")}</div>}>
           <ChargerMap chargers={mapChargers} center={center} selectedId={selectedId} onSelect={setSelectedId} />
         </Suspense>
 

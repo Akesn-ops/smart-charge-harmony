@@ -72,26 +72,26 @@ function NewCharger() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
       <span className="inline-block bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink">
-        NEW
+        {t("host.form.new_badge")}
       </span>
       <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tighter">{t("host.add_charger")}</h1>
 
       <form onSubmit={submit} className="mt-8 brut bg-card p-6 space-y-4">
-        <Field label="Nombre">
+        <Field label={t("host.form.name")}>
           <input required value={name} onChange={(e) => setName(e.target.value)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
         </Field>
-        <Field label="Dirección">
+        <Field label={t("host.form.address")}>
           <input required value={address} onChange={(e) => setAddress(e.target.value)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="País">
+          <Field label={t("host.form.country")}>
             <select value={country} onChange={(e) => { const v = e.target.value as "CL" | "LB"; setCountry(v); setCity(v === "CL" ? "Santiago" : "Beirut"); }} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm">
-              <option value="CL">Chile</option>
-              <option value="LB">Líbano</option>
+              <option value="CL">{t("host.form.chile")}</option>
+              <option value="LB">{t("host.form.lebanon")}</option>
             </select>
           </Field>
-          <Field label="Ciudad">
+          <Field label={t("host.form.city")}>
             <select value={city} onChange={(e) => setCity(e.target.value)} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm">
               {country === "CL" ? (
                 <>
@@ -116,10 +116,10 @@ function NewCharger() {
               <option value="schuko">Schuko</option>
             </select>
           </Field>
-          <Field label="Potencia (kW)">
+          <Field label={t("host.form.power_kw")}>
             <input type="number" min={3} max={400} required value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
           </Field>
-          <Field label={`Precio ${country === "CL" ? "CLP" : "USD"}/kWh`}>
+          <Field label={t("host.form.price_label", { currency: country === "CL" ? "CLP" : "USD" })}>
             <input type="number" min={0} step="0.01" required value={price} onChange={(e) => setPrice(Number(e.target.value))} className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm" />
           </Field>
         </div>
@@ -135,7 +135,7 @@ function NewCharger() {
               disabled={priceSuggestion.isPending}
               className="bg-electric px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink"
             >
-              {priceSuggestion.isPending ? "..." : "Run"}
+              {priceSuggestion.isPending ? "..." : t("host.form.run")}
             </button>
           </div>
           {priceSuggestion.data && (
