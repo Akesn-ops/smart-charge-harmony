@@ -43,7 +43,7 @@ function AIChat() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
       <div className="mb-4">
-        <span className="inline-flex items-center gap-2 bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+        <span className="inline-flex items-center gap-2 rounded-lg bg-surface px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
           <Sparkles className="size-3" /> {t("driver.ask_ai")}
         </span>
         <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tighter">
@@ -53,20 +53,20 @@ function AIChat() {
 
       <div className="flex-1 space-y-3 overflow-y-auto">
         {messages.length === 0 && (
-          <div className="brut bg-electric p-4 font-mono text-xs text-ink">
+          <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4 font-mono text-xs text-primary">
             {t("driver.ai_placeholder")}
           </div>
         )}
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`brut p-3 text-sm ${m.role === "user" ? "bg-ink text-electric ms-auto max-w-[80%] font-mono" : "bg-card max-w-[85%]"}`}
+            className={`rounded-2xl border p-3 text-sm ${m.role === "user" ? "border-primary/30 bg-surface text-primary ms-auto max-w-[80%] font-mono" : "border-border bg-card max-w-[85%] text-foreground"}`}
           >
             {m.text}
           </div>
         ))}
         {mutation.isPending && (
-          <div className="brut bg-card p-3 font-mono text-xs text-muted-foreground animate-pulse">
+          <div className="rounded-2xl border border-border bg-card p-3 font-mono text-xs text-muted-foreground animate-pulse">
             {t("driver.asking")}
           </div>
         )}
@@ -77,12 +77,12 @@ function AIChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t("driver.ai_placeholder")}
-          className="brut flex-1 bg-background px-3 py-3 font-mono text-sm focus:outline-none focus:bg-electric/20"
+          className="flex-1 rounded-2xl border border-border bg-background px-3 py-3 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
         />
         <button
           type="submit"
           disabled={mutation.isPending || !input.trim()}
-          className="brut bg-electric px-5 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+          className="rounded-2xl bg-primary px-5 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
         >
           →
         </button>
