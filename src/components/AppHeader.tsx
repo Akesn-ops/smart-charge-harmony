@@ -49,14 +49,14 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           <LanguageSwitcher />
           <Link
             to={role === "driver" ? "/host" : "/app"}
-            className="brut rounded-2xl bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-ink hover:bg-electric transition-colors"
+            className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors"
           >
             {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
           </Link>
           <button
             onClick={signOut}
             aria-label={t("auth.sign_out")}
-            className="brut grid size-8 place-items-center rounded-2xl bg-background hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            className="grid size-8 place-items-center rounded-2xl border border-border bg-surface text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
           >
             <LogOut className="size-4" />
           </button>
@@ -70,7 +70,7 @@ function NavLink({ to, active, children }: { to: string; active: boolean; childr
   return (
     <Link
       to={to}
-      className={`rounded-xl px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-tight ${active ? "bg-electric text-ink" : "hover:underline"}`}
+      className={`rounded-xl px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-tight transition-colors ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:text-primary"}`}
     >
       {children}
     </Link>
