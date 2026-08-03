@@ -20,9 +20,11 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-display font-extrabold">404</h1>
+        <h1 className="text-7xl font-display font-extrabold text-foreground">404</h1>
         <p className="mt-4 text-sm text-muted-foreground uppercase tracking-widest">{notFound}</p>
-        <a href="/" className="mt-6 inline-block brut bg-electric px-4 py-2 font-bold uppercase text-sm text-ink">{back}</a>
+        <a href="/" className="mt-6 inline-block rounded-xl bg-primary px-4 py-2 font-bold uppercase text-sm text-primary-foreground hover:bg-primary/90 transition-colors">
+          {back}
+        </a>
       </div>
     </div>
   );
@@ -42,11 +44,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-display font-bold uppercase">{title}</h1>
+        <h1 className="text-xl font-display font-bold uppercase text-foreground">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{sub}</p>
         <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="brut bg-electric px-4 py-2 font-bold uppercase text-sm text-ink">{retry}</button>
-          <a href="/" className="brut bg-background px-4 py-2 font-bold uppercase text-sm">{home}</a>
+          <button onClick={() => { router.invalidate(); reset(); }} className="rounded-xl bg-primary px-4 py-2 font-bold uppercase text-sm text-primary-foreground hover:bg-primary/90 transition-colors">
+            {retry}
+          </button>
+          <a href="/" className="rounded-xl border border-border bg-card px-4 py-2 font-bold uppercase text-sm text-foreground hover:bg-muted transition-colors">
+            {home}
+          </a>
         </div>
       </div>
     </div>
