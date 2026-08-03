@@ -79,15 +79,15 @@ function Landing() {
           <div className="relative">
             <div className="rounded-3xl border border-white/10 bg-surface/60 p-6 shadow-2xl backdrop-blur-2xl">
               <div className="mb-6 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live network</span>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{t("landing.live_network")}</span>
                 <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-primary">
-                  <span className="size-2 rounded-full bg-primary shadow-[0_0_10px_rgba(92,189,185,0.9)]" /> Online
+                  <span className="size-2 rounded-full bg-primary shadow-[0_0_10px_rgba(92,189,185,0.9)]" /> {t("landing.online")}
                 </span>
               </div>
 
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="font-mono text-sm text-primary">Estaciones Activas</p>
+                  <p className="font-mono text-sm text-primary">{t("landing.active_stations")}</p>
                   <h3 className="font-display text-4xl font-extrabold text-foreground">14,209</h3>
                 </div>
                 <div className="grid size-12 place-items-center rounded-xl bg-primary/15 text-primary">
@@ -96,8 +96,8 @@ function Landing() {
               </div>
 
               <div className="mt-6 space-y-3">
-                <StationRow code="C1" name="Hub Providencia" status="Disponible" power="150kW" price="280 CLP" available />
-                <StationRow code="N4" name="Nodo Norte" status="Ocupado" power="50kW" price="190 CLP" available={false} />
+                <StationRow code="C1" name="Hub Providencia" status={t("landing.available")} power="150kW" price="280 CLP" available />
+                <StationRow code="N4" name="Nodo Norte" status={t("landing.busy")} power="50kW" price="190 CLP" available={false} />
               </div>
 
               <div className="mt-6 border-t border-white/10 pt-6">
@@ -109,7 +109,7 @@ function Landing() {
                   <div className="flex-1 rounded-t bg-teal-glow/30 h-[30%]" />
                 </div>
                 <div className="flex justify-between mt-2 text-teal-glow text-[10px] uppercase tracking-widest font-medium">
-                  <span>Lun</span><span>Mar</span><span>Mie</span><span>Jue</span><span>Vie</span>
+                  <span>{t("day.mon")}</span><span>{t("day.tue")}</span><span>{t("day.wed")}</span><span>{t("day.thu")}</span><span>{t("day.fri")}</span>
                 </div>
               </div>
             </div>
