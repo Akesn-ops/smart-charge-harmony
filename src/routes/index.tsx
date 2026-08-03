@@ -11,6 +11,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Encuentra, reserva y paga puntos de carga EV en Chile, Líbano y el mundo. IA que elige el mejor cargador para ti." },
       { property: "og:title", content: "ChargeLink — Energía que fluye con precisión" },
       { property: "og:description", content: "Marketplace global de carga EV. Comparte tu cargador o encuentra el mejor en segundos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Landing,
@@ -29,7 +31,7 @@ function Landing() {
             <LanguageSwitcher />
             <Link
               to="/auth"
-              className="inline-flex items-center gap-1.5 bg-electric px-4 py-2 font-bold uppercase text-xs text-deep hover:shadow-[0_0_24px_rgba(56,255,176,0.6)] transition-shadow"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-bold uppercase text-xs text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {t("auth.sign_in")} <ArrowRight className="size-3.5" strokeWidth={3} />
             </Link>
@@ -39,53 +41,82 @@ function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
+        {/* Background glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full bg-ocean-light/25 blur-[160px] pointer-events-none" />
+
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-2xl border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
-              <span className="size-1.5 rounded-full bg-electric animate-pulse" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-secondary/40 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              </span>
               CL · LB · GLOBAL
             </span>
-            <h1 className="mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tighter md:text-7xl">
-              {t("landing.hero_title")}
+            <h1 className="mt-6 font-display text-5xl font-extrabold leading-[1.05] tracking-tighter md:text-7xl">
+              {t("landing.hero_title")} <span className="text-primary">EV</span>
             </h1>
-            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
+            <p className="mt-6 max-w-lg text-lg text-teal-glow">
               {t("landing.hero_subtitle")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/auth"
-                className="brut-lg rounded-2xl inline-flex items-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep hover:shadow-[0_0_60px_rgba(56,255,176,0.7)] transition-shadow"
+                className="rounded-2xl inline-flex items-center gap-2 bg-primary px-6 py-4 font-display font-extrabold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
               >
                 <Zap className="size-5" strokeWidth={3} /> {t("landing.cta_driver")}
               </Link>
               <Link
                 to="/auth"
-                className="rounded-2xl inline-flex items-center gap-2 border border-electric/50 px-6 py-4 font-display font-extrabold uppercase text-electric hover:bg-electric/10 transition-colors"
+                className="rounded-2xl inline-flex items-center gap-2 border border-primary/50 px-6 py-4 font-display font-extrabold uppercase text-primary hover:bg-primary/10 transition-colors"
               >
                 {t("landing.cta_host")}
               </Link>
             </div>
           </div>
+
+          {/* Live network card */}
           <div className="relative">
-            <div className="brut-lg rounded-2xl bg-card p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live network</span>
-                <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-electric">
-                  <span className="size-2 rounded-full bg-electric animate-pulse shadow-[0_0_10px_rgba(56,255,176,0.9)]" /> Online
+            <div className="rounded-3xl border border-white/10 bg-surface/60 p-6 shadow-2xl backdrop-blur-2xl">
+              <div className="mb-6 flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{t("landing.live_network")}</span>
+                <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-primary">
+                  <span className="size-2 rounded-full bg-primary shadow-[0_0_10px_rgba(92,189,185,0.9)]" /> {t("landing.online")}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Stat label="Cargadores" value="10+" />
-                <Stat label="Ciudades" value="4" />
-                <Stat label="Países" value="2" />
-                <Stat label="IA-picks" value="24/7" />
+
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-mono text-sm text-primary">{t("landing.active_stations")}</p>
+                  <h3 className="font-display text-4xl font-extrabold text-foreground">14,209</h3>
+                </div>
+                <div className="grid size-12 place-items-center rounded-xl bg-primary/15 text-primary">
+                  <Zap className="size-6" strokeWidth={2.5} />
+                </div>
               </div>
-              <div className="mt-4 brut-inset rounded-xl p-4">
-                <div className="font-mono text-[10px] uppercase text-muted-foreground">Ejemplo</div>
-                <div className="mt-1 font-display text-xl font-bold text-electric">Hub Providencia</div>
-                <div className="mt-1 font-mono text-xs text-foreground/70">150kW CCS · 280 CLP/kWh</div>
+
+              <div className="mt-6 space-y-3">
+                <StationRow code="C1" name="Hub Providencia" status={t("landing.available")} power="150kW" price="280 CLP" available />
+                <StationRow code="N4" name="Nodo Norte" status={t("landing.busy")} power="50kW" price="190 CLP" available={false} />
+              </div>
+
+              <div className="mt-6 border-t border-white/10 pt-6">
+                <div className="flex items-end gap-2 h-20">
+                  <div className="flex-1 rounded-t bg-teal-glow/30 h-[40%]" />
+                  <div className="flex-1 rounded-t bg-teal-glow/50 h-[65%]" />
+                  <div className="flex-1 rounded-t bg-primary h-[90%]" />
+                  <div className="flex-1 rounded-t bg-teal-glow/50 h-[55%]" />
+                  <div className="flex-1 rounded-t bg-teal-glow/30 h-[30%]" />
+                </div>
+                <div className="flex justify-between mt-2 text-teal-glow text-[10px] uppercase tracking-widest font-medium">
+                  <span>{t("day.mon")}</span><span>{t("day.tue")}</span><span>{t("day.wed")}</span><span>{t("day.thu")}</span><span>{t("day.fri")}</span>
+                </div>
               </div>
             </div>
+
+            {/* Decorative glows */}
+            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-primary/10 blur-xl" />
+            <div className="absolute -bottom-10 -left-10 h-32 w-32 bg-teal-glow/20 rounded-full blur-2xl" />
           </div>
         </div>
       </section>
@@ -108,7 +139,7 @@ function Landing() {
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 md:grid-cols-[2fr_1fr] md:items-end">
           <div>
-            <span className="inline-block border border-electric/40 bg-electric/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+            <span className="inline-block rounded-full border border-primary/30 bg-secondary/40 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
               HOST
             </span>
             <h2 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight md:text-5xl">
@@ -118,7 +149,7 @@ function Landing() {
           </div>
           <Link
             to="/auth"
-            className="brut-lg rounded-2xl inline-flex items-center justify-center gap-2 bg-electric px-6 py-4 font-display font-extrabold uppercase text-deep"
+            className="rounded-2xl inline-flex items-center justify-center gap-2 bg-primary px-6 py-4 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {t("landing.cta_host")} <ArrowRight className="size-4" strokeWidth={3} />
           </Link>
@@ -139,20 +170,31 @@ function Landing() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function StationRow({ code, name, status, power, price, available }: { code: string; name: string; status: string; power: string; price: string; available: boolean }) {
   return (
-    <div className="brut-inset rounded-xl p-3">
-      <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1 font-display text-2xl font-extrabold text-electric">{value}</div>
+    <div className={`flex items-center justify-between rounded-xl border border-white/10 p-3 transition-colors ${available ? "bg-surface/80" : "bg-surface/50 opacity-70"}`}>
+      <div className="flex items-center gap-3">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary font-bold text-sm">
+          {code}
+        </div>
+        <div>
+          <p className="font-display text-sm font-bold uppercase">{name}</p>
+          <p className="font-mono text-[10px] text-muted-foreground">{status} • {power}</p>
+        </div>
+      </div>
+      <div className="text-right">
+        <p className="font-mono text-sm font-bold text-primary">{price}</p>
+        <p className="font-mono text-[9px] text-muted-foreground">/kWh</p>
+      </div>
     </div>
   );
 }
 
 function Step({ icon, num, title, desc }: { icon: React.ReactNode; num: string; title: string; desc: string }) {
   return (
-    <div className="brut bg-card p-6">
+    <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
       <div className="mb-4 flex items-center justify-between">
-        <span className="grid size-10 place-items-center bg-electric/15 border border-electric/50 text-electric">{icon}</span>
+        <span className="grid size-10 place-items-center rounded-xl bg-primary/15 border border-primary/30 text-primary">{icon}</span>
         <span className="font-mono text-xs text-muted-foreground">{num}</span>
       </div>
       <h3 className="font-display text-xl font-extrabold uppercase">{title}</h3>

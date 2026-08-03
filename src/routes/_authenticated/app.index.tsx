@@ -120,7 +120,7 @@ function DriverExplore() {
                 <button
                   key={cc}
                   onClick={() => setCountryFocus(cc)}
-                  className={`px-2 py-1 font-mono text-[10px] font-bold uppercase ${countryFocus === cc ? "bg-ink text-electric" : "bg-background border-2 border-ink"}`}
+                  className={`rounded-lg px-2 py-1 font-mono text-[10px] font-bold uppercase transition-colors ${countryFocus === cc ? "bg-surface text-primary border border-primary/30" : "bg-background border border-border hover:border-primary/30"}`}
                 >
                   {cc}
                 </button>
@@ -132,14 +132,14 @@ function DriverExplore() {
               <button
                 key={c}
                 onClick={() => setConnectorFilter(c)}
-                className={`brut-inset px-3 py-1.5 font-mono text-[11px] font-bold uppercase ${connectorFilter === c ? "bg-electric text-ink" : "bg-background"}`}
+                className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors ${connectorFilter === c ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:border-primary/30"}`}
               >
                 {c}
               </button>
             ))}
             <button
               onClick={() => setAvailableOnly((v) => !v)}
-              className={`brut-inset px-3 py-1.5 font-mono text-[11px] font-bold uppercase ${availableOnly ? "bg-success text-ink" : "bg-background"}`}
+              className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors ${availableOnly ? "bg-success text-primary-foreground border-success" : "bg-background border-border hover:border-primary/30"}`}
             >
               ● {t("driver.available")}
             </button>
@@ -147,20 +147,20 @@ function DriverExplore() {
         </div>
 
         {/* AI Pick */}
-        <div className="border-b border-border bg-electric p-4">
+        <div className="border-b border-border bg-primary p-4">
           <div className="mb-2 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase text-electric">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-foreground px-2 py-1 font-mono text-[10px] font-bold uppercase text-primary">
               <Sparkles className="size-3" /> {t("driver.ai_pick")}
             </span>
             <button
               onClick={() => rec.mutate()}
               disabled={rec.isPending || filtered.length === 0}
-              className="brut bg-ink px-3 py-1 font-mono text-[10px] font-bold uppercase text-electric disabled:opacity-50"
+              className="rounded-lg bg-primary-foreground px-3 py-1 font-mono text-[10px] font-bold uppercase text-primary disabled:opacity-50"
             >
               {rec.isPending ? t("driver.asking") : t("driver.run_ai")}
             </button>
           </div>
-          <p className="font-display text-sm font-bold text-ink">
+          <p className="font-display text-sm font-bold text-primary-foreground">
             {rec.data?.text ?? t("driver.ai_pick_reason")}
           </p>
         </div>
@@ -173,7 +173,7 @@ function DriverExplore() {
               <button
                 onClick={() => seed.mutate()}
                 disabled={seed.isPending}
-                className="brut inline-flex items-center gap-2 rounded-2xl bg-electric px-4 py-2 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
               >
                 <Plus className="size-4" strokeWidth={3} />
                 {seed.isPending ? t("driver.seeding") : t("driver.seed_cta")}
@@ -184,7 +184,7 @@ function DriverExplore() {
             <button
               key={c.id}
               onClick={() => setSelectedId(c.id)}
-              className={`block w-full border-b border-border p-4 text-left transition-colors ${selectedId === c.id ? "bg-electric" : "hover:bg-muted"}`}
+              className={`block w-full border-b border-border p-4 text-left transition-colors ${selectedId === c.id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -192,9 +192,9 @@ function DriverExplore() {
                   <div className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
                 </div>
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 border-2 border-ink px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "bg-success text-ink" : "bg-muted text-muted-foreground"}`}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "border-success/50 bg-success/15 text-success" : "border-border bg-muted text-muted-foreground"}`}
                 >
-                  <span className="size-1.5 bg-ink" /> {c.is_available ? t("driver.available") : t("driver.busy")}
+                  <span className="size-1.5 rounded-full bg-current" /> {c.is_available ? t("driver.available") : t("driver.busy")}
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
@@ -209,13 +209,13 @@ function DriverExplore() {
 
       {/* Map */}
       <section className="relative flex-1 min-h-[400px] lg:h-[calc(100vh-57px)]">
-        <Suspense fallback={<div className="grid h-full place-items-center bg-ink text-electric font-mono text-xs uppercase">{t("driver.loading_map")}</div>}>
+        <Suspense fallback={<div className="grid h-full place-items-center bg-surface text-primary font-mono text-xs uppercase">{t("driver.loading_map")}</div>}>
           <ChargerMap chargers={mapChargers} center={center} selectedId={selectedId} onSelect={setSelectedId} />
         </Suspense>
 
         {selected && (
           <div className="absolute bottom-4 left-4 right-4 z-[1000] mx-auto max-w-md">
-            <div className="brut-lg bg-background p-4">
+            <div className="rounded-2xl border border-primary/40 bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="font-mono text-[10px] uppercase text-muted-foreground">{selected.city}</div>
@@ -223,7 +223,7 @@ function DriverExplore() {
                 </div>
                 <button
                   onClick={() => setSelectedId(undefined)}
-                  className="font-mono text-xs underline"
+                  className="font-mono text-xs underline text-muted-foreground hover:text-foreground"
                   aria-label={t("common.close")}
                 >
                   ✕
@@ -237,7 +237,7 @@ function DriverExplore() {
               <button
                 disabled={!selected.is_available}
                 onClick={() => navigate({ to: "/app/chargers/$id", params: { id: selected.id } })}
-                className="brut-lg rounded-2xl mt-4 w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
               >
                 <Zap className="size-4" strokeWidth={3} /> {t("driver.book")}
               </button>
@@ -251,7 +251,7 @@ function DriverExplore() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="brut-inset bg-background p-2">
+    <div className="rounded-lg border border-border bg-background p-2">
       <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
       <div className="mt-0.5 font-display text-sm font-extrabold">{value}</div>
     </div>

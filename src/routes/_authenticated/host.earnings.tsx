@@ -23,13 +23,13 @@ function HostEarnings() {
       <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("host.earnings_title")}</h1>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="brut rounded-2xl bg-electric p-5">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-widest">{t("host.wallet_balance")}</div>
-          <div className="mt-2 font-display text-3xl font-extrabold">
+        <div className="rounded-2xl border border-primary/50 bg-primary p-5">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("host.wallet_balance")}</div>
+          <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
             {Number(wallet?.balance ?? 0).toLocaleString()} {wallet?.currency ?? "CLP"}
           </div>
         </div>
-        <div className="brut rounded-2xl bg-card p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             <TrendingUp className="size-3" /> {t("host.cumulative_payouts")}
           </div>
@@ -40,12 +40,12 @@ function HostEarnings() {
 
       <div className="mt-6 space-y-2">
         {earnings.length === 0 && (
-          <p className="brut rounded-2xl bg-card p-6 text-center font-mono text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-border bg-card p-6 text-center font-mono text-sm text-muted-foreground">
             {t("host.no_payouts")}
           </p>
         )}
         {earnings.map((e) => (
-          <div key={e.id} className="brut flex items-center justify-between rounded-2xl bg-card p-3">
+          <div key={e.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
               <div className="font-mono text-xs">{e.description}</div>
               <div className="font-mono text-[10px] uppercase text-muted-foreground">

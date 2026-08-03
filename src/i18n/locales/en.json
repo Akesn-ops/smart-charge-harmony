@@ -27,7 +27,21 @@
     "how_3_desc": "Check in, monitor the session and pay automatically from your wallet.",
     "hosts_title": "Own a charger?",
     "hosts_desc": "Monetize your point. Publish price, availability and start receiving drivers in minutes.",
-    "footer_note": "Initial focus: Chile and Lebanon. Architecture ready for global scale."
+    "footer_note": "Initial focus: Chile and Lebanon. Architecture ready for global scale.",
+    "live_network": "Live network",
+    "online": "Online",
+    "active_stations": "Active stations",
+    "available": "Available",
+    "busy": "Busy"
+  },
+  "day": {
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
   },
   "auth": {
     "sign_in": "Sign in",

@@ -37,7 +37,7 @@ function SessionLive() {
     onSuccess: () => navigate({ to: "/app/sessions/$id/pay", params: { id } }),
   });
 
-  if (!s) return <div className="p-10 text-center font-mono text-xs">{t("common.loading")}</div>;
+  if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const c = (s as any).chargers as { name: string; power_kw: number; price_per_kwh: number; currency: string };
   const kwh = Number(s.live_kwh ?? 0);
@@ -46,12 +46,12 @@ function SessionLive() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
-      <div className="brut rounded-2xl bg-ink p-6 text-electric">
+      <div className="rounded-2xl border border-primary/40 bg-surface p-6 text-foreground shadow-2xl shadow-primary/10">
         <div className="flex items-center justify-between">
-          <span className="rounded-xl bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase text-ink">
+          <span className="rounded-lg bg-primary px-3 py-1 font-mono text-[10px] font-bold uppercase text-primary-foreground">
             {s.status === "active" ? t("session.charging") : s.status.toUpperCase()}
           </span>
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase">
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-primary">
             <Zap className="size-3" strokeWidth={3} /> {c.power_kw} kW
           </span>
         </div>
@@ -64,15 +64,15 @@ function SessionLive() {
           <Big label={t("session.price")} value={`${c.price_per_kwh} ${c.currency}/kWh`} />
         </div>
 
-        <div className="mt-6 h-3 overflow-hidden rounded-full border-2 border-electric bg-ink">
-          <div className="h-full bg-electric transition-all" style={{ width: `${Math.min(100, pct)}%` }} />
+        <div className="mt-6 h-3 overflow-hidden rounded-full border border-primary bg-surface/50">
+          <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, pct)}%` }} />
         </div>
 
         {s.status === "active" && (
           <button
             onClick={() => stop.mutate()}
             disabled={stop.isPending}
-            className="brut mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-3 font-display font-extrabold uppercase text-destructive-foreground disabled:opacity-50"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-3 font-display font-extrabold uppercase text-destructive-foreground disabled:opacity-50 hover:bg-destructive/90 transition-colors"
           >
             <Square className="size-4" strokeWidth={3} fill="currentColor" />
             {stop.isPending ? t("session.stopping") : t("session.stop")}
@@ -81,7 +81,7 @@ function SessionLive() {
         {(s.status === "stopped") && (
           <button
             onClick={() => navigate({ to: "/app/sessions/$id/pay", params: { id } })}
-            className="brut mt-6 w-full rounded-2xl bg-electric py-3 font-display font-extrabold uppercase text-ink"
+            className="mt-6 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {t("session.go_to_pay")}
           </button>
@@ -93,8 +93,8 @@ function SessionLive() {
 
 function Big({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border-2 border-electric bg-ink/50 p-3">
-      <div className="font-mono text-[9px] uppercase tracking-widest opacity-70">{label}</div>
+    <div className="rounded-2xl border border-primary/30 bg-surface/50 p-3">
+      <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
       <div className="mt-1 font-display text-2xl font-extrabold">{value}</div>
     </div>
   );

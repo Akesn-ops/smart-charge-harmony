@@ -26,7 +26,7 @@ function HistoryPage() {
         <div className="space-y-2">
           {sessions.map((s) => (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            <div key={s.id} className="brut flex items-center justify-between rounded-2xl bg-card p-3">
+            <div key={s.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
               <div>
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 <div className="font-display font-extrabold uppercase">{(s as any).chargers?.name}</div>
@@ -34,7 +34,7 @@ function HistoryPage() {
                   {new Date(s.created_at).toLocaleString()} · {Number(s.live_kwh ?? 0).toFixed(1)} kWh · {s.status}
                 </div>
               </div>
-              <div className="font-display text-lg font-extrabold">
+              <div className="font-display text-lg font-extrabold text-primary">
                 {Number(s.final_cost ?? s.total_cost ?? 0).toLocaleString()} {s.currency}
               </div>
             </div>
@@ -51,7 +51,7 @@ function HistoryPage() {
               key={r.id}
               to="/app/reservations/$id"
               params={{ id: r.id }}
-              className="brut flex items-center justify-between rounded-2xl bg-card p-3 hover:bg-electric"
+              className="flex items-center justify-between rounded-2xl border border-border bg-card p-3 hover:border-primary/50 transition-colors"
             >
               <div>
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -60,7 +60,7 @@ function HistoryPage() {
                   {new Date(r.start_at).toLocaleString()} · {r.status}
                 </div>
               </div>
-              <span className="font-display text-sm font-extrabold">→</span>
+              <span className="font-display text-sm font-extrabold text-primary">→</span>
             </Link>
           ))}
         </div>

@@ -27,14 +27,14 @@ function ChargerQrPage() {
     enabled: !!id,
   });
 
-  if (!c) return <div className="p-10 text-center font-mono text-xs">{t("common.loading")}</div>;
+  if (!c) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
   if (uid && c.host_id !== uid) {
     return <div className="p-10 text-center font-mono text-xs text-destructive">{t("qr_page.not_yours")}</div>;
   }
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-8">
-      <div className="brut rounded-2xl bg-card p-6 text-center">
+      <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-lg shadow-primary/5">
         <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
           {t("qr_page.checkin_code")}
         </div>
@@ -45,11 +45,11 @@ function ChargerQrPage() {
           <QrCode value={c.qr_code} size={240} />
         </div>
 
-        <div className="mt-4 rounded-xl border-2 border-ink bg-background p-3">
+        <div className="mt-4 rounded-xl border border-border bg-background p-3">
           <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
             {t("qr_page.manual_code")}
           </div>
-          <code className="mt-1 block break-all font-mono text-[11px] font-bold">{c.qr_code}</code>
+          <code className="mt-1 block break-all font-mono text-[11px] font-bold text-primary">{c.qr_code}</code>
         </div>
 
         <p className="mt-4 font-mono text-[10px] uppercase text-muted-foreground">

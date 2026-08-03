@@ -33,7 +33,7 @@ function SessionPay() {
     },
   });
 
-  if (!s) return <div className="p-10 text-center font-mono text-xs">{t("common.loading")}</div>;
+  if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const c = (s as any).chargers as { name: string; currency: string };
   const cost = Number(s.final_cost ?? s.total_cost ?? 0);
@@ -41,7 +41,7 @@ function SessionPay() {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-6">
-      <div className="brut rounded-2xl bg-card p-6">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-lg shadow-primary/5">
         <h1 className="font-display text-2xl font-extrabold uppercase">{t("session.summary")}</h1>
         <p className="mt-1 font-mono text-xs text-muted-foreground">{c.name}</p>
         <div className="mt-4 space-y-2 font-mono text-sm">
@@ -55,7 +55,7 @@ function SessionPay() {
             <button
               onClick={() => pay.mutate()}
               disabled={pay.isPending || cost === 0 || bal < cost}
-              className="brut mt-6 w-full rounded-2xl bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+              className="mt-6 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
             >
               {pay.isPending
                 ? t("session.processing")
@@ -69,7 +69,7 @@ function SessionPay() {
             {pay.error && <p className="mt-2 font-mono text-xs text-destructive">{(pay.error as Error).message}</p>}
           </>
         ) : (
-          <div className="mt-6 rounded-2xl bg-success p-4 text-center font-display text-lg font-extrabold uppercase text-ink">
+          <div className="mt-6 rounded-2xl bg-success p-4 text-center font-display text-lg font-extrabold uppercase text-primary-foreground">
             {t("session.payment_confirmed")}
           </div>
         )}
@@ -78,7 +78,7 @@ function SessionPay() {
       {paid && (
         <div className="mt-6">
           <ReviewForm sessionId={id} authorRole="driver" />
-          <Link to="/app/history" className="mt-4 block text-center font-mono text-xs underline">
+          <Link to="/app/history" className="mt-4 block text-center font-mono text-xs underline text-primary">
             {t("session.view_history")}
           </Link>
         </div>
@@ -91,7 +91,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   return (
     <div className="flex justify-between border-b border-border py-1">
       <span className="text-muted-foreground">{label}</span>
-      <span className={bold ? "font-display text-lg font-extrabold" : ""}>{value}</span>
+      <span className={bold ? "font-display text-lg font-extrabold text-primary" : ""}>{value}</span>
     </div>
   );
 }

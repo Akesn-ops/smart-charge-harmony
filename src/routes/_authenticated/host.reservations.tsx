@@ -36,13 +36,13 @@ function HostReservations() {
 
       <div className="mt-6 space-y-2">
         {data.length === 0 && (
-          <div className="brut rounded-2xl bg-card p-8 text-center font-mono text-sm text-muted-foreground">
-            {t("host.no_reservations")} <Link to="/host/new" className="underline">{t("host.add_charger_link")}</Link>
+          <div className="rounded-2xl border border-border bg-card p-8 text-center font-mono text-sm text-muted-foreground">
+            {t("host.no_reservations")} <Link to="/host/new" className="underline text-primary">{t("host.add_charger_link")}</Link>
           </div>
         )}
         {data.map((r) => (
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          <div key={r.id} className="brut flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-card p-3">
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3">
             <div>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               <div className="font-display font-extrabold uppercase">{(r as any).chargers?.name}</div>
@@ -51,8 +51,8 @@ function HostReservations() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="font-display font-extrabold">{Number(r.estimated_cost).toLocaleString()} CLP</span>
-              <span className="rounded-xl border-2 border-ink px-2 py-1 font-mono text-[10px] font-bold uppercase">
+              <span className="font-display font-extrabold text-primary">{Number(r.estimated_cost).toLocaleString()} CLP</span>
+              <span className="rounded-lg border border-border px-3 py-1 font-mono text-[10px] font-bold uppercase">
                 {r.status}
               </span>
             </div>

@@ -27,7 +27,21 @@
     "how_3_desc": "Check-in, sesión monitorizada y pago automático desde tu wallet.",
     "hosts_title": "¿Tienes un cargador?",
     "hosts_desc": "Monetiza tu punto de carga. Publica precio, disponibilidad y comienza a recibir conductores en minutos.",
-    "footer_note": "Foco inicial: Chile y Líbano. Arquitectura lista para escalar globalmente."
+    "footer_note": "Foco inicial: Chile y Líbano. Arquitectura lista para escalar globalmente.",
+    "live_network": "Red en vivo",
+    "online": "En línea",
+    "active_stations": "Estaciones activas",
+    "available": "Disponible",
+    "busy": "Ocupado"
+  },
+  "day": {
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mié",
+    "thu": "Jue",
+    "fri": "Vie",
+    "sat": "Sáb",
+    "sun": "Dom"
   },
   "auth": {
     "sign_in": "Ingresar",

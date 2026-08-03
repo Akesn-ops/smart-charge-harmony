@@ -30,7 +30,7 @@ function Onboarding() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-16">
-        <span className="inline-block bg-electric px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink">
+        <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
           Onboarding
         </span>
         <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tighter md:text-5xl">
@@ -41,20 +41,20 @@ function Onboarding() {
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <button
             onClick={() => choose("driver")}
-            className="brut-lg group bg-electric p-8 text-left hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_0_#0A0A0A] transition-all"
+            className="group rounded-3xl border border-primary/50 bg-primary p-8 text-left shadow-lg shadow-primary/15 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/25"
           >
-            <Car className="size-10 text-ink" strokeWidth={2.5} />
-            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase text-ink">{t("role.driver_title")}</h2>
-            <p className="mt-2 text-sm text-ink/80">{t("role.driver_desc")}</p>
+            <Car className="size-10 text-primary-foreground" strokeWidth={2.5} />
+            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase text-primary-foreground">{t("role.driver_title")}</h2>
+            <p className="mt-2 text-sm text-primary-foreground/80">{t("role.driver_desc")}</p>
           </button>
 
           <button
             onClick={() => choose("host")}
-            className="brut-lg group bg-ink p-8 text-left hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_0_#0A0A0A] transition-all"
+            className="group rounded-3xl border border-border bg-surface p-8 text-left transition-all hover:-translate-y-1 hover:border-primary/50 hover:bg-surface/80"
           >
-            <Building2 className="size-10 text-electric" strokeWidth={2.5} />
-            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase text-background">{t("role.host_title")}</h2>
-            <p className="mt-2 text-sm text-background/80">{t("role.host_desc")}</p>
+            <Building2 className="size-10 text-primary" strokeWidth={2.5} />
+            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase text-foreground">{t("role.host_title")}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{t("role.host_desc")}</p>
           </button>
         </div>
       </main>
