@@ -41,7 +41,7 @@ function HostDashboard() {
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-block bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+          <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
             HOST
           </span>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-tighter">
@@ -50,7 +50,7 @@ function HostDashboard() {
         </div>
         <Link
           to="/host/new"
-          className="brut-lg inline-flex items-center gap-2 bg-electric px-4 py-3 font-display font-extrabold uppercase text-ink"
+          className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-3 font-display font-extrabold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
         >
           <Plus className="size-4" strokeWidth={3} /> {t("host.add_charger")}
         </Link>
@@ -65,17 +65,17 @@ function HostDashboard() {
       </div>
 
       {/* AI Forecast */}
-      <div className="mt-6 brut bg-ink p-6">
+      <div className="mt-6 rounded-2xl border border-border bg-surface p-6">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
             IA · {t("host.ai_forecast")}
           </span>
-          <span className="font-mono text-[10px] text-background/60">30d</span>
+          <span className="font-mono text-[10px] text-muted-foreground">30d</span>
         </div>
-        <div className="mt-3 font-display text-3xl font-extrabold text-electric">
+        <div className="mt-3 font-display text-3xl font-extrabold text-primary">
           {(revenue * 1.15).toLocaleString()} CLP
         </div>
-        <p className="mt-2 text-sm text-background/70">
+        <p className="mt-2 text-sm text-muted-foreground">
           {t("host.forecast_note")}
         </p>
       </div>
@@ -84,22 +84,22 @@ function HostDashboard() {
       <div className="mt-8">
         <h2 className="mb-4 font-display text-xl font-extrabold uppercase">{t("host.my_chargers")}</h2>
         {chargers.length === 0 ? (
-          <div className="brut bg-card p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="font-mono text-sm text-muted-foreground">{t("host.no_chargers")}</p>
-            <Link to="/host/new" className="brut-lg mt-4 inline-flex bg-electric px-4 py-2 font-display font-extrabold uppercase text-ink">
+            <Link to="/host/new" className="mt-4 inline-flex rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors">
               {t("host.add_charger")}
             </Link>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {chargers.map((c) => (
-              <div key={c.id} className="brut rounded-2xl bg-card p-4">
+              <div key={c.id} className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
                 <div className="flex justify-between">
                   <div>
                     <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
                     <div className="font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
                   </div>
-                  <span className={`brut-inset rounded-xl px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "bg-success text-ink" : "bg-muted"}`}>
+                  <span className={`rounded-lg border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "border-success/50 bg-success/15 text-success" : "border-border bg-muted text-muted-foreground"}`}>
                     {c.is_available ? t("host.on") : t("host.off")}
                   </span>
                 </div>
@@ -111,7 +111,7 @@ function HostDashboard() {
                 <Link
                   to="/host/chargers/$id/qr"
                   params={{ id: c.id }}
-                  className="brut mt-3 inline-block rounded-xl bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:bg-electric"
+                  className="mt-3 inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
                 >
                   {t("host.view_qr")} →
                 </Link>
@@ -126,10 +126,10 @@ function HostDashboard() {
 
 function Kpi({ icon, label, value, highlight }: { icon: React.ReactNode; label: string; value: string; highlight?: boolean }) {
   return (
-    <div className={`brut p-4 ${highlight ? "bg-electric" : "bg-card"}`}>
+    <div className={`rounded-2xl border p-4 ${highlight ? "border-primary/50 bg-primary text-primary-foreground" : "border-border bg-card"}`}>
       <div className="flex items-center justify-between">
-        <span className="grid size-8 place-items-center border-2 border-ink bg-background text-ink">{icon}</span>
-        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</span>
+        <span className={`grid size-8 place-items-center rounded-lg border ${highlight ? "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground" : "border-border bg-background text-foreground"}`}>{icon}</span>
+        <span className={`font-mono text-[9px] uppercase tracking-widest ${highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{label}</span>
       </div>
       <div className="mt-3 font-display text-2xl font-extrabold">{value}</div>
     </div>

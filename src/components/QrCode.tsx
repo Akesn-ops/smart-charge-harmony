@@ -8,7 +8,7 @@ export function QrCode({ value, size = 220 }: { value: string; size?: number }) 
     QRCode.toDataURL(value, {
       width: size,
       margin: 1,
-      color: { dark: "#0a0f0a", light: "#ffffff" },
+      color: { dark: "#0c2340", light: "#ffffff" },
     })
       .then((u) => alive && setUrl(u))
       .catch(() => alive && setUrl(""));
@@ -19,7 +19,7 @@ export function QrCode({ value, size = 220 }: { value: string; size?: number }) 
   if (!url) {
     return (
       <div
-        className="grid place-items-center bg-muted font-mono text-[10px] uppercase text-muted-foreground"
+        className="grid place-items-center rounded-xl border border-border bg-muted font-mono text-[10px] uppercase text-muted-foreground"
         style={{ width: size, height: size }}
       >
         Generando…
