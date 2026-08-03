@@ -64,21 +64,21 @@ function AuthPage() {
 
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12">
         <div>
-          <span className="inline-block bg-ink px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-electric">
+          <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
             {mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
           </span>
           <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tighter">{t("auth.welcome")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("auth.welcome_sub")}</p>
         </div>
 
-        <form onSubmit={submit} className="brut bg-card p-6 space-y-4">
+        <form onSubmit={submit} className="rounded-2xl border border-border bg-card p-6 space-y-4">
           {mode === "signup" && (
             <Field label={t("auth.full_name")}>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:bg-electric/20"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </Field>
           )}
@@ -89,7 +89,7 @@ function AuthPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:bg-electric/20"
+              className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label={t("auth.password")}>
@@ -100,19 +100,19 @@ function AuthPage() {
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="brut-inset w-full bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:bg-electric/20"
+              className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </Field>
 
           {error && (
-            <div className="brut-inset bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
               {error}
             </div>
           )}
 
           <button
             disabled={loading}
-            className="brut-lg w-full bg-electric py-3 font-display font-extrabold uppercase text-ink disabled:opacity-50"
+            className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
             {loading ? t("common.loading") : mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
           </button>
@@ -122,14 +122,14 @@ function AuthPage() {
           {mode === "signin" ? (
             <>
               <span className="text-muted-foreground">{t("auth.no_account")} </span>
-              <button onClick={() => setMode("signup")} className="font-bold underline">
+              <button onClick={() => setMode("signup")} className="font-bold underline text-primary">
                 {t("auth.sign_up")}
               </button>
             </>
           ) : (
             <>
               <span className="text-muted-foreground">{t("auth.have_account")} </span>
-              <button onClick={() => setMode("signin")} className="font-bold underline">
+              <button onClick={() => setMode("signin")} className="font-bold underline text-primary">
                 {t("auth.sign_in")}
               </button>
             </>
