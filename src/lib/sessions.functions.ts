@@ -108,7 +108,7 @@ export const settleSession = createServerFn({ method: "POST" })
     await supabaseAdmin.from("wallet_transactions").insert({
       user_id: userId,
       amount: -cost,
-      currency: s.currency,
+      currency,
       description: `Charging session ${s.id}`,
       kind: "debit",
     });
@@ -126,12 +126,12 @@ export const settleSession = createServerFn({ method: "POST" })
         .update({ balance: hostWallet.balance + payout, updated_at: new Date().toISOString() })
         .eq("user_id", hostId);
     } else {
-      await supabaseAdmin.from("wallets").insert({ user_id: hostId, balance: payout, currency: s.currency });
+      await supabaseAdmin.from("wallets").insert({ user_id: hostId, balance: payout, currency });
     }
     await supabaseAdmin.from("wallet_transactions").insert({
       user_id: hostId,
       amount: payout,
-      currency: s.currency,
+      currency,
       description: `Payout session ${s.id} (fee 10%)`,
       kind: "credit",
     });
