@@ -37,7 +37,8 @@ function NewCharger() {
   const priceSuggestion = useMutation({
     mutationFn: () => priceFn({ data: { city, power_kw: powerKw, connector, avgLocalPrice: country === "CL" ? 250 : 40 } }),
     onSuccess: (data) => {
-      if (data?.suggested_price) setPrice(Number(data.suggested_price));
+      const parsed = parsePrice(data.text);
+      if (parsed) setPrice(parsed);
     },
   });
 
