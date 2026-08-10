@@ -162,15 +162,7 @@ function DriverExplore() {
         <div>
           {filtered.length === 0 && (
             <div className="p-6 text-center">
-              <p className="mb-3 font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
-              <button
-                onClick={() => seed.mutate()}
-                disabled={seed.isPending}
-                className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
-              >
-                <Plus className="size-4" strokeWidth={3} />
-                {seed.isPending ? t("driver.seeding") : t("driver.seed_cta")}
-              </button>
+              <p className="font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
             </div>
           )}
           {filtered.map((c) => (
