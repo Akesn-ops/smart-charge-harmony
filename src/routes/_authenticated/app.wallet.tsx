@@ -1,0 +1,105 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import { getWallet, listWalletTransactions } from "@/lib/sessions.functions";
+import { requestTopUp, listMyTopUps } from "@/lib/topups.functions";
+
+export const Route = createFileRoute("/_authenticated/app/wallet")({
+  component: WalletPage,
+});
+
+function WalletPage() {
+  const { t } = useTranslation();
+  const [amount, setAmount] = useState<number | "">(10000);
+
+  const walletFn = useServerFn(getWallet);
+  const txFn = useServerFn(listWalletTransactions);
+  const topUpFn = useServerFn(requestTopUp);
+  const listTopUpFn = useServerFn(listMyTopUps);
+
+  const { data: wallet, refetch: refetchWallet } = useQuery({ queryKey: ["wallet-me"], queryFn: () => walletFn() });
+  const { data: txs = [] } = useQuery({ queryKey: ["wallet-transactions"], queryFn: () => txFn() });
+  const { data: topUps = [], refetch: refetchTopUps } = useQuery({ queryKey: ["top-ups"], queryFn: () => listTopUpFn() });
+
+  const request = useMutation({
+    mutationFn: () => topUpFn({ data: { amount: Number(amount), currency: wallet?.currency ?? "CLP" } }),
+    onSuccess: () => {
+      toast.success(t("wallet.top_up_requested"));
+      void refetchTopUps();
+      setAmount(10000);
+    },
+    onError: (err) => toast.error((err as Error).message),
+  });
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("wallet.title")}</h1>
+
+      <div className="mt-6 rounded-2xl border border-primary/50 bg-primary p-5">
+        <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("wallet.balance")}</div>
+        <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
+          {Number(wallet?.balance ?? 0).toLocaleString()} {wallet?.currency ?? "CLP"}
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-6">
+        <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.request_top_up")}</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <input
+            type="number"
+            min={1000}
+            step={1000}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
+            className="w-40 rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
+          />
+          <span className="font-mono text-sm text-muted-foreground">{wallet?.currency ?? "CLP"}</span>
+          <button
+            onClick={() => request.mutate()}
+            disabled={request.isPending || amount === "" || Number(amount) < 1000}
+            className="rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
+          >
+            {request.isPending ? t("wallet.requesting") : t("wallet.request")}
+          </button>
+        </div>
+        <p className="mt-2 font-mono text-[10px] uppercase text-muted-foreground">{t("wallet.top_up_note")}</p>
+      </div>
+
+      <div className="mt-6 space-y-2">
+        <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.transactions")}</h2>
+        {txs.length === 0 && <p className="font-mono text-xs text-muted-foreground">{t("wallet.no_transactions")}</p>}
+        {txs.map((tx) => (
+          <div key={tx.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
+            <div>
+              <div className="font-mono text-xs">{tx.description}</div>
+              <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(tx.created_at), "PPp")}</div>
+            </div>
+            <div className={`font-display text-lg font-extrabold ${tx.amount > 0 ? "text-success" : "text-destructive"}`}>
+              {tx.amount > 0 ? "+" : ""}{Number(tx.amount).toLocaleString()} {tx.currency}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 space-y-2">
+        <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.top_up_requests")}</h2>
+        {topUps.length === 0 && <p className="font-mono text-xs text-muted-foreground">{t("wallet.no_top_ups")}</p>}
+        {topUps.map((r) => (
+          <div key={r.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
+            <div>
+              <div className="font-mono text-xs">{Number(r.amount).toLocaleString()} {r.currency}</div>
+              <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(r.created_at), "PPp")}</div>
+            </div>
+            <span className={`rounded-lg border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${r.status === "approved" ? "border-success/50 bg-success/15 text-success" : "border-warning/50 bg-warning/15 text-warning"}`}>
+              {r.status}
+            </span>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
