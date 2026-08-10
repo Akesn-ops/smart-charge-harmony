@@ -136,9 +136,9 @@ function NewCharger() {
               <Sparkles className="size-3" /> {priceSuggestion.isPending ? t("host.form.calculating") : t("host.form.calculate")}
             </button>
           </div>
-          {priceSuggestion.data?.suggested_price && (
+          {priceSuggestion.data?.text && (
             <p className="mt-2 font-display text-lg font-extrabold text-primary">
-              {Number(priceSuggestion.data.suggested_price).toLocaleString()} {country === "CL" ? "CLP" : "USD"}/kWh
+              {priceSuggestion.data.text}
             </p>
           )}
         </div>
