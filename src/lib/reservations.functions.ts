@@ -154,7 +154,7 @@ export const confirmReservation = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: res, error } = await supabase
       .from("reservations")
-      .select("id,status,charger_id,chargers(host_id)")
+      .select("id,status,charger_id,start_at,end_at,chargers(host_id)")
       .eq("id", data.id)
       .single();
     if (error || !res) throw new Error("Reservation not found");
