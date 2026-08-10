@@ -21,6 +21,13 @@ const CITY_COORDS: Record<string, [number, number]> = {
   Valparaíso: [-33.05, -71.61],
 };
 
+function parsePrice(text: string): number | null {
+  const match = text.match(/[\d.,]+/);
+  if (!match) return null;
+  const num = Number(match[0].replace(/,/g, ""));
+  return Number.isFinite(num) && num > 0 ? num : null;
+}
+
 function NewCharger() {
   const { t } = useTranslation();
   const navigate = useNavigate();
