@@ -261,5 +261,17 @@
     "retry": "Reintentar",
     "home": "Inicio",
     "not_found": "Página no encontrada"
+  },
+  "realtime": {
+    "reservation_new": "Nueva solicitud de reserva recibida",
+    "reservation_confirmed": "Tu reserva fue confirmada",
+    "reservation_rejected": "Tu reserva fue rechazada",
+    "reservation_cancelled": "Reserva cancelada",
+    "reservation_completed": "Reserva completada",
+    "payment_received": "Pago recibido: {{amount}} {{currency}}",
+    "payout_received": "Abono recibido: {{amount}} {{currency}}",
+    "charger_available": "{{name}} está disponible nuevamente",
+    "charger_unavailable": "{{name}} ya no está disponible",
+    "charger_price": "{{name}} actualizó su precio a {{price}}/kWh"
   }
 }
