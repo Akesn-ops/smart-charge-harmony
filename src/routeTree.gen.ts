@@ -20,6 +20,8 @@ import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedHostReservationsRouteImport } from './routes/_authenticated/host.reservations'
 import { Route as AuthenticatedHostNewRouteImport } from './routes/_authenticated/host.new'
 import { Route as AuthenticatedHostEarningsRouteImport } from './routes/_authenticated/host.earnings'
+import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
+import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
 import { Route as AuthenticatedAppHistoryRouteImport } from './routes/_authenticated/app.history'
 import { Route as AuthenticatedAppAiRouteImport } from './routes/_authenticated/app.ai'
 import { Route as AuthenticatedAppSessionsIdRouteImport } from './routes/_authenticated/app.sessions.$id'
@@ -84,6 +86,16 @@ const AuthenticatedHostEarningsRoute =
     path: '/earnings',
     getParentRoute: () => AuthenticatedHostRoute,
   } as any)
+const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppHistoryRoute = AuthenticatedAppHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -133,6 +145,8 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
+  '/app/profile': typeof AuthenticatedAppProfileRoute
+  '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/host/new': typeof AuthenticatedHostNewRoute
   '/host/reservations': typeof AuthenticatedHostReservationsRoute
@@ -150,6 +164,8 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
+  '/app/profile': typeof AuthenticatedAppProfileRoute
+  '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/host/new': typeof AuthenticatedHostNewRoute
   '/host/reservations': typeof AuthenticatedHostReservationsRoute
@@ -171,6 +187,8 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/app/ai': typeof AuthenticatedAppAiRoute
   '/_authenticated/app/history': typeof AuthenticatedAppHistoryRoute
+  '/_authenticated/app/profile': typeof AuthenticatedAppProfileRoute
+  '/_authenticated/app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/_authenticated/host/new': typeof AuthenticatedHostNewRoute
   '/_authenticated/host/reservations': typeof AuthenticatedHostReservationsRoute
@@ -192,6 +210,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/app/ai'
     | '/app/history'
+    | '/app/profile'
+    | '/app/wallet'
     | '/host/earnings'
     | '/host/new'
     | '/host/reservations'
@@ -209,6 +229,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/app/ai'
     | '/app/history'
+    | '/app/profile'
+    | '/app/wallet'
     | '/host/earnings'
     | '/host/new'
     | '/host/reservations'
@@ -229,6 +251,8 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/app/ai'
     | '/_authenticated/app/history'
+    | '/_authenticated/app/profile'
+    | '/_authenticated/app/wallet'
     | '/_authenticated/host/earnings'
     | '/_authenticated/host/new'
     | '/_authenticated/host/reservations'
@@ -326,6 +350,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHostEarningsRouteImport
       parentRoute: typeof AuthenticatedHostRoute
     }
+    '/_authenticated/app/wallet': {
+      id: '/_authenticated/app/wallet'
+      path: '/wallet'
+      fullPath: '/app/wallet'
+      preLoaderRoute: typeof AuthenticatedAppWalletRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/profile': {
+      id: '/_authenticated/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/history': {
       id: '/_authenticated/app/history'
       path: '/history'
@@ -395,6 +433,8 @@ const AuthenticatedAppSessionsIdRouteWithChildren =
 interface AuthenticatedAppRouteChildren {
   AuthenticatedAppAiRoute: typeof AuthenticatedAppAiRoute
   AuthenticatedAppHistoryRoute: typeof AuthenticatedAppHistoryRoute
+  AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
+  AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppChargersIdRoute: typeof AuthenticatedAppChargersIdRoute
   AuthenticatedAppReservationsIdRoute: typeof AuthenticatedAppReservationsIdRoute
@@ -404,6 +444,8 @@ interface AuthenticatedAppRouteChildren {
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppAiRoute: AuthenticatedAppAiRoute,
   AuthenticatedAppHistoryRoute: AuthenticatedAppHistoryRoute,
+  AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
+  AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppChargersIdRoute: AuthenticatedAppChargersIdRoute,
   AuthenticatedAppReservationsIdRoute: AuthenticatedAppReservationsIdRoute,
@@ -455,13 +497,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

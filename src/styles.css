@@ -52,6 +52,7 @@
   --color-lebanon: var(--lebanon);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
 }
 
 :root {
@@ -67,6 +68,7 @@
   --lebanon: #5cbdb9;
   --success: #5cbdb9;
   --warning: #FFC53D;
+  --warning-foreground: #0c2340;
 
   --background: #0c2340;
   --foreground: #E8F4F8;

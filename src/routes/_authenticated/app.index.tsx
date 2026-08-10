@@ -3,10 +3,9 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@ta
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Filter, Plus } from "lucide-react";
+import { Sparkles, Zap, Filter } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { recommendCharger } from "@/lib/ai.functions";
-import { seedDemoChargers } from "@/lib/sessions.functions";
 import type { MapCharger } from "@/components/ChargerMap";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
@@ -45,12 +44,6 @@ function DriverExplore() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
-
-  const seedFn = useServerFn(seedDemoChargers);
-  const seed = useMutation({
-    mutationFn: () => seedFn(),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["chargers", "public"] }),
-  });
 
   const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
 
@@ -169,15 +162,7 @@ function DriverExplore() {
         <div>
           {filtered.length === 0 && (
             <div className="p-6 text-center">
-              <p className="mb-3 font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
-              <button
-                onClick={() => seed.mutate()}
-                disabled={seed.isPending}
-                className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
-              >
-                <Plus className="size-4" strokeWidth={3} />
-                {seed.isPending ? t("driver.seeding") : t("driver.seed_cta")}
-              </button>
+              <p className="font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
             </div>
           )}
           {filtered.map((c) => (

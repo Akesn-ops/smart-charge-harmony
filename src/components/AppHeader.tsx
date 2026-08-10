@@ -22,6 +22,8 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
       ? [
           { to: "/app", label: t("nav.explore") },
           { to: "/app/history", label: t("nav.history") },
+          { to: "/app/wallet", label: t("nav.wallet") },
+          { to: "/app/profile", label: t("nav.profile") },
           { to: "/app/ai", label: t("driver.ask_ai") },
         ]
       : [

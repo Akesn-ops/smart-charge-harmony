@@ -9,6 +9,8 @@ const CreateInput = z.object({
   estimated_kwh: z.number().positive(),
 });
 
+const BLOCKING_STATUSES = ["pending", "confirmed", "checked_in", "in_progress"];
+
 export const createReservation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => CreateInput.parse(raw))
@@ -20,6 +22,18 @@ export const createReservation = createServerFn({ method: "POST" })
       .eq("id", data.charger_id)
       .single();
     if (cErr || !charger) throw new Error("Charger not found");
+    if (!charger.is_available) throw new Error("Charger is not available for new reservations");
+
+    const { data: overlapping, error: oErr } = await supabase
+      .from("reservations")
+      .select("id")
+      .eq("charger_id", data.charger_id)
+      .in("status", BLOCKING_STATUSES)
+      .lt("start_at", data.end_at)
+      .gt("end_at", data.start_at);
+    if (oErr) throw new Error(oErr.message);
+    if ((overlapping ?? []).length > 0) throw new Error("Selected time slot overlaps with an existing reservation");
+
     const estimated_cost = Math.round(Number(charger.price_per_kwh) * data.estimated_kwh);
     const { data: res, error } = await supabase
       .from("reservations")
@@ -30,7 +44,7 @@ export const createReservation = createServerFn({ method: "POST" })
         end_at: data.end_at,
         estimated_kwh: data.estimated_kwh,
         estimated_cost,
-        status: "confirmed",
+        status: "pending",
       })
       .select("id,qr_token,status,estimated_cost")
       .single();
@@ -45,7 +59,8 @@ export const cancelReservation = createServerFn({ method: "POST" })
     const { error } = await context.supabase
       .from("reservations")
       .update({ status: "cancelled" })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .or("driver_id.eq." + context.userId + ",charger_id.in.(select id from chargers where host_id.eq." + context.userId + ")");
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -104,11 +119,12 @@ export const checkInWithQr = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: res, error: rErr } = await supabase
       .from("reservations")
-      .select("id,driver_id,charger_id,status,chargers(qr_code)")
+      .select("id,driver_id,charger_id,status,chargers(qr_code,host_id)")
       .eq("id", data.reservation_id)
       .single();
     if (rErr || !res) throw new Error("Reservation not found");
     if (res.driver_id !== userId) throw new Error("Not your reservation");
+    if (res.status !== "confirmed") throw new Error("Reservation must be confirmed before check-in");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const chargerQr = (res.chargers as any)?.qr_code as string | undefined;
     if (!chargerQr || chargerQr.trim().toLowerCase() !== data.charger_qr.trim().toLowerCase()) {
@@ -129,4 +145,77 @@ export const checkInWithQr = createServerFn({ method: "POST" })
       .single();
     if (sErr) throw new Error(sErr.message);
     return { session_id: session.id };
+  });
+
+export const confirmReservation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: res, error } = await supabase
+      .from("reservations")
+      .select("id,status,charger_id,start_at,end_at,chargers(host_id)")
+      .eq("id", data.id)
+      .single();
+    if (error || !res) throw new Error("Reservation not found");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hostId = (res.chargers as any)?.host_id as string | undefined;
+    if (hostId !== userId) throw new Error("Only the host can confirm this reservation");
+    if (res.status !== "pending") throw new Error("Reservation is not pending");
+
+    const { data: overlapping, error: oErr } = await supabase
+      .from("reservations")
+      .select("id")
+      .eq("charger_id", res.charger_id)
+      .in("status", ["confirmed", "checked_in", "in_progress"])
+      .neq("id", res.id)
+      .lt("start_at", res.end_at)
+      .gt("end_at", res.start_at);
+    if (oErr) throw new Error(oErr.message);
+    if ((overlapping ?? []).length > 0) throw new Error("Time slot overlaps with another confirmed reservation");
+
+    const { error: uErr } = await supabase.from("reservations").update({ status: "confirmed" }).eq("id", data.id);
+    if (uErr) throw new Error(uErr.message);
+    return { ok: true };
+  });
+
+export const rejectReservation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: res, error } = await supabase
+      .from("reservations")
+      .select("id,status,chargers(host_id)")
+      .eq("id", data.id)
+      .single();
+    if (error || !res) throw new Error("Reservation not found");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hostId = (res.chargers as any)?.host_id as string | undefined;
+    if (hostId !== userId) throw new Error("Only the host can reject this reservation");
+    if (res.status !== "pending" && res.status !== "confirmed") throw new Error("Reservation cannot be rejected");
+    const { error: uErr } = await supabase.from("reservations").update({ status: "cancelled" }).eq("id", data.id);
+    if (uErr) throw new Error(uErr.message);
+    return { ok: true };
+  });
+
+export const markNoShow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: res, error } = await supabase
+      .from("reservations")
+      .select("id,status,end_at,chargers(host_id)")
+      .eq("id", data.id)
+      .single();
+    if (error || !res) throw new Error("Reservation not found");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hostId = (res.chargers as any)?.host_id as string | undefined;
+    if (hostId !== userId) throw new Error("Only the host can mark no-show");
+    if (res.status !== "confirmed") throw new Error("Reservation must be confirmed");
+    if (new Date(res.end_at) > new Date()) throw new Error("Cannot mark no-show before reservation end time");
+    const { error: uErr } = await supabase.from("reservations").update({ status: "no_show" }).eq("id", data.id);
+    if (uErr) throw new Error(uErr.message);
+    return { ok: true };
   });

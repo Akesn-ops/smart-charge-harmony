@@ -3,7 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigation, QrCode as QrIcon, X } from "lucide-react";
+import { format } from "date-fns";
+import { Navigation, QrCode as QrIcon, X, Clock } from "lucide-react";
 import { getReservation, cancelReservation, checkInWithQr } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/_authenticated/app/reservations/$id")({
@@ -33,12 +34,14 @@ function ReservationView() {
     onSuccess: (res) => navigate({ to: "/app/sessions/$id", params: { id: res.session_id } }),
   });
 
-  if (isLoading || !r) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
+  if (isLoading || !r) return <div className="p-10 text-center font-mono text-xs uppercase text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const charger = (r as any).chargers as {
-    name: string; address: string; latitude: number; longitude: number;
+    name: string; address: string; latitude: number; longitude: number; qr_code: string;
   };
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${charger.latitude},${charger.longitude}`;
+  const canCancel = r.status === "pending" || r.status === "confirmed";
+  const canCheckIn = r.status === "confirmed";
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
@@ -46,13 +49,24 @@ function ReservationView() {
       <div className="rounded-2xl border border-border bg-card p-6 shadow-lg shadow-primary/5">
         <div className="flex items-center justify-between">
           <span className={`rounded-lg border border-border px-3 py-1 font-mono text-[10px] font-bold uppercase ${statusColor(r.status)}`}>
-            {r.status}
+            {t(`reservation.status_${r.status}`) ?? r.status}
           </span>
           <span className="font-mono text-[10px] uppercase text-muted-foreground">{t("reservation.id_short", { id: id.slice(0, 8) })}</span>
         </div>
         <h1 className="mt-3 font-display text-2xl font-extrabold uppercase">{charger.name}</h1>
         <p className="mt-1 font-mono text-xs text-muted-foreground">{charger.address}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1">
+            <Clock className="size-3" /> {format(new Date(r.start_at), "PPp")} → {format(new Date(r.end_at), "PPp")}
+          </span>
+        </div>
         <p className="mt-2 font-mono text-sm">{t("reservation.estimated_cost")}: <b className="text-primary">{Number(r.estimated_cost).toLocaleString()} CLP</b></p>
+
+        {r.status === "pending" && (
+          <div className="mt-4 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-primary">
+            {t("reservation.pending_note")}
+          </div>
+        )}
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <a
@@ -63,7 +77,7 @@ function ReservationView() {
           >
             <Navigation className="size-4" strokeWidth={3} /> {t("reservation.navigate")}
           </a>
-          {(r.status === "pending" || r.status === "confirmed") && (
+          {canCancel && (
             <button
               onClick={() => cancel.mutate()}
               disabled={cancel.isPending}
@@ -74,14 +88,12 @@ function ReservationView() {
           )}
         </div>
 
-        {(r.status === "confirmed" || r.status === "pending") && (
+        {canCheckIn && (
           <div className="mt-6 rounded-2xl border border-border bg-background p-4">
             <div className="mb-2 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase text-muted-foreground">
               <QrIcon className="size-3" /> {t("reservation.checkin_title")}
             </div>
-            <p className="font-mono text-xs text-muted-foreground">
-              {t("reservation.checkin_desc")}
-            </p>
+            <p className="font-mono text-xs text-muted-foreground">{t("reservation.checkin_desc")}</p>
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -108,5 +120,6 @@ function statusColor(s: string) {
   if (s === "checked_in" || s === "in_progress") return "bg-success text-primary-foreground";
   if (s === "cancelled" || s === "no_show") return "bg-destructive text-destructive-foreground";
   if (s === "completed") return "bg-muted";
+  if (s === "pending") return "bg-warning text-warning-foreground";
   return "bg-background";
 }
