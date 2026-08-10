@@ -81,10 +81,12 @@ export const settleSession = createServerFn({ method: "POST" })
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hostId = (s.chargers as any)?.host_id as string | undefined;
+    if (!hostId) throw new Error("Charger has no host");
     const price = Number((s.chargers as any)?.price_per_kwh ?? 0);
     const cost = s.final_cost ?? s.total_cost ?? Math.round(Number(s.live_kwh) * price);
     const fee = Math.round(cost * 0.1);
     const payout = cost - fee;
+    const currency = s.currency ?? "CLP";
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
