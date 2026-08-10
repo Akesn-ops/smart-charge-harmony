@@ -261,5 +261,17 @@
     "retry": "Retry",
     "home": "Home",
     "not_found": "Page not found"
+  },
+  "realtime": {
+    "reservation_new": "New reservation request received",
+    "reservation_confirmed": "Your reservation was confirmed",
+    "reservation_rejected": "Your reservation was rejected",
+    "reservation_cancelled": "Reservation cancelled",
+    "reservation_completed": "Reservation completed",
+    "payment_received": "Payment received: {{amount}} {{currency}}",
+    "payout_received": "Payout received: {{amount}} {{currency}}",
+    "charger_available": "{{name}} is available again",
+    "charger_unavailable": "{{name}} is now unavailable",
+    "charger_price": "{{name}} updated its price to {{price}}/kWh"
   }
 }

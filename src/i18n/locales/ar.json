@@ -261,5 +261,17 @@
     "retry": "إعادة المحاولة",
     "home": "الرئيسية",
     "not_found": "الصفحة غير موجودة"
+  },
+  "realtime": {
+    "reservation_new": "تم استلام طلب حجز جديد",
+    "reservation_confirmed": "تم تأكيد حجزك",
+    "reservation_rejected": "تم رفض حجزك",
+    "reservation_cancelled": "تم إلغاء الحجز",
+    "reservation_completed": "تم إكمال الحجز",
+    "payment_received": "تم استلام الدفعة: {{amount}} {{currency}}",
+    "payout_received": "تم استلام المبلغ: {{amount}} {{currency}}",
+    "charger_available": "{{name}} متاح مرة أخرى",
+    "charger_unavailable": "{{name}} غير متاح الآن",
+    "charger_price": "{{name}} حدّث السعر إلى {{price}}/كيلوواط ساعة"
   }
 }
