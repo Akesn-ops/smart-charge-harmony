@@ -141,7 +141,7 @@ export const settleSession = createServerFn({ method: "POST" })
       session_id: s.id,
       user_id: userId,
       amount: cost,
-      currency: s.currency,
+      currency,
       provider: "wallet_sim",
       status: "succeeded",
     });
@@ -163,12 +163,17 @@ export const settleSession = createServerFn({ method: "POST" })
     }
 
     // Bump charger stats
+    const { data: charger } = await supabaseAdmin
+      .from("chargers")
+      .select("total_sessions")
+      .eq("id", s.charger_id)
+      .single();
     await supabaseAdmin
       .from("chargers")
-      .update({ total_sessions: (c) => c.total_sessions + 1 })
+      .update({ total_sessions: (charger?.total_sessions ?? 0) + 1 })
       .eq("id", s.charger_id);
 
-    return { cost, fee, payout, currency: s.currency };
+    return { cost, fee, payout, currency };
   });
 
 export const listMySessions = createServerFn({ method: "GET" })
