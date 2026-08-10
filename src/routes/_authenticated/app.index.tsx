@@ -45,12 +45,6 @@ function DriverExplore() {
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
 
-  const seedFn = useServerFn(seedDemoChargers);
-  const seed = useMutation({
-    mutationFn: () => seedFn(),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["chargers", "public"] }),
-  });
-
   const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
 
   const filtered = useMemo(() => {
