@@ -68,9 +68,105 @@ export const settleSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await context.supabase.rpc("simulate_payment", { _session_id: data.id });
-    if (error) throw new Error(error.message);
-    return res as { cost: number; fee: number; payout: number; currency: string };
+    const { supabase, userId } = context;
+    const { data: s, error: sErr } = await supabase
+      .from("charging_sessions")
+      .select("id,driver_id,status,final_cost,total_cost,live_kwh,currency,charger_id,chargers(host_id,price_per_kwh)")
+      .eq("id", data.id)
+      .single();
+    if (sErr || !s) throw new Error("Session not found");
+    if (s.driver_id !== userId) throw new Error("Not authorized");
+    if (s.status === "settled") throw new Error("Already settled");
+    if (s.status !== "stopped") throw new Error("Session must be stopped before payment");
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hostId = (s.chargers as any)?.host_id as string | undefined;
+    const price = Number((s.chargers as any)?.price_per_kwh ?? 0);
+    const cost = s.final_cost ?? s.total_cost ?? Math.round(Number(s.live_kwh) * price);
+    const fee = Math.round(cost * 0.1);
+    const payout = cost - fee;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: wallet, error: wErr } = await supabaseAdmin
+      .from("wallets")
+      .select("balance")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (wErr) throw new Error(wErr.message);
+    const balance = wallet?.balance ?? 0;
+    if (balance < cost) throw new Error(`Insufficient funds: need ${cost}, have ${balance}`);
+
+    // Debit driver
+    const { error: debitErr } = await supabaseAdmin
+      .from("wallets")
+      .update({ balance: balance - cost, updated_at: new Date().toISOString() })
+      .eq("user_id", userId);
+    if (debitErr) throw new Error(debitErr.message);
+    await supabaseAdmin.from("wallet_transactions").insert({
+      user_id: userId,
+      amount: -cost,
+      currency: s.currency,
+      description: `Charging session ${s.id}`,
+      kind: "debit",
+    });
+
+    // Credit host
+    const { data: hostWallet, error: hErr } = await supabaseAdmin
+      .from("wallets")
+      .select("balance")
+      .eq("user_id", hostId)
+      .maybeSingle();
+    if (hErr) throw new Error(hErr.message);
+    if (hostWallet) {
+      await supabaseAdmin
+        .from("wallets")
+        .update({ balance: hostWallet.balance + payout, updated_at: new Date().toISOString() })
+        .eq("user_id", hostId);
+    } else {
+      await supabaseAdmin.from("wallets").insert({ user_id: hostId, balance: payout, currency: s.currency });
+    }
+    await supabaseAdmin.from("wallet_transactions").insert({
+      user_id: hostId,
+      amount: payout,
+      currency: s.currency,
+      description: `Payout session ${s.id} (fee 10%)`,
+      kind: "credit",
+    });
+
+    // Record payment
+    await supabaseAdmin.from("payments").insert({
+      session_id: s.id,
+      user_id: userId,
+      amount: cost,
+      currency: s.currency,
+      provider: "wallet_sim",
+      status: "succeeded",
+    });
+
+    // Update session
+    await supabaseAdmin
+      .from("charging_sessions")
+      .update({ status: "settled", total_cost: cost, ended_at: new Date().toISOString() })
+      .eq("id", data.id);
+
+    // Update reservation if any
+    const { data: res } = await supabaseAdmin
+      .from("charging_sessions")
+      .select("reservation_id")
+      .eq("id", data.id)
+      .single();
+    if (res?.reservation_id) {
+      await supabaseAdmin.from("reservations").update({ status: "completed" }).eq("id", res.reservation_id);
+    }
+
+    // Bump charger stats
+    await supabaseAdmin
+      .from("chargers")
+      .update({ total_sessions: (c) => c.total_sessions + 1 })
+      .eq("id", s.charger_id);
+
+    return { cost, fee, payout, currency: s.currency };
   });
 
 export const listMySessions = createServerFn({ method: "GET" })
@@ -112,10 +208,15 @@ export const getWallet = createServerFn({ method: "GET" })
     return data ?? { balance: 0, currency: "CLP" };
   });
 
-export const seedDemoChargers = createServerFn({ method: "POST" })
+export const listWalletTransactions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.rpc("seed_demo_chargers");
+    const { data, error } = await context.supabase
+      .from("wallet_transactions")
+      .select("*")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(100);
     if (error) throw new Error(error.message);
-    return { added: data as unknown as number };
+    return data ?? [];
   });
