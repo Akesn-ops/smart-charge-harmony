@@ -3,10 +3,9 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@ta
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Filter, Plus } from "lucide-react";
+import { Sparkles, Zap, Filter } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { recommendCharger } from "@/lib/ai.functions";
-import { seedDemoChargers } from "@/lib/sessions.functions";
 import type { MapCharger } from "@/components/ChargerMap";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
