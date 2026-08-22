@@ -481,15 +481,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_review_session: {
-        Args: {
-          _author_id: string
-          _author_role: string
-          _session_id: string
-          _target_user_id: string
-        }
-        Returns: boolean
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
