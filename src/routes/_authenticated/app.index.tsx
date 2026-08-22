@@ -1,11 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Zap, Filter } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { recommendCharger } from "@/lib/ai.functions";
+import { ensureDemoNetwork } from "@/lib/demo.functions";
+import { HowItWorks } from "@/components/HowItWorks";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { MapCharger } from "@/components/ChargerMap";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
@@ -18,11 +21,22 @@ const chargersQuery = () =>
   });
 
 export const Route = createFileRoute("/_authenticated/app/")({
+  head: () => ({
+    meta: [
+      { title: "Explorar cargadores | ChargeLink" },
+      { name: "description", content: "Mapa en vivo de puntos de carga EV con precio, potencia y disponibilidad, más una recomendación con IA según tu batería y ubicación." },
+      { property: "og:title", content: "Explorar cargadores | ChargeLink" },
+      { property: "og:description", content: "Encuentra el mejor cargador EV cerca de ti y reserva un horario en segundos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(chargersQuery());
   },
   component: DriverExplore,
 });
+
 
 const CONNECTORS = ["all", "type2", "ccs", "chademo", "nacs"] as const;
 
@@ -45,7 +59,21 @@ function DriverExplore() {
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
 
+  // Never show an empty map on a fresh deployment: seed the demo network once.
+  const seedFn = useServerFn(ensureDemoNetwork);
+  const seed = useQuery({
+    queryKey: ["ensure-demo-network"],
+    queryFn: () => seedFn(),
+    enabled: chargers.length === 0,
+    staleTime: Infinity,
+    retry: false,
+  });
+  useEffect(() => {
+    if ((seed.data?.seeded ?? 0) > 0) void qc.invalidateQueries({ queryKey: ["chargers", "public"] });
+  }, [seed.data, qc]);
+
   const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
+
 
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
@@ -102,8 +130,14 @@ function DriverExplore() {
     <div className="flex flex-1 flex-col lg:flex-row">
       {/* Left panel (filters + AI + results) */}
       <aside className="w-full border-r border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+        {/* First-run guidance */}
+        <div className="border-b border-border p-4 pb-0 empty:hidden">
+          <HowItWorks role="driver" />
+        </div>
+
         {/* Filters */}
         <div className="border-b border-border p-4">
+
           <div className="mb-3 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               <Filter className="size-3" /> {t("driver.filter")}
@@ -160,11 +194,27 @@ function DriverExplore() {
 
         {/* Results */}
         <div>
-          {filtered.length === 0 && (
+          {filtered.length === 0 && seed.isFetching && (
+            <div className="space-y-2 p-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-card p-4">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="mt-2 h-3 w-1/3" />
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <Skeleton className="h-10 rounded-xl" />
+                    <Skeleton className="h-10 rounded-xl" />
+                    <Skeleton className="h-10 rounded-xl" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {filtered.length === 0 && !seed.isFetching && (
             <div className="p-6 text-center">
               <p className="font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
             </div>
           )}
+
           {filtered.map((c) => (
             <button
               key={c.id}

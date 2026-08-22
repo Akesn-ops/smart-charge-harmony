@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, TrendingUp, Zap, Star } from "lucide-react";
 import { toast } from "sonner";
 import { getHostChargers, toggleChargerAvailability } from "@/lib/chargers.functions";
+import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 
 type Charger = Database["public"]["Tables"]["chargers"]["Row"];
@@ -52,6 +53,12 @@ function HostDashboard() {
           <Plus className="size-4" strokeWidth={3} /> {t("host.add_charger")}
         </Link>
       </div>
+
+      <div className="mb-6">
+        <HowItWorks role="host" />
+      </div>
+
+
 
       <div className="grid gap-4 md:grid-cols-4">
         <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.revenue_month")} value={`${revenue.toLocaleString()} CLP`} highlight />

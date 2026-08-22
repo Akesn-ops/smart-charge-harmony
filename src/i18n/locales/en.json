@@ -176,7 +176,8 @@
     "reserve_and_pay_later": "Reserve and pay later",
     "unavailable": "Unavailable",
     "add_favorite": "Add to favorites",
-    "remove_favorite": "Remove from favorites"
+    "remove_favorite": "Remove from favorites",
+    "open_in_maps": "Open in Google Maps"
   },
   "session": {
     "charging": "CHARGING",
@@ -273,5 +274,31 @@
     "charger_available": "{{name}} is available again",
     "charger_unavailable": "{{name}} is now unavailable",
     "charger_price": "{{name}} updated its price to {{price}}/kWh"
+  },
+  "demo": {
+    "label": "Demo mode",
+    "notice": "Payments are simulated and charging sessions are a simulation — nothing is billed. Explore freely.",
+    "dismiss": "Dismiss"
+  },
+  "how": {
+    "title": "How it works",
+    "dismiss": "Dismiss",
+    "driver_1": "Pick a charger on the map and check price, power and availability.",
+    "driver_2": "Book a time slot; the host confirms it.",
+    "driver_3": "Scan the charger QR to start, then pay from your wallet.",
+    "host_1": "Add your charger with address, connector and price per kWh.",
+    "host_2": "Print the QR and place it on the charger.",
+    "host_3": "Approve bookings and watch your earnings add up."
+  },
+  "empty": {
+    "no_sessions_title": "No charging sessions yet",
+    "no_sessions_desc": "Book a charger and start a session to see it here.",
+    "no_reservations_title": "No bookings yet",
+    "no_reservations_desc": "Find a charger on the map and reserve a time slot.",
+    "no_transactions_title": "No movements yet",
+    "no_transactions_desc": "Your top-ups and charging payments will show up here.",
+    "no_top_ups_title": "No top-up requests",
+    "no_top_ups_desc": "Request a top-up above to add balance to your wallet.",
+    "explore_action": "Explore chargers"
   }
 }
