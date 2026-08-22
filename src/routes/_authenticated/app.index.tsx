@@ -194,11 +194,27 @@ function DriverExplore() {
 
         {/* Results */}
         <div>
-          {filtered.length === 0 && (
+          {filtered.length === 0 && seed.isFetching && (
+            <div className="space-y-2 p-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-card p-4">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="mt-2 h-3 w-1/3" />
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <Skeleton className="h-10 rounded-xl" />
+                    <Skeleton className="h-10 rounded-xl" />
+                    <Skeleton className="h-10 rounded-xl" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {filtered.length === 0 && !seed.isFetching && (
             <div className="p-6 text-center">
               <p className="font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
             </div>
           )}
+
           {filtered.map((c) => (
             <button
               key={c.id}
