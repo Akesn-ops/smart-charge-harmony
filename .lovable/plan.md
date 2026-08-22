@@ -4,6 +4,14 @@ Objetivo: poder abrir la app en la reunión y recorrer, sin sorpresas, el flujo 
 
 Nota sobre el "passcode": no hace falta ningún secreto externo. El reset de demo quedará protegido por sesión (solo el usuario autenticado puede reiniciar **sus propios** datos de demo), sin claves que haya que obtener en ningún proveedor.
 
+## Impacto en la app que vas a publicar y monetizar
+- Nada de esto es un camino sin salida: no se toca el esquema de negocio ni se bloquea la integración de pagos real (Stripe) más adelante.
+- El sembrado y el reset operan **solo sobre los datos del usuario autenticado**; nunca borran ni alteran datos de otros usuarios.
+- Todo el modo demo queda detrás de una bandera (`VITE_DEMO_MODE`): al publicar en producción se apaga y el botón "Reiniciar demo" desaparece, sin tocar código.
+- El wallet simulado se mantiene como está; cuando decidas monetizar, se añade la pasarela real encima sin rehacer los flujos de reserva, carga ni liquidación.
+- Los KPIs públicos exponen únicamente cifras agregadas (totales y promedios), nunca datos personales ni de facturación.
+
+
 ## Fase 1: Datos de demo y reset en un clic
 - Función de servidor `seedDemoScenario()` que, para el usuario actual, deja un escenario coherente:
   - 6 cargadores en Santiago con nombres, precios y potencias realistas (host = usuario actual si entra como host).
