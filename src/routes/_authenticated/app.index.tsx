@@ -59,7 +59,21 @@ function DriverExplore() {
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
 
+  // Never show an empty map on a fresh deployment: seed the demo network once.
+  const seedFn = useServerFn(ensureDemoNetwork);
+  const seed = useQuery({
+    queryKey: ["ensure-demo-network"],
+    queryFn: () => seedFn(),
+    enabled: chargers.length === 0,
+    staleTime: Infinity,
+    retry: false,
+  });
+  useEffect(() => {
+    if ((seed.data?.seeded ?? 0) > 0) void qc.invalidateQueries({ queryKey: ["chargers", "public"] });
+  }, [seed.data, qc]);
+
   const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
+
 
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
