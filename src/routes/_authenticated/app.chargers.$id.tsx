@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
-import { Zap, MapPin, Star, ArrowLeft, Calendar as CalIcon, Heart } from "lucide-react";
+import { Zap, MapPin, Star, ArrowLeft, Calendar as CalIcon, Heart, Navigation } from "lucide-react";
 import { getPublicCharger, toggleFavorite, listFavorites } from "@/lib/chargers.functions";
 import { createReservation } from "@/lib/reservations.functions";
 import { getProfile } from "@/lib/profiles.functions";
