@@ -7,6 +7,8 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { getWallet, listWalletTransactions } from "@/lib/sessions.functions";
 import { requestTopUp, listMyTopUps } from "@/lib/topups.functions";
+import { EmptyState } from "@/components/EmptyState";
+import { Wallet, ArrowLeftRight } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/wallet")({
   component: WalletPage,
