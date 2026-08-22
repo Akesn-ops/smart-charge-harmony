@@ -93,7 +93,13 @@ function WalletPage() {
 
       <div className="mt-6 space-y-2">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.top_up_requests")}</h2>
-        {topUps.length === 0 && <p className="font-mono text-xs text-muted-foreground">{t("wallet.no_top_ups")}</p>}
+        {topUps.length === 0 && (
+          <EmptyState
+            icon={<Wallet className="size-5" strokeWidth={2.5} />}
+            title={t("empty.no_top_ups_title")}
+            description={t("empty.no_top_ups_desc")}
+          />
+        )}
         {topUps.map((r) => (
           <div key={r.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
