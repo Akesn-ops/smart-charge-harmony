@@ -52,7 +52,15 @@ function HistoryPage() {
 
       <section className="mt-8">
         <h2 className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("history.reservations")}</h2>
-        {reservations.length === 0 && <p className="font-mono text-sm text-muted-foreground">{t("history.no_reservations")}</p>}
+        {reservations.length === 0 && (
+          <EmptyState
+            icon={<CalendarClock className="size-5" strokeWidth={2.5} />}
+            title={t("empty.no_reservations_title")}
+            description={t("empty.no_reservations_desc")}
+            actionLabel={t("empty.explore_action")}
+            actionTo="/app"
+          />
+        )}
         <div className="space-y-2">
           {reservations.map((r) => (
             <Link
