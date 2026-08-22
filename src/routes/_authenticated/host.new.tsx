@@ -12,6 +12,16 @@ import type { Database } from "@/integrations/supabase/types";
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
 export const Route = createFileRoute("/_authenticated/host/new")({
+  head: () => ({
+    meta: [
+      { title: "Publicar un cargador | ChargeLink" },
+      { name: "description", content: "Registra tu punto de carga con dirección, conector y potencia, con precio por kWh sugerido por IA." },
+      { property: "og:title", content: "Publicar un cargador | ChargeLink" },
+      { property: "og:description", content: "Registra tu punto de carga con dirección, conector y potencia, con precio por kWh sugerido por IA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: NewCharger,
 });
 

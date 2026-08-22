@@ -6,6 +6,16 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
+  head: () => ({
+    meta: [
+      { title: "Elige tu rol | ChargeLink" },
+      { name: "description", content: "Empieza como conductor para cargar tu EV o como anfitrión para monetizar tu cargador." },
+      { property: "og:title", content: "Elige tu rol | ChargeLink" },
+      { property: "og:description", content: "Empieza como conductor para cargar tu EV o como anfitrión para monetizar tu cargador." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Onboarding,
 });
 

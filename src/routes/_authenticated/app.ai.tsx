@@ -7,6 +7,16 @@ import { Sparkles } from "lucide-react";
 import { chatAssistant } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/app/ai")({
+  head: () => ({
+    meta: [
+      { title: "Asistente de carga con IA | ChargeLink" },
+      { name: "description", content: "Pregunta al asistente dónde y cuándo cargar según tu batería, precio, distancia y demanda prevista." },
+      { property: "og:title", content: "Asistente de carga con IA | ChargeLink" },
+      { property: "og:description", content: "Pregunta al asistente dónde y cuándo cargar según tu batería, precio, distancia y demanda prevista." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: AIChat,
 });
 

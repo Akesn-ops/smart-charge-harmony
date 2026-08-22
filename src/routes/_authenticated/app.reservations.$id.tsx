@@ -8,6 +8,16 @@ import { Navigation, QrCode as QrIcon, X, Clock } from "lucide-react";
 import { getReservation, cancelReservation, checkInWithQr } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/_authenticated/app/reservations/$id")({
+  head: () => ({
+    meta: [
+      { title: "Detalle de reserva | ChargeLink" },
+      { name: "description", content: "Revisa el estado de tu reserva, el horario confirmado por el anfitrión y el cargador asignado." },
+      { property: "og:title", content: "Detalle de reserva | ChargeLink" },
+      { property: "og:description", content: "Revisa el estado de tu reserva, el horario confirmado por el anfitrión y el cargador asignado." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ReservationView,
 });
 

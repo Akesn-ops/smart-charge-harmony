@@ -13,6 +13,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
+  head: () => ({
+    meta: [
+      { title: "Detalle del cargador | ChargeLink" },
+      { name: "description", content: "Precio por kWh, potencia, conector, valoraciones y reserva de horario para este punto de carga." },
+      { property: "og:title", content: "Detalle del cargador | ChargeLink" },
+      { property: "og:description", content: "Precio por kWh, potencia, conector, valoraciones y reserva de horario para este punto de carga." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ChargerDetail,
 });
 
