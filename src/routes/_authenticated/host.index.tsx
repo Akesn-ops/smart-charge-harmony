@@ -53,6 +53,12 @@ function HostDashboard() {
         </Link>
       </div>
 
+      <div className="mb-6">
+        <HowItWorks role="host" />
+      </div>
+
+
+
       <div className="grid gap-4 md:grid-cols-4">
         <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.revenue_month")} value={`${revenue.toLocaleString()} CLP`} highlight />
         <Kpi icon={<Zap className="size-5" strokeWidth={2.5} />} label={t("host.sessions_month")} value={sessions.toString()} />
