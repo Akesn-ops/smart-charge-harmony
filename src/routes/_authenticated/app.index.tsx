@@ -130,8 +130,14 @@ function DriverExplore() {
     <div className="flex flex-1 flex-col lg:flex-row">
       {/* Left panel (filters + AI + results) */}
       <aside className="w-full border-r border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+        {/* First-run guidance */}
+        <div className="border-b border-border p-4 pb-0 empty:hidden">
+          <HowItWorks role="driver" />
+        </div>
+
         {/* Filters */}
         <div className="border-b border-border p-4">
+
           <div className="mb-3 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               <Filter className="size-3" /> {t("driver.filter")}
