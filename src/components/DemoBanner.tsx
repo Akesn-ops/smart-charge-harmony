@@ -1,0 +1,40 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Info, X } from "lucide-react";
+import { DEMO_MODE } from "@/lib/demo-network";
+
+const KEY = "chargelink.demo-banner.dismissed";
+
+export function DemoBanner() {
+  const { t } = useTranslation();
+  const [hidden, setHidden] = useState(true);
+
+  useEffect(() => {
+    if (!DEMO_MODE) return;
+    setHidden(localStorage.getItem(KEY) === "1");
+  }, []);
+
+  if (!DEMO_MODE || hidden) return null;
+
+  return (
+    <div className="border-b border-primary/25 bg-primary/10">
+      <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2.5">
+        <Info className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2.5} />
+        <p className="flex-1 text-xs text-foreground/90">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">{t("demo.label")}</span>{" "}
+          {t("demo.notice")}
+        </p>
+        <button
+          onClick={() => {
+            localStorage.setItem(KEY, "1");
+            setHidden(true);
+          }}
+          aria-label={t("demo.dismiss")}
+          className="shrink-0 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+        >
+          <X className="size-3.5" strokeWidth={3} />
+        </button>
+      </div>
+    </div>
+  );
+}
