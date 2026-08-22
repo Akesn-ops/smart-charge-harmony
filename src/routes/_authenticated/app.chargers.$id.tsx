@@ -106,9 +106,20 @@ function ChargerDetail() {
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}</h1>
         {c.description && <p className="mt-2 text-sm text-muted-foreground">{c.description}</p>}
-        <div className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-          <MapPin className="size-3.5" /> {c.address}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
+            <MapPin className="size-3.5" /> {c.address}
+          </span>
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors hover:border-primary hover:text-primary"
+          >
+            <Navigation className="size-3" strokeWidth={2.5} /> {t("charger_detail.open_in_maps")}
+          </a>
         </div>
+
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
