@@ -176,7 +176,8 @@
     "reserve_and_pay_later": "Reservar y pagar después",
     "unavailable": "No disponible",
     "add_favorite": "Añadir a favoritos",
-    "remove_favorite": "Quitar de favoritos"
+    "remove_favorite": "Quitar de favoritos",
+    "open_in_maps": "Abrir en Google Maps"
   },
   "session": {
     "charging": "CARGANDO",
@@ -273,5 +274,31 @@
     "charger_available": "{{name}} está disponible nuevamente",
     "charger_unavailable": "{{name}} ya no está disponible",
     "charger_price": "{{name}} actualizó su precio a {{price}}/kWh"
+  },
+  "demo": {
+    "label": "Modo demo",
+    "notice": "Los pagos son simulados y la carga es una simulación — no se cobra nada. Explora con libertad.",
+    "dismiss": "Cerrar"
+  },
+  "how": {
+    "title": "Cómo funciona",
+    "dismiss": "Cerrar",
+    "driver_1": "Elige un cargador en el mapa y revisa precio, potencia y disponibilidad.",
+    "driver_2": "Reserva un horario; el anfitrión lo confirma.",
+    "driver_3": "Escanea el QR del cargador para iniciar y paga con tu wallet.",
+    "host_1": "Publica tu cargador con dirección, conector y precio por kWh.",
+    "host_2": "Imprime el QR y pégalo en el cargador.",
+    "host_3": "Aprueba reservas y mira crecer tus ingresos."
+  },
+  "empty": {
+    "no_sessions_title": "Aún no hay sesiones de carga",
+    "no_sessions_desc": "Reserva un cargador e inicia una sesión para verla aquí.",
+    "no_reservations_title": "Aún no hay reservas",
+    "no_reservations_desc": "Busca un cargador en el mapa y reserva un horario.",
+    "no_transactions_title": "Aún no hay movimientos",
+    "no_transactions_desc": "Tus recargas y pagos de carga aparecerán aquí.",
+    "no_top_ups_title": "Sin solicitudes de recarga",
+    "no_top_ups_desc": "Solicita una recarga arriba para añadir saldo a tu wallet.",
+    "explore_action": "Explorar cargadores"
   }
 }
