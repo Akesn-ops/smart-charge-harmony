@@ -10,6 +10,16 @@ import type { Database } from "@/integrations/supabase/types";
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
 export const Route = createFileRoute("/_authenticated/app/profile")({
+  head: () => ({
+    meta: [
+      { title: "Mi perfil y vehículo | ChargeLink" },
+      { name: "description", content: "Configura tu país, tu vehículo eléctrico y tus preferencias para recibir mejores recomendaciones de carga." },
+      { property: "og:title", content: "Mi perfil y vehículo | ChargeLink" },
+      { property: "og:description", content: "Configura tu país, tu vehículo eléctrico y tus preferencias para recibir mejores recomendaciones de carga." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ProfilePage,
 });
 

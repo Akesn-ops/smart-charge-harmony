@@ -6,6 +6,16 @@ import { listHostEarnings, getWallet } from "@/lib/sessions.functions";
 import { TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
+  head: () => ({
+    meta: [
+      { title: "Ingresos del anfitrión | ChargeLink" },
+      { name: "description", content: "Sigue tus ingresos por cargador, sesiones cobradas y evolución mes a mes." },
+      { property: "og:title", content: "Ingresos del anfitrión | ChargeLink" },
+      { property: "og:description", content: "Sigue tus ingresos por cargador, sesiones cobradas y evolución mes a mes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: HostEarnings,
 });
 

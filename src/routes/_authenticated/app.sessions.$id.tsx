@@ -7,6 +7,16 @@ import { Zap, Square } from "lucide-react";
 import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
+  head: () => ({
+    meta: [
+      { title: "Sesión de carga activa | ChargeLink" },
+      { name: "description", content: "Sigue en vivo la energía entregada, el tiempo transcurrido y el costo estimado de tu carga." },
+      { property: "og:title", content: "Sesión de carga activa | ChargeLink" },
+      { property: "og:description", content: "Sigue en vivo la energía entregada, el tiempo transcurrido y el costo estimado de tu carga." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: SessionLive,
 });
 

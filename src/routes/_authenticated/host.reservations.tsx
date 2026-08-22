@@ -9,6 +9,16 @@ import { listHostReservations, confirmReservation, rejectReservation, markNoShow
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/host/reservations")({
+  head: () => ({
+    meta: [
+      { title: "Reservas recibidas | ChargeLink" },
+      { name: "description", content: "Aprueba, rechaza o marca ausencias en las reservas que los conductores solicitan en tus cargadores." },
+      { property: "og:title", content: "Reservas recibidas | ChargeLink" },
+      { property: "og:description", content: "Aprueba, rechaza o marca ausencias en las reservas que los conductores solicitan en tus cargadores." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: HostReservations,
 });
 

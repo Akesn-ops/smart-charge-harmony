@@ -11,6 +11,16 @@ import type { Database } from "@/integrations/supabase/types";
 type Charger = Database["public"]["Tables"]["chargers"]["Row"];
 
 export const Route = createFileRoute("/_authenticated/host/")({
+  head: () => ({
+    meta: [
+      { title: "Panel del anfitrión | ChargeLink" },
+      { name: "description", content: "Gestiona tus cargadores, disponibilidad, ingresos del mes y valoraciones desde un solo panel." },
+      { property: "og:title", content: "Panel del anfitrión | ChargeLink" },
+      { property: "og:description", content: "Gestiona tus cargadores, disponibilidad, ingresos del mes y valoraciones desde un solo panel." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: HostDashboard,
 });
 

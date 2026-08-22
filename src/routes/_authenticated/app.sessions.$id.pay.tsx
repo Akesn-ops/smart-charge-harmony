@@ -7,6 +7,16 @@ import { getSession, settleSession, getWallet } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id/pay")({
+  head: () => ({
+    meta: [
+      { title: "Pagar sesión de carga | ChargeLink" },
+      { name: "description", content: "Cierra tu sesión de carga y paga con el saldo de tu wallet en un solo paso." },
+      { property: "og:title", content: "Pagar sesión de carga | ChargeLink" },
+      { property: "og:description", content: "Cierra tu sesión de carga y paga con el saldo de tu wallet en un solo paso." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: SessionPay,
 });
 

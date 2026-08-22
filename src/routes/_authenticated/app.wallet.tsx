@@ -11,6 +11,16 @@ import { EmptyState } from "@/components/EmptyState";
 import { Wallet, ArrowLeftRight } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/wallet")({
+  head: () => ({
+    meta: [
+      { title: "Mi wallet | ChargeLink" },
+      { name: "description", content: "Consulta tu saldo, movimientos y solicita recargas para pagar tus sesiones de carga." },
+      { property: "og:title", content: "Mi wallet | ChargeLink" },
+      { property: "og:description", content: "Consulta tu saldo, movimientos y solicita recargas para pagar tus sesiones de carga." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: WalletPage,
 });
 
