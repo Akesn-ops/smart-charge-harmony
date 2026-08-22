@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { listMySessions } from "@/lib/sessions.functions";
 import { listMyReservations } from "@/lib/reservations.functions";
+import { EmptyState } from "@/components/EmptyState";
+import { Zap, CalendarClock } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/history")({
   component: HistoryPage,
