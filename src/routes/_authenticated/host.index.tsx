@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Plus, TrendingUp, Zap, Star } from "lucide-react";
 import { toast } from "sonner";
 import { getHostChargers, toggleChargerAvailability } from "@/lib/chargers.functions";
+import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 
 type Charger = Database["public"]["Tables"]["chargers"]["Row"];
