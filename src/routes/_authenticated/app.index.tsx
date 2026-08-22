@@ -1,11 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Zap, Filter } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { recommendCharger } from "@/lib/ai.functions";
+import { ensureDemoNetwork } from "@/lib/demo.functions";
+import { HowItWorks } from "@/components/HowItWorks";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { MapCharger } from "@/components/ChargerMap";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
@@ -18,11 +21,22 @@ const chargersQuery = () =>
   });
 
 export const Route = createFileRoute("/_authenticated/app/")({
+  head: () => ({
+    meta: [
+      { title: "Explorar cargadores | ChargeLink" },
+      { name: "description", content: "Mapa en vivo de puntos de carga EV con precio, potencia y disponibilidad, más una recomendación con IA según tu batería y ubicación." },
+      { property: "og:title", content: "Explorar cargadores | ChargeLink" },
+      { property: "og:description", content: "Encuentra el mejor cargador EV cerca de ti y reserva un horario en segundos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(chargersQuery());
   },
   component: DriverExplore,
 });
+
 
 const CONNECTORS = ["all", "type2", "ccs", "chademo", "nacs"] as const;
 
