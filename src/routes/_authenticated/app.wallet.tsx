@@ -71,7 +71,13 @@ function WalletPage() {
 
       <div className="mt-6 space-y-2">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.transactions")}</h2>
-        {txs.length === 0 && <p className="font-mono text-xs text-muted-foreground">{t("wallet.no_transactions")}</p>}
+        {txs.length === 0 && (
+          <EmptyState
+            icon={<ArrowLeftRight className="size-5" strokeWidth={2.5} />}
+            title={t("empty.no_transactions_title")}
+            description={t("empty.no_transactions_desc")}
+          />
+        )}
         {txs.map((tx) => (
           <div key={tx.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
