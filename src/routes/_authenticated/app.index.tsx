@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Filter } from "lucide-react";
+import { Sparkles, Zap, Filter, Route as RouteIcon } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { recommendCharger } from "@/lib/ai.functions";
 import { ensureDemoNetwork } from "@/lib/demo.functions";
@@ -133,6 +133,16 @@ function DriverExplore() {
         {/* First-run guidance */}
         <div className="border-b border-border p-4 pb-0 empty:hidden">
           <HowItWorks role="driver" />
+        </div>
+
+        {/* Trip planner CTA */}
+        <div className="border-b border-border p-4">
+          <Link
+            to="/app/trip"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
+          >
+            <RouteIcon className="size-4" /> {t("nav.trip")}
+          </Link>
         </div>
 
         {/* Filters */}
