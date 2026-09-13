@@ -21,6 +21,7 @@ import { Route as AuthenticatedHostReservationsRouteImport } from './routes/_aut
 import { Route as AuthenticatedHostNewRouteImport } from './routes/_authenticated/host.new'
 import { Route as AuthenticatedHostEarningsRouteImport } from './routes/_authenticated/host.earnings'
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
+import { Route as AuthenticatedAppTripRouteImport } from './routes/_authenticated/app.trip'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
 import { Route as AuthenticatedAppHistoryRouteImport } from './routes/_authenticated/app.history'
 import { Route as AuthenticatedAppAiRouteImport } from './routes/_authenticated/app.ai'
@@ -91,6 +92,11 @@ const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppTripRoute = AuthenticatedAppTripRouteImport.update({
+  id: '/trip',
+  path: '/trip',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
+  '/app/trip': typeof AuthenticatedAppTripRoute
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/host/new': typeof AuthenticatedHostNewRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
+  '/app/trip': typeof AuthenticatedAppTripRoute
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/host/new': typeof AuthenticatedHostNewRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/_authenticated/app/ai': typeof AuthenticatedAppAiRoute
   '/_authenticated/app/history': typeof AuthenticatedAppHistoryRoute
   '/_authenticated/app/profile': typeof AuthenticatedAppProfileRoute
+  '/_authenticated/app/trip': typeof AuthenticatedAppTripRoute
   '/_authenticated/app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/_authenticated/host/new': typeof AuthenticatedHostNewRoute
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/app/ai'
     | '/app/history'
     | '/app/profile'
+    | '/app/trip'
     | '/app/wallet'
     | '/host/earnings'
     | '/host/new'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/app/ai'
     | '/app/history'
     | '/app/profile'
+    | '/app/trip'
     | '/app/wallet'
     | '/host/earnings'
     | '/host/new'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/ai'
     | '/_authenticated/app/history'
     | '/_authenticated/app/profile'
+    | '/_authenticated/app/trip'
     | '/_authenticated/app/wallet'
     | '/_authenticated/host/earnings'
     | '/_authenticated/host/new'
@@ -357,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWalletRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/trip': {
+      id: '/_authenticated/app/trip'
+      path: '/trip'
+      fullPath: '/app/trip'
+      preLoaderRoute: typeof AuthenticatedAppTripRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/profile': {
       id: '/_authenticated/app/profile'
       path: '/profile'
@@ -434,6 +453,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppAiRoute: typeof AuthenticatedAppAiRoute
   AuthenticatedAppHistoryRoute: typeof AuthenticatedAppHistoryRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
+  AuthenticatedAppTripRoute: typeof AuthenticatedAppTripRoute
   AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppChargersIdRoute: typeof AuthenticatedAppChargersIdRoute
@@ -445,6 +465,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppAiRoute: AuthenticatedAppAiRoute,
   AuthenticatedAppHistoryRoute: AuthenticatedAppHistoryRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
+  AuthenticatedAppTripRoute: AuthenticatedAppTripRoute,
   AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppChargersIdRoute: AuthenticatedAppChargersIdRoute,

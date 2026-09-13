@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useEffect } from "react";
 
@@ -47,11 +47,13 @@ export default function ChargerMap({
   center = [-33.44, -70.65],
   selectedId,
   onSelect,
+  routeLine,
 }: {
   chargers: MapCharger[];
   center?: [number, number];
   selectedId?: string;
   onSelect?: (id: string) => void;
+  routeLine?: [number, number][];
 }) {
   return (
     <MapContainer
@@ -66,6 +68,9 @@ export default function ChargerMap({
         url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
       />
       <Recenter center={center} />
+      {routeLine && routeLine.length > 1 && (
+        <Polyline positions={routeLine} pathOptions={{ color: "#5cbdb9", weight: 4, opacity: 0.8 }} />
+      )}
       {chargers.map((c) => (
         <Marker
           key={c.id}

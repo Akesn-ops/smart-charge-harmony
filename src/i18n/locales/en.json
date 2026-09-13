@@ -12,7 +12,8 @@
     "reservations": "Reservations",
     "earnings": "Earnings",
     "switch_to_host": "Host mode",
-    "switch_to_driver": "Driver mode"
+    "switch_to_driver": "Driver mode",
+    "trip": "Plan a trip"
   },
   "landing": {
     "hero_title": "The global marketplace for EV charging.",
@@ -300,5 +301,28 @@
     "no_top_ups_title": "No top-up requests",
     "no_top_ups_desc": "Request a top-up above to add balance to your wallet.",
     "explore_action": "Explore chargers"
+  },
+  "trip": {
+    "title": "Plan a trip",
+    "subtitle": "AI estimates your range and suggests where to charge along the route.",
+    "origin": "Origin",
+    "destination": "Destination",
+    "origin_ph": "E.g. Santiago, Chile",
+    "destination_ph": "E.g. Valparaíso, Chile",
+    "battery": "Battery %",
+    "consumption": "kWh/100km",
+    "plan": "Plan trip",
+    "planning": "Computing route…",
+    "distance": "Distance",
+    "duration": "Duration",
+    "stops": "Suggested charging stops",
+    "no_stops": "Direct trip! Your range is enough without stops.",
+    "charge_to": "Charge to {{percent}}%",
+    "detour": "Detour",
+    "ai_advice": "AI advice",
+    "need_profile": "Complete your vehicle details in Profile for more accurate estimates.",
+    "error_geocode": "I couldn't find that place. Try the «City, Country» format.",
+    "no_coverage": "No charger coverage near km {{km}}: plan a manual stop.",
+    "fallback_note": "Straight-line route estimate (routing service unavailable)."
   }
 }

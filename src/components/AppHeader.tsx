@@ -21,6 +21,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
     role === "driver"
       ? [
           { to: "/app", label: t("nav.explore") },
+          { to: "/app/trip", label: t("nav.trip") },
           { to: "/app/history", label: t("nav.history") },
           { to: "/app/wallet", label: t("nav.wallet") },
           { to: "/app/profile", label: t("nav.profile") },
