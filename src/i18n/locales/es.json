@@ -12,7 +12,8 @@
     "reservations": "Reservas",
     "earnings": "Ingresos",
     "switch_to_host": "Modo host",
-    "switch_to_driver": "Modo conductor"
+    "switch_to_driver": "Modo conductor",
+    "trip": "Planificar viaje"
   },
   "landing": {
     "hero_title": "El marketplace global de carga eléctrica.",

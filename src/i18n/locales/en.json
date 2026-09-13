@@ -12,7 +12,8 @@
     "reservations": "Reservations",
     "earnings": "Earnings",
     "switch_to_host": "Host mode",
-    "switch_to_driver": "Driver mode"
+    "switch_to_driver": "Driver mode",
+    "trip": "Plan a trip"
   },
   "landing": {
     "hero_title": "The global marketplace for EV charging.",
