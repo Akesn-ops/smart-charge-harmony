@@ -64,8 +64,8 @@ export default function ChargerMap({
       style={{ background: "#0c2340" }}
     >
       <TileLayer
-        attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Recenter center={center} />
       {routeLine && routeLine.length > 1 && (
