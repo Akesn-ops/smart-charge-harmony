@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Route as RouteIcon } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -113,6 +114,13 @@ function ProfilePage() {
             </Field>
           </div>
         </div>
+
+        <Link
+          to="/app/trip"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-primary bg-background py-3 font-display font-extrabold uppercase text-primary hover:bg-primary/10 transition-colors"
+        >
+          <RouteIcon className="size-4" /> {t("nav.trip")}
+        </Link>
 
         <button
           onClick={() => save.mutate()}
