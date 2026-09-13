@@ -301,5 +301,28 @@
     "no_top_ups_title": "Sin solicitudes de recarga",
     "no_top_ups_desc": "Solicita una recarga arriba para añadir saldo a tu wallet.",
     "explore_action": "Explorar cargadores"
+  },
+  "trip": {
+    "title": "Planificar viaje",
+    "subtitle": "La IA calcula tu autonomía y sugiere dónde cargar en ruta.",
+    "origin": "Origen",
+    "destination": "Destino",
+    "origin_ph": "Ej: Santiago, Chile",
+    "destination_ph": "Ej: Valparaíso, Chile",
+    "battery": "Batería %",
+    "consumption": "kWh/100km",
+    "plan": "Planificar",
+    "planning": "Calculando ruta…",
+    "distance": "Distancia",
+    "duration": "Duración",
+    "stops": "Paradas de carga sugeridas",
+    "no_stops": "¡Viaje directo! Tu autonomía alcanza sin paradas.",
+    "charge_to": "Cargar hasta {{percent}}%",
+    "detour": "Desvío",
+    "ai_advice": "Consejo IA",
+    "need_profile": "Completa los datos de tu vehículo en Perfil para cálculos más precisos.",
+    "error_geocode": "No encontré esa ciudad. Intenta con el formato «Ciudad, País».",
+    "no_coverage": "Tramo sin cobertura cerca del km {{km}}: planifica una parada manual.",
+    "fallback_note": "Ruta estimada en línea recta (servicio de rutas no disponible)."
   }
 }
