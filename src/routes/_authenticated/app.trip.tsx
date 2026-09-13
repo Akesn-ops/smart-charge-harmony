@@ -204,7 +204,7 @@ function TripPlanner() {
             <h2 className="mt-5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               {t("trip.stops")} ({result.stops.length})
             </h2>
-            {result.stops.length === 0 && (
+            {result.stops.length === 0 && result.warnings.length === 0 && (
               <p className="mt-2 rounded-2xl border border-success/50 bg-success/15 p-3 text-xs text-success">{t("trip.no_stops")}</p>
             )}
             <div className="mt-2 space-y-2">
