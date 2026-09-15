@@ -14,10 +14,10 @@ type Charger = Database["public"]["Tables"]["chargers"]["Row"];
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({
     meta: [
-      { title: "Panel del anfitrión | ChargeLink" },
-      { name: "description", content: "Gestiona tus cargadores, disponibilidad, ingresos del mes y valoraciones desde un solo panel." },
-      { property: "og:title", content: "Panel del anfitrión | ChargeLink" },
-      { property: "og:description", content: "Gestiona tus cargadores, disponibilidad, ingresos del mes y valoraciones desde un solo panel." },
+      { title: "Host dashboard | ChargeLink Lebanon" },
+      { name: "description", content: "Manage your chargers, availability, monthly earnings and ratings in Lebanon from one dashboard." },
+      { property: "og:title", content: "Host dashboard | ChargeLink Lebanon" },
+      { property: "og:description", content: "Manage your chargers, availability, monthly earnings and ratings in Lebanon from one dashboard." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -8,10 +8,10 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
-      { title: "Elige tu rol | ChargeLink" },
-      { name: "description", content: "Empieza como conductor para cargar tu EV o como anfitrión para monetizar tu cargador." },
-      { property: "og:title", content: "Elige tu rol | ChargeLink" },
-      { property: "og:description", content: "Empieza como conductor para cargar tu EV o como anfitrión para monetizar tu cargador." },
+      { title: "Choose your role | ChargeLink Lebanon" },
+      { name: "description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in Lebanon." },
+      { property: "og:title", content: "Choose your role | ChargeLink Lebanon" },
+      { property: "og:description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in Lebanon." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

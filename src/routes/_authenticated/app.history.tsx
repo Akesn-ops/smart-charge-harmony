@@ -11,10 +11,10 @@ import { formatUsd } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/history")({
   head: () => ({
     meta: [
-      { title: "Historial de cargas | ChargeLink" },
-      { name: "description", content: "Consulta tus sesiones de carga anteriores, energía entregada, costo y reservas pasadas." },
-      { property: "og:title", content: "Historial de cargas | ChargeLink" },
-      { property: "og:description", content: "Consulta tus sesiones de carga anteriores, energía entregada, costo y reservas pasadas." },
+      { title: "Charging history | ChargeLink Lebanon" },
+      { name: "description", content: "Review your past charging sessions in Lebanon: energy delivered, cost and previous bookings." },
+      { property: "og:title", content: "Charging history | ChargeLink Lebanon" },
+      { property: "og:description", content: "Review your past charging sessions in Lebanon: energy delivered, cost and previous bookings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -9,10 +9,10 @@ import { formatUsd } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
     meta: [
-      { title: "Ingresos del anfitrión | ChargeLink" },
-      { name: "description", content: "Sigue tus ingresos por cargador, sesiones cobradas y evolución mes a mes." },
-      { property: "og:title", content: "Ingresos del anfitrión | ChargeLink" },
-      { property: "og:description", content: "Sigue tus ingresos por cargador, sesiones cobradas y evolución mes a mes." },
+      { title: "Host earnings | ChargeLink Lebanon" },
+      { name: "description", content: "Track your earnings in USD per charger, paid sessions and month-by-month performance." },
+      { property: "og:title", content: "Host earnings | ChargeLink Lebanon" },
+      { property: "og:description", content: "Track your earnings in USD per charger, paid sessions and month-by-month performance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -10,10 +10,10 @@ import { formatUsd } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
   head: () => ({
     meta: [
-      { title: "Sesión de carga activa | ChargeLink" },
-      { name: "description", content: "Sigue en vivo la energía entregada, el tiempo transcurrido y el costo estimado de tu carga." },
-      { property: "og:title", content: "Sesión de carga activa | ChargeLink" },
-      { property: "og:description", content: "Sigue en vivo la energía entregada, el tiempo transcurrido y el costo estimado de tu carga." },
+      { title: "Live charging session | ChargeLink Lebanon" },
+      { name: "description", content: "Follow energy delivered, elapsed time and estimated cost of your charging session in real time." },
+      { property: "og:title", content: "Live charging session | ChargeLink Lebanon" },
+      { property: "og:description", content: "Follow energy delivered, elapsed time and estimated cost of your charging session in real time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
