@@ -7,10 +7,10 @@ import { Logo } from "@/components/Logo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ChargeLink — Marketplace global de carga eléctrica" },
-      { name: "description", content: "Encuentra, reserva y paga puntos de carga EV en Chile, Líbano y el mundo. IA que elige el mejor cargador para ti." },
-      { property: "og:title", content: "ChargeLink — Energía que fluye con precisión" },
-      { property: "og:description", content: "Marketplace global de carga EV. Comparte tu cargador o encuentra el mejor en segundos." },
+      { title: "ChargeLink Lebanon — EV charging marketplace" },
+      { name: "description", content: "Find, book and pay for EV charging points across Lebanon: Beirut, Tripoli and Sidon. AI picks the best charger for you." },
+      { property: "og:title", content: "ChargeLink Lebanon — Power that flows with precision" },
+      { property: "og:description", content: "Lebanon's EV charging marketplace. Share your charger or find the best one in seconds." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -51,7 +51,7 @@ function Landing() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
-              CL · LB · GLOBAL
+              BEIRUT · TRIPOLI · SIDON
             </span>
             <h1 className="mt-6 font-display text-5xl font-extrabold leading-[1.05] tracking-tighter md:text-7xl">
               {t("landing.hero_title")} <span className="text-primary">EV</span>
@@ -96,8 +96,8 @@ function Landing() {
               </div>
 
               <div className="mt-6 space-y-3">
-                <StationRow code="C1" name="Hub Providencia" status={t("landing.available")} power="150kW" price="280 CLP" available />
-                <StationRow code="N4" name="Nodo Norte" status={t("landing.busy")} power="50kW" price="190 CLP" available={false} />
+                <StationRow code="B1" name="Beirut Downtown Hub" status={t("landing.available")} power="150kW" price="$0.55" available />
+                <StationRow code="T4" name="Tripoli Port" status={t("landing.busy")} power="100kW" price="$0.50" available={false} />
               </div>
 
               <div className="mt-6 border-t border-white/10 pt-6">

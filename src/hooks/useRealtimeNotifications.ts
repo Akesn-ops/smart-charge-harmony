@@ -68,7 +68,7 @@ export function useRealtimeNotifications(role: Role) {
               toast.success(
                 t("realtime.payment_received", {
                   amount: Math.round(Number(row.amount ?? 0)).toLocaleString(),
-                  currency: row.currency ?? "CLP",
+                  currency: row.currency ?? "USD",
                 }),
               );
             }
@@ -89,7 +89,7 @@ export function useRealtimeNotifications(role: Role) {
               toast.success(
                 t("realtime.payout_received", {
                   amount: Math.round(Number(row.amount ?? 0)).toLocaleString(),
-                  currency: row.currency ?? "CLP",
+                  currency: row.currency ?? "USD",
                 }),
               );
             }

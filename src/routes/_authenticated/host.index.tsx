@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { getHostChargers, toggleChargerAvailability } from "@/lib/chargers.functions";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
+import { formatUsd } from "@/lib/country";
 
 type Charger = Database["public"]["Tables"]["chargers"]["Row"];
 
@@ -71,7 +72,7 @@ function HostDashboard() {
 
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.revenue_month")} value={`${revenue.toLocaleString()} CLP`} highlight />
+        <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.revenue_month")} value={formatUsd(revenue)} highlight />
         <Kpi icon={<Zap className="size-5" strokeWidth={2.5} />} label={t("host.sessions_month")} value={sessions.toString()} />
         <Kpi icon={<Star className="size-5" strokeWidth={2.5} />} label={t("host.avg_rating")} value={`★ ${avgRating}`} />
         <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.occupancy")} value={`${occupancy}%`} />
@@ -82,7 +83,7 @@ function HostDashboard() {
           <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">IA · {t("host.ai_forecast")}</span>
           <span className="font-mono text-[10px] text-muted-foreground">30d</span>
         </div>
-        <div className="mt-3 font-display text-3xl font-extrabold text-primary">{(revenue * 1.15).toLocaleString()} CLP</div>
+        <div className="mt-3 font-display text-3xl font-extrabold text-primary">{formatUsd(revenue * 1.15)}</div>
         <p className="mt-2 text-sm text-muted-foreground">{t("host.forecast_note")}</p>
       </div>
 
@@ -126,7 +127,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs">
         <span>{c.power_kw}kW</span>
-        <span>{c.price_per_kwh} {c.currency}</span>
+        <span>{formatUsd(c.price_per_kwh)}/kWh</span>
         <span>{c.connector.toUpperCase()}</span>
       </div>
       <Link

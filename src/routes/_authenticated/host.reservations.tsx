@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { Check, X, UserX } from "lucide-react";
 import { listHostReservations, confirmReservation, rejectReservation, markNoShow } from "@/lib/reservations.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/host/reservations")({
   head: () => ({
@@ -91,7 +92,7 @@ function ReservationCard({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="font-display font-extrabold text-primary">{Number(r.estimated_cost).toLocaleString()} CLP</span>
+        <span className="font-display font-extrabold text-primary">{formatUsd(r.estimated_cost)}</span>
         <span className="rounded-lg border border-border px-3 py-1 font-mono text-[10px] font-bold uppercase">{statusI18n}</span>
         {r.status === "pending" && (
           <>

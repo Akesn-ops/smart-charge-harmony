@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Navigation, QrCode as QrIcon, X, Clock } from "lucide-react";
 import { getReservation, cancelReservation, checkInWithQr } from "@/lib/reservations.functions";
+import { formatMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/reservations/$id")({
   head: () => ({
@@ -70,7 +71,7 @@ function ReservationView() {
             <Clock className="size-3" /> {format(new Date(r.start_at), "PPp")} → {format(new Date(r.end_at), "PPp")}
           </span>
         </div>
-        <p className="mt-2 font-mono text-sm">{t("reservation.estimated_cost")}: <b className="text-primary">{Number(r.estimated_cost).toLocaleString()} CLP</b></p>
+        <p className="mt-2 font-mono text-sm">{t("reservation.estimated_cost")}: <b className="text-primary">{formatMoney(r.estimated_cost)}</b></p>
 
         {r.status === "pending" && (
           <div className="mt-4 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-primary">

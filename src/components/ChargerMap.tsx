@@ -1,6 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useEffect } from "react";
+import { formatUsd } from "@/lib/country";
 
 // Fix default marker icon paths (Leaflet + bundler)
 delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
@@ -25,7 +26,7 @@ export type MapCharger = {
 function makePin(charger: MapCharger, selected: boolean) {
   const color = charger.is_available ? "#5cbdb9" : "#3a5a70";
   const glow = selected ? "0 0 18px rgba(92,189,185,0.9)" : "0 0 10px rgba(92,189,185,0.5)";
-  const label = `${charger.currency === "USD" ? "$" : ""}${charger.price_per_kwh}${charger.currency !== "USD" ? " " + charger.currency : ""}/kWh`;
+  const label = `${formatUsd(charger.price_per_kwh)}/kWh`;
   const html = `
     <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
       <div style="background:${color};color:#0c2340;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;padding:3px 6px;border:1px solid ${color};box-shadow:${glow};white-space:nowrap;border-radius:4px;">${label}</div>
@@ -81,7 +82,7 @@ export default function ChargerMap({
           <Popup>
             <strong>{c.name}</strong>
             <br />
-            {c.power_kw}kW · {c.currency === "USD" ? "$" : ""}{c.price_per_kwh}{c.currency !== "USD" ? " " + c.currency : ""}/kWh
+            {c.power_kw}kW · {formatUsd(c.price_per_kwh)}/kWh
           </Popup>
         </Marker>
       ))}

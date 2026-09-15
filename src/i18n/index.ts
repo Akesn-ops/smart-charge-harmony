@@ -1,4 +1,3 @@
-import es from "./locales/es.json";
 import en from "./locales/en.json";
 import ar from "./locales/ar.json";
 
@@ -10,12 +9,17 @@ export function isRTL(lang: string) {
   return RTL_LANGS.includes(lang);
 }
 
+export const SUPPORTED_LANGS = ["ar", "en"] as const;
+export type AppLang = (typeof SUPPORTED_LANGS)[number];
+export const DEFAULT_LANG: AppLang = "ar";
+
 export function detectStoredLanguage(): string {
-  if (typeof window === "undefined") return "es";
+  if (typeof window === "undefined") return DEFAULT_LANG;
   try {
-    return localStorage.getItem("chargelink.lang") || "es";
+    const stored = localStorage.getItem("chargelink.lang");
+    return stored && (SUPPORTED_LANGS as readonly string[]).includes(stored) ? stored : DEFAULT_LANG;
   } catch {
-    return "es";
+    return DEFAULT_LANG;
   }
 }
 
@@ -24,12 +28,11 @@ const initialLang = detectStoredLanguage();
 if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({
     resources: {
-      es: { translation: es },
-      en: { translation: en },
       ar: { translation: ar },
+      en: { translation: en },
     },
     lng: initialLang,
-    fallbackLng: "es",
+    fallbackLng: "en",
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
   });

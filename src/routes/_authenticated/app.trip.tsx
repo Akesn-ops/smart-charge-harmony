@@ -8,16 +8,17 @@ import { planTrip } from "@/lib/trip.functions";
 import { getProfile } from "@/lib/profiles.functions";
 import type { MapCharger } from "@/components/ChargerMap";
 import type { TripPlan } from "@/lib/trip";
+import { MAP_CENTER } from "@/lib/country";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
 
 export const Route = createFileRoute("/_authenticated/app/trip")({
   head: () => ({
     meta: [
-      { title: "Planificar viaje | Chargelink" },
-      { name: "description", content: "Planifica tu viaje en EV: la IA calcula tu autonomía y recomienda dónde cargar a lo largo de la ruta." },
-      { property: "og:title", content: "Planificar viaje | Chargelink" },
-      { property: "og:description", content: "Recomendaciones de carga inteligentes a lo largo de tu ruta, según batería, precio y potencia." },
+      { title: "Plan a trip | ChargeLink Lebanon" },
+      { name: "description", content: "Plan your EV trip in Lebanon: AI estimates your range and recommends where to charge along the route." },
+      { property: "og:title", content: "Plan a trip | ChargeLink Lebanon" },
+      { property: "og:description", content: "Smart charging stops along your Lebanese route, based on battery, price and power." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -58,7 +59,7 @@ function TripPlanner() {
           destination,
           batteryPercent: battery,
           consumptionKwhPer100km: consumption,
-          lang: (i18n.language?.slice(0, 2) as "es" | "en" | "ar") || "es",
+          lang: (i18n.language?.slice(0, 2) as "en" | "ar") || "ar",
         },
       });
     },
@@ -78,7 +79,7 @@ function TripPlanner() {
   }));
   const mapCenter: [number, number] = result
     ? [result.origin.latitude, result.origin.longitude]
-    : [-33.44, -70.65];
+    : MAP_CENTER;
 
   const geocodeFailed = plan.error?.message === "geocode_failed";
 

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { listHostEarnings, getWallet } from "@/lib/sessions.functions";
 import { TrendingUp } from "lucide-react";
+import { formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
@@ -36,14 +37,14 @@ function HostEarnings() {
         <div className="rounded-2xl border border-primary/50 bg-primary p-5">
           <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("host.wallet_balance")}</div>
           <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
-            {Number(wallet?.balance ?? 0).toLocaleString()} {wallet?.currency ?? "CLP"}
+            {formatUsd(wallet?.balance ?? 0)}
           </div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             <TrendingUp className="size-3" /> {t("host.cumulative_payouts")}
           </div>
-          <div className="mt-2 font-display text-3xl font-extrabold">{total.toLocaleString()} CLP</div>
+          <div className="mt-2 font-display text-3xl font-extrabold">{formatUsd(total)}</div>
           <div className="mt-1 font-mono text-[10px] uppercase text-muted-foreground">{t("host.sessions_count", { count: earnings.length })}</div>
         </div>
       </div>
@@ -63,7 +64,7 @@ function HostEarnings() {
               </div>
             </div>
             <div className="font-display text-lg font-extrabold text-success">
-              +{Number(e.amount).toLocaleString()} {e.currency}
+              +{formatUsd(e.amount)}
             </div>
           </div>
         ))}

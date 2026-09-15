@@ -16,8 +16,8 @@
     "trip": "Plan a trip"
   },
   "landing": {
-    "hero_title": "The global marketplace for EV charging.",
-    "hero_subtitle": "Find, reserve and pay for charging points across Chile, Lebanon and the world. Shared by people, businesses and communities.",
+    "hero_title": "Lebanon's marketplace for charging.",
+    "hero_subtitle": "Find, reserve and pay for charging points across Lebanon. Shared by people, businesses and communities.",
     "cta_driver": "I'm a driver",
     "cta_host": "I own a charger",
     "how_title": "How it works",
@@ -29,7 +29,7 @@
     "how_3_desc": "Check in, monitor the session and pay automatically from your wallet.",
     "hosts_title": "Own a charger?",
     "hosts_desc": "Monetize your point. Publish price, availability and start receiving drivers in minutes.",
-    "footer_note": "Initial focus: Chile and Lebanon. Architecture ready for global scale.",
+    "footer_note": "by 4Vision",
     "live_network": "Live network",
     "online": "Online",
     "active_stations": "Active stations",
@@ -68,7 +68,7 @@
     "host_desc": "List your charger and earn income."
   },
   "driver": {
-    "search_placeholder": "Search in Santiago...",
+    "search_placeholder": "Search in Beirut...",
     "filter": "Filter",
     "ai_pick": "AI Pick",
     "ai_pick_reason": "The best charger for you right now",
@@ -84,7 +84,7 @@
     "sessions": "Sessions",
     "no_results": "No chargers match your filters.",
     "ask_ai": "Ask the AI",
-    "ai_placeholder": "I need to charge on the way to Valparaíso with 30% battery...",
+    "ai_placeholder": "I need to charge on the way to Tripoli with 30% battery...",
     "asking": "Thinking...",
     "ai_intro": "Tell me what you need and I'll find the best option.",
     "loading_map": "Loading map..."
@@ -125,7 +125,6 @@
       "price": "Price per kWh",
       "price_label": "Price {{currency}}/kWh",
       "run": "Run",
-      "chile": "Chile",
       "lebanon": "Lebanon",
       "ai_suggested": "AI suggested price",
       "calculate": "Calculate",
@@ -242,12 +241,13 @@
     "request_top_up": "Request top-up",
     "requesting": "Requesting…",
     "request": "Request",
-    "top_up_note": "Top-ups are reviewed and credited manually in this demo.",
+    "top_up_note": "Balances are in USD. Top-ups are reviewed and credited manually in this demo.",
     "top_up_requested": "Top-up request sent",
     "transactions": "Transactions",
     "no_transactions": "No transactions yet.",
     "top_up_requests": "Top-up requests",
-    "no_top_ups": "No top-up requests yet."
+    "no_top_ups": "No top-up requests yet.",
+    "lbp_note": "LBP amounts are indicative only."
   },
   "common": {
     "loading": "Loading…",
@@ -307,8 +307,8 @@
     "subtitle": "AI estimates your range and suggests where to charge along the route.",
     "origin": "Origin",
     "destination": "Destination",
-    "origin_ph": "E.g. Santiago, Chile",
-    "destination_ph": "E.g. Valparaíso, Chile",
+    "origin_ph": "E.g. Beirut, Lebanon",
+    "destination_ph": "E.g. Tripoli, Lebanon",
     "battery": "Battery %",
     "consumption": "kWh/100km",
     "plan": "Plan trip",

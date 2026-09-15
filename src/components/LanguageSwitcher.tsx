@@ -4,9 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 
 const LANGS = [
-  { code: "es", label: "ES" },
-  { code: "en", label: "EN" },
   { code: "ar", label: "AR" },
+  { code: "en", label: "EN" },
 ] as const;
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
@@ -29,7 +28,7 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   };
 
   // Avoid hydration mismatch: render default state on server, sync after mount.
-  const activeCode = mounted ? current : "es";
+  const activeCode = mounted ? current : "ar";
 
   return (
     <div className={`inline-flex gap-0.5 rounded-2xl border border-primary/30 p-0.5 font-mono text-[11px] font-bold uppercase tracking-tight ${dark ? "text-background" : "text-foreground"}`}>
