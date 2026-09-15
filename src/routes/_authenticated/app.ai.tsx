@@ -9,10 +9,10 @@ import { chatAssistant } from "@/lib/ai.functions";
 export const Route = createFileRoute("/_authenticated/app/ai")({
   head: () => ({
     meta: [
-      { title: "Asistente de carga con IA | ChargeLink" },
-      { name: "description", content: "Pregunta al asistente dónde y cuándo cargar según tu batería, precio, distancia y demanda prevista." },
-      { property: "og:title", content: "Asistente de carga con IA | ChargeLink" },
-      { property: "og:description", content: "Pregunta al asistente dónde y cuándo cargar según tu batería, precio, distancia y demanda prevista." },
+      { title: "AI charging assistant | ChargeLink Lebanon" },
+      { name: "description", content: "Ask the assistant where and when to charge in Lebanon based on your battery, price, distance and expected demand." },
+      { property: "og:title", content: "AI charging assistant | ChargeLink Lebanon" },
+      { property: "og:description", content: "Ask the assistant where and when to charge in Lebanon based on your battery, price, distance and expected demand." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -91,6 +91,7 @@ function AIChat() {
         />
         <button
           type="submit"
+          aria-label={t("driver.send", "Send message")}
           disabled={mutation.isPending || !input.trim()}
           className="rounded-2xl bg-primary px-5 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
         >
