@@ -1,62 +1,38 @@
-# Dividir ChargeLink en dos proyectos: Chile y Líbano
+# Especializar Chargelink para Líbano
 
-Objetivo: mantener el proyecto actual en este workspace enfocado solo en Chile, y tener una copia independiente en un workspace nuevo enfocada solo en Líbano, para colaborar con otros socios.
+Esta copia queda enfocada exclusivamente en Líbano: ciudades libanesas, precios en USD con equivalente en libras libanesas, y la app en árabe e inglés.
 
-## Paso 1 — Crear la copia (antes de tocar nada)
+## 1. Un solo país: Líbano
 
-Recomendado: **Remix**. Crea un proyecto nuevo con el mismo código, pero con su propia base de datos, usuarios y publicación. Nada de lo que hagas en uno afecta al otro.
+- Se elimina toda opción de Chile en la app: el selector de país del mapa, el del perfil y el del formulario de publicación desaparecen; todo queda fijo en Líbano.
+- El mapa abre centrado en Beirut.
+- Al publicar un cargador, las ciudades disponibles son Beirut, Trípoli y Sidón.
+- El buscador y los textos de ejemplo del planificador de viaje usan lugares libaneses (por ejemplo "Beirut → Trípoli").
+- La página de inicio deja de mencionar Chile: la etiqueta pasa a "Líbano · Global" y las estaciones de ejemplo muestran nombres y precios libaneses.
 
-1. En el panel de proyectos, clic derecho sobre ChargeLink → **Remix**. Nómbralo "ChargeLink Líbano".
-2. Crea el nuevo workspace de colaboración (Configuración → nuevo workspace; requiere su propia suscripción).
-3. Mueve el remix al nuevo workspace: clic derecho en el proyecto → **Move to workspace**.
-4. Invita a los socios en ese workspace: Configuración → **People** (Viewer / Editor / Admin / Owner). Si solo quieres darles acceso a un proyecto, usa el botón **Share** dentro del proyecto.
-5. Renombra este proyecto a "ChargeLink Chile".
+## 2. Moneda: USD con equivalente en LBP
 
-Importante: cada copia tiene su propia base de datos vacía de datos del otro país. Los cargadores, usuarios y saldos no se copian; se siembran de nuevo con los datos demo de cada país.
+- Todos los precios, la billetera, las ganancias y los costos estimados pasan a USD.
+- Junto a cada monto en USD se muestra el equivalente aproximado en LBP, calculado con una tasa de cambio definida en un solo lugar y fácil de actualizar (valor inicial: 89.500 LBP por USD), con la nota de que es un valor referencial.
+- La recarga de saldo y los montos de bienvenida se ajustan a cifras razonables en USD.
 
-## Paso 2 — Especializar cada copia
+## 3. Idiomas: árabe e inglés
 
-Hoy la app soporta ambos países en paralelo (selector CL/LB en el mapa, en el alta de cargador y en el perfil). En cada copia se define un solo país y se elimina esa elección:
+- Se quita el español del selector; quedan árabe (por defecto, con lectura de derecha a izquierda) e inglés.
+- Se revisan los textos en árabe e inglés para que no quede ninguna mención a Chile ni a pesos chilenos.
+- Los mensajes que hoy están escritos directamente en español dentro del código se pasan a las traducciones.
 
-Copia Chile (este proyecto)
-- País fijo Chile, moneda CLP, ciudades chilenas, idioma por defecto Español (Inglés disponible).
-- Se quita el selector de país y las ciudades/precios de referencia de Líbano.
+## 4. Datos de demostración libaneses
 
-Copia Líbano (workspace nuevo)
-- País fijo Líbano, moneda USD, ciudades libanesas (Beirut y alrededores), idioma por defecto Árabe con RTL (Inglés disponible).
-- Se quita el selector de país y todo lo referido a Chile; datos demo y precios de referencia locales.
-
-Esto se hace en cada proyecto por separado, con una instrucción sencilla en su propio chat ("deja esta app solo para Chile / solo para Líbano").
-
-## Paso 3 — Trabajar de forma estructurada en el workspace nuevo
-
-Capacidades de Lovable que conviene usar desde el inicio:
-
-- **Modo Plan**: para cada nueva funcionalidad, pedir primero el plan y aprobarlo. Evita retrabajo.
-- **Borradores (Drafts)**: versiones paralelas del proyecto con su propio chat. Ideal para probar un rediseño o una funcionalidad de riesgo sin tocar la app principal, y compararlas antes de aceptar una.
-- **Equipos de agentes**: dentro de una misma petición grande, el trabajo se reparte en subtareas paralelas (investigación, backend, pantallas). Tú lo activas simplemente pidiendo tareas amplias y aprobando el plan; combinado con borradores, permite explorar dos direcciones al mismo tiempo.
-- **Conocimiento y memoria del proyecto**: en Configuración → Knowledge, deja escritas las reglas del proyecto (país, moneda, idiomas, estilo visual, "by 4Vision" en el pie). Todos los colaboradores y el agente las respetan.
-- **Comentarios sobre la vista previa**: los socios pueden marcar puntos de la pantalla y comentar; esos comentarios llegan al chat como tareas.
-- **Colaboración**: roles por workspace (People) o por proyecto (Share). Los créditos se consumen del workspace dueño del proyecto.
-- **Referencias entre proyectos**: escribiendo `@` en el chat puedes apuntar al otro proyecto para reutilizar una pantalla o un componente ya resuelto, sin copiar todo a mano.
-- **Plantillas**: puedes marcar un proyecto como plantilla para arrancar futuros países desde una base probada (planes Business/Enterprise).
-- **Backend por proyecto**: cada copia tiene su propia base de datos, autenticación, almacenamiento y secretos; también su propio dominio y su propia publicación.
-- **Analítica y SEO**: cada proyecto tiene sus métricas de visitas y sus herramientas de posicionamiento por separado, lo que permite medir Chile y Líbano de forma independiente.
-- **Pagos reales**: cuando pasemos de pagos simulados a reales, cada país se conecta con su propia cuenta de cobro.
-
-## Recomendación de flujo de trabajo continuo
-
-1. Toda mejora que sirva a los dos países: hazla primero en un proyecto, revísala, y luego pídela en el otro referenciando el primero con `@`.
-2. Toda mejora específica de un país: solo en su proyecto.
-3. Antes de invitar a los socios, deja el proyecto de Líbano ya especializado y publicado, para que su primera impresión sea la app funcionando.
+- Se borran los cargadores de demostración de Santiago de la base de datos.
+- Se crean seis puntos de demostración en Líbano con coordenadas reales, por ejemplo: Beirut Centro, Hamra, Achrafieh, Puerto de Trípoli, Sidón Costa y Aeropuerto de Beirut, con potencias y precios en USD.
+- La siembra automática que se ejecuta cuando la red está vacía usa estos mismos puntos.
 
 ## Detalles técnicos
 
-- Remix duplica el código fuente; el backend (Supabase gestionado por Lovable Cloud) se aprovisiona nuevo y vacío, incluidos usuarios y secretos. Las migraciones del esquema sí viajan con el código.
-- Puntos a especializar por país: `src/routes/_authenticated/app.index.tsx` (selector CL/LB y filtros), `src/routes/_authenticated/host.new.tsx` (país, ciudad, moneda, precio de referencia), `src/routes/_authenticated/app.profile.tsx`, `src/routes/index.tsx` (landing), `src/lib/demo-network.ts` (cargadores demo) y el idioma por defecto en `src/i18n/index.ts`.
-- Los tres idiomas se conservan en ambas copias; solo cambia el idioma inicial y el orden del selector.
-- La publicación y el dominio son independientes por proyecto; el enlace actual seguirá sirviendo a la copia de Chile.
-
-## Qué hago yo ahora
-
-El remix, la creación del workspace y las invitaciones se hacen desde la interfaz (no puedo ejecutarlos por ti). Una vez creada la copia, en este proyecto aplico la especialización a Chile, y en el chat del proyecto nuevo aplicas la de Líbano.
+- Nuevo módulo `src/lib/country.ts`: `COUNTRY_CODE = "LB"`, lista de ciudades con coordenadas, centro/zoom del mapa, `CURRENCY = "USD"`, `LBP_PER_USD`, y helper `formatMoney(amount)` que devuelve USD + equivalente LBP.
+- Archivos a ajustar: `src/routes/index.tsx`, `src/routes/__root.tsx` (metadatos), `src/routes/_authenticated/app.index.tsx` (quitar `countryFocus`, centrar en Beirut), `app.profile.tsx`, `app.wallet.tsx`, `app.reservations.$id.tsx`, `app.sessions.$id.pay.tsx`, `app.trip.tsx`, `host.new.tsx`, `host.index.tsx`, `host.earnings.tsx`, `host.reservations.tsx`, `src/lib/sessions.functions.ts`, `reservations.functions.ts`, `ai.functions.ts` (prompts solo Líbano/USD), `demo-network.ts`, `useRealtimeNotifications.ts`.
+- i18n: `src/i18n/index.ts` pasa a `lng: "ar"`, `fallbackLng: "en"`, recursos solo `ar`/`en`; `LanguageSwitcher` con AR/EN. Se elimina `es.json` y el valor `preferred_language` por defecto.
+- Migración: `DELETE` de los cargadores demo chilenos por nombre, `INSERT` de los seis puntos libaneses, y actualización de `seed_demo_chargers()` y del crédito de bienvenida en `handle_new_user()` a USD. (El borrado de filas requiere tu confirmación al aplicar la migración.)
+- Los metadatos de cada página (título y descripción) se actualizan a la propuesta libanesa.
+- Verificación: revisión de compilación y recorrido con navegador de inicio, mapa, publicación de cargador y billetera.
