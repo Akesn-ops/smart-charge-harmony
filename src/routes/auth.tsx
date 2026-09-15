@@ -8,9 +8,15 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Ingresar · ChargeLink" },
-      { name: "description", content: "Ingresa a ChargeLink para reservar cargadores y gestionar tus puntos de carga." },
+      { title: "Sign in | ChargeLink Lebanon" },
+      { name: "description", content: "Sign in to ChargeLink Lebanon to book EV chargers and manage your own charging points." },
+      { property: "og:title", content: "Sign in | ChargeLink Lebanon" },
+      { property: "og:description", content: "Sign in to ChargeLink Lebanon to book EV chargers and manage your own charging points." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://smart-charge-harmony.lovable.app/auth" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://smart-charge-harmony.lovable.app/auth" }],
   }),
   component: AuthPage,
 });

@@ -9,10 +9,10 @@ import { ReviewForm } from "@/components/ReviewForm";
 export const Route = createFileRoute("/_authenticated/app/sessions/$id/pay")({
   head: () => ({
     meta: [
-      { title: "Pagar sesión de carga | ChargeLink" },
-      { name: "description", content: "Cierra tu sesión de carga y paga con el saldo de tu wallet en un solo paso." },
-      { property: "og:title", content: "Pagar sesión de carga | ChargeLink" },
-      { property: "og:description", content: "Cierra tu sesión de carga y paga con el saldo de tu wallet en un solo paso." },
+      { title: "Pay for your charging session | ChargeLink Lebanon" },
+      { name: "description", content: "Close your charging session and pay with your USD wallet balance in one step." },
+      { property: "og:title", content: "Pay for your charging session | ChargeLink Lebanon" },
+      { property: "og:description", content: "Close your charging session and pay with your USD wallet balance in one step." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

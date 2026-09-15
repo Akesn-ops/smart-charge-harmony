@@ -16,10 +16,10 @@ import { formatUsd, formatMoney } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
   head: () => ({
     meta: [
-      { title: "Detalle del cargador | ChargeLink" },
-      { name: "description", content: "Precio por kWh, potencia, conector, valoraciones y reserva de horario para este punto de carga." },
-      { property: "og:title", content: "Detalle del cargador | ChargeLink" },
-      { property: "og:description", content: "Precio por kWh, potencia, conector, valoraciones y reserva de horario para este punto de carga." },
+      { title: "Charger details | ChargeLink Lebanon" },
+      { name: "description", content: "Price per kWh, power, connector, ratings and slot booking for this charging point in Lebanon." },
+      { property: "og:title", content: "Charger details | ChargeLink Lebanon" },
+      { property: "og:description", content: "Price per kWh, power, connector, ratings and slot booking for this charging point in Lebanon." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

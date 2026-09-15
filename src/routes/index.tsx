@@ -7,13 +7,15 @@ import { Logo } from "@/components/Logo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ChargeLink Lebanon — EV charging marketplace" },
+      { title: "EV charging in Beirut, Tripoli & Sidon | ChargeLink Lebanon" },
       { name: "description", content: "Find, book and pay for EV charging points across Lebanon: Beirut, Tripoli and Sidon. AI picks the best charger for you." },
-      { property: "og:title", content: "ChargeLink Lebanon — Power that flows with precision" },
+      { property: "og:title", content: "EV charging in Beirut, Tripoli & Sidon | ChargeLink Lebanon" },
       { property: "og:description", content: "Lebanon's EV charging marketplace. Share your charger or find the best one in seconds." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://smart-charge-harmony.lovable.app/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://smart-charge-harmony.lovable.app/" }],
   }),
   component: Landing,
 });
@@ -88,7 +90,7 @@ function Landing() {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-mono text-sm text-primary">{t("landing.active_stations")}</p>
-                  <h3 className="font-display text-4xl font-extrabold text-foreground">14,209</h3>
+                  <h2 className="font-display text-4xl font-extrabold text-foreground">128</h2>
                 </div>
                 <div className="grid size-12 place-items-center rounded-xl bg-primary/15 text-primary">
                   <Zap className="size-6" strokeWidth={2.5} />

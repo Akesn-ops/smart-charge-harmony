@@ -130,6 +130,12 @@ function DriverExplore() {
     <div className="flex flex-1 flex-col lg:flex-row">
       {/* Left panel (filters + AI + results) */}
       <aside className="w-full border-r border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+        <div className="border-b border-border px-4 pt-4">
+          <h1 className="font-display text-2xl font-extrabold uppercase tracking-tighter">
+            {t("driver.explore_title", "Explore EV charging stations in Lebanon")}
+          </h1>
+        </div>
+
         {/* First-run guidance */}
         <div className="border-b border-border p-4 pb-0 empty:hidden">
           <HowItWorks role="driver" />

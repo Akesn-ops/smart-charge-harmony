@@ -11,10 +11,10 @@ import { formatMoney } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/reservations/$id")({
   head: () => ({
     meta: [
-      { title: "Detalle de reserva | ChargeLink" },
-      { name: "description", content: "Revisa el estado de tu reserva, el horario confirmado por el anfitrión y el cargador asignado." },
-      { property: "og:title", content: "Detalle de reserva | ChargeLink" },
-      { property: "og:description", content: "Revisa el estado de tu reserva, el horario confirmado por el anfitrión y el cargador asignado." },
+      { title: "Reservation details | ChargeLink Lebanon" },
+      { name: "description", content: "Check your booking status, the slot confirmed by the host and the assigned charger." },
+      { property: "og:title", content: "Reservation details | ChargeLink Lebanon" },
+      { property: "og:description", content: "Check your booking status, the slot confirmed by the host and the assigned charger." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
