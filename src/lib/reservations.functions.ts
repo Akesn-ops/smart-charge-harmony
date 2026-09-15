@@ -139,7 +139,7 @@ export const checkInWithQr = createServerFn({ method: "POST" })
         charger_id: res.charger_id,
         status: "active",
         started_at: new Date().toISOString(),
-        currency: "CLP",
+        currency: "USD",
       })
       .select("id")
       .single();

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
+import { COUNTRY_CODE, COUNTRY_NAME } from "@/lib/country";
 import type { Database } from "@/integrations/supabase/types";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
@@ -13,10 +14,10 @@ type ConnectorType = Database["public"]["Enums"]["connector_type"];
 export const Route = createFileRoute("/_authenticated/app/profile")({
   head: () => ({
     meta: [
-      { title: "Mi perfil y vehículo | ChargeLink" },
-      { name: "description", content: "Configura tu país, tu vehículo eléctrico y tus preferencias para recibir mejores recomendaciones de carga." },
-      { property: "og:title", content: "Mi perfil y vehículo | ChargeLink" },
-      { property: "og:description", content: "Configura tu país, tu vehículo eléctrico y tus preferencias para recibir mejores recomendaciones de carga." },
+      { title: "My profile and vehicle | ChargeLink Lebanon" },
+      { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations across Lebanon." },
+      { property: "og:title", content: "My profile and vehicle | ChargeLink Lebanon" },
+      { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations across Lebanon." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -31,8 +32,8 @@ function ProfilePage() {
   const { data: profile, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => getFn() });
 
   const [fullName, setFullName] = useState("");
-  const [country, setCountry] = useState("CL");
-  const [lang, setLang] = useState<"es" | "en" | "ar">("es");
+  const country = COUNTRY_CODE;
+  const [lang, setLang] = useState<"en" | "ar">("ar");
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
   const [battery, setBattery] = useState<number | "">("");
@@ -41,8 +42,7 @@ function ProfilePage() {
   useEffect(() => {
     if (!profile) return;
     setFullName(profile.full_name ?? "");
-    setCountry(profile.country ?? "CL");
-    setLang((profile.preferred_language as "es" | "en" | "ar") ?? "es");
+    setLang(profile.preferred_language === "en" ? "en" : "ar");
     setVehicleMake(profile.vehicle_make ?? "");
     setVehicleModel(profile.vehicle_model ?? "");
     setBattery(profile.vehicle_battery_kwh ?? "");
@@ -79,16 +79,14 @@ function ProfilePage() {
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("profile.country")}>
-            <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              <option value="CL">Chile</option>
-              <option value="LB">Lebanon</option>
-            </select>
+            <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm text-muted-foreground">
+              {COUNTRY_NAME}
+            </div>
           </Field>
           <Field label={t("profile.language")}>
-            <select value={lang} onChange={(e) => setLang(e.target.value as "es" | "en" | "ar")} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              <option value="es">Español</option>
-              <option value="en">English</option>
+            <select value={lang} onChange={(e) => setLang(e.target.value as "en" | "ar")} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
               <option value="ar">العربية</option>
+              <option value="en">English</option>
             </select>
           </Field>
         </div>

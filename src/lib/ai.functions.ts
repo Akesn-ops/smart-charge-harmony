@@ -39,12 +39,12 @@ export const recommendCharger = createServerFn({ method: "POST" })
       )
       .join("\n");
 
-    const prompt = `Eres el asistente de ChargeLink, un marketplace de carga EV. El conductor está en (${data.latitude}, ${data.longitude}) con batería al ${data.batteryPercent}%. Preferencias: ${data.preferences ?? "ninguna"}.
+    const prompt = `You are ChargeLink's assistant, an EV charging marketplace in Lebanon. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "ninguna"}.
 
-Cargadores cercanos:
+Nearby chargers:
 ${list}
 
-Elige el MEJOR cargador considerando disponibilidad, potencia adecuada a la urgencia (batería baja = más potencia), precio y distancia. Responde en 2-3 frases claras en el idioma que use el conductor (por defecto español). Comienza con el nombre del cargador entre corchetes, ej: [Hub Providencia] Es tu mejor opción porque...`;
+Pick the BEST charger considering availability, power matched to urgency (low battery = more power), price in USD and distance. Answer in 2-3 clear sentences in the driver's language (default English, Arabic if they use it). Start with the charger name in brackets, e.g. [Beirut Downtown Hub] It is your best option because...`;
 
     try {
       const { text } = await generateText({
@@ -54,15 +54,15 @@ Elige el MEJOR cargador considerando disponibilidad, potencia adecuada a la urge
       return { text };
     } catch (err) {
       const msg = err instanceof Error ? err.message : "AI unavailable";
-      if (msg.includes("429")) return { text: "Servicio IA con alto tráfico. Intenta en unos segundos." };
-      if (msg.includes("402")) return { text: "Créditos de IA agotados. Contacta al administrador." };
-      return { text: "No pude generar recomendación ahora. Prueba de nuevo." };
+      if (msg.includes("429")) return { text: "AI service is busy. Try again in a few seconds." };
+      if (msg.includes("402")) return { text: "AI credits exhausted. Contact the administrator." };
+      return { text: "Could not generate a recommendation right now. Try again." };
     }
   });
 
 const ChatInput = z.object({
   message: z.string().min(1),
-  lang: z.enum(["es", "en", "ar"]).default("es"),
+  lang: z.enum(["en", "ar"]).default("ar"),
 });
 
 export const chatAssistant = createServerFn({ method: "POST" })
@@ -77,21 +77,21 @@ export const chatAssistant = createServerFn({ method: "POST" })
         ? "Respond in Arabic."
         : data.lang === "en"
           ? "Respond in English."
-          : "Responde en español.";
+          : "Respond in English.";
 
     try {
       const { text } = await generateText({
         model: gateway("openai/gpt-5.5"),
-        prompt: `You are ChargeLink's EV charging assistant for drivers in Chile and Lebanon. Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
+        prompt: `You are ChargeLink's EV charging assistant for drivers in Lebanon (prices in USD, indicative LBP equivalents). Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
 
 User: ${data.message}`,
       });
       return { text };
     } catch (err) {
       const msg = err instanceof Error ? err.message : "AI unavailable";
-      if (msg.includes("429")) return { text: "Alto tráfico. Reintenta." };
-      if (msg.includes("402")) return { text: "Sin créditos de IA." };
-      return { text: "IA no disponible por ahora." };
+      if (msg.includes("429")) return { text: "High traffic. Try again." };
+      if (msg.includes("402")) return { text: "No AI credits left." };
+      return { text: "AI is unavailable right now." };
     }
   });
 
@@ -112,12 +112,12 @@ export const suggestDynamicPrice = createServerFn({ method: "POST" })
     try {
       const { text } = await generateText({
         model: gateway("openai/gpt-5.5"),
-        prompt: `Eres un analista de precios para un marketplace de carga EV. Ciudad: ${data.city}. Potencia: ${data.power_kw}kW. Conector: ${data.connector}. Precio promedio local por kWh: ${data.avgLocalPrice ?? "desconocido"}.
+        prompt: `You are a pricing analyst for an EV charging marketplace in Lebanon. City: ${data.city}. Power: ${data.power_kw}kW. Connector: ${data.connector}. Average local price per kWh in USD: ${data.avgLocalPrice ?? "unknown"}.
 
-Sugiere un precio óptimo por kWh en la moneda local (CLP para Chile, USD para Líbano) que maximice ingresos manteniendo competitividad. Responde SOLO con el número y una frase muy corta de justificación. Ejemplo: "280 CLP — competitivo para 150kW en horario diurno".`,
+Suggest an optimal price per kWh in USD that maximises revenue while staying competitive. Answer ONLY with the number and a very short justification. Example: "0.55 — competitive for 150kW during daytime".`,
       });
       return { text };
     } catch {
-      return { text: "No disponible" };
+      return { text: "Unavailable" };
     }
   });

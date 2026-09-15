@@ -10,6 +10,7 @@ import { ensureDemoNetwork } from "@/lib/demo.functions";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MapCharger } from "@/components/ChargerMap";
+import { COUNTRY_CODE, MAP_CENTER, formatUsd } from "@/lib/country";
 
 const ChargerMap = lazy(() => import("@/components/ChargerMap"));
 
@@ -23,10 +24,10 @@ const chargersQuery = () =>
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
-      { title: "Explorar cargadores | ChargeLink" },
-      { name: "description", content: "Mapa en vivo de puntos de carga EV con precio, potencia y disponibilidad, más una recomendación con IA según tu batería y ubicación." },
-      { property: "og:title", content: "Explorar cargadores | ChargeLink" },
-      { property: "og:description", content: "Encuentra el mejor cargador EV cerca de ti y reserva un horario en segundos." },
+      { title: "Explore chargers | ChargeLink Lebanon" },
+      { name: "description", content: "Live map of EV charging points in Lebanon with price, power and availability, plus an AI pick based on your battery and location." },
+      { property: "og:title", content: "Explore chargers | ChargeLink Lebanon" },
+      { property: "og:description", content: "Find the best EV charger near you in Lebanon and book a slot in seconds." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -57,7 +58,7 @@ function DriverExplore() {
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
   const [availableOnly, setAvailableOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
-  const [countryFocus, setCountryFocus] = useState<"CL" | "LB">("CL");
+  
 
   // Never show an empty map on a fresh deployment: seed the demo network once.
   const seedFn = useServerFn(ensureDemoNetwork);
@@ -72,17 +73,16 @@ function DriverExplore() {
     if ((seed.data?.seeded ?? 0) > 0) void qc.invalidateQueries({ queryKey: ["chargers", "public"] });
   }, [seed.data, qc]);
 
-  const center: [number, number] = countryFocus === "CL" ? [-33.44, -70.65] : [33.89, 35.5];
-
+  const center: [number, number] = MAP_CENTER;
 
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
-      if (c.country !== countryFocus) return false;
+      if (c.country !== COUNTRY_CODE) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
       if (availableOnly && !c.is_available) return false;
       return true;
     });
-  }, [chargers, connectorFilter, availableOnly, countryFocus]);
+  }, [chargers, connectorFilter, availableOnly]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -106,7 +106,7 @@ function DriverExplore() {
           latitude: center[0],
           longitude: center[1],
           batteryPercent: 25,
-          preferences: `Idioma preferido: ${t("brand") === "شارج لينك" ? "árabe" : "español"}`,
+          preferences: `Preferred language: ${t("brand") === "شارج لينك" ? "Arabic" : "English"}. Country: Lebanon.`,
           chargers: mapChargers.slice(0, 12).map((c) => {
             const src = filtered.find((x) => x.id === c.id)!;
             return {
@@ -152,17 +152,9 @@ function DriverExplore() {
             <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               <Filter className="size-3" /> {t("driver.filter")}
             </span>
-            <div className="flex gap-1">
-              {(["CL", "LB"] as const).map((cc) => (
-                <button
-                  key={cc}
-                  onClick={() => setCountryFocus(cc)}
-                  className={`rounded-lg px-2 py-1 font-mono text-[10px] font-bold uppercase transition-colors ${countryFocus === cc ? "bg-surface text-primary border border-primary/30" : "bg-background border border-border hover:border-primary/30"}`}
-                >
-                  {cc}
-                </button>
-              ))}
-            </div>
+            <span className="rounded-lg border border-primary/30 bg-surface px-2 py-1 font-mono text-[10px] font-bold uppercase text-primary">
+              Lebanon
+            </span>
           </div>
           <div className="flex flex-wrap gap-2">
             {CONNECTORS.map((c) => (
@@ -244,7 +236,7 @@ function DriverExplore() {
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <Metric label={t("driver.power")} value={`${c.power_kw}kW`} />
-                <Metric label={t("driver.price")} value={`${c.currency === "USD" ? "$" : ""}${c.price_per_kwh}${c.currency !== "USD" ? " " + c.currency : ""}`} />
+                <Metric label={t("driver.price")} value={formatUsd(c.price_per_kwh)} />
                 <Metric label={t("driver.connector")} value={c.connector.toUpperCase()} />
               </div>
             </button>
@@ -276,7 +268,7 @@ function DriverExplore() {
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <Metric label={t("driver.power")} value={`${selected.power_kw}kW`} />
-                <Metric label={t("driver.price")} value={`${selected.currency === "USD" ? "$" : ""}${selected.price_per_kwh}${selected.currency !== "USD" ? " " + selected.currency : ""}`} />
+                <Metric label={t("driver.price")} value={formatUsd(selected.price_per_kwh)} />
                 <Metric label={t("driver.rating")} value={`★ ${Number(selected.rating ?? 0).toFixed(1)}`} />
               </div>
               <button

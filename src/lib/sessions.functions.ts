@@ -86,7 +86,7 @@ export const settleSession = createServerFn({ method: "POST" })
     const cost = s.final_cost ?? s.total_cost ?? Math.round(Number(s.live_kwh) * price);
     const fee = Math.round(cost * 0.1);
     const payout = cost - fee;
-    const currency = s.currency ?? "CLP";
+    const currency = s.currency ?? "USD";
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -212,7 +212,7 @@ export const getWallet = createServerFn({ method: "GET" })
       .eq("user_id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return data ?? { balance: 0, currency: "CLP" };
+    return data ?? { balance: 0, currency: "USD" };
   });
 
 export const listWalletTransactions = createServerFn({ method: "GET" })

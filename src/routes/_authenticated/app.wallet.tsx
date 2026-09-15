@@ -9,14 +9,15 @@ import { getWallet, listWalletTransactions } from "@/lib/sessions.functions";
 import { requestTopUp, listMyTopUps } from "@/lib/topups.functions";
 import { EmptyState } from "@/components/EmptyState";
 import { Wallet, ArrowLeftRight } from "lucide-react";
+import { CURRENCY, DEFAULT_TOP_UP, MIN_TOP_UP, formatLbp, formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/wallet")({
   head: () => ({
     meta: [
-      { title: "Mi wallet | ChargeLink" },
-      { name: "description", content: "Consulta tu saldo, movimientos y solicita recargas para pagar tus sesiones de carga." },
-      { property: "og:title", content: "Mi wallet | ChargeLink" },
-      { property: "og:description", content: "Consulta tu saldo, movimientos y solicita recargas para pagar tus sesiones de carga." },
+      { title: "My wallet | ChargeLink Lebanon" },
+      { name: "description", content: "Check your balance in USD, review movements and request top-ups to pay for charging sessions in Lebanon." },
+      { property: "og:title", content: "My wallet | ChargeLink Lebanon" },
+      { property: "og:description", content: "Check your balance in USD, review movements and request top-ups to pay for charging sessions in Lebanon." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/app/wallet")({
 
 function WalletPage() {
   const { t } = useTranslation();
-  const [amount, setAmount] = useState<number | "">(10000);
+  const [amount, setAmount] = useState<number | "">(DEFAULT_TOP_UP);
 
   const walletFn = useServerFn(getWallet);
   const txFn = useServerFn(listWalletTransactions);
@@ -38,11 +39,11 @@ function WalletPage() {
   const { data: topUps = [], refetch: refetchTopUps } = useQuery({ queryKey: ["top-ups"], queryFn: () => listTopUpFn() });
 
   const request = useMutation({
-    mutationFn: () => topUpFn({ data: { amount: Number(amount), currency: wallet?.currency ?? "CLP" } }),
+    mutationFn: () => topUpFn({ data: { amount: Number(amount), currency: CURRENCY } }),
     onSuccess: () => {
       toast.success(t("wallet.top_up_requested"));
       void refetchTopUps();
-      setAmount(10000);
+      setAmount(DEFAULT_TOP_UP);
     },
     onError: (err) => toast.error((err as Error).message),
   });
@@ -54,8 +55,9 @@ function WalletPage() {
       <div className="mt-6 rounded-2xl border border-primary/50 bg-primary p-5">
         <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("wallet.balance")}</div>
         <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
-          {Number(wallet?.balance ?? 0).toLocaleString()} {wallet?.currency ?? "CLP"}
+          {formatUsd(wallet?.balance ?? 0)}
         </div>
+        <div className="mt-1 font-mono text-[11px] text-primary-foreground/70">{formatLbp(wallet?.balance ?? 0)}</div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-border bg-card p-6">
@@ -63,16 +65,16 @@ function WalletPage() {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
             type="number"
-            min={1000}
-            step={1000}
+            min={MIN_TOP_UP}
+            step={5}
             value={amount}
             onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
             className="w-40 rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
           />
-          <span className="font-mono text-sm text-muted-foreground">{wallet?.currency ?? "CLP"}</span>
+          <span className="font-mono text-sm text-muted-foreground">{CURRENCY}</span>
           <button
             onClick={() => request.mutate()}
-            disabled={request.isPending || amount === "" || Number(amount) < 1000}
+            disabled={request.isPending || amount === "" || Number(amount) < MIN_TOP_UP}
             className="rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
             {request.isPending ? t("wallet.requesting") : t("wallet.request")}
@@ -97,7 +99,7 @@ function WalletPage() {
               <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(tx.created_at), "PPp")}</div>
             </div>
             <div className={`font-display text-lg font-extrabold ${tx.amount > 0 ? "text-success" : "text-destructive"}`}>
-              {tx.amount > 0 ? "+" : ""}{Number(tx.amount).toLocaleString()} {tx.currency}
+              {tx.amount > 0 ? "+" : ""}{formatUsd(tx.amount)}
             </div>
           </div>
         ))}
@@ -115,7 +117,7 @@ function WalletPage() {
         {topUps.map((r) => (
           <div key={r.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
-              <div className="font-mono text-xs">{Number(r.amount).toLocaleString()} {r.currency}</div>
+              <div className="font-mono text-xs">{formatUsd(r.amount)}</div>
               <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(r.created_at), "PPp")}</div>
             </div>
             <span className={`rounded-lg border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${r.status === "approved" ? "border-success/50 bg-success/15 text-success" : "border-warning/50 bg-warning/15 text-warning"}`}>

@@ -15,9 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
-  const label = typeof document !== "undefined" ? document.documentElement.lang : "es";
-  const notFound = label === "en" ? "Page not found" : label === "ar" ? "الصفحة غير موجودة" : "Página no encontrada";
-  const back = label === "en" ? "Back" : label === "ar" ? "رجوع" : "Volver";
+  const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
+  const notFound = label === "en" ? "Page not found" : label === "ar" ? "الصفحة غير موجودة" : "Page not found";
+  const back = label === "en" ? "Back" : label === "ar" ? "رجوع" : "Back";
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -37,11 +37,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
-  const label = typeof document !== "undefined" ? document.documentElement.lang : "es";
-  const title = label === "en" ? "Something went wrong" : label === "ar" ? "حدث خطأ ما" : "Algo falló";
-  const sub = label === "en" ? "Retry or go home." : label === "ar" ? "أعد المحاولة أو عد للرئيسية." : "Reintenta o vuelve al inicio.";
-  const retry = label === "en" ? "Retry" : label === "ar" ? "إعادة المحاولة" : "Reintentar";
-  const home = label === "en" ? "Home" : label === "ar" ? "الرئيسية" : "Inicio";
+  const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
+  const title = label === "en" ? "Something went wrong" : label === "ar" ? "حدث خطأ ما" : "Something went wrong";
+  const sub = label === "en" ? "Retry or go home." : label === "ar" ? "أعد المحاولة أو عد للرئيسية." : "Retry or go home.";
+  const retry = label === "en" ? "Retry" : label === "ar" ? "إعادة المحاولة" : "Retry";
+  const home = label === "en" ? "Home" : label === "ar" ? "الرئيسية" : "Home";
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -65,11 +65,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ChargeLink — Marketplace global de carga eléctrica" },
-      { name: "description", content: "Encuentra, reserva y paga puntos de carga EV en Chile, Líbano y el mundo. IA que elige el mejor cargador para ti." },
+      { title: "ChargeLink Lebanon — EV charging marketplace" },
+      { name: "description", content: "Find, book and pay for EV charging points across Lebanon. Prices in USD with an indicative LBP equivalent." },
       { name: "author", content: "ChargeLink" },
-      { property: "og:title", content: "ChargeLink — Marketplace global de carga eléctrica" },
-      { property: "og:description", content: "Marketplace global de puntos de carga para vehículos eléctricos e híbridos." },
+      { property: "og:title", content: "ChargeLink Lebanon — EV charging marketplace" },
+      { property: "og:description", content: "Lebanon's shared EV charging network: Beirut, Tripoli and Sidon." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="ar" dir="rtl">
       <head>
         <HeadContent />
       </head>

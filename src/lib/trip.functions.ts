@@ -17,7 +17,7 @@ const PlanInput = z.object({
   destination: z.string().min(2).max(120),
   batteryPercent: z.number().min(5).max(100),
   consumptionKwhPer100km: z.number().min(8).max(40).optional(),
-  lang: z.enum(["es", "en", "ar"]).default("es"),
+  lang: z.enum(["en", "ar"]).default("ar"),
 });
 
 type LatLng = [number, number];
@@ -203,11 +203,11 @@ export const planTrip = createServerFn({ method: "POST" })
           ? stops
               .map(
                 (s, i) =>
-                  `#${i + 1} ${s.name} (${s.city ?? "?"}) — ${s.power_kw}kW, ${s.price_per_kwh} ${s.currency}/kWh, desvío ${s.detourKm}km, rating ${s.rating}, cargar hasta ${s.chargeToPercent}%`,
+                  `#${i + 1} ${s.name} (${s.city ?? "?"}) — ${s.power_kw}kW, ${s.price_per_kwh} ${s.currency}/kWh, detour ${s.detourKm}km, rating ${s.rating}, charge to ${s.chargeToPercent}%`,
               )
               .join("\n")
           : "(sin paradas necesarias)";
-        const langName = data.lang === "ar" ? "Arabic" : data.lang === "en" ? "English" : "Spanish";
+        const langName = data.lang === "ar" ? "Arabic" : "English";
         const { text } = await generateText({
           model: gateway("openai/gpt-5.5"),
           prompt: `You are Chargelink's EV trip-planning assistant. A driver plans a trip from ${data.origin} to ${data.destination}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.

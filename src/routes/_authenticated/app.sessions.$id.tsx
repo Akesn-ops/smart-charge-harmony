@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Zap, Square } from "lucide-react";
 import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
+import { formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
   head: () => ({
@@ -70,8 +71,8 @@ function SessionLive() {
         <div className="mt-6 grid grid-cols-2 gap-3">
           <Big label={t("session.energy")} value={`${kwh.toFixed(1)} kWh`} />
           <Big label={t("session.battery")} value={`${pct.toFixed(0)}%`} />
-          <Big label={t("session.estimated_cost")} value={`${est.toLocaleString()} ${c.currency}`} />
-          <Big label={t("session.price")} value={`${c.price_per_kwh} ${c.currency}/kWh`} />
+          <Big label={t("session.estimated_cost")} value={formatUsd(est)} />
+          <Big label={t("session.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
         </div>
 
         <div className="mt-6 h-3 overflow-hidden rounded-full border border-primary bg-surface/50">

@@ -8,28 +8,23 @@ import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
 import type { Database } from "@/integrations/supabase/types";
+import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, MAP_CENTER } from "@/lib/country";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
 export const Route = createFileRoute("/_authenticated/host/new")({
   head: () => ({
     meta: [
-      { title: "Publicar un cargador | ChargeLink" },
-      { name: "description", content: "Registra tu punto de carga con dirección, conector y potencia, con precio por kWh sugerido por IA." },
-      { property: "og:title", content: "Publicar un cargador | ChargeLink" },
-      { property: "og:description", content: "Registra tu punto de carga con dirección, conector y potencia, con precio por kWh sugerido por IA." },
+      { title: "List a charger | ChargeLink Lebanon" },
+      { name: "description", content: "Register your charging point in Beirut, Tripoli or Sidon with address, connector and power, and an AI-suggested price per kWh." },
+      { property: "og:title", content: "List a charger | ChargeLink Lebanon" },
+      { property: "og:description", content: "Register your charging point in Lebanon with address, connector, power and an AI-suggested price per kWh." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: NewCharger,
 });
-
-const CITY_COORDS: Record<string, [number, number]> = {
-  Santiago: [-33.44, -70.65],
-  Beirut: [33.89, 35.5],
-  Valparaíso: [-33.05, -71.61],
-};
 
 function parsePrice(text: string): number | null {
   const match = text.match(/[\d.,]+/);
@@ -43,16 +38,15 @@ function NewCharger() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Santiago");
-  const [country, setCountry] = useState<"CL" | "LB">("CL");
+  const [city, setCity] = useState(CITIES[0]!.name);
   const [connector, setConnector] = useState<ConnectorType>("type2");
   const [powerKw, setPowerKw] = useState(22);
-  const [price, setPrice] = useState(200);
+  const [price, setPrice] = useState(0.45);
   const [description, setDescription] = useState("");
 
   const priceFn = useServerFn(suggestDynamicPrice);
   const priceSuggestion = useMutation({
-    mutationFn: () => priceFn({ data: { city, power_kw: powerKw, connector, avgLocalPrice: country === "CL" ? 250 : 40 } }),
+    mutationFn: () => priceFn({ data: { city, power_kw: powerKw, connector, avgLocalPrice: AVG_LOCAL_PRICE_PER_KWH } }),
     onSuccess: (data) => {
       const parsed = parsePrice(data.text);
       if (parsed) setPrice(parsed);
@@ -62,20 +56,20 @@ function NewCharger() {
   const createFn = useServerFn(createCharger);
   const create = useMutation({
     mutationFn: () => {
-      const [lat, lng] = CITY_COORDS[city] ?? [-33.44, -70.65];
+      const [lat, lng] = CITY_COORDS[city] ?? MAP_CENTER;
       return createFn({
         data: {
           name,
           description,
           address,
           city,
-          country,
+          country: COUNTRY_CODE,
           latitude: lat,
           longitude: lng,
           connector,
           power_kw: powerKw,
           price_per_kwh: price,
-          currency: country === "CL" ? "CLP" : "USD",
+          currency: CURRENCY,
           visibility: "public",
         },
       });
@@ -113,16 +107,13 @@ function NewCharger() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("host.form.city")}>
             <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              <option>Santiago</option>
-              <option>Beirut</option>
-              <option>Valparaíso</option>
+              {CITIES.map((c) => (
+                <option key={c.name}>{c.name}</option>
+              ))}
             </select>
           </Field>
           <Field label={t("host.form.country")}>
-            <select value={country} onChange={(e) => setCountry(e.target.value as "CL" | "LB")} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              <option value="CL">Chile</option>
-              <option value="LB">Lebanon</option>
-            </select>
+            <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm text-muted-foreground">{COUNTRY_NAME}</div>
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -137,7 +128,7 @@ function NewCharger() {
             <input type="number" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
           </Field>
           <Field label={t("host.form.price")}>
-            <input type="number" min={1} value={price} onChange={(e) => setPrice(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+            <input type="number" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
           </Field>
         </div>
 

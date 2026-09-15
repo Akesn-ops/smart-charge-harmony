@@ -1,0 +1,57 @@
+/**
+ * Country configuration — this deployment serves Lebanon only.
+ * Change these values (and nothing else) to re-target the app.
+ */
+
+export const COUNTRY_CODE = "LB" as const;
+export const COUNTRY_NAME = "Lebanon";
+
+/** Default map center (Beirut) and zoom. */
+export const MAP_CENTER: [number, number] = [33.8938, 35.5018];
+export const MAP_ZOOM = 12;
+
+/** Cities available when publishing a charger. */
+export const CITIES: { name: string; coords: [number, number] }[] = [
+  { name: "Beirut", coords: [33.8938, 35.5018] },
+  { name: "Tripoli", coords: [34.4367, 35.8497] },
+  { name: "Sidon", coords: [33.5571, 35.3729] },
+];
+
+export const CITY_COORDS: Record<string, [number, number]> = Object.fromEntries(
+  CITIES.map((c) => [c.name, c.coords]),
+);
+
+/** Primary currency. */
+export const CURRENCY = "USD";
+
+/** Indicative market rate, kept in one place so it is easy to update. */
+export const LBP_PER_USD = 89_500;
+
+/** Typical local reference price per kWh in USD (used for AI price hints). */
+export const AVG_LOCAL_PRICE_PER_KWH = 0.45;
+
+/** Minimum wallet top-up request, in USD. */
+export const MIN_TOP_UP = 5;
+export const DEFAULT_TOP_UP = 25;
+
+function trim(n: number) {
+  return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+}
+
+/** "$12.50" */
+export function formatUsd(amount: number | string | null | undefined) {
+  const n = Number(amount ?? 0);
+  return `$${trim(Math.round(n * 100) / 100)}`;
+}
+
+/** "≈ 1,118,750 LBP" — indicative conversion. */
+export function formatLbp(amountUsd: number | string | null | undefined) {
+  const n = Number(amountUsd ?? 0) * LBP_PER_USD;
+  return `≈ ${Math.round(n).toLocaleString("en-US")} LBP`;
+}
+
+/** "$12.50 (≈ 1,118,750 LBP)" */
+export function formatMoney(amount: number | string | null | undefined, currency = CURRENCY) {
+  if (currency !== "USD") return `${Number(amount ?? 0).toLocaleString("en-US")} ${currency}`;
+  return `${formatUsd(amount)} (${formatLbp(amount)})`;
+}

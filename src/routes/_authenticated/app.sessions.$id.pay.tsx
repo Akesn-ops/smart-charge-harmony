@@ -57,7 +57,7 @@ function SessionPay() {
         <div className="mt-4 space-y-2 font-mono text-sm">
           <Row label={t("session.energy")} value={`${Number(s.live_kwh).toFixed(2)} kWh`} />
           <Row label={t("session.total")} value={`${cost.toLocaleString()} ${c.currency}`} bold />
-          <Row label={t("session.your_wallet")} value={`${bal.toLocaleString()} ${wallet?.currency ?? "CLP"}`} />
+          <Row label={t("session.your_wallet")} value={`${bal.toLocaleString()} ${wallet?.currency ?? "USD"}`} />
         </div>
 
         {!paid ? (

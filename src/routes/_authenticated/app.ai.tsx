@@ -33,7 +33,7 @@ function AIChat() {
       chat({
         data: {
           message: msg,
-          lang: (i18n.language.slice(0, 2) as "es" | "en" | "ar") ?? "es",
+          lang: (i18n.language.slice(0, 2) as "en" | "ar") ?? "ar",
         },
       }),
     onSuccess: (data) => {

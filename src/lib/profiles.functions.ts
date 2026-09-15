@@ -27,7 +27,7 @@ export const updateProfile = createServerFn({ method: "POST" })
     z
       .object({
         full_name: z.string().max(120).optional(),
-        preferred_language: z.enum(["es", "en", "ar"]).optional(),
+        preferred_language: z.enum(["en", "ar"]).optional(),
         country: z.string().length(2).optional(),
       })
       .merge(VehicleInput)

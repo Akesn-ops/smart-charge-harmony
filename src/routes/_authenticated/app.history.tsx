@@ -6,6 +6,7 @@ import { listMySessions } from "@/lib/sessions.functions";
 import { listMyReservations } from "@/lib/reservations.functions";
 import { EmptyState } from "@/components/EmptyState";
 import { Zap, CalendarClock } from "lucide-react";
+import { formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/history")({
   head: () => ({
@@ -55,7 +56,7 @@ function HistoryPage() {
                 </div>
               </div>
               <div className="font-display text-lg font-extrabold text-primary">
-                {Number(s.final_cost ?? s.total_cost ?? 0).toLocaleString()} {s.currency}
+                {formatUsd(s.final_cost ?? s.total_cost ?? 0)}
               </div>
             </div>
           ))}

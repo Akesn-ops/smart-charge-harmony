@@ -11,6 +11,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { formatUsd, formatMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
   head: () => ({
@@ -133,7 +134,7 @@ function ChargerDetail() {
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
-          <Cell label={t("driver.price")} value={`${c.price_per_kwh} ${c.currency}/kWh`} />
+          <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
           <Cell label={t("driver.connector")} value={c.connector.toUpperCase()} />
           <Cell label={t("driver.rating")} value={`★ ${Number(c.rating ?? 0).toFixed(1)}`} icon={<Star className="size-3" />} />
         </div>
@@ -180,7 +181,7 @@ function ChargerDetail() {
               onChange={(e) => setKwh(Number(e.target.value) || 20)}
               className="w-24 rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
-            <span className="font-display text-lg font-extrabold text-primary">= {estCost.toLocaleString()} {c.currency}</span>
+            <span className="font-display text-lg font-extrabold text-primary">= {formatMoney(estCost)}</span>
           </div>
           <button
             onClick={() => book.mutate()}
