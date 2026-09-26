@@ -254,7 +254,7 @@ function TripPlanner() {
       <section className="relative min-h-[400px] flex-1 lg:h-[calc(100vh-57px)]">
         <Suspense
           fallback={
-            <div className="grid h-full place-items-center bg-surface font-mono text-xs uppercase text-primary">
+          <MapboxMap chargers={mapChargers} routeLine={result?.routeLine} start={result?.origin ?? origin} end={result?.destination ?? destination} bottomPadding={isMobile ? 140 : 0} />
               {t("driver.loading_map")}
             </div>
           }
