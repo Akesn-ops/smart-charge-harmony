@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 
 const RecommendInput = z.object({
@@ -25,6 +26,7 @@ const RecommendInput = z.object({
 });
 
 export const recommendCharger = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => RecommendInput.parse(raw))
   .handler(async ({ data }) => {
     const key = process.env.LOVABLE_API_KEY;
@@ -39,7 +41,7 @@ export const recommendCharger = createServerFn({ method: "POST" })
       )
       .join("\n");
 
-    const prompt = `You are ChargeLink's assistant, an EV charging marketplace in Lebanon. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "ninguna"}.
+    const prompt = `You are ChargeLink's assistant, an EV charging marketplace in Lebanon. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "none"}.
 
 Nearby chargers:
 ${list}
@@ -66,6 +68,7 @@ const ChatInput = z.object({
 });
 
 export const chatAssistant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => ChatInput.parse(raw))
   .handler(async ({ data }) => {
     const key = process.env.LOVABLE_API_KEY;
@@ -103,6 +106,7 @@ const PriceInput = z.object({
 });
 
 export const suggestDynamicPrice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => PriceInput.parse(raw))
   .handler(async ({ data }) => {
     const key = process.env.LOVABLE_API_KEY;
