@@ -190,7 +190,7 @@ export const planTrip = createServerFn({ method: "POST" })
         const langName = data.lang === "ar" ? "Arabic" : "English";
         const { text } = await generateText({
           model: gateway("openai/gpt-5.5"),
-          prompt: `You are Chargelink's EV trip-planning assistant. A driver plans a trip from ${data.origin} to ${data.destination}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
+          prompt: `You are Chargelink's EV trip-planning assistant. A driver plans a trip from ${origin.name} to ${destination.name}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
 
 Planned charging stops:
 ${stopList}
@@ -215,6 +215,5 @@ Write a brief trip briefing in ${langName} (max 5 short sentences): confirm if t
       stops,
       warnings,
       aiText,
-      usedFallbackRoute: !routed,
     };
   });
