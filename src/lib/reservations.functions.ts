@@ -79,7 +79,7 @@ export const getReservation = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: res, error } = await context.supabase
       .from("reservations")
-      .select("*, chargers(id,name,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,qr_code,host_id)")
+      .select("*, chargers(id,name,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,host_id)")
       .eq("id", data.id)
       .single();
     if (error) throw new Error(error.message);

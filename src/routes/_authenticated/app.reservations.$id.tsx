@@ -48,7 +48,7 @@ function ReservationView() {
   if (isLoading || !r) return <div className="p-10 text-center font-mono text-xs uppercase text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const charger = (r as any).chargers as {
-    name: string; address: string; latitude: number; longitude: number; qr_code: string;
+    name: string; address: string; latitude: number; longitude: number;
   };
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${charger.latitude},${charger.longitude}`;
   const canCancel = r.status === "pending" || r.status === "confirmed";

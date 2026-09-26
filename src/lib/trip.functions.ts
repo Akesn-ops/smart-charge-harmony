@@ -206,7 +206,7 @@ export const planTrip = createServerFn({ method: "POST" })
                   `#${i + 1} ${s.name} (${s.city ?? "?"}) — ${s.power_kw}kW, ${s.price_per_kwh} ${s.currency}/kWh, detour ${s.detourKm}km, rating ${s.rating}, charge to ${s.chargeToPercent}%`,
               )
               .join("\n")
-          : "(sin paradas necesarias)";
+          : "(no stops needed)";
         const langName = data.lang === "ar" ? "Arabic" : "English";
         const { text } = await generateText({
           model: gateway("openai/gpt-5.5"),
