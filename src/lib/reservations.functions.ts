@@ -127,18 +127,18 @@ export const checkInWithQr = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: res, error: rErr } = await supabase
       .from("reservations")
-      .select("id,driver_id,charger_id,status,chargers(qr_code,host_id)")
+      .select("id,driver_id,charger_id,status")
       .eq("id", data.reservation_id)
       .single();
     if (rErr || !res) throw new Error("Reservation not found");
     if (res.driver_id !== userId) throw new Error("Not your reservation");
     if (res.status !== "confirmed") throw new Error("Reservation must be confirmed before check-in");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const chargerQr = (res.chargers as any)?.qr_code as string | undefined;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: qrRow } = await supabaseAdmin.from("chargers").select("qr_code").eq("id", res.charger_id).single();
+    const chargerQr = qrRow?.qr_code;
     if (!chargerQr || chargerQr.trim().toLowerCase() !== data.charger_qr.trim().toLowerCase()) {
       throw new Error("QR code does not match this charger");
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: ciErr } = await supabaseAdmin.from("reservations").update({ status: "checked_in" }).eq("id", res.id);
     if (ciErr) throw new Error(ciErr.message);
     const { data: session, error: sErr } = await supabaseAdmin

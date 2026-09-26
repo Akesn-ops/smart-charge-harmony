@@ -9,7 +9,7 @@ import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatUsd } from "@/lib/country";
 
-type Charger = Database["public"]["Tables"]["chargers"]["Row"];
+type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code">;
 
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({
