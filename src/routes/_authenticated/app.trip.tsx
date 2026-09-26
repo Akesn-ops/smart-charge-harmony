@@ -1,16 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Route as RouteIcon, Sparkles, Zap, TriangleAlert, MapPin, Clock, Navigation } from "lucide-react";
+import { Route as RouteIcon, Sparkles, Zap, TriangleAlert, MapPin, Clock, Navigation, RotateCw } from "lucide-react";
 import { planTrip } from "@/lib/trip.functions";
 import { getProfile } from "@/lib/profiles.functions";
-import type { MapCharger } from "@/components/ChargerMap";
-import type { TripPlan } from "@/lib/trip";
-import { MAP_CENTER } from "@/lib/country";
+import type { MapCharger } from "@/lib/map-types";
+import type { Place, TripPlan } from "@/lib/trip";
+import PlaceSearch from "@/components/PlaceSearch";
+import { useIsMobile } from "@/hooks/use-mobile";
 
-const ChargerMap = lazy(() => import("@/components/ChargerMap"));
+const MapboxMap = lazy(() => import("@/components/MapboxMap"));
 
 export const Route = createFileRoute("/_authenticated/app/trip")({
   head: () => ({
@@ -28,8 +29,9 @@ export const Route = createFileRoute("/_authenticated/app/trip")({
 
 function TripPlanner() {
   const { t, i18n } = useTranslation();
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
+  const isMobile = useIsMobile();
+  const [origin, setOrigin] = useState<Place | null>(null);
+  const [destination, setDestination] = useState<Place | null>(null);
   const [battery, setBattery] = useState(80);
   const [consumption, setConsumption] = useState(18);
 
@@ -38,11 +40,11 @@ function TripPlanner() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("chargelink.lastTrip");
+      const saved = localStorage.getItem("chargelink.lastTrip.v2");
       if (saved) {
-        const parsed = JSON.parse(saved) as { origin?: string; destination?: string };
-        if (parsed.origin) setOrigin(parsed.origin);
-        if (parsed.destination) setDestination(parsed.destination);
+        const parsed = JSON.parse(saved) as { origin?: Place; destination?: Place };
+        if (parsed.origin?.latitude) setOrigin(parsed.origin);
+        if (parsed.destination?.latitude) setDestination(parsed.destination);
       }
     } catch {
       /* ignore */
@@ -52,11 +54,13 @@ function TripPlanner() {
   const planFn = useServerFn(planTrip);
   const plan = useMutation({
     mutationFn: () => {
-      localStorage.setItem("chargelink.lastTrip", JSON.stringify({ origin, destination }));
+      if (!origin || !destination) throw new Error("missing_places");
+      localStorage.setItem("chargelink.lastTrip.v2", JSON.stringify({ origin, destination }));
+      const pt = (p: Place) => ({ name: p.name, latitude: p.latitude, longitude: p.longitude });
       return planFn({
         data: {
-          origin,
-          destination,
+          origin: pt(origin),
+          destination: pt(destination),
           batteryPercent: battery,
           consumptionKwhPer100km: consumption,
           lang: (i18n.language?.slice(0, 2) as "en" | "ar") || "ar",
@@ -66,27 +70,28 @@ function TripPlanner() {
   });
 
   const result: TripPlan | undefined = plan.data;
-  const mapChargers: MapCharger[] = (result?.corridorChargers ?? []).map((c) => ({
-    id: c.id,
-    name: c.name,
-    latitude: c.latitude,
-    longitude: c.longitude,
-    price_per_kwh: c.price_per_kwh,
-    currency: c.currency,
-    power_kw: c.power_kw,
-    is_available: c.is_available,
-    city: c.city,
-  }));
-  const mapCenter: [number, number] = result
-    ? [result.origin.latitude, result.origin.longitude]
-    : MAP_CENTER;
+  const mapChargers: MapCharger[] = useMemo(
+    () =>
+      (result?.corridorChargers ?? []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        latitude: c.latitude,
+        longitude: c.longitude,
+        price_per_kwh: c.price_per_kwh,
+        currency: c.currency,
+        power_kw: c.power_kw,
+        is_available: c.is_available,
+        city: c.city,
+      })),
+    [result],
+  );
 
-  const geocodeFailed = plan.error?.message === "geocode_failed";
+  const routeFailed = plan.error?.message?.includes("route_failed");
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      {/* Left panel */}
-      <aside className="w-full border-r border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+      {/* Side panel */}
+      <aside className="w-full border-e border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
         <div className="border-b border-border p-4">
           <h1 className="flex items-center gap-2 font-display text-lg font-extrabold uppercase">
             <RouteIcon className="size-5 text-primary" /> {t("trip.title")}
@@ -103,24 +108,20 @@ function TripPlanner() {
           )}
 
           <div className="mt-4 space-y-3">
-            <label className="block">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.origin")}</span>
-              <input
-                value={origin}
-                onChange={(e) => setOrigin(e.target.value)}
-                placeholder={t("trip.origin_ph")}
-                className="mt-1 w-full rounded-2xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-            </label>
-            <label className="block">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.destination")}</span>
-              <input
-                value={destination}
-                onChange={(e) => setDestination(e.target.value)}
-                placeholder={t("trip.destination_ph")}
-                className="mt-1 w-full rounded-2xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-            </label>
+            <PlaceSearch
+              label={t("trip.origin")}
+              placeholder={t("trip.origin_ph")}
+              value={origin}
+              onChange={setOrigin}
+              allowLocate
+            />
+            <PlaceSearch
+              label={t("trip.destination")}
+              placeholder={t("trip.destination_ph")}
+              value={destination}
+              onChange={setDestination}
+              near={origin ? [origin.latitude, origin.longitude] : undefined}
+            />
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.battery")}</span>
