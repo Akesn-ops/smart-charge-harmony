@@ -152,3 +152,6 @@
 .leaflet-tile {
   filter: hue-rotate(160deg) saturate(0.5) brightness(0.85);
 }
+
+/* Mapbox: the floating "recentre on me" button replaces the default geolocate button */
+.cl-mapbox .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate) { display: none; }
