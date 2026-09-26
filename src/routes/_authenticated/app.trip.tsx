@@ -148,40 +148,45 @@ function TripPlanner() {
             </div>
             <button
               onClick={() => plan.mutate()}
-              disabled={plan.isPending || origin.trim().length < 2 || destination.trim().length < 2}
+              disabled={plan.isPending || !origin || !destination}
               className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Navigation className="size-4" strokeWidth={3} />
               {plan.isPending ? t("trip.planning") : t("trip.plan")}
             </button>
             {plan.isError && (
-              <p className="rounded-2xl border border-destructive/50 bg-destructive/15 p-3 text-xs text-destructive">
-                {geocodeFailed ? t("trip.error_geocode") : t("common.error_generic")}
-              </p>
+              <div role="alert" className="rounded-2xl border border-destructive/50 bg-destructive/15 p-3 text-xs text-destructive">
+                <p>{routeFailed ? t("trip.error_route") : t("trip.error_plan")}</p>
+                <button
+                  type="button"
+                  onClick={() => plan.mutate()}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-destructive/50 px-3 py-1.5 font-semibold hover:bg-destructive/10"
+                >
+                  <RotateCw className="size-3.5" /> {t("trip.retry")}
+                </button>
+              </div>
             )}
           </div>
         </div>
 
         {/* Results */}
-        {result && (
+        {result && !plan.isError && (
           <div className="p-4">
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl border border-border bg-card p-3">
                 <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{t("trip.distance")}</div>
-                <div className="mt-1 font-display text-lg font-extrabold">{result.distanceKm} km</div>
+                <div className="mt-1 font-display text-lg font-extrabold" dir="ltr">{result.distanceKm} km</div>
               </div>
               <div className="rounded-2xl border border-border bg-card p-3">
                 <div className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                   <Clock className="size-3" /> {t("trip.duration")}
                 </div>
-                <div className="mt-1 font-display text-lg font-extrabold">
+                <div className="mt-1 font-display text-lg font-extrabold" dir="ltr">
                   {Math.floor(result.durationMin / 60)}h {Math.round(result.durationMin % 60)}m
                 </div>
               </div>
             </div>
-            {result.usedFallbackRoute && (
-              <p className="mt-2 font-mono text-[10px] uppercase text-muted-foreground">{t("trip.fallback_note")}</p>
-            )}
+
 
             {result.aiText && (
               <div className="mt-4 rounded-2xl bg-primary p-4">
