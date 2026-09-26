@@ -2,6 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function assertAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error || data !== true) throw new Error("Not authorized");
+}
+
 export const requestTopUp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) =>
@@ -43,6 +49,7 @@ export const approveTopUp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: req, error: rErr } = await supabaseAdmin
       .from("top_up_requests")
@@ -85,7 +92,23 @@ export const approveTopUp = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin
       .from("top_up_requests")
       .update({ status: "approved" })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .eq("status", "pending");
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const listPendingTopUps = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("top_up_requests")
+      .select("id,user_id,amount,currency,notes,status,created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(200);
+    if (error) throw new Error(error.message);
+    return data ?? [];
   });
