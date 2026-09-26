@@ -59,6 +59,16 @@ export const approveTopUp = createServerFn({ method: "POST" })
     if (rErr || !req) throw new Error("Top-up request not found");
     if (req.status !== "pending") throw new Error("Top-up request is not pending");
 
+    // Claim the request first so concurrent approvals cannot both credit the wallet.
+    const { data: claimed, error: claimErr } = await supabaseAdmin
+      .from("top_up_requests")
+      .update({ status: "approved" })
+      .eq("id", data.id)
+      .eq("status", "pending")
+      .select("id");
+    if (claimErr) throw new Error(claimErr.message);
+    if (!claimed || claimed.length === 0) throw new Error("Top-up request is not pending");
+
     const { data: wallet, error: wErr } = await supabaseAdmin
       .from("wallets")
       .select("balance")
@@ -89,12 +99,6 @@ export const approveTopUp = createServerFn({ method: "POST" })
       kind: "credit",
     });
 
-    const { error } = await supabaseAdmin
-      .from("top_up_requests")
-      .update({ status: "approved" })
-      .eq("id", data.id)
-      .eq("status", "pending");
-    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
