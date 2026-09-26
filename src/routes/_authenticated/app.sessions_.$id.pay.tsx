@@ -7,7 +7,7 @@ import { getSession, settleSession, getWallet } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
 import { formatMoney, roundMoney } from "@/lib/country";
 
-export const Route = createFileRoute("/_authenticated/app/sessions/$id/pay")({
+export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
   head: () => ({
     meta: [
       { title: "Pay for your charging session | ChargeLink Lebanon" },
