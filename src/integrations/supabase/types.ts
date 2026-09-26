@@ -489,7 +489,7 @@ export type Database = {
         Returns: boolean
       }
       seed_demo_chargers: { Args: never; Returns: number }
-      simulate_payment: { Args: { _session_id: string }; Returns: Json }
+      settle_session: { Args: { _session_id: string }; Returns: Json }
     }
     Enums: {
       app_role: "driver" | "host" | "admin"
