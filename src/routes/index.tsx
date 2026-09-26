@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { getNetworkSummary } from "@/lib/chargers.functions";
+import { formatUsd } from "@/lib/country";
 import { Zap, MapPin, Calendar, Wallet, ArrowRight } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
@@ -22,6 +25,7 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { t } = useTranslation();
+  const { data: network } = useQuery({ queryKey: ["network-summary"], queryFn: () => getNetworkSummary() });
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -90,7 +94,7 @@ function Landing() {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-mono text-sm text-primary">{t("landing.active_stations")}</p>
-                  <h2 className="font-display text-4xl font-extrabold text-foreground">128</h2>
+                  <h2 className="font-display text-4xl font-extrabold text-foreground">{network ? network.count : "—"}</h2>
                 </div>
                 <div className="grid size-12 place-items-center rounded-xl bg-primary/15 text-primary">
                   <Zap className="size-6" strokeWidth={2.5} />
@@ -98,8 +102,20 @@ function Landing() {
               </div>
 
               <div className="mt-6 space-y-3">
-                <StationRow code="B1" name="Beirut Downtown Hub" status={t("landing.available")} power="150kW" price="$0.55" available />
-                <StationRow code="T4" name="Tripoli Port" status={t("landing.busy")} power="100kW" price="$0.50" available={false} />
+                {network && network.examples.length === 0 && (
+                  <p className="rounded-xl border border-white/10 bg-surface/50 p-4 text-sm text-muted-foreground">{t("landing.no_stations")}</p>
+                )}
+                {network?.examples.map((c) => (
+                  <StationRow
+                    key={c.id}
+                    code={(c.city ?? c.name).slice(0, 2).toUpperCase()}
+                    name={c.name}
+                    status={t("landing.available")}
+                    power={`${c.power_kw}kW`}
+                    price={formatUsd(c.price_per_kwh)}
+                    available
+                  />
+                ))}
               </div>
 
               <div className="mt-6 border-t border-white/10 pt-6">

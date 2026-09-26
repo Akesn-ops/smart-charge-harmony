@@ -34,7 +34,8 @@
     "online": "Online",
     "active_stations": "Active stations",
     "available": "Available",
-    "busy": "Busy"
+    "busy": "Busy",
+    "no_stations": "No public chargers online yet. Be the first host."
   },
   "day": {
     "mon": "Mon",
@@ -140,7 +141,8 @@
     "wallet_balance": "Wallet balance",
     "cumulative_payouts": "Cumulative payouts",
     "sessions_count": "{{count}} sessions",
-    "no_payouts": "No payouts yet."
+    "no_payouts": "No payouts yet.",
+    "no_data_yet": "No data yet"
   },
   "reservation": {
     "back_to_map": "← Map",
