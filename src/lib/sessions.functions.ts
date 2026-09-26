@@ -34,7 +34,8 @@ export const tickSession = createServerFn({ method: "POST" })
     // Simulate 60% efficiency of nominal power
     const kwh = Math.min(80, Math.round(power * 0.6 * elapsedH * 10) / 10);
     const pct = Math.min(100, Math.round(20 + kwh * 1.2));
-    await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
       .from("charging_sessions")
       .update({ live_kwh: kwh, live_percent: pct, kwh_delivered: kwh })
       .eq("id", s.id);
@@ -56,7 +57,8 @@ export const stopSession = createServerFn({ method: "POST" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const price = Number((s.chargers as any)?.price_per_kwh ?? 0);
     const cost = Math.round(Number(s.live_kwh) * price);
-    const { error: uErr } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: uErr } = await supabaseAdmin
       .from("charging_sessions")
       .update({ status: "stopped", ended_at: new Date().toISOString(), final_cost: cost, total_cost: cost })
       .eq("id", s.id);

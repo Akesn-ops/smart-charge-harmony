@@ -21,10 +21,13 @@ export const ensureDemoNetwork = createServerFn({ method: "POST" })
 
     if ((count ?? 0) >= MIN_PUBLIC_CHARGERS) return { seeded: 0 };
 
-    await supabase.from("user_roles").insert({ user_id: userId, role: "host" }).select("id");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: userId, role: "host" }, { onConflict: "user_id,role", ignoreDuplicates: true });
 
     const rows = DEMO_CHARGERS.map((c) => ({ ...c, host_id: userId }));
-    const { data, error } = await supabase.from("chargers").insert(rows).select("id");
+    const { data, error } = await supabaseAdmin.from("chargers").insert(rows).select("id");
     if (error) throw new Error(error.message);
     return { seeded: (data ?? []).length };
   });

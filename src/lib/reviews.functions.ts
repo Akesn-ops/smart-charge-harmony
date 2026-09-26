@@ -24,8 +24,11 @@ export const submitReview = createServerFn({ method: "POST" })
     if (error || !s) throw new Error("Session not found");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hostId = (s.chargers as any)?.host_id as string;
+    if (data.author_role === "driver" && s.driver_id !== userId) throw new Error("Not authorized to review this session");
+    if (data.author_role === "host" && hostId !== userId) throw new Error("Not authorized to review this session");
     const target = data.author_role === "driver" ? hostId : s.driver_id;
-    const { error: iErr } = await supabase.from("reviews").insert({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: iErr } = await supabaseAdmin.from("reviews").insert({
       charger_id: s.charger_id,
       driver_id: s.driver_id,
       author_id: userId,

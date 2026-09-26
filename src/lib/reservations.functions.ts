@@ -35,7 +35,8 @@ export const createReservation = createServerFn({ method: "POST" })
     if ((overlapping ?? []).length > 0) throw new Error("Selected time slot overlaps with an existing reservation");
 
     const estimated_cost = Math.round(Number(charger.price_per_kwh) * data.estimated_kwh);
-    const { data: res, error } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: res, error } = await supabaseAdmin
       .from("reservations")
       .insert({
         driver_id: userId,
@@ -56,11 +57,18 @@ export const cancelReservation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    const { supabase, userId } = context;
+    const { data: res, error: rErr } = await supabase
       .from("reservations")
-      .update({ status: "cancelled" })
+      .select("id,driver_id,status,chargers(host_id)")
       .eq("id", data.id)
-      .or("driver_id.eq." + context.userId + ",charger_id.in.(select id from chargers where host_id.eq." + context.userId + ")");
+      .single();
+    if (rErr || !res) throw new Error("Reservation not found");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hostId = (res.chargers as any)?.host_id as string | undefined;
+    if (res.driver_id !== userId && hostId !== userId) throw new Error("Not authorized to cancel this reservation");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("reservations").update({ status: "cancelled" }).eq("id", res.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -128,10 +136,12 @@ export const checkInWithQr = createServerFn({ method: "POST" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const chargerQr = (res.chargers as any)?.qr_code as string | undefined;
     if (!chargerQr || chargerQr.trim().toLowerCase() !== data.charger_qr.trim().toLowerCase()) {
-      throw new Error("Código QR no coincide con este cargador");
+      throw new Error("QR code does not match this charger");
     }
-    await supabase.from("reservations").update({ status: "checked_in" }).eq("id", res.id);
-    const { data: session, error: sErr } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: ciErr } = await supabaseAdmin.from("reservations").update({ status: "checked_in" }).eq("id", res.id);
+    if (ciErr) throw new Error(ciErr.message);
+    const { data: session, error: sErr } = await supabaseAdmin
       .from("charging_sessions")
       .insert({
         reservation_id: res.id,
@@ -174,7 +184,8 @@ export const confirmReservation = createServerFn({ method: "POST" })
     if (oErr) throw new Error(oErr.message);
     if ((overlapping ?? []).length > 0) throw new Error("Time slot overlaps with another confirmed reservation");
 
-    const { error: uErr } = await supabase.from("reservations").update({ status: "confirmed" }).eq("id", data.id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: uErr } = await supabaseAdmin.from("reservations").update({ status: "confirmed" }).eq("id", data.id);
     if (uErr) throw new Error(uErr.message);
     return { ok: true };
   });
@@ -194,7 +205,8 @@ export const rejectReservation = createServerFn({ method: "POST" })
     const hostId = (res.chargers as any)?.host_id as string | undefined;
     if (hostId !== userId) throw new Error("Only the host can reject this reservation");
     if (res.status !== "pending" && res.status !== "confirmed") throw new Error("Reservation cannot be rejected");
-    const { error: uErr } = await supabase.from("reservations").update({ status: "cancelled" }).eq("id", data.id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: uErr } = await supabaseAdmin.from("reservations").update({ status: "cancelled" }).eq("id", data.id);
     if (uErr) throw new Error(uErr.message);
     return { ok: true };
   });
@@ -215,7 +227,8 @@ export const markNoShow = createServerFn({ method: "POST" })
     if (hostId !== userId) throw new Error("Only the host can mark no-show");
     if (res.status !== "confirmed") throw new Error("Reservation must be confirmed");
     if (new Date(res.end_at) > new Date()) throw new Error("Cannot mark no-show before reservation end time");
-    const { error: uErr } = await supabase.from("reservations").update({ status: "no_show" }).eq("id", data.id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: uErr } = await supabaseAdmin.from("reservations").update({ status: "no_show" }).eq("id", data.id);
     if (uErr) throw new Error(uErr.message);
     return { ok: true };
   });

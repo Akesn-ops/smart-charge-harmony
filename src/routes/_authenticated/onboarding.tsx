@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Car, Building2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { chooseRole } from "@/lib/roles.functions";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
@@ -22,11 +23,10 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 function Onboarding() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const chooseRoleFn = useServerFn(chooseRole);
 
   const choose = async (role: "driver" | "host") => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    await supabase.from("user_roles").upsert({ user_id: user.id, role }, { onConflict: "user_id,role" });
+    await chooseRoleFn({ data: { role } });
     void navigate({ to: role === "driver" ? "/app" : "/host" });
   };
 

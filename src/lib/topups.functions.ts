@@ -14,7 +14,8 @@ export const requestTopUp = createServerFn({ method: "POST" })
       .parse(raw),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("top_up_requests").insert({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("top_up_requests").insert({
       user_id: context.userId,
       amount: data.amount,
       currency: data.currency,
