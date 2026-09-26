@@ -254,12 +254,18 @@ function TripPlanner() {
       <section className="relative min-h-[400px] flex-1 lg:h-[calc(100vh-57px)]">
         <Suspense
           fallback={
-          <MapboxMap chargers={mapChargers} routeLine={result?.routeLine} start={result?.origin ?? origin} end={result?.destination ?? destination} bottomPadding={isMobile ? 140 : 0} />
+            <div className="grid h-full place-items-center bg-surface font-mono text-xs uppercase text-primary">
               {t("driver.loading_map")}
             </div>
           }
         >
-          <ChargerMap chargers={mapChargers} center={mapCenter} routeLine={result?.routeLine} />
+          <MapboxMap
+            chargers={mapChargers}
+            routeLine={plan.isError ? undefined : result?.routeLine}
+            start={origin}
+            end={destination}
+            bottomPadding={isMobile ? 140 : 0}
+          />
         </Suspense>
       </section>
     </div>
