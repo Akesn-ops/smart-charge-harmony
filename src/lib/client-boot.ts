@@ -8,5 +8,5 @@ import "@fontsource/space-grotesk/700.css";
 import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "@fontsource/jetbrains-mono/400.css";
-import "leaflet/dist/leaflet.css";
+import "mapbox-gl/dist/mapbox-gl.css";
 import "@/i18n";

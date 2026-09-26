@@ -12,9 +12,15 @@ import {
   type TripStop,
 } from "./trip";
 
+const PointInput = z.object({
+  name: z.string().min(1).max(200),
+  latitude: z.number().min(33.0).max(34.75),
+  longitude: z.number().min(35.05).max(36.7),
+});
+
 const PlanInput = z.object({
-  origin: z.string().min(2).max(120),
-  destination: z.string().min(2).max(120),
+  origin: PointInput,
+  destination: PointInput,
   batteryPercent: z.number().min(5).max(100),
   consumptionKwhPer100km: z.number().min(8).max(40).optional(),
   lang: z.enum(["en", "ar"]).default("ar"),
@@ -22,48 +28,25 @@ const PlanInput = z.object({
 
 type LatLng = [number, number];
 
-async function geocode(query: string): Promise<{ name: string; latitude: number; longitude: number } | null> {
+/** Real driving route from Mapbox Directions. Throws "route_failed" — never estimates. */
+async function fetchRoute(a: LatLng, b: LatLng): Promise<{ line: LatLng[]; distanceKm: number; durationMin: number }> {
+  const { mapboxGet } = await import("./mapbox.server");
+  let data: { code?: string; routes?: { distance: number; duration: number; geometry: { coordinates: [number, number][] } }[] };
   try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`,
-      { headers: { "User-Agent": "Chargelink trip planner (demo)" } },
-    );
-    const data = (await res.json()) as { display_name: string; lat: string; lon: string }[];
-    if (!data.length) return null;
-    return { name: query, latitude: Number(data[0].lat), longitude: Number(data[0].lon) };
+    data = await mapboxGet(`/directions/v5/mapbox/driving/${a[1]},${a[0]};${b[1]},${b[0]}`, {
+      overview: "full",
+      geometries: "geojson",
+    });
   } catch {
-    return null;
+    throw new Error("route_failed");
   }
-}
-
-async function fetchRoute(a: LatLng, b: LatLng): Promise<{ line: LatLng[]; distanceKm: number; durationMin: number } | null> {
-  try {
-    const res = await fetch(
-      `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,
-    );
-    const data = (await res.json()) as {
-      routes?: { distance: number; duration: number; geometry: { coordinates: [number, number][] } }[];
-    };
-    const r = data.routes?.[0];
-    if (!r) return null;
-    return {
-      line: r.geometry.coordinates.map(([lon, lat]) => [lat, lon] as LatLng),
-      distanceKm: r.distance / 1000,
-      durationMin: r.duration / 60,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function straightLineFallback(a: LatLng, b: LatLng) {
-  const line: LatLng[] = [];
-  const steps = 40;
-  for (let i = 0; i <= steps; i++) {
-    line.push([a[0] + ((b[0] - a[0]) * i) / steps, a[1] + ((b[1] - a[1]) * i) / steps]);
-  }
-  const distanceKm = haversineKm(a, b) * 1.3; // road detour factor
-  return { line, distanceKm, durationMin: (distanceKm / 80) * 60 };
+  const r = data.routes?.[0];
+  if (data.code !== "Ok" || !r) throw new Error("route_failed");
+  return {
+    line: r.geometry.coordinates.map(([lon, lat]) => [lat, lon] as LatLng),
+    distanceKm: r.distance / 1000,
+    durationMin: r.duration / 60,
+  };
 }
 
 /** Simplify a polyline to keep the DTO small (target <= 300 points). */
@@ -94,15 +77,12 @@ export const planTrip = createServerFn({ method: "POST" })
     const batteryKwh = Number(profile?.vehicle_battery_kwh ?? 60);
     const consumption = data.consumptionKwhPer100km ?? 18;
 
-    const [origin, destination] = await Promise.all([geocode(data.origin), geocode(data.destination)]);
-    if (!origin || !destination) {
-      throw new Error("geocode_failed");
-    }
+    const origin = data.origin;
+    const destination = data.destination;
 
     const a: LatLng = [origin.latitude, origin.longitude];
     const b: LatLng = [destination.latitude, destination.longitude];
-    const routed = await fetchRoute(a, b);
-    const route = routed ?? straightLineFallback(a, b);
+    const route = await fetchRoute(a, b);
 
     // Chargers near the route corridor (20 km).
     const { data: chargersRaw, error } = await context.supabase
@@ -210,7 +190,7 @@ export const planTrip = createServerFn({ method: "POST" })
         const langName = data.lang === "ar" ? "Arabic" : "English";
         const { text } = await generateText({
           model: gateway("openai/gpt-5.5"),
-          prompt: `You are Chargelink's EV trip-planning assistant. A driver plans a trip from ${data.origin} to ${data.destination}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
+          prompt: `You are Chargelink's EV trip-planning assistant. A driver plans a trip from ${origin.name} to ${destination.name}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
 
 Planned charging stops:
 ${stopList}
@@ -235,6 +215,5 @@ Write a brief trip briefing in ${langName} (max 5 short sentences): confirm if t
       stops,
       warnings,
       aiText,
-      usedFallbackRoute: !routed,
     };
   });

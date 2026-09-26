@@ -14,6 +14,14 @@ export type TripStop = {
   kmIntoTrip: number;
 };
 
+export type Place = {
+  id: string;
+  name: string;
+  detail: string;
+  latitude: number;
+  longitude: number;
+};
+
 export type TripPlan = {
   origin: { name: string; latitude: number; longitude: number };
   destination: { name: string; latitude: number; longitude: number };
@@ -24,7 +32,6 @@ export type TripPlan = {
   stops: TripStop[];
   warnings: string[];
   aiText: string | null;
-  usedFallbackRoute: boolean;
 };
 
 export type TripCorridorCharger = {

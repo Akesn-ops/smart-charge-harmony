@@ -104,7 +104,7 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    // Client boot: load fonts, leaflet CSS, i18n. Dynamic import prevents SSR touching browser APIs.
+    // Client boot: load fonts, map CSS, i18n. Dynamic import prevents SSR touching browser APIs.
     void import("@/lib/client-boot").then(() => {
       applyLanguage(detectStoredLanguage());
     });

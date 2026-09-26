@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Maps/routing use Mapbox: browser renders with the public token (VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN); server calls go through src/lib/mapbox.server.ts, which prefers the gateway secret token and falls back to the public token — so adding an sk. token needs no code change.
+- Trip distances come only from Mapbox Directions; never show straight-line estimates — fail with an error + retry instead.

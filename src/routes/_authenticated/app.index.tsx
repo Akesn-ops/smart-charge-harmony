@@ -9,10 +9,10 @@ import { recommendCharger } from "@/lib/ai.functions";
 import { ensureDemoNetwork } from "@/lib/demo.functions";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { MapCharger } from "@/components/ChargerMap";
+import type { MapCharger } from "@/lib/map-types";
 import { COUNTRY_CODE, MAP_CENTER, formatUsd } from "@/lib/country";
 
-const ChargerMap = lazy(() => import("@/components/ChargerMap"));
+const ChargerMap = lazy(() => import("@/components/MapboxMap"));
 
 const chargersQuery = () =>
   queryOptions({
