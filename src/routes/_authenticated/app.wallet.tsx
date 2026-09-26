@@ -68,7 +68,6 @@ function WalletPage() {
             min={MIN_TOP_UP}
             max={5000}
             step={0.01}
-            step={5}
             value={amount}
             onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
             className="w-40 rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
