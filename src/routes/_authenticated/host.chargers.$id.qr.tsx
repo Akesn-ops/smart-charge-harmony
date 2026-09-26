@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
-import { supabase } from "@/integrations/supabase/client";
+import { getHostChargerQr } from "@/lib/chargers.functions";
 import { QrCode } from "@/components/QrCode";
 
 export const Route = createFileRoute("/_authenticated/host/chargers/$id/qr")({
@@ -22,25 +22,19 @@ export const Route = createFileRoute("/_authenticated/host/chargers/$id/qr")({
 function ChargerQrPage() {
   const { t } = useTranslation();
   const { id } = Route.useParams();
-  const [uid, setUid] = useState<string | null>(null);
-  useEffect(() => {
-    void supabase.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null));
-  }, []);
+  const qrFn = useServerFn(getHostChargerQr);
 
-  const { data: c } = useQuery({
-    queryKey: ["host-charger", id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("chargers").select("id,name,city,qr_code,host_id").eq("id", id).single();
-      if (error) throw new Error(error.message);
-      return data;
-    },
+  const { data: c, error } = useQuery({
+    queryKey: ["host-charger-qr", id],
+    queryFn: () => qrFn({ data: { id } }),
     enabled: !!id,
+    retry: false,
   });
 
-  if (!c) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
-  if (uid && c.host_id !== uid) {
+  if (error) {
     return <div className="p-10 text-center font-mono text-xs text-destructive">{t("qr_page.not_yours")}</div>;
   }
+  if (!c) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-8">

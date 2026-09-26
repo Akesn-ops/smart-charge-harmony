@@ -123,14 +123,32 @@ export const toggleChargerAvailability = createServerFn({ method: "POST" })
     return { is_available: data.is_available };
   });
 
+const HOST_CHARGER_COLUMNS =
+  "id,host_id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,photo_url,rating,total_sessions,created_at,updated_at";
+
 export const getHostChargers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("chargers")
-      .select("*")
+      .select(HOST_CHARGER_COLUMNS)
       .eq("host_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
+  });
+
+export const getHostChargerQr = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: c, error } = await supabaseAdmin
+      .from("chargers")
+      .select("id,name,city,qr_code,host_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!c || c.host_id !== context.userId) throw new Error("Not your charger");
+    return { id: c.id, name: c.name, city: c.city, qr_code: c.qr_code };
   });
