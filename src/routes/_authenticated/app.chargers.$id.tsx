@@ -11,7 +11,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { formatUsd, formatMoney } from "@/lib/country";
+import { formatUsd, formatMoney, roundMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
   head: () => ({

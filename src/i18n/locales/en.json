@@ -193,7 +193,7 @@
     "your_wallet": "Your wallet",
     "processing": "Processing…",
     "insufficient_balance": "Insufficient balance",
-    "pay_amount": "Pay {{amount}} {{currency}}",
+    "pay_amount": "Pay {{amount}}",
     "simulated_pay_note": "Simulated payment from your wallet",
     "payment_confirmed": "✓ Payment confirmed",
     "view_history": "View history →"

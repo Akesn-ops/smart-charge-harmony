@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Zap, Square } from "lucide-react";
 import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
-import { formatUsd } from "@/lib/country";
+import { formatUsd, roundMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
   head: () => ({
