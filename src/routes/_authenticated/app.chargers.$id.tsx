@@ -90,7 +90,7 @@ function ChargerDetail() {
     onSuccess: (r) => navigate({ to: "/app/reservations/$id", params: { id: r!.id } }),
   });
 
-  const estCost = useMemo(() => Math.round(Number(c?.price_per_kwh ?? 0) * kwh), [c, kwh]);
+  const estCost = useMemo(() => roundMoney(Number(c?.price_per_kwh ?? 0) * kwh), [c, kwh]);
 
   if (isLoading || !c) {
     return <div className="p-10 text-center font-mono text-xs uppercase text-muted-foreground">{t("common.loading")}</div>;

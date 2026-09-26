@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getSession, settleSession, getWallet } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
+import { formatMoney, roundMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id/pay")({
   head: () => ({
@@ -45,8 +46,12 @@ function SessionPay() {
 
   if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const c = (s as any).chargers as { name: string; currency: string };
-  const cost = Number(s.final_cost ?? s.total_cost ?? 0);
+  const c = (s as any).chargers as { name: string; currency: string; price_per_kwh?: number };
+  // Same formula as the database settlement: live_kwh x price, rounded to cents.
+  const cost =
+    c.price_per_kwh != null
+      ? roundMoney(Number(s.live_kwh ?? 0) * Number(c.price_per_kwh))
+      : roundMoney(s.final_cost ?? s.total_cost ?? 0);
   const bal = Number(wallet?.balance ?? 0);
 
   return (
@@ -56,22 +61,22 @@ function SessionPay() {
         <p className="mt-1 font-mono text-xs text-muted-foreground">{c.name}</p>
         <div className="mt-4 space-y-2 font-mono text-sm">
           <Row label={t("session.energy")} value={`${Number(s.live_kwh).toFixed(2)} kWh`} />
-          <Row label={t("session.total")} value={`${cost.toLocaleString()} ${c.currency}`} bold />
-          <Row label={t("session.your_wallet")} value={`${bal.toLocaleString()} ${wallet?.currency ?? "USD"}`} />
+          <Row label={t("session.total")} value={formatMoney(cost, c.currency)} bold />
+          <Row label={t("session.your_wallet")} value={formatMoney(bal, wallet?.currency ?? "USD")} />
         </div>
 
         {!paid ? (
           <>
             <button
               onClick={() => pay.mutate()}
-              disabled={pay.isPending || cost === 0 || bal < cost}
+              disabled={pay.isPending || cost <= 0 || bal < cost}
               className="mt-6 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
             >
               {pay.isPending
                 ? t("session.processing")
                 : bal < cost
                   ? t("session.insufficient_balance")
-                  : t("session.pay_amount", { amount: cost.toLocaleString(), currency: c.currency })}
+                  : t("session.pay_amount", { amount: formatMoney(cost, c.currency), currency: "" })}
             </button>
             <p className="mt-2 text-center font-mono text-[10px] uppercase text-muted-foreground">
               {t("session.simulated_pay_note")}

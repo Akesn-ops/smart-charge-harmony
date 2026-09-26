@@ -56,7 +56,7 @@ export const stopSession = createServerFn({ method: "POST" })
     if (s.driver_id !== userId) throw new Error("Not authorized");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const price = Number((s.chargers as any)?.price_per_kwh ?? 0);
-    const cost = Math.round(Number(s.live_kwh) * price);
+    const cost = roundMoney(Number(s.live_kwh) * price);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: uErr } = await supabaseAdmin
       .from("charging_sessions")

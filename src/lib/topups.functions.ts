@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { MIN_TOP_UP, roundMoney } from "@/lib/country";
+
+export const MAX_TOP_UP = 5000;
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -13,8 +16,14 @@ export const requestTopUp = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) =>
     z
       .object({
-        amount: z.number().int().min(1000),
-        currency: z.string().length(3),
+        amount: z
+          .number()
+          .finite()
+          .min(MIN_TOP_UP, `Minimum top-up is $${MIN_TOP_UP}`)
+          .max(MAX_TOP_UP, `Maximum top-up is $${MAX_TOP_UP}`)
+          .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "At most 2 decimal places")
+          .transform((n) => roundMoney(n)),
+        currency: z.literal("USD", { message: "Only USD top-ups are accepted" }),
         notes: z.string().max(200).optional(),
       })
       .parse(raw),

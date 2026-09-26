@@ -53,7 +53,7 @@ function SessionLive() {
   const c = (s as any).chargers as { name: string; power_kw: number; price_per_kwh: number; currency: string };
   const kwh = Number(s.live_kwh ?? 0);
   const pct = Number(s.live_percent ?? 0);
-  const est = Math.round(kwh * c.price_per_kwh);
+  const est = roundMoney(kwh * c.price_per_kwh);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">

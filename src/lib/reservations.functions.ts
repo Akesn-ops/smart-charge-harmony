@@ -34,7 +34,7 @@ export const createReservation = createServerFn({ method: "POST" })
     if (oErr) throw new Error(oErr.message);
     if ((overlapping ?? []).length > 0) throw new Error("Selected time slot overlaps with an existing reservation");
 
-    const estimated_cost = Math.round(Number(charger.price_per_kwh) * data.estimated_kwh);
+    const estimated_cost = roundMoney(Number(charger.price_per_kwh) * data.estimated_kwh);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: res, error } = await supabaseAdmin
       .from("reservations")
