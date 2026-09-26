@@ -72,7 +72,7 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   });
 }
 
-function pillEl(c: MapCharger, selected: boolean) {
+function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatUsd(c.price_per_kwh)}/kWh`);
@@ -90,6 +90,13 @@ function pillEl(c: MapCharger, selected: boolean) {
     `border:2px solid ${selected ? "#2ee6d6" : on ? "#111" : "#9aa1a7"}`,
   ].join(";");
   el.textContent = formatUsd(c.price_per_kwh);
+  if (stopNo) {
+    el.style.background = "#2ee6d6";
+    el.style.color = "#062b29";
+    el.style.border = "2px solid #062b29";
+    el.textContent = `${stopNo} · ${formatUsd(c.price_per_kwh)}`;
+    el.setAttribute("aria-pressed", "true");
+  }
   return el;
 }
 
@@ -111,6 +118,7 @@ export default function MapboxMap({
   start,
   end,
   bottomPadding = 0,
+  stopIds = [],
 }: {
   chargers: MapCharger[];
   center?: [number, number];
@@ -120,6 +128,7 @@ export default function MapboxMap({
   start?: MapPoint | null;
   end?: MapPoint | null;
   bottomPadding?: number;
+  stopIds?: string[];
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith("en") ? "en" : "ar";
@@ -168,6 +177,10 @@ export default function MapboxMap({
     };
     map.on("style.load", onStyle);
 
+    // Keep the canvas sized to its container (mobile/desktop layout changes).
+    const ro = new ResizeObserver(() => map.resize());
+    ro.observe(box.current);
+
     // Follow app theme changes.
     const obs = new MutationObserver(() => {
       const want = isDarkTheme() ? STYLES.dark : STYLES.light;
@@ -177,6 +190,7 @@ export default function MapboxMap({
 
     return () => {
       obs.disconnect();
+      ro.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -196,7 +210,7 @@ export default function MapboxMap({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
     for (const c of chargers) {
-      const el = pillEl(c, selectedId === c.id);
+      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelect?.(c.id);
@@ -207,7 +221,8 @@ export default function MapboxMap({
     }
     if (start) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("start") }).setLngLat([start.longitude, start.latitude]).addTo(map));
     if (end) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("end") }).setLngLat([end.longitude, end.latitude]).addTo(map));
-  }, [chargers, selectedId, onSelect, start, end, ready]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chargers, selectedId, onSelect, start, end, ready, stopIds.join(",")]);
 
   // Route + camera.
   useEffect(() => {

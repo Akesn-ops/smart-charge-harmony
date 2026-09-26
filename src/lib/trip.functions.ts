@@ -217,3 +217,36 @@ Write a brief trip briefing in ${langName} (max 5 short sentences): confirm if t
       aiText,
     };
   });
+
+const RouteInput = z.object({
+  points: z
+    .array(z.object({ latitude: z.number().min(33.0).max(34.75), longitude: z.number().min(35.05).max(36.7) }))
+    .min(2)
+    .max(12),
+});
+
+/** Driving route through origin → stops (in order) → destination. Mapbox "driving" profile (typical, not live traffic). */
+export const routeThrough = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => RouteInput.parse(raw))
+  .handler(async ({ data }) => {
+    const { mapboxGet } = await import("./mapbox.server");
+    const coords = data.points.map((p) => `${p.longitude},${p.latitude}`).join(";");
+    let res: {
+      code?: string;
+      routes?: { distance: number; duration: number; legs: { distance: number; duration: number }[]; geometry: { coordinates: [number, number][] } }[];
+    };
+    try {
+      res = await mapboxGet(`/directions/v5/mapbox/driving/${coords}`, { overview: "full", geometries: "geojson" });
+    } catch {
+      throw new Error("route_failed");
+    }
+    const r = res.routes?.[0];
+    if (res.code !== "Ok" || !r) throw new Error("route_failed");
+    return {
+      routeLine: simplify(r.geometry.coordinates.map(([lon, lat]) => [lat, lon] as LatLng)),
+      distanceKm: Math.round((r.distance / 1000) * 10) / 10,
+      durationMin: Math.round(r.duration / 60),
+      legs: r.legs.map((l) => ({ distanceKm: l.distance / 1000, durationMin: l.duration / 60 })),
+    };
+  });
