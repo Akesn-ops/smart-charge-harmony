@@ -1,0 +1,258 @@
+import mapboxgl from "mapbox-gl";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { LocateFixed } from "lucide-react";
+import { formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
+import type { MapCharger, MapPoint } from "@/lib/map-types";
+
+const ROUTE_SRC = "cl-route";
+const STYLES = {
+  light: "mapbox://styles/mapbox/light-v11",
+  dark: "mapbox://styles/mapbox/dark-v11",
+};
+
+function isDarkTheme() {
+  const root = document.documentElement;
+  if (root.classList.contains("dark")) return true;
+  if (root.classList.contains("light")) return false;
+  // Fall back to the actual page background brightness.
+  const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.map(Number) ?? [255, 255, 255];
+  return (bg[0] * 299 + bg[1] * 587 + bg[2] * 114) / 1000 < 128;
+}
+
+let rtlRequested = false;
+function ensureRtlPlugin() {
+  if (rtlRequested) return;
+  rtlRequested = true;
+  if (mapboxgl.getRTLTextPluginStatus() === "unavailable") {
+    mapboxgl.setRTLTextPlugin(
+      "https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-rtl-text/v0.3.0/mapbox-gl-rtl-text.js",
+      () => {},
+      true,
+    );
+  }
+}
+
+/** Calm, Uber-like basemap: drop POI/transit clutter, labels in the app language. */
+function calmStyle(map: mapboxgl.Map, lang: string) {
+  for (const layer of map.getStyle()?.layers ?? []) {
+    if (/poi|transit|airport|natural-point|water-point/.test(layer.id)) {
+      map.setLayoutProperty(layer.id, "visibility", "none");
+    } else if (layer.type === "symbol" && map.getLayoutProperty(layer.id, "text-field")) {
+      map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", `name_${lang}`], ["get", "name"]]);
+    }
+  }
+}
+
+function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
+  const data: GeoJSON.Feature = {
+    type: "Feature",
+    properties: {},
+    geometry: { type: "LineString", coordinates: (line ?? []).map(([lat, lng]) => [lng, lat]) },
+  };
+  const src = map.getSource(ROUTE_SRC) as mapboxgl.GeoJSONSource | undefined;
+  if (src) {
+    src.setData(data);
+    return;
+  }
+  map.addSource(ROUTE_SRC, { type: "geojson", data });
+  map.addLayer({
+    id: "cl-route-casing",
+    type: "line",
+    source: ROUTE_SRC,
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#0b4f4c", "line-width": 9 },
+  });
+  map.addLayer({
+    id: "cl-route-line",
+    type: "line",
+    source: ROUTE_SRC,
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#2ee6d6", "line-width": 5 },
+  });
+}
+
+function pillEl(c: MapCharger, selected: boolean) {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.setAttribute("aria-label", `${c.name} ${formatUsd(c.price_per_kwh)}/kWh`);
+  el.dir = "ltr";
+  const on = c.is_available;
+  el.style.cssText = [
+    "font:700 11px 'DM Sans',sans-serif",
+    "padding:4px 8px",
+    "border-radius:9999px",
+    "white-space:nowrap",
+    "cursor:pointer",
+    "box-shadow:0 2px 6px rgba(0,0,0,.35)",
+    `background:${selected ? "#111" : on ? "#fff" : "#d6d9dc"}`,
+    `color:${selected ? "#fff" : "#111"}`,
+    `border:2px solid ${selected ? "#2ee6d6" : on ? "#111" : "#9aa1a7"}`,
+  ].join(";");
+  el.textContent = formatUsd(c.price_per_kwh);
+  return el;
+}
+
+function endpointEl(kind: "start" | "end") {
+  const el = document.createElement("div");
+  el.style.cssText =
+    kind === "start"
+      ? "width:16px;height:16px;border-radius:9999px;background:#fff;border:5px solid #111;box-shadow:0 2px 6px rgba(0,0,0,.4)"
+      : "width:16px;height:16px;background:#111;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)";
+  return el;
+}
+
+export default function MapboxMap({
+  chargers,
+  center = MAP_CENTER,
+  selectedId,
+  onSelect,
+  routeLine,
+  start,
+  end,
+  bottomPadding = 0,
+}: {
+  chargers: MapCharger[];
+  center?: [number, number];
+  selectedId?: string;
+  onSelect?: (id: string) => void;
+  routeLine?: [number, number][];
+  start?: MapPoint | null;
+  end?: MapPoint | null;
+  bottomPadding?: number;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith("en") ? "en" : "ar";
+  const rtl = lang === "ar";
+  const box = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const geoRef = useRef<mapboxgl.GeolocateControl | null>(null);
+  const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const routeRef = useRef(routeLine);
+  routeRef.current = routeLine;
+  const [ready, setReady] = useState(0);
+  const [geoError, setGeoError] = useState(false);
+  const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as string | undefined;
+
+  // Create map once.
+  useEffect(() => {
+    if (!box.current || !token) return;
+    mapboxgl.accessToken = token;
+    ensureRtlPlugin();
+    const map = new mapboxgl.Map({
+      container: box.current,
+      style: isDarkTheme() ? STYLES.dark : STYLES.light,
+      center: [center[1], center[0]],
+      zoom: MAP_ZOOM,
+      attributionControl: true,
+    });
+    mapRef.current = map;
+    const side = rtl ? "top-left" : "top-right";
+    map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), side);
+    const geo = new mapboxgl.GeolocateControl({
+      positionOptions: { enableHighAccuracy: true },
+      trackUserLocation: true,
+      showUserLocation: true,
+      showAccuracyCircle: true,
+      fitBoundsOptions: { maxZoom: 14 },
+    });
+    geo.on("error", () => setGeoError(true));
+    geo.on("geolocate", () => setGeoError(false));
+    map.addControl(geo, side);
+    geoRef.current = geo;
+
+    const onStyle = () => {
+      calmStyle(map, lang);
+      drawRoute(map, routeRef.current);
+      setReady((n) => n + 1);
+    };
+    map.on("style.load", onStyle);
+
+    // Follow app theme changes.
+    const obs = new MutationObserver(() => {
+      const want = isDarkTheme() ? STYLES.dark : STYLES.light;
+      map.setStyle(want);
+    });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    return () => {
+      obs.disconnect();
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, rtl]);
+
+  // Language of labels.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map && ready) calmStyle(map, lang);
+  }, [lang, ready]);
+
+  // Markers.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+    for (const c of chargers) {
+      const el = pillEl(c, selectedId === c.id);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onSelect?.(c.id);
+      });
+      markersRef.current.push(
+        new mapboxgl.Marker({ element: el, anchor: "bottom" }).setLngLat([c.longitude, c.latitude]).addTo(map),
+      );
+    }
+    if (start) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("start") }).setLngLat([start.longitude, start.latitude]).addTo(map));
+    if (end) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("end") }).setLngLat([end.longitude, end.latitude]).addTo(map));
+  }, [chargers, selectedId, onSelect, start, end, ready]);
+
+  // Route + camera.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    drawRoute(map, routeLine);
+    if (routeLine && routeLine.length > 1) {
+      const b = new mapboxgl.LngLatBounds();
+      routeLine.forEach(([lat, lng]) => b.extend([lng, lat]));
+      map.fitBounds(b, { padding: { top: 60, left: 50, right: 50, bottom: 60 + bottomPadding }, duration: 900 });
+    }
+  }, [routeLine, ready, bottomPadding]);
+
+  // Recentre when center changes without a route (driver map).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || (routeLine && routeLine.length > 1)) return;
+    map.easeTo({ center: [center[1], center[0]] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [center[0], center[1]]);
+
+  if (!token) {
+    return (
+      <div className="grid h-full place-items-center bg-surface p-6 text-center text-sm text-muted-foreground">
+        {t("map.no_token")}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-full w-full">
+      <div ref={box} className="cl-mapbox h-full w-full" />
+      <button
+        type="button"
+        onClick={() => geoRef.current?.trigger()}
+        className="absolute bottom-8 end-3 z-10 inline-flex items-center gap-2 rounded-full bg-card px-3 py-2 text-xs font-semibold text-card-foreground shadow-lg ring-1 ring-border hover:bg-muted"
+        style={{ marginBottom: bottomPadding }}
+      >
+        <LocateFixed className="size-4 text-primary" /> {t("map.recentre")}
+      </button>
+      {geoError && (
+        <p className="absolute bottom-20 end-3 z-10 max-w-[240px] rounded-xl bg-card p-2 text-[11px] text-muted-foreground shadow ring-1 ring-border">
+          {t("map.location_denied")}
+        </p>
+      )}
+    </div>
+  );
+}
