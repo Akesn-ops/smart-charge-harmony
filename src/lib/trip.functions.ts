@@ -77,15 +77,12 @@ export const planTrip = createServerFn({ method: "POST" })
     const batteryKwh = Number(profile?.vehicle_battery_kwh ?? 60);
     const consumption = data.consumptionKwhPer100km ?? 18;
 
-    const [origin, destination] = await Promise.all([geocode(data.origin), geocode(data.destination)]);
-    if (!origin || !destination) {
-      throw new Error("geocode_failed");
-    }
+    const origin = data.origin;
+    const destination = data.destination;
 
     const a: LatLng = [origin.latitude, origin.longitude];
     const b: LatLng = [destination.latitude, destination.longitude];
-    const routed = await fetchRoute(a, b);
-    const route = routed ?? straightLineFallback(a, b);
+    const route = await fetchRoute(a, b);
 
     // Chargers near the route corridor (20 km).
     const { data: chargersRaw, error } = await context.supabase
