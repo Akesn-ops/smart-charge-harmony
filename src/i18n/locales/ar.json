@@ -193,7 +193,7 @@
     "your_wallet": "محفظتك",
     "processing": "جارٍ المعالجة…",
     "insufficient_balance": "الرصيد غير كافٍ",
-    "pay_amount": "ادفع {{amount}} {{currency}}",
+    "pay_amount": "ادفع {{amount}}",
     "simulated_pay_note": "دفع محاكى من محفظتك",
     "payment_confirmed": "✓ تم تأكيد الدفع",
     "view_history": "عرض السجل →"

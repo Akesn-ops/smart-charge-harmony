@@ -66,7 +66,8 @@ function WalletPage() {
           <input
             type="number"
             min={MIN_TOP_UP}
-            step={5}
+            max={5000}
+            step={0.01}
             value={amount}
             onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
             className="w-40 rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
@@ -74,7 +75,7 @@ function WalletPage() {
           <span className="font-mono text-sm text-muted-foreground">{CURRENCY}</span>
           <button
             onClick={() => request.mutate()}
-            disabled={request.isPending || amount === "" || Number(amount) < MIN_TOP_UP}
+            disabled={request.isPending || amount === "" || Number(amount) < MIN_TOP_UP || Number(amount) > 5000}
             className="rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
             {request.isPending ? t("wallet.requesting") : t("wallet.request")}

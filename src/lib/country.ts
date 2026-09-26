@@ -34,14 +34,20 @@ export const AVG_LOCAL_PRICE_PER_KWH = 0.45;
 export const MIN_TOP_UP = 5;
 export const DEFAULT_TOP_UP = 25;
 
+/** Round a money amount to 2 decimals (cents). Matches the database settlement. */
+export function roundMoney(n: number | string | null | undefined) {
+  const v = Number(n ?? 0);
+  return Math.round((v + Number.EPSILON) * 100) / 100;
+}
+
 function trim(n: number) {
-  return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+  return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** "$12.50" */
 export function formatUsd(amount: number | string | null | undefined) {
   const n = Number(amount ?? 0);
-  return `$${trim(Math.round(n * 100) / 100)}`;
+  return `$${trim(roundMoney(n))}`;
 }
 
 /** "≈ 1,118,750 LBP" — indicative conversion. */
