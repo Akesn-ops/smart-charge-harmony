@@ -309,8 +309,8 @@
     "subtitle": "AI estimates your range and suggests where to charge along the route.",
     "origin": "Origin",
     "destination": "Destination",
-    "origin_ph": "E.g. Beirut, Lebanon",
-    "destination_ph": "E.g. Tripoli, Lebanon",
+    "origin_ph": "Search a place in Lebanon",
+    "destination_ph": "Search a place in Lebanon",
     "battery": "Battery %",
     "consumption": "kWh/100km",
     "plan": "Plan trip",
@@ -323,8 +323,21 @@
     "detour": "Detour",
     "ai_advice": "AI advice",
     "need_profile": "Complete your vehicle details in Profile for more accurate estimates.",
-    "error_geocode": "I couldn't find that place. Try the «City, Country» format.",
     "no_coverage": "No charger coverage near km {{km}}: plan a manual stop.",
-    "fallback_note": "Straight-line route estimate (routing service unavailable)."
+    "use_location": "Use my location",
+    "locating": "Finding your location…",
+    "location_help": "We use your phone's location once to set the start point. It is not stored.",
+    "location_failed": "Couldn't get your location. Allow location access in your browser, or search for the start point instead.",
+    "no_matches": "No places in Lebanon match that. Check the spelling or try a nearby town.",
+    "search_failed": "Place search is unavailable right now.",
+    "pick_suggestion": "Pick a place from the list.",
+    "error_route": "We couldn't calculate a driving route between these places. No distance is shown because we won't guess.",
+    "error_plan": "Something went wrong while planning the trip.",
+    "retry": "Try again"
+  },
+  "map": {
+    "recentre": "Recentre on me",
+    "location_denied": "Location unavailable. Allow location access in your browser settings.",
+    "no_token": "The map isn't configured yet."
   }
 }
