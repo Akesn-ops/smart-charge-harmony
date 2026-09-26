@@ -395,7 +395,7 @@ function TripPlanner() {
       </aside>
 
       {/* Map */}
-      <section className="relative h-[60vh] min-h-[320px] w-full shrink-0 lg:h-[calc(100vh-57px)] lg:flex-1">
+      <section className="relative order-first h-[55vh] min-h-[320px] w-full shrink-0 lg:order-none lg:h-[calc(100vh-57px)] lg:flex-1">
         <Suspense
           fallback={
             <div className="grid h-full place-items-center bg-surface font-mono text-xs uppercase text-primary">
