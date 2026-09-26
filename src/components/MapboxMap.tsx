@@ -45,10 +45,10 @@ function calmStyle(map: mapboxgl.Map, lang: string) {
 }
 
 function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
-  const data: GeoJSON.Feature = {
-    type: "Feature",
+  const data = {
+    type: "Feature" as const,
     properties: {},
-    geometry: { type: "LineString", coordinates: (line ?? []).map(([lat, lng]) => [lng, lat]) },
+    geometry: { type: "LineString" as const, coordinates: (line ?? []).map(([lat, lng]) => [lng, lat]) },
   };
   const src = map.getSource(ROUTE_SRC) as mapboxgl.GeoJSONSource | undefined;
   if (src) {
