@@ -152,3 +152,89 @@ export const getHostChargerQr = createServerFn({ method: "POST" })
     if (!c || c.host_id !== context.userId) throw new Error("Not your charger");
     return { id: c.id, name: c.name, city: c.city, qr_code: c.qr_code };
   });
+
+/** Real month-to-date figures for the signed-in host. Null means "no data yet". */
+export const getHostStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const now = new Date();
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const since = monthStart.toISOString();
+
+    const { data: chargers, error: cErr } = await supabase
+      .from("chargers")
+      .select("id,rating,is_available")
+      .eq("host_id", userId);
+    if (cErr) throw new Error(cErr.message);
+    const ids = (chargers ?? []).map((c) => c.id);
+
+    const { data: tx, error: tErr } = await supabase
+      .from("wallet_transactions")
+      .select("amount")
+      .eq("user_id", userId)
+      .eq("kind", "credit")
+      .like("description", "Payout session%")
+      .gte("created_at", since);
+    if (tErr) throw new Error(tErr.message);
+    const revenue = (tx ?? []).reduce((s, t) => s + Number(t.amount), 0);
+
+    let sessions = 0;
+    let reservedHours = 0;
+    if (ids.length) {
+      const { count, error: sErr } = await supabase
+        .from("charging_sessions")
+        .select("id", { count: "exact", head: true })
+        .in("charger_id", ids)
+        .gte("started_at", since);
+      if (sErr) throw new Error(sErr.message);
+      sessions = count ?? 0;
+
+      const { data: res, error: rErr } = await supabase
+        .from("reservations")
+        .select("start_at,end_at")
+        .in("charger_id", ids)
+        .in("status", ["confirmed", "completed"])
+        .gte("start_at", since);
+      if (rErr) throw new Error(rErr.message);
+      for (const r of res ?? []) {
+        const h = (new Date(r.end_at).getTime() - new Date(r.start_at).getTime()) / 3_600_000;
+        if (h > 0) reservedHours += h;
+      }
+    }
+
+    const rated = (chargers ?? []).filter((c) => Number(c.rating ?? 0) > 0);
+    const avgRating = rated.length ? rated.reduce((s, c) => s + Number(c.rating), 0) / rated.length : null;
+
+    const availableChargers = (chargers ?? []).filter((c) => c.is_available).length;
+    const hoursElapsed = (now.getTime() - monthStart.getTime()) / 3_600_000;
+    const availableHours = availableChargers * hoursElapsed;
+    const occupancy = availableHours > 0 && reservedHours > 0 ? Math.min(100, (reservedHours / availableHours) * 100) : null;
+
+    return {
+      revenue: revenue > 0 ? Math.round(revenue * 100) / 100 : null,
+      sessions: sessions > 0 ? sessions : null,
+      avgRating,
+      occupancy,
+    };
+  });
+
+/** Public network summary for the landing page. */
+export const getNetworkSummary = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = publicClient();
+  const { count, error } = await supabase
+    .from("chargers")
+    .select("id", { count: "exact", head: true })
+    .eq("visibility", "public")
+    .eq("is_available", true);
+  if (error) throw new Error(error.message);
+  const { data: examples, error: e2 } = await supabase
+    .from("chargers")
+    .select("id,name,city,power_kw,price_per_kwh")
+    .eq("visibility", "public")
+    .eq("is_available", true)
+    .order("rating", { ascending: false })
+    .limit(2);
+  if (e2) throw new Error(e2.message);
+  return { count: count ?? 0, examples: examples ?? [] };
+});

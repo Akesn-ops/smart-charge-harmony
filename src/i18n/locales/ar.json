@@ -34,7 +34,8 @@
     "online": "متصل",
     "active_stations": "محطات نشطة",
     "available": "متاح",
-    "busy": "مشغول"
+    "busy": "مشغول",
+    "no_stations": "لا توجد شواحن عامة متاحة بعد. كن أول مضيف."
   },
   "day": {
     "mon": "ن",
@@ -140,7 +141,8 @@
     "wallet_balance": "رصيد المحفظة",
     "cumulative_payouts": "المدفوعات المتراكمة",
     "sessions_count": "{{count}} جلسات",
-    "no_payouts": "لا مدفوعات بعد."
+    "no_payouts": "لا مدفوعات بعد.",
+    "no_data_yet": "لا توجد بيانات بعد"
   },
   "reservation": {
     "back_to_map": "← الخريطة",

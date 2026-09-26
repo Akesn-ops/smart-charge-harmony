@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { Plus, TrendingUp, Zap, Star } from "lucide-react";
 import { toast } from "sonner";
-import { getHostChargers, toggleChargerAvailability } from "@/lib/chargers.functions";
+import { getHostChargers, toggleChargerAvailability, getHostStats } from "@/lib/chargers.functions";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatUsd } from "@/lib/country";
@@ -43,10 +43,9 @@ function HostDashboard() {
     onError: (err) => toast.error((err as Error).message),
   });
 
-  const revenue = chargers.length * 42000;
-  const sessions = chargers.length * 18;
-  const avgRating = chargers.length ? (chargers.reduce((s, c) => s + Number(c.rating ?? 0), 0) / chargers.length).toFixed(1) : "—";
-  const occupancy = chargers.length ? Math.min(85, 40 + chargers.length * 6) : 0;
+  const statsFn = useServerFn(getHostStats);
+  const { data: stats } = useQuery({ queryKey: ["host-stats"], queryFn: () => statsFn() });
+  const noData = t("host.no_data_yet");
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
@@ -72,19 +71,10 @@ function HostDashboard() {
 
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.revenue_month")} value={formatUsd(revenue)} highlight />
-        <Kpi icon={<Zap className="size-5" strokeWidth={2.5} />} label={t("host.sessions_month")} value={sessions.toString()} />
-        <Kpi icon={<Star className="size-5" strokeWidth={2.5} />} label={t("host.avg_rating")} value={`★ ${avgRating}`} />
-        <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.occupancy")} value={`${occupancy}%`} />
-      </div>
-
-      <div className="mt-6 rounded-2xl border border-border bg-surface p-6">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">IA · {t("host.ai_forecast")}</span>
-          <span className="font-mono text-[10px] text-muted-foreground">30d</span>
-        </div>
-        <div className="mt-3 font-display text-3xl font-extrabold text-primary">{formatUsd(revenue * 1.15)}</div>
-        <p className="mt-2 text-sm text-muted-foreground">{t("host.forecast_note")}</p>
+        <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.revenue_month")} value={stats?.revenue != null ? formatUsd(stats.revenue) : "—"} hint={stats && stats.revenue == null ? noData : undefined} highlight />
+        <Kpi icon={<Zap className="size-5" strokeWidth={2.5} />} label={t("host.sessions_month")} value={stats?.sessions != null ? String(stats.sessions) : "—"} hint={stats && stats.sessions == null ? noData : undefined} />
+        <Kpi icon={<Star className="size-5" strokeWidth={2.5} />} label={t("host.avg_rating")} value={stats?.avgRating != null ? `★ ${stats.avgRating.toFixed(1)}` : "—"} hint={stats && stats.avgRating == null ? noData : undefined} />
+        <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.occupancy")} value={stats?.occupancy != null ? `${stats.occupancy.toFixed(0)}%` : "—"} hint={stats && stats.occupancy == null ? noData : undefined} />
       </div>
 
       <div className="mt-8">
@@ -141,7 +131,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
   );
 }
 
-function Kpi({ icon, label, value, highlight }: { icon: React.ReactNode; label: string; value: string; highlight?: boolean }) {
+function Kpi({ icon, label, value, hint, highlight }: { icon: React.ReactNode; label: string; value: string; hint?: string; highlight?: boolean }) {
   return (
     <div className={`rounded-2xl border p-4 ${highlight ? "border-primary/50 bg-primary text-primary-foreground" : "border-border bg-card"}`}>
       <div className="flex items-center justify-between">
@@ -149,6 +139,7 @@ function Kpi({ icon, label, value, highlight }: { icon: React.ReactNode; label: 
         <span className={`font-mono text-[9px] uppercase tracking-widest ${highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{label}</span>
       </div>
       <div className="mt-3 font-display text-2xl font-extrabold">{value}</div>
+      {hint && <div className={`mt-1 font-mono text-[10px] ${highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{hint}</div>}
     </div>
   );
 }

@@ -37,7 +37,8 @@ export const DEFAULT_TOP_UP = 25;
 /** Round a money amount to 2 decimals (cents). Matches the database settlement. */
 export function roundMoney(n: number | string | null | undefined) {
   const v = Number(n ?? 0);
-  return Math.round((v + Number.EPSILON) * 100) / 100;
+  // toFixed first removes float noise (0.7*0.55 = 0.38499…), so half-cents round up like the database.
+  return Math.round(Number((v * 100).toFixed(6))) / 100;
 }
 
 function trim(n: number) {
