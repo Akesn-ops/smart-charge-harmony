@@ -131,7 +131,15 @@
       "calculate": "Calculate",
       "calculating": "Calculating…",
       "saving": "Saving…",
-      "save": "Save charger"
+      "save": "Save charger",
+      "address_ph": "Start typing the street address…",
+      "pin_help": "Pick a suggestion, then drag the pin (or tap the map) to the exact spot. The pin is what drivers navigate to.",
+      "coords": "Pin position",
+      "pin_required": "This is still the plain city centre. Drag the pin to the charger's exact spot before saving.",
+      "address_required": "Enter the charger's address.",
+      "edit_location": "Edit location",
+      "location_saved": "Location updated",
+      "save_location": "Save location"
     },
     "reservations_title": "Incoming reservations",
     "reservations_live": "Live · updates in real time",
@@ -354,7 +362,9 @@
     "time_estimate_note": "Charging time is an estimate at the charger's rated power; real sessions are often slower.",
     "open_google": "Open in Google Maps",
     "nearby": "Other chargers on the route",
-    "add_stop": "Add stop"
+    "add_stop": "Add stop",
+    "ai_direct_note": "Advice for the direct route.",
+    "ai_hidden": "You changed the stops, so the AI advice for the direct route is hidden. Plan again for fresh advice."
   },
   "map": {
     "recentre": "Recentre on me",

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { isCityCentre, isInLebanon } from "./country";
 
 function publicClient() {
   return createClient<Database>(
@@ -97,6 +98,7 @@ export const createCharger = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    assertRealPosition(data.latitude, data.longitude);
     const { data: inserted, error } = await supabase
       .from("chargers")
       .insert({ ...data, host_id: userId })
@@ -104,6 +106,56 @@ export const createCharger = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     return inserted;
+  });
+
+function assertRealPosition(lat: number, lng: number) {
+  if (!isInLebanon(lat, lng)) throw new Error("The charger position must be inside Lebanon.");
+  if (isCityCentre(lat, lng)) throw new Error("This is the plain city centre. Place the pin on the charger's exact spot.");
+}
+
+export const getHostChargerLocation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { data: c, error } = await context.supabase
+      .from("chargers")
+      .select("id,host_id,name,address,city,latitude,longitude")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
+    return { id: c.id, name: c.name, address: c.address, city: c.city, latitude: Number(c.latitude), longitude: Number(c.longitude) };
+  });
+
+export const updateChargerLocation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        address: z.string().trim().min(1).max(200),
+        latitude: z.number(),
+        longitude: z.number(),
+      })
+      .parse(raw),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: c, error: cErr } = await context.supabase
+      .from("chargers")
+      .select("id,host_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (cErr) throw new Error(cErr.message);
+    if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
+    assertRealPosition(data.latitude, data.longitude);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("chargers")
+      .update({ address: data.address, latitude: data.latitude, longitude: data.longitude })
+      .eq("id", data.id)
+      .eq("host_id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 export const toggleChargerAvailability = createServerFn({ method: "POST" })

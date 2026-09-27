@@ -94,6 +94,8 @@ function TripPlanner() {
     setStops((result?.stops ?? []).map((s) => ({ id: s.chargerId, source: "suggested" as const })));
   }, [result]);
   const stopIds = useMemo(() => stops.map((s) => s.id), [stops]);
+  // The AI briefing describes the planned (suggested) stops only; hide it once the driver edits them.
+  const stopsEdited = (result?.stops ?? []).map((s) => s.chargerId).join(",") !== stopIds.join(",");
   const byId = useMemo(() => new Map((result?.corridorChargers ?? []).map((c) => [c.id, c])), [result]);
   const toggle = useCallback(
     (id: string) =>
@@ -265,7 +267,7 @@ function TripPlanner() {
                 {t("trip.detour_total")}: <span dir="ltr">{fmtDelta(current.distanceKm - result.distanceKm, " km")}, {fmtDelta(current.durationMin - result.durationMin, " min")}</span>
               </p>
             )}
-            {route.isPending && <p className="mt-1 text-xs text-muted-foreground">{t("trip.updating")}</p>}
+            {route.isFetching && <p className="mt-1 text-xs text-muted-foreground">{t("trip.updating")}</p>}
             {route.isError && (
               <div role="alert" className="mt-2 rounded-2xl border border-destructive/50 bg-destructive/15 p-3 text-xs text-destructive">
                 <p>{t("trip.error_route")}</p>
@@ -275,12 +277,16 @@ function TripPlanner() {
               </div>
             )}
 
-            {result.aiText && (
+            {result.aiText && stopsEdited && (
+              <p className="mt-4 rounded-2xl border border-border bg-card p-3 text-xs text-muted-foreground">{t("trip.ai_hidden")}</p>
+            )}
+            {result.aiText && !stopsEdited && (
               <div className="mt-4 rounded-2xl bg-primary p-4">
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-foreground px-2 py-1 font-mono text-[10px] font-bold uppercase text-primary">
                   <Sparkles className="size-3" /> {t("trip.ai_advice")}
                 </span>
                 <p className="mt-2 text-sm font-semibold text-primary-foreground">{result.aiText}</p>
+                <p className="mt-2 text-[10px] font-semibold text-primary-foreground/80">{t("trip.ai_direct_note")}</p>
               </div>
             )}
 

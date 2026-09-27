@@ -120,13 +120,22 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
         <span>{formatUsd(c.price_per_kwh)}/kWh</span>
         <span>{c.connector.toUpperCase()}</span>
       </div>
-      <Link
-        to="/host/chargers/$id/qr"
-        params={{ id: c.id }}
-        className="mt-3 inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
-      >
-        {t("host.view_qr")} →
-      </Link>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link
+          to="/host/chargers/$id/qr"
+          params={{ id: c.id }}
+          className="inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
+        >
+          {t("host.view_qr")} →
+        </Link>
+        <Link
+          to="/host/chargers/$id/edit"
+          params={{ id: c.id }}
+          className="inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
+        >
+          {t("host.form.edit_location")}
+        </Link>
+      </div>
     </div>
   );
 }
