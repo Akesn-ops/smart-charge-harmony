@@ -29,6 +29,7 @@ import { Route as AuthenticatedAppSessionsIdRouteImport } from './routes/_authen
 import { Route as AuthenticatedAppReservationsIdRouteImport } from './routes/_authenticated/app.reservations.$id'
 import { Route as AuthenticatedAppChargersIdRouteImport } from './routes/_authenticated/app.chargers.$id'
 import { Route as AuthenticatedHostChargersIdQrRouteImport } from './routes/_authenticated/host.chargers.$id.qr'
+import { Route as AuthenticatedHostChargersIdEditRouteImport } from './routes/_authenticated/host.chargers.$id.edit'
 import { Route as AuthenticatedAppSessionsIdPayRouteImport } from './routes/_authenticated/app.sessions_.$id.pay'
 
 const AuthRoute = AuthRouteImport.update({
@@ -136,6 +137,12 @@ const AuthenticatedHostChargersIdQrRoute =
     path: '/chargers/$id/qr',
     getParentRoute: () => AuthenticatedHostRoute,
   } as any)
+const AuthenticatedHostChargersIdEditRoute =
+  AuthenticatedHostChargersIdEditRouteImport.update({
+    id: '/chargers/$id/edit',
+    path: '/chargers/$id/edit',
+    getParentRoute: () => AuthenticatedHostRoute,
+  } as any)
 const AuthenticatedAppSessionsIdPayRoute =
   AuthenticatedAppSessionsIdPayRouteImport.update({
     id: '/sessions_/$id/pay',
@@ -163,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/app/reservations/$id': typeof AuthenticatedAppReservationsIdRoute
   '/app/sessions/$id': typeof AuthenticatedAppSessionsIdRoute
   '/app/sessions/$id/pay': typeof AuthenticatedAppSessionsIdPayRoute
+  '/host/chargers/$id/edit': typeof AuthenticatedHostChargersIdEditRoute
   '/host/chargers/$id/qr': typeof AuthenticatedHostChargersIdQrRoute
 }
 export interface FileRoutesByTo {
@@ -183,6 +191,7 @@ export interface FileRoutesByTo {
   '/app/reservations/$id': typeof AuthenticatedAppReservationsIdRoute
   '/app/sessions/$id': typeof AuthenticatedAppSessionsIdRoute
   '/app/sessions/$id/pay': typeof AuthenticatedAppSessionsIdPayRoute
+  '/host/chargers/$id/edit': typeof AuthenticatedHostChargersIdEditRoute
   '/host/chargers/$id/qr': typeof AuthenticatedHostChargersIdQrRoute
 }
 export interface FileRoutesById {
@@ -207,6 +216,7 @@ export interface FileRoutesById {
   '/_authenticated/app/reservations/$id': typeof AuthenticatedAppReservationsIdRoute
   '/_authenticated/app/sessions/$id': typeof AuthenticatedAppSessionsIdRoute
   '/_authenticated/app/sessions_/$id/pay': typeof AuthenticatedAppSessionsIdPayRoute
+  '/_authenticated/host/chargers/$id/edit': typeof AuthenticatedHostChargersIdEditRoute
   '/_authenticated/host/chargers/$id/qr': typeof AuthenticatedHostChargersIdQrRoute
 }
 export interface FileRouteTypes {
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/app/reservations/$id'
     | '/app/sessions/$id'
     | '/app/sessions/$id/pay'
+    | '/host/chargers/$id/edit'
     | '/host/chargers/$id/qr'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/app/reservations/$id'
     | '/app/sessions/$id'
     | '/app/sessions/$id/pay'
+    | '/host/chargers/$id/edit'
     | '/host/chargers/$id/qr'
   id:
     | '__root__'
@@ -274,6 +286,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/reservations/$id'
     | '/_authenticated/app/sessions/$id'
     | '/_authenticated/app/sessions_/$id/pay'
+    | '/_authenticated/host/chargers/$id/edit'
     | '/_authenticated/host/chargers/$id/qr'
   fileRoutesById: FileRoutesById
 }
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHostChargersIdQrRouteImport
       parentRoute: typeof AuthenticatedHostRoute
     }
+    '/_authenticated/host/chargers/$id/edit': {
+      id: '/_authenticated/host/chargers/$id/edit'
+      path: '/chargers/$id/edit'
+      fullPath: '/host/chargers/$id/edit'
+      preLoaderRoute: typeof AuthenticatedHostChargersIdEditRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
+    }
     '/_authenticated/app/sessions_/$id/pay': {
       id: '/_authenticated/app/sessions_/$id/pay'
       path: '/sessions/$id/pay'
@@ -469,6 +489,7 @@ interface AuthenticatedHostRouteChildren {
   AuthenticatedHostNewRoute: typeof AuthenticatedHostNewRoute
   AuthenticatedHostReservationsRoute: typeof AuthenticatedHostReservationsRoute
   AuthenticatedHostIndexRoute: typeof AuthenticatedHostIndexRoute
+  AuthenticatedHostChargersIdEditRoute: typeof AuthenticatedHostChargersIdEditRoute
   AuthenticatedHostChargersIdQrRoute: typeof AuthenticatedHostChargersIdQrRoute
 }
 
@@ -477,6 +498,7 @@ const AuthenticatedHostRouteChildren: AuthenticatedHostRouteChildren = {
   AuthenticatedHostNewRoute: AuthenticatedHostNewRoute,
   AuthenticatedHostReservationsRoute: AuthenticatedHostReservationsRoute,
   AuthenticatedHostIndexRoute: AuthenticatedHostIndexRoute,
+  AuthenticatedHostChargersIdEditRoute: AuthenticatedHostChargersIdEditRoute,
   AuthenticatedHostChargersIdQrRoute: AuthenticatedHostChargersIdQrRoute,
 }
 
