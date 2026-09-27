@@ -21,6 +21,16 @@ export const CITY_COORDS: Record<string, [number, number]> = Object.fromEntries(
   CITIES.map((c) => [c.name, c.coords]),
 );
 
+/** True when a point is (within ~150 m of) a plain city-centre placeholder. */
+export function isCityCentre(lat: number, lng: number): boolean {
+  return CITIES.some(({ coords: [a, b] }) => Math.abs(a - lat) < 0.0014 && Math.abs(b - lng) < 0.0016);
+}
+
+/** Rough Lebanon bounds for validating charger positions. */
+export function isInLebanon(lat: number, lng: number): boolean {
+  return lat >= 33.05 && lat <= 34.7 && lng >= 35.1 && lng <= 36.63;
+}
+
 /** Primary currency. */
 export const CURRENCY = "USD";
 
