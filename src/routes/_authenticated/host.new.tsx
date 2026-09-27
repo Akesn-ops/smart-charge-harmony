@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
 import type { Database } from "@/integrations/supabase/types";
-import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, MAP_CENTER } from "@/lib/country";
+import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, isCityCentre } from "@/lib/country";
+import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
@@ -37,8 +38,12 @@ function NewCharger() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
   const [city, setCity] = useState(CITIES[0]!.name);
+  const [loc, setLoc] = useState<PickedLocation>(() => {
+    const [latitude, longitude] = CITIES[0]!.coords;
+    return { address: "", latitude, longitude };
+  });
+  const address = loc.address;
   const [connector, setConnector] = useState<ConnectorType>("type2");
   const [powerKw, setPowerKw] = useState(22);
   const [price, setPrice] = useState(0.45);
@@ -56,7 +61,10 @@ function NewCharger() {
   const createFn = useServerFn(createCharger);
   const create = useMutation({
     mutationFn: () => {
-      const [lat, lng] = CITY_COORDS[city] ?? MAP_CENTER;
+      if (!loc.address.trim()) throw new Error(t("host.form.address_required"));
+      if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
+      const lat = loc.latitude;
+      const lng = loc.longitude;
       return createFn({
         data: {
           name,
@@ -101,12 +109,19 @@ function NewCharger() {
         <Field label={t("host.form.description")}>
           <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
         </Field>
-        <Field label={t("host.form.address")}>
-          <input value={address} onChange={(e) => setAddress(e.target.value)} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
-        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("host.form.city")}>
-            <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
+            <select
+              value={city}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCity(next);
+                // Only re-centre while the pin has not been placed yet.
+                if (isCityCentre(loc.latitude, loc.longitude)) {
+                  const [latitude, longitude] = CITY_COORDS[next] ?? CITIES[0]!.coords;
+                  setLoc((l) => ({ ...l, latitude, longitude }));
+                }
+              }} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
               {CITIES.map((c) => (
                 <option key={c.name}>{c.name}</option>
               ))}
@@ -116,6 +131,7 @@ function NewCharger() {
             <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm text-muted-foreground">{COUNTRY_NAME}</div>
           </Field>
         </div>
+        <LocationPicker value={loc} onChange={setLoc} />
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("host.form.connector")}>
             <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
