@@ -129,7 +129,7 @@ function ReservationView() {
 function statusColor(s: string) {
   if (s === "confirmed") return "bg-primary text-primary-foreground";
   if (s === "checked_in" || s === "in_progress") return "bg-success text-primary-foreground";
-  if (s === "cancelled" || s === "no_show") return "bg-destructive text-destructive-foreground";
+  if (s === "cancelled" || s === "rejected" || s === "no_show") return "bg-destructive text-destructive-foreground";
   if (s === "completed") return "bg-muted";
   if (s === "pending") return "bg-warning text-warning-foreground";
   return "bg-background";

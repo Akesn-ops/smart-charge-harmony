@@ -1,3 +1,6 @@
+/** Dedicated, sign-in-disabled system account that owns all demo chargers (demo-host@chargelink-lebanon.app). */
+export const DEMO_HOST_ID = "c8815962-f698-4bbf-b110-620162b5835e";
+
 /** Minimum number of available public chargers before demo seeding kicks in. */
 export const MIN_PUBLIC_CHARGERS = 6;
 

@@ -15,6 +15,17 @@ export const CITIES: { name: string; coords: [number, number] }[] = [
   { name: "Beirut", coords: [33.8938, 35.5018] },
   { name: "Tripoli", coords: [34.4367, 35.8497] },
   { name: "Sidon", coords: [33.5571, 35.3729] },
+  { name: "Jounieh", coords: [33.9808, 35.6178] },
+  { name: "Byblos (Jbeil)", coords: [34.1230, 35.6519] },
+  { name: "Batroun", coords: [34.2553, 35.6581] },
+  { name: "Zahle", coords: [33.8463, 35.9020] },
+  { name: "Chtoura", coords: [33.8189, 35.8517] },
+  { name: "Baalbek", coords: [34.0047, 36.2110] },
+  { name: "Tyre (Sour)", coords: [33.2705, 35.2038] },
+  { name: "Nabatieh", coords: [33.3772, 35.4836] },
+  { name: "Aley", coords: [33.8106, 35.5972] },
+  { name: "Halba", coords: [34.5428, 36.0797] },
+  { name: "Bint Jbeil", coords: [33.1208, 35.4331] },
 ];
 
 export const CITY_COORDS: Record<string, [number, number]> = Object.fromEntries(

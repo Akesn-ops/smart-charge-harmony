@@ -6,11 +6,26 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { WalletBadge } from "@/components/WalletBadge";
 import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useMyRoles } from "@/hooks/useMyRoles";
+import { chooseRole } from "@/lib/roles.functions";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const qc = useQueryClient();
+  const { data: roles } = useMyRoles();
+  const isHost = roles?.includes("host") ?? false;
+  const chooseFn = useServerFn(chooseRole);
+  const becomeHost = useMutation({
+    mutationFn: () => chooseFn({ data: { role: "host" } }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["my-roles"] });
+      void navigate({ to: "/host" });
+    },
+  });
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -50,12 +65,23 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
         <div className="flex items-center gap-3">
           <WalletBadge />
           <LanguageSwitcher />
+          {role === "driver" && !isHost ? (
+            <button
+              type="button"
+              onClick={() => becomeHost.mutate()}
+              disabled={!roles || becomeHost.isPending}
+              className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
+            >
+              {t("nav.become_host")}
+            </button>
+          ) : (
           <Link
             to={role === "driver" ? "/host" : "/app"}
             className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors"
           >
             {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
           </Link>
+          )}
           <button
             onClick={signOut}
             aria-label={t("auth.sign_out")}
