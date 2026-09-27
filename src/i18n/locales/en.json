@@ -13,7 +13,10 @@
     "earnings": "Earnings",
     "switch_to_host": "Host mode",
     "switch_to_driver": "Driver mode",
-    "trip": "Plan a trip"
+    "trip": "Plan a trip",
+    "become_host": "Become a host",
+    "become_host_title": "Host mode is for chargers owners",
+    "become_host_body": "Your account is a driver account. Become a host to list a charger and receive payouts."
   },
   "landing": {
     "hero_title": "Lebanon's marketplace for charging.",
@@ -171,7 +174,8 @@
     "status_no_show": "No-show",
     "status_completed": "Completed",
     "pending_note": "The host must confirm this reservation before you can check in.",
-    "end_after_start": "End time must be after start time"
+    "end_after_start": "End time must be after start time",
+    "status_rejected": "Rejected by host"
   },
   "charger_detail": {
     "back": "Back to map",
