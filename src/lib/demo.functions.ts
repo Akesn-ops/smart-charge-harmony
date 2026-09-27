@@ -1,16 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { DEMO_CHARGERS, MIN_PUBLIC_CHARGERS } from "@/lib/demo-network";
+import { DEMO_CHARGERS, DEMO_HOST_ID, MIN_PUBLIC_CHARGERS } from "@/lib/demo-network";
 
 /**
  * Makes sure a brand-new deployment never shows an empty map.
  * Idempotent: only seeds when the public network is below the minimum, and
- * only ever inserts rows owned by the current user (RLS-safe).
+ * only ever inserts rows owned by the dedicated demo host account.
  */
 export const ensureDemoNetwork = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
+    const { supabase } = context;
 
     const { count, error: cErr } = await supabase
       .from("chargers")
@@ -22,11 +22,9 @@ export const ensureDemoNetwork = createServerFn({ method: "POST" })
     if ((count ?? 0) >= MIN_PUBLIC_CHARGERS) return { seeded: 0 };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
-      .from("user_roles")
-      .upsert({ user_id: userId, role: "host" }, { onConflict: "user_id,role", ignoreDuplicates: true });
-
-    const rows = DEMO_CHARGERS.map((c) => ({ ...c, host_id: userId }));
+    // Demo chargers always belong to the dedicated demo host account, never to the caller,
+    // so payouts from demo sessions go to that account.
+    const rows = DEMO_CHARGERS.map((c) => ({ ...c, host_id: DEMO_HOST_ID }));
     const { data, error } = await supabaseAdmin.from("chargers").insert(rows).select("id");
     if (error) throw new Error(error.message);
     return { seeded: (data ?? []).length };

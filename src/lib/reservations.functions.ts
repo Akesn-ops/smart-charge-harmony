@@ -207,7 +207,7 @@ export const rejectReservation = createServerFn({ method: "POST" })
     if (hostId !== userId) throw new Error("Only the host can reject this reservation");
     if (res.status !== "pending" && res.status !== "confirmed") throw new Error("Reservation cannot be rejected");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: uErr } = await supabaseAdmin.from("reservations").update({ status: "cancelled" }).eq("id", data.id);
+    const { error: uErr } = await supabaseAdmin.from("reservations").update({ status: "rejected" }).eq("id", data.id);
     if (uErr) throw new Error(uErr.message);
     return { ok: true };
   });

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { formatUsd } from "@/lib/country";
 
 type Role = "driver" | "host";
 
@@ -67,7 +68,7 @@ export function useRealtimeNotifications(role: Role) {
             if (row.status === "succeeded") {
               toast.success(
                 t("realtime.payment_received", {
-                  amount: Math.round(Number(row.amount ?? 0)).toLocaleString(),
+                  amount: formatUsd(Number(row.amount ?? 0)),
                   currency: row.currency ?? "USD",
                 }),
               );
@@ -88,7 +89,7 @@ export function useRealtimeNotifications(role: Role) {
             if (role === "host" && row.kind === "credit") {
               toast.success(
                 t("realtime.payout_received", {
-                  amount: Math.round(Number(row.amount ?? 0)).toLocaleString(),
+                  amount: formatUsd(Number(row.amount ?? 0)),
                   currency: row.currency ?? "USD",
                 }),
               );
@@ -117,7 +118,7 @@ export function useRealtimeNotifications(role: Role) {
               toast.info(
                 t("realtime.charger_price", {
                   name,
-                  price: Math.round(Number(next.price_per_kwh ?? 0)).toLocaleString(),
+                  price: formatUsd(Number(next.price_per_kwh ?? 0)),
                 }),
               );
             }
