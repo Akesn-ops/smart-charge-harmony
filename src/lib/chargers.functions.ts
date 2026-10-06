@@ -290,3 +290,54 @@ export const getNetworkSummary = createServerFn({ method: "GET" }).handler(async
   if (e2) throw new Error(e2.message);
   return { count: count ?? 0, examples: examples ?? [] };
 });
+
+/** Payments drivers made at the host's chargers, and the payouts credited to the host. */
+export const getHostMoney = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const { data: chargers, error: cErr } = await supabase.from("chargers").select("id,name").eq("host_id", userId);
+    if (cErr) throw new Error(cErr.message);
+    const names = new Map((chargers ?? []).map((c) => [c.id, c.name]));
+
+    // Sessions on this host's chargers are visible to the host by RLS.
+    let payments: { id: string; amount: number; status: string; created_at: string; charger: string }[] = [];
+    if (names.size) {
+      const { data: sessions, error: sErr } = await supabase
+        .from("charging_sessions")
+        .select("id,charger_id")
+        .in("charger_id", [...names.keys()]);
+      if (sErr) throw new Error(sErr.message);
+      const bySession = new Map((sessions ?? []).map((s) => [s.id, s.charger_id]));
+      if (bySession.size) {
+        // Payments are driver-owned rows; read them server-side, scoped to this host's sessions only.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: pay, error: pErr } = await supabaseAdmin
+          .from("payments")
+          .select("id,session_id,amount,status,created_at")
+          .in("session_id", [...bySession.keys()])
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (pErr) throw new Error(pErr.message);
+        payments = (pay ?? []).map((p) => ({
+          id: p.id,
+          amount: Number(p.amount),
+          status: p.status,
+          created_at: p.created_at,
+          charger: names.get(bySession.get(p.session_id!) ?? "") ?? "",
+        }));
+      }
+    }
+
+    const { data: tx, error: tErr } = await supabase
+      .from("wallet_transactions")
+      .select("id,amount,created_at,description")
+      .eq("user_id", userId)
+      .eq("kind", "credit")
+      .like("description", "Payout session%")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (tErr) throw new Error(tErr.message);
+    const payouts = (tx ?? []).map((t) => ({ id: t.id, amount: Number(t.amount), created_at: t.created_at }));
+    return { payments, payouts };
+  });
