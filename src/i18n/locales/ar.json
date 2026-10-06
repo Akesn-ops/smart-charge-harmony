@@ -153,7 +153,18 @@
     "cumulative_payouts": "المدفوعات المتراكمة",
     "sessions_count": "{{count}} جلسات",
     "no_payouts": "لا مدفوعات بعد.",
-    "no_data_yet": "لا توجد بيانات بعد"
+    "no_data_yet": "لا توجد بيانات بعد",
+    "dash_bookings": "الحجوزات",
+    "dash_see_all": "عرض كل الحجوزات",
+    "dash_payments": "المدفوعات المستلمة",
+    "dash_no_payments": "لا توجد مدفوعات على شواحنك بعد.",
+    "dash_payouts": "الأرباح المحوّلة",
+    "dash_no_payouts": "لا توجد أرباح محوّلة بعد.",
+    "dash_payout_label": "أرباح جلسة (بعد رسوم 10٪)",
+    "pay_status_succeeded": "مدفوع",
+    "pay_status_pending": "قيد الانتظار",
+    "pay_status_failed": "فشل",
+    "pay_status_refunded": "مسترد"
   },
   "reservation": {
     "back_to_map": "← الخريطة",

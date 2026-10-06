@@ -4,10 +4,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { Plus, TrendingUp, Zap, Star } from "lucide-react";
 import { toast } from "sonner";
-import { getHostChargers, toggleChargerAvailability, getHostStats } from "@/lib/chargers.functions";
+import { getHostChargers, toggleChargerAvailability, getHostStats, getHostMoney } from "@/lib/chargers.functions";
+import { listHostReservations } from "@/lib/reservations.functions";
+import { ReservationCard } from "@/components/HostReservationCard";
+import { format } from "date-fns";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
-import { formatUsd } from "@/lib/country";
+import { formatLbp, formatUsd } from "@/lib/country";
 
 type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code">;
 
@@ -46,6 +49,11 @@ function HostDashboard() {
   const statsFn = useServerFn(getHostStats);
   const { data: stats } = useQuery({ queryKey: ["host-stats"], queryFn: () => statsFn() });
   const noData = t("host.no_data_yet");
+
+  const resFn = useServerFn(listHostReservations);
+  const { data: bookings = [], refetch: refetchBookings } = useQuery({ queryKey: ["host-reservations"], queryFn: () => resFn() });
+  const moneyFn = useServerFn(getHostMoney);
+  const { data: money } = useQuery({ queryKey: ["host-money"], queryFn: () => moneyFn() });
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
@@ -94,6 +102,32 @@ function HostDashboard() {
           </div>
         )}
       </div>
+      <section className="mt-10">
+        <h2 className="font-display text-2xl font-extrabold uppercase">{t("host.dash_bookings")}</h2>
+        <div className="mt-4 space-y-2">
+          {bookings.length === 0 && <EmptyBox text={t("host.no_reservations")} />}
+          {bookings.slice(0, 20).map((r) => (
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            <ReservationCard key={r.id} r={r} refetch={() => void refetchBookings()} chargerName={(r as any).chargers?.name} />
+          ))}
+        </div>
+        {bookings.length > 20 && (
+          <Link to="/host/reservations" className="mt-3 inline-block font-mono text-xs font-bold uppercase text-primary">{t("host.dash_see_all")} →</Link>
+        )}
+      </section>
+
+      <section className="mt-10 grid gap-6 lg:grid-cols-2">
+        <MoneyList
+          title={t("host.dash_payments")}
+          empty={t("host.dash_no_payments")}
+          rows={(money?.payments ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: p.charger, tag: t(`host.pay_status_${p.status}`) }))}
+        />
+        <MoneyList
+          title={t("host.dash_payouts")}
+          empty={t("host.dash_no_payouts")}
+          rows={(money?.payouts ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: t("host.dash_payout_label") }))}
+        />
+      </section>
     </main>
   );
 }
@@ -149,6 +183,38 @@ function Kpi({ icon, label, value, hint, highlight }: { icon: React.ReactNode; l
       </div>
       <div className="mt-3 font-display text-2xl font-extrabold">{value}</div>
       {hint && <div className={`mt-1 font-mono text-[10px] ${highlight ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{hint}</div>}
+    </div>
+  );
+}
+
+function EmptyBox({ text }: { text: string }) {
+  return <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">{text}</div>;
+}
+
+function MoneyList({ title, empty, rows }: { title: string; empty: string; rows: { id: string; amount: number; date: string; label: string; tag?: string }[] }) {
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl font-extrabold uppercase">{title}</h2>
+        {rows.length > 0 && <span className="font-display font-extrabold text-primary" dir="ltr">{formatUsd(total)}</span>}
+      </div>
+      <div className="mt-4 space-y-2">
+        {rows.length === 0 && <EmptyBox text={empty} />}
+        {rows.map((r) => (
+          <div key={r.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3">
+            <div className="min-w-0">
+              <div className="truncate font-display text-sm font-extrabold">{r.label}</div>
+              <div className="font-mono text-[10px] text-muted-foreground" dir="ltr">{format(new Date(r.date), "PPp")}</div>
+            </div>
+            <div className="text-end">
+              <div className="font-display font-extrabold" dir="ltr">{formatUsd(r.amount)}</div>
+              <div className="text-[10px] text-muted-foreground" dir="ltr">{formatLbp(r.amount)}</div>
+              {r.tag && <div className="mt-0.5 font-mono text-[9px] uppercase text-muted-foreground">{r.tag}</div>}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
