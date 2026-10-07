@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Route as RouteIcon, Sparkles, TriangleAlert, MapPin, Clock, Navigation, RotateCw, ChevronUp, ChevronDown, X, Plus, ExternalLink } from "lucide-react";
 import { planTrip, routeThrough } from "@/lib/trip.functions";
@@ -9,7 +9,7 @@ import { formatLbp, formatUsd, roundMoney } from "@/lib/country";
 import { getProfile } from "@/lib/profiles.functions";
 import type { MapCharger } from "@/lib/map-types";
 import type { Place, TripPlan } from "@/lib/trip";
-import PlaceSearch from "@/components/PlaceSearch";
+import PlaceSearch, { type PlaceSearchHandle } from "@/components/PlaceSearch";
 
 const CHARGE_TO = 80;
 
@@ -55,9 +55,11 @@ function TripPlanner() {
   }, []);
 
   const planFn = useServerFn(planTrip);
+  const originRef = useRef<PlaceSearchHandle>(null);
+  const destRef = useRef<PlaceSearchHandle>(null);
+  const [fieldErr, setFieldErr] = useState<{ origin?: boolean; destination?: boolean }>({});
   const plan = useMutation({
-    mutationFn: () => {
-      if (!origin || !destination) throw new Error("missing_places");
+    mutationFn: ({ origin, destination }: { origin: Place; destination: Place }) => {
       localStorage.setItem("chargelink.lastTrip.v2", JSON.stringify({ origin, destination }));
       const pt = (p: Place) => ({ name: p.name, latitude: p.latitude, longitude: p.longitude });
       return planFn({
@@ -71,6 +73,15 @@ function TripPlanner() {
       });
     },
   });
+
+  const submit = async () => {
+    const o = origin ?? (await originRef.current?.resolve()) ?? null;
+    const d = destination ?? (await destRef.current?.resolve()) ?? null;
+    setFieldErr({ origin: !o, destination: !d });
+    if (!o) return originRef.current?.focus();
+    if (!d) return destRef.current?.focus();
+    plan.mutate({ origin: o, destination: d });
+  };
 
   const result: TripPlan | undefined = plan.data;
   const mapChargers: MapCharger[] = useMemo(
@@ -188,15 +199,25 @@ function TripPlanner() {
             <PlaceSearch
               label={t("trip.origin")}
               placeholder={t("trip.origin_ph")}
+              ref={originRef}
               value={origin}
-              onChange={setOrigin}
+              onChange={(p) => {
+                setOrigin(p);
+                if (p) setFieldErr((f) => ({ ...f, origin: false }));
+              }}
+              error={fieldErr.origin ? t("trip.place_not_found") : undefined}
               allowLocate
             />
             <PlaceSearch
               label={t("trip.destination")}
               placeholder={t("trip.destination_ph")}
+              ref={destRef}
               value={destination}
-              onChange={setDestination}
+              onChange={(p) => {
+                setDestination(p);
+                if (p) setFieldErr((f) => ({ ...f, destination: false }));
+              }}
+              error={fieldErr.destination ? t("trip.place_not_found") : undefined}
               near={origin ? [origin.latitude, origin.longitude] : undefined}
             />
             <div className="grid grid-cols-2 gap-3">
@@ -224,8 +245,8 @@ function TripPlanner() {
               </label>
             </div>
             <button
-              onClick={() => plan.mutate()}
-              disabled={plan.isPending || !origin || !destination}
+              onClick={() => void submit()}
+              disabled={plan.isPending}
               className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Navigation className="size-4" strokeWidth={3} />
@@ -236,7 +257,7 @@ function TripPlanner() {
                 <p>{routeFailed ? t("trip.error_route") : t("trip.error_plan")}</p>
                 <button
                   type="button"
-                  onClick={() => plan.mutate()}
+                  onClick={() => void submit()}
                   className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-destructive/50 px-3 py-1.5 font-semibold hover:bg-destructive/10"
                 >
                   <RotateCw className="size-3.5" /> {t("trip.retry")}
