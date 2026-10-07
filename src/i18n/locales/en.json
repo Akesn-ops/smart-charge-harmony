@@ -379,7 +379,9 @@
     "nearby": "Other chargers on the route",
     "add_stop": "Add stop",
     "ai_direct_note": "Advice for the direct route.",
-    "ai_hidden": "You changed the stops, so the AI advice for the direct route is hidden. Plan again for fresh advice."
+    "ai_hidden": "You changed the stops, so the AI advice for the direct route is hidden. Plan again for fresh advice.",
+    "pick_or_plan": "Choose a suggestion, or just press Plan trip and we will find it.",
+    "place_not_found": "We could not find that place in Lebanon. Try a town or street name, or pick one from the list."
   },
   "map": {
     "recentre": "Recentre on me",
