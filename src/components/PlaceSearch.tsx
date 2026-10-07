@@ -1,42 +1,51 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
-import { LocateFixed, MapPin, X } from "lucide-react";
+import { Check, LocateFixed, MapPin, X } from "lucide-react";
 import { reversePlace, searchPlaces } from "@/lib/places.functions";
 import type { Place } from "@/lib/trip";
 
-export default function PlaceSearch({
-  label,
-  placeholder,
-  value,
-  onChange,
-  allowLocate,
-  near,
-}: {
-  label: string;
-  placeholder: string;
-  value: Place | null;
-  onChange: (p: Place | null) => void;
-  allowLocate?: boolean;
-  near?: [number, number];
-}) {
+export type PlaceSearchHandle = {
+  /** Returns the chosen place, or picks the best match for the typed text. Null if nothing matches. */
+  resolve: () => Promise<Place | null>;
+  focus: () => void;
+};
+
+const PlaceSearch = forwardRef<
+  PlaceSearchHandle,
+  {
+    label: string;
+    placeholder: string;
+    value: Place | null;
+    onChange: (p: Place | null) => void;
+    allowLocate?: boolean;
+    near?: [number, number];
+    error?: string;
+  }
+>(function PlaceSearch({ label, placeholder, value, onChange, allowLocate, near, error }, ref) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith("en") ? "en" : "ar";
   const [text, setText] = useState(value?.name ?? "");
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Place[]>([]);
+  const [active, setActive] = useState(-1);
   const [status, setStatus] = useState<"idle" | "loading" | "empty" | "error">("idle");
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState(false);
   const search = useServerFn(searchPlaces);
   const reverse = useServerFn(reversePlace);
   const reqId = useRef(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Latest values for the imperative resolve(), which can run outside a render.
+  const latest = useRef({ value, items, text });
+  latest.current = { value, items, text };
 
   useEffect(() => {
     setText(value?.name ?? "");
   }, [value]);
 
   useEffect(() => {
+    setActive(-1);
     if (value && text === value.name) return;
     const q = text.trim();
     if (q.length < 2) {
@@ -59,6 +68,34 @@ export default function PlaceSearch({
     return () => clearTimeout(h);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, lang]);
+
+  const pick = (p: Place) => {
+    onChange(p);
+    setOpen(false);
+    setActive(-1);
+  };
+
+  useImperativeHandle(ref, () => ({
+    focus: () => inputRef.current?.focus(),
+    resolve: async () => {
+      const { value: v, items: list, text: typed } = latest.current;
+      if (v) return v;
+      if (list.length > 0) {
+        pick(list[0]!);
+        return list[0]!;
+      }
+      const q = typed.trim();
+      if (q.length < 2) return null;
+      try {
+        const res = await search({ data: { q, lang, near } });
+        if (!res.length) return null;
+        pick(res[0]!);
+        return res[0]!;
+      } catch {
+        return null;
+      }
+    },
+  }));
 
   const locate = () => {
     setLocError(false);
@@ -87,53 +124,85 @@ export default function PlaceSearch({
     );
   };
 
+  const listOpen = open && !value && (items.length > 0 || status === "empty" || status === "error");
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" && items.length) {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => (i + 1) % items.length);
+    } else if (e.key === "ArrowUp" && items.length) {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => (i <= 0 ? items.length - 1 : i - 1));
+    } else if ((e.key === "Enter" || e.key === "Tab") && !value && items.length) {
+      if (e.key === "Enter") e.preventDefault();
+      pick(items[active >= 0 ? active : 0]!);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+      setActive(-1);
+    }
+  };
+
   return (
     <div className="relative">
       <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
       <div className="relative mt-1">
         <input
+          ref={inputRef}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
             if (value) onChange(null);
             setOpen(true);
           }}
+          onKeyDown={onKeyDown}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onBlur={() => {
+            const { value: v, items: list, text: typed } = latest.current;
+            if (!v && typed.trim() && list.length) pick(list[0]!);
+            setTimeout(() => setOpen(false), 150);
+          }}
           placeholder={placeholder}
           role="combobox"
-          aria-expanded={open && items.length > 0}
+          aria-expanded={listOpen}
+          aria-activedescendant={active >= 0 ? `${label}-opt-${active}` : undefined}
+          aria-invalid={!!error}
           aria-label={label}
-          className="w-full rounded-2xl border border-border bg-surface py-2 pe-9 ps-3 text-sm outline-none focus:border-primary"
+          className={`w-full rounded-2xl border py-2 pe-14 ps-3 text-sm outline-none focus:border-primary ${
+            error ? "border-destructive bg-surface" : value ? "border-primary/60 bg-primary/10" : "border-border bg-surface"
+          }`}
         />
-        {text && (
-          <button
-            type="button"
-            aria-label="clear"
-            onClick={() => {
-              setText("");
-              onChange(null);
-            }}
-            className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-4" />
-          </button>
-        )}
+        <div className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+          {value && <Check className="size-4 text-primary" aria-hidden />}
+          {text && (
+            <button
+              type="button"
+              aria-label="clear"
+              onClick={() => {
+                setText("");
+                onChange(null);
+              }}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
       </div>
-      {open && (items.length > 0 || status === "empty" || status === "error") && !value && (
+      {listOpen && (
         <ul className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-xl" role="listbox">
-          {items.map((p) => (
+          {items.map((p, i) => (
             <li key={p.id}>
               <button
+                id={`${label}-opt-${i}`}
                 type="button"
                 role="option"
-                aria-selected={false}
+                aria-selected={i === active}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  onChange(p);
-                  setOpen(false);
-                }}
-                className="flex w-full items-start gap-2 rounded-xl px-2 py-2 text-start hover:bg-muted"
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(p)}
+                className={`flex w-full items-start gap-2 rounded-xl px-2 py-2 text-start hover:bg-muted ${i === active ? "bg-muted" : ""}`}
               >
                 <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
                 <span className="min-w-0">
@@ -147,8 +216,10 @@ export default function PlaceSearch({
           {status === "error" && <li className="px-2 py-2 text-xs text-destructive">{t("trip.search_failed")}</li>}
         </ul>
       )}
-      {!value && text.trim().length >= 2 && !open && status !== "loading" && (
-        <p className="mt-1 text-[11px] text-muted-foreground">{t("trip.pick_suggestion")}</p>
+      {error ? (
+        <p role="alert" className="mt-1 text-[11px] text-destructive">{error}</p>
+      ) : (
+        !value && text.trim().length > 0 && <p className="mt-1 text-[11px] text-muted-foreground">{t("trip.pick_or_plan")}</p>
       )}
       {allowLocate && (
         <div className="mt-1.5">
@@ -165,4 +236,6 @@ export default function PlaceSearch({
       )}
     </div>
   );
-}
+});
+
+export default PlaceSearch;
