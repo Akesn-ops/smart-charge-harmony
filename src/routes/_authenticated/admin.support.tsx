@@ -91,6 +91,7 @@ function Item({ r }: { r: R }) {
           )}
         </div>
       )}
+      {r.solution_line && <p className="mt-3 text-sm font-semibold text-primary">{t(`solutions.${r.solution_line}_title`)}</p>}
       <p className="mt-3 whitespace-pre-line text-sm">{r.message}</p>
       {r.replies.map((x) => (
         <div key={x.id} className={`mt-3 rounded-xl p-3 text-sm ${x.is_admin ? "border border-primary/40 bg-primary/10" : "bg-surface"}`}>

@@ -33,7 +33,7 @@ export function ReservationCard({
       <div>
         <div className="font-display font-extrabold uppercase">{chargerName ?? t("host.charger")}</div>
         <div className="font-mono text-[10px] uppercase text-muted-foreground">
-          Driver #{r.driver_id.slice(0, 8)} · {format(new Date(r.start_at), "PPp")}
+          <span dir="auto">{r.driver_name ?? t("host.driver_name_unavailable")}</span> · {format(new Date(r.start_at), "PPp")}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">

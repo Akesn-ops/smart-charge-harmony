@@ -12,6 +12,8 @@
 - Trip distances come only from Mapbox Directions; never show straight-line estimates — fail with an error + retry instead.
 - Appearance preferences are stored per authenticated user in browser storage through ThemeProvider, not profile writes, to keep visual settings independent of business data and server flows.
 - Product name is defined in src/lib/brand.ts as APP_NAME; shared branding uses this value so renaming does not require editing the logo.
+- Proposal context uses the existing support request category and one nullable solution-line field with shared validated choices, so enquiries reuse the secure inbox rather than a separate sales workflow.
+- Host-facing driver names are projected server-side only after charger ownership scoping; return abbreviated names without driver profile fields or identifiers to minimise exposure.
 - Map marker colours come from global semantic CSS tokens so Mapbox DOM markers and app controls follow the same theme.
 - Driver map and trip place search share local matching normalisation; Mapbox queries use mapboxSearchText to preserve user spelling and street numbers while canonicalising known aliases.
 - Charger galleries and access notes live in charger_details with ownership-checked server writes and signed private-bucket URLs; photo_url remains the first photo for existing listings and approval checks.

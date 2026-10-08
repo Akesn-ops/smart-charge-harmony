@@ -12,7 +12,7 @@ type S = {
   live_kwh: number | null;
   metered_kwh: number | null;
   final_cost: number | null;
-  driver_id: string;
+  driver_name: string | null;
   chargers: { name: string; price_per_kwh: number } | null;
 };
 
@@ -45,7 +45,7 @@ export function HostSessionCard({ s, refetch }: { s: S; refetch: () => void }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-display font-extrabold uppercase">{s.chargers?.name}</div>
-          <div className="font-mono text-[10px] uppercase text-muted-foreground">Driver #{s.driver_id.slice(0, 8)}</div>
+          <div dir="auto" className="text-xs text-muted-foreground">{s.driver_name ?? t("host.driver_name_unavailable")}</div>
         </div>
         <span className="rounded-lg border border-border px-3 py-1 font-mono text-[10px] font-bold uppercase">{t(`pilot.status_${s.status}`)}</span>
       </div>
