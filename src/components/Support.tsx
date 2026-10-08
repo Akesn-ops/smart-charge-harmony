@@ -1,0 +1,33 @@
+import { useTranslation } from "react-i18next";
+import { BadgeCheck, MessageCircle } from "lucide-react";
+import { whatsappUrl } from "@/lib/support";
+
+/** WhatsApp help link. */
+export function WhatsAppHelp({ compact = false, context }: { compact?: boolean; context?: string }) {
+  const { t } = useTranslation();
+  return (
+    <a
+      href={whatsappUrl(context)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={
+        compact
+          ? "inline-flex items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground transition-colors hover:border-primary hover:text-primary"
+          : "inline-flex items-center gap-2 rounded-2xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+      }
+    >
+      <MessageCircle className="size-4" /> {t("support.whatsapp")}
+    </a>
+  );
+}
+
+/** Shown only when the database says the charger is approved. */
+export function VerifiedBadge({ status, className = "" }: { status?: string | null; className?: string }) {
+  const { t } = useTranslation();
+  if (status !== "approved") return null;
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary ${className}`}>
+      <BadgeCheck className="size-3.5" /> {t("verify.badge")}
+    </span>
+  );
+}

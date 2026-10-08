@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
@@ -48,6 +49,7 @@ function NewCharger() {
   const [powerKw, setPowerKw] = useState(22);
   const [price, setPrice] = useState(0.45);
   const [description, setDescription] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
 
   const priceFn = useServerFn(suggestDynamicPrice);
   const priceSuggestion = useMutation({
@@ -60,9 +62,16 @@ function NewCharger() {
 
   const createFn = useServerFn(createCharger);
   const create = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       if (!loc.address.trim()) throw new Error(t("host.form.address_required"));
       if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
+      if (!photo) throw new Error(t("verify.photo_required"));
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("Not signed in");
+      const ext = (photo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${u.user.id}/${crypto.randomUUID()}.${ext}`;
+      const up = await supabase.storage.from("charger-photos").upload(path, photo, { contentType: photo.type });
+      if (up.error) throw new Error(up.error.message);
       const lat = loc.latitude;
       const lng = loc.longitude;
       return createFn({
@@ -79,11 +88,12 @@ function NewCharger() {
           price_per_kwh: price,
           currency: CURRENCY,
           visibility: "public",
+          photo_path: path,
         },
       });
     },
     onSuccess: () => {
-      toast.success(t("host.charger_created"));
+      toast.success(t("verify.submitted"));
       void navigate({ to: "/host" });
     },
     onError: (err) => toast.error((err as Error).message),
@@ -105,6 +115,16 @@ function NewCharger() {
       >
         <Field label={t("host.form.name")}>
           <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+        </Field>
+        <Field label={t("verify.photo_label")}>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm file:me-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-primary-foreground"
+          />
+          <span className="mt-1 block text-[11px] text-muted-foreground">{t("verify.photo_help")}</span>
         </Field>
         <Field label={t("host.form.description")}>
           <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />

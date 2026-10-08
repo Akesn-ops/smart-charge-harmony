@@ -8,13 +8,14 @@ import { getHostChargers, toggleChargerAvailability, getHostStats, getHostMoney 
 import { listHostReservations } from "@/lib/reservations.functions";
 import { ReservationCard } from "@/components/HostReservationCard";
 import { HostSessionCard } from "@/components/HostSessionCard";
+import { VerifiedBadge } from "@/components/Support";
 import { listHostOpenSessions } from "@/lib/sessions.functions";
 import { format } from "date-fns";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatLbp, formatUsd, PLATFORM_FEE_RATE } from "@/lib/country";
 
-type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code">;
+type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by">;
 
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({
@@ -156,6 +157,18 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
         <div>
           <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
           <div className="font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
+          <div className="mt-1">
+            {c.approval_status === "approved" ? (
+              <VerifiedBadge status={c.approval_status} />
+            ) : (
+              <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${c.approval_status === "rejected" ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning"}`}>
+                {t(`verify.status_${c.approval_status}`)}
+              </span>
+            )}
+          </div>
+          {c.approval_status === "rejected" && c.rejection_reason && (
+            <p className="mt-1 max-w-xs text-[11px] text-destructive">{t("verify.reason")}: {c.rejection_reason}</p>
+          )}
         </div>
         <button
           onClick={onToggle}
