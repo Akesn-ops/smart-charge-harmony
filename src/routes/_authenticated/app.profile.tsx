@@ -135,13 +135,13 @@ function ProfilePage() {
           <RouteIcon className="size-4" /> {t("nav.trip")}
         </Link>
 
-        <button
+        <Button
           onClick={() => save.mutate()}
           disabled={save.isPending}
           className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
         >
           {save.isPending ? t("profile.saving") : t("profile.save")}
-        </button>
+        </Button>
       </div>
     </main>
   );

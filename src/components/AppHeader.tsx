@@ -13,6 +13,7 @@ import { WhatsAppHelp } from "@/components/Support";
 import { chooseRole } from "@/lib/roles.functions";
 import { useQuery } from "@tanstack/react-query";
 import { adminSupportCounts } from "@/lib/support.functions";
+import { Button } from "@/components/ui/button";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
@@ -86,14 +87,14 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           <WalletBadge />
           <LanguageSwitcher />
           {role === "driver" && !isHost ? (
-            <button
+            <Button variant="outline"
               type="button"
               onClick={() => becomeHost.mutate()}
               disabled={!roles || becomeHost.isPending}
               className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
             >
               {t("nav.become_host")}
-            </button>
+            </Button>
           ) : (
           <Link
             to={role === "driver" ? "/host" : "/app"}
@@ -102,13 +103,13 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
             {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
           </Link>
           )}
-          <button
+          <Button variant="outline" size="icon"
             onClick={signOut}
             aria-label={t("auth.sign_out")}
-            className="grid size-8 place-items-center rounded-2xl border border-border bg-surface text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            className="min-h-11 min-w-11 rounded-lg bg-surface text-foreground hover:bg-destructive hover:text-destructive-foreground"
           >
             <LogOut className="size-4" />
-          </button>
+          </Button>
         </div>
       </div>
       <nav aria-label={t("nav.explore")} className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1 xl:hidden">
