@@ -14,12 +14,17 @@ import { chooseRole } from "@/lib/roles.functions";
 import { useQuery } from "@tanstack/react-query";
 import { adminSupportCounts } from "@/lib/support.functions";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { HostProposal } from "@/components/HostProposal";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const qc = useQueryClient();
+  const [hostingOpen, setHostingOpen] = useState(false);
+  const chargingFlow = pathname === "/app" || pathname === "/app/" || /^\/app\/(sessions|reservations|chargers)(\/|$)/.test(pathname);
   const { data: roles } = useMyRoles();
   const isHost = roles?.includes("host") ?? false;
   const chooseFn = useServerFn(chooseRole);
@@ -58,6 +63,8 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           { to: "/support", label: t("nav.contact") },
         ];
 
+  if (!chargingFlow) links.push({ to: "/solutions", label: t("solutions.nav") });
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4">
@@ -89,7 +96,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           {role === "driver" && !isHost ? (
             <Button variant="outline"
               type="button"
-              onClick={() => becomeHost.mutate()}
+              onClick={() => setHostingOpen(true)}
               disabled={!roles || becomeHost.isPending}
               className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
             >
@@ -115,6 +122,13 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
       <nav aria-label={t("nav.explore")} className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1 xl:hidden">
         {links.map((l) => <NavLink key={l.to} to={l.to} active={pathname === l.to || (l.to === "/app" && pathname === "/app/")}>{l.label}</NavLink>)}
       </nav>
+      <Dialog open={hostingOpen} onOpenChange={setHostingOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{t("nav.become_host")}</DialogTitle></DialogHeader>
+          <Button disabled={becomeHost.isPending} onClick={() => becomeHost.mutate()}>{t("solutions.have_charger")}</Button>
+          <HostProposal />
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }

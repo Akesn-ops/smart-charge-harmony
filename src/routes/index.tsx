@@ -177,6 +177,7 @@ function Landing() {
             {t("landing.footer_note")}
           </p>
           <Link to="/legal" className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline hover:text-primary">{t("legal.link")}</Link>
+          <Link to="/solutions" className="text-sm font-semibold text-primary underline">{t("solutions.nav")}</Link>
           <LanguageSwitcher />
         </div>
       </footer>
