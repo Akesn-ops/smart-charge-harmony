@@ -8,6 +8,13 @@
       "when": 1791480617981,
       "tag": "0000_host_payment_methods",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791488466545,
+      "tag": "0001_support_requests",
+      "breakpoints": true
     }
   ]
 }

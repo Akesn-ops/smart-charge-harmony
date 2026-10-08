@@ -122,6 +122,7 @@ function ChargerDetail() {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <VerifiedBadge status={c.approval_status} />
           <WhatsAppHelp compact context={`ChargeLink: ${c.name}`} />
+          <Link to="/support" search={{ charger: id, category: "charging" }} className="inline-flex items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary">{t("contact.write_us")}</Link>
         </div>
         {c.description && <p className="mt-2 text-sm text-muted-foreground">{c.description}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-3">
