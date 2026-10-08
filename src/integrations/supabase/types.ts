@@ -17,6 +17,7 @@ export type Database = {
       chargers: {
         Row: {
           address: string
+          approval_status: string
           city: string | null
           connector: Database["public"]["Enums"]["connector_type"]
           country: string
@@ -34,12 +35,16 @@ export type Database = {
           price_per_kwh: number
           qr_code: string
           rating: number | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           total_sessions: number | null
           updated_at: string
           visibility: Database["public"]["Enums"]["charger_visibility"]
         }
         Insert: {
           address: string
+          approval_status?: string
           city?: string | null
           connector: Database["public"]["Enums"]["connector_type"]
           country?: string
@@ -57,12 +62,16 @@ export type Database = {
           price_per_kwh: number
           qr_code?: string
           rating?: number | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           total_sessions?: number | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["charger_visibility"]
         }
         Update: {
           address?: string
+          approval_status?: string
           city?: string | null
           connector?: Database["public"]["Enums"]["connector_type"]
           country?: string
@@ -80,6 +89,9 @@ export type Database = {
           price_per_kwh?: number
           qr_code?: string
           rating?: number | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           total_sessions?: number | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["charger_visibility"]
