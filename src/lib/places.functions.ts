@@ -24,7 +24,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
     z
       .object({
         q: z.string().trim().min(2).max(120),
-        lang: z.enum(["en", "ar"]).default("ar"),
+        lang: z.enum(["en", "ar", "fr"]).default("ar"),
         near: z.tuple([z.number(), z.number()]).optional(),
       })
       .parse(raw),
@@ -47,7 +47,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
 export const reversePlace = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) =>
-    z.object({ latitude: z.number(), longitude: z.number(), lang: z.enum(["en", "ar"]).default("ar") }).parse(raw),
+    z.object({ latitude: z.number(), longitude: z.number(), lang: z.enum(["en", "ar", "fr"]).default("ar") }).parse(raw),
   )
   .handler(async ({ data }): Promise<Place | null> => {
     const { mapboxGet } = await import("./mapbox.server");

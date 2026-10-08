@@ -131,7 +131,7 @@ export default function MapboxMap({
   stopIds?: string[];
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : "ar";
+  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
   const rtl = lang === "ar";
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);

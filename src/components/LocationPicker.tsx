@@ -19,7 +19,7 @@ export default function LocationPicker({
   onChange: (v: PickedLocation) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : "ar";
+  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
   const reverse = useServerFn(reversePlace);
   const dragId = useRef(0);
   const centre = isCityCentre(value.latitude, value.longitude);

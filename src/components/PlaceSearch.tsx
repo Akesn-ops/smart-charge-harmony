@@ -24,7 +24,7 @@ const PlaceSearch = forwardRef<
   }
 >(function PlaceSearch({ label, placeholder, value, onChange, allowLocate, near, error }, ref) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : "ar";
+  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
   const [text, setText] = useState(value?.name ?? "");
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Place[]>([]);

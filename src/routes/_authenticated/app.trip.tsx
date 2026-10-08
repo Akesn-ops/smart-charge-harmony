@@ -68,7 +68,7 @@ function TripPlanner() {
           destination: pt(destination),
           batteryPercent: battery,
           consumptionKwhPer100km: consumption,
-          lang: (i18n.language?.slice(0, 2) as "en" | "ar") || "ar",
+          lang: (i18n.language?.slice(0, 2) as "en" | "ar" | "fr") || "ar",
         },
       });
     },

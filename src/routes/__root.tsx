@@ -17,8 +17,8 @@ import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
-  const notFound = label === "en" ? "Page not found" : label === "ar" ? "الصفحة غير موجودة" : "Page not found";
-  const back = label === "en" ? "Back" : label === "ar" ? "رجوع" : "Back";
+  const notFound = label === "en" ? "Page not found" : label === "fr" ? "Page introuvable" : label === "ar" ? "الصفحة غير موجودة" : "Page not found";
+  const back = label === "en" ? "Back" : label === "fr" ? "Retour" : label === "ar" ? "رجوع" : "Back";
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -39,10 +39,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
   const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
-  const title = label === "en" ? "Something went wrong" : label === "ar" ? "حدث خطأ ما" : "Something went wrong";
-  const sub = label === "en" ? "Retry or go home." : label === "ar" ? "أعد المحاولة أو عد للرئيسية." : "Retry or go home.";
-  const retry = label === "en" ? "Retry" : label === "ar" ? "إعادة المحاولة" : "Retry";
-  const home = label === "en" ? "Home" : label === "ar" ? "الرئيسية" : "Home";
+  const title = label === "en" ? "Something went wrong" : label === "fr" ? "Une erreur s'est produite" : label === "ar" ? "حدث خطأ ما" : "Something went wrong";
+  const sub = label === "en" ? "Retry or go home." : label === "fr" ? "Réessayez ou revenez à l'accueil." : label === "ar" ? "أعد المحاولة أو عد للرئيسية." : "Retry or go home.";
+  const retry = label === "en" ? "Retry" : label === "fr" ? "Réessayer" : label === "ar" ? "إعادة المحاولة" : "Retry";
+  const home = label === "en" ? "Home" : label === "fr" ? "Accueil" : label === "ar" ? "الرئيسية" : "Home";
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
