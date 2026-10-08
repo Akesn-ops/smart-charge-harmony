@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LegalRouteImport } from './routes/legal'
+import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
@@ -54,6 +55,11 @@ const AuthRoute = AuthRouteImport.update({
 const LegalRoute = LegalRouteImport.update({
   id: '/legal',
   path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsRoute = SolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/host': typeof AuthenticatedHostRouteWithChildren
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
@@ -272,6 +281,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/legal'
+    | '/solutions'
     | '/support'
     | '/app'
     | '/host'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/legal'
+    | '/solutions'
     | '/support'
     | '/onboarding'
     | '/admin/chargers'
@@ -327,6 +338,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/legal'
+    | '/solutions'
     | '/support'
     | '/_authenticated/app'
     | '/_authenticated/host'
@@ -357,6 +369,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   LegalRoute: typeof LegalRoute
+  SolutionsRoute: typeof SolutionsRoute
   SupportRoute: typeof SupportRoute
 }
 
@@ -388,6 +401,13 @@ declare module '@tanstack/react-router' {
       path: '/legal'
       fullPath: '/legal'
       preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions': {
+      id: '/solutions'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SolutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -630,6 +650,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   LegalRoute: LegalRoute,
+  SolutionsRoute: SolutionsRoute,
   SupportRoute: SupportRoute,
 }
 export const routeTree = rootRouteImport

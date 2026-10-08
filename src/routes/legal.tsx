@@ -26,7 +26,7 @@ function LegalPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/"><Logo /></Link>
+          <Logo />
           <LanguageSwitcher />
         </div>
       </header>
@@ -34,6 +34,7 @@ function LegalPage() {
         <h1 className="font-display text-3xl font-extrabold">{t("legal.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("legal.updated")}</p>
         <p className="mt-6 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm leading-relaxed">{t("legal.summary")}</p>
+        <p className="mt-4 text-sm leading-relaxed">{t("legal.free_verification")}</p>
         {SECTIONS.map((k) => (
           <section key={k} className="mt-8">
             <h2 className="font-display text-xl font-extrabold">{t(`legal.${k}_title`)}</h2>

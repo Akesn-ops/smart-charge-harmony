@@ -156,7 +156,8 @@ export const listHostOpenSessions = createServerFn({ method: "GET" })
       .order("started_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    const { withHostDriverNames } = await import("@/lib/driver-names.server");
+    return withHostDriverNames(data ?? []);
   });
 
 export const listMySessions = createServerFn({ method: "GET" })

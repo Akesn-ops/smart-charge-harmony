@@ -8,8 +8,10 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { WhatsAppHelp } from "@/components/Support";
 import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } from "@/lib/support.functions";
+import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
+import { Button } from "@/components/ui/button";
 
-type Search = { session?: string; charger?: string; category?: string };
+type Search = { session?: string; charger?: string; category?: string; solution?: SolutionLine };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
 
 export const Route = createFileRoute("/support")({
@@ -17,6 +19,7 @@ export const Route = createFileRoute("/support")({
     session: uuid(s.session),
     charger: uuid(s.charger),
     category: typeof s.category === "string" ? s.category : undefined,
+    solution: SOLUTION_LINES.find(line => line === s.solution),
   }),
   head: () => ({
     meta: [
@@ -42,6 +45,7 @@ function SupportPage() {
     ? (search.category as (typeof SUPPORT_CATEGORIES)[number])
     : search.session ? "payment" : search.charger ? "charging" : "other";
   const [category, setCategory] = useState<(typeof SUPPORT_CATEGORIES)[number]>(initialCat);
+  const [solution, setSolution] = useState<SolutionLine | "">(search.solution ?? "");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -50,9 +54,9 @@ function SupportPage() {
   const send = useMutation({
     mutationFn: async () => {
       if (signedIn) {
-        await authFn({ data: { category, message, session_id: search.session, charger_id: search.charger } });
+        await authFn({ data: { category, solution_line: category === "solutions" && solution ? solution : undefined, message, session_id: search.session, charger_id: search.charger } });
       } else {
-        await pubFn({ data: { category, message, email, charger_id: search.charger, website: website || undefined } });
+        await pubFn({ data: { category, solution_line: category === "solutions" && solution ? solution : undefined, message, email, charger_id: search.charger, website: website || undefined } });
       }
     },
   });
@@ -63,7 +67,7 @@ function SupportPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/"><Logo /></Link>
+          <Logo />
           <div className="flex items-center gap-3">
             {signedIn && <Link to="/app/support" className="font-mono text-[10px] font-bold uppercase text-primary underline">{t("contact.my_requests")}</Link>}
             <LanguageSwitcher />
@@ -100,6 +104,13 @@ function SupportPage() {
                 {SUPPORT_CATEGORIES.map((c) => <option key={c} value={c}>{t(`contact.cat_${c}`)}</option>)}
               </select>
             </label>
+            {category === "solutions" && <label className="block">
+              <span className="text-sm font-semibold">{t("solutions.line")}</span>
+              <select required value={solution} onChange={e => setSolution(e.target.value as SolutionLine | "")} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
+                <option value="">{t("solutions.choose_line")}</option>
+                {SOLUTION_LINES.map(line => <option key={line} value={line}>{t(`solutions.${line}_title`)}</option>)}
+              </select>
+            </label>}
             {signedIn === false && (
               <label className="block">
                 <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.email")}</span>
@@ -113,9 +124,9 @@ function SupportPage() {
               <textarea required minLength={5} maxLength={4000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
             </label>
             {errText && <p className="text-xs text-destructive">{errText}</p>}
-            <button type="submit" disabled={signedIn === null || send.isPending} className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50">
+            <Button type="submit" disabled={signedIn === null || send.isPending} className="h-auto w-full py-3 font-display font-extrabold uppercase">
               {send.isPending ? t("contact.sending") : t("contact.send")}
-            </button>
+            </Button>
           </form>
         )}
       </main>

@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { SOLUTION_LINES } from "@/lib/solutions";
 
-export const SUPPORT_CATEGORIES = ["charging", "payment", "host", "account", "other"] as const;
+export const SUPPORT_CATEGORIES = ["charging", "payment", "host", "account", "other", "solutions"] as const;
 export const SUPPORT_STATUSES = ["open", "answered", "closed"] as const;
 
 // Ad-hoc limits (no platform rate limiter yet): counted from the table itself.
@@ -15,6 +16,7 @@ const base = {
   category: z.enum(SUPPORT_CATEGORIES),
   message: z.string().trim().min(5).max(4000),
   charger_id: z.string().uuid().optional(),
+  solution_line: z.enum(SOLUTION_LINES).optional(),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -58,7 +60,7 @@ export const createSupportRequest = createServerFn({ method: "POST" })
     }
     const { data: row, error } = await supabaseAdmin
       .from("support_requests")
-      .insert({ user_id: context.userId, category: data.category, message: data.message, session_id: data.session_id ?? null, charger_id: chargerId })
+      .insert({ user_id: context.userId, category: data.category, solution_line: data.category === "solutions" ? data.solution_line ?? null : null, message: data.message, session_id: data.session_id ?? null, charger_id: chargerId })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
@@ -86,7 +88,7 @@ export const createPublicSupportRequest = createServerFn({ method: "POST" })
     }
     const { error } = await supabaseAdmin
       .from("support_requests")
-      .insert({ contact_email: data.email, category: data.category, message: data.message, charger_id: chargerId });
+      .insert({ contact_email: data.email, category: data.category, solution_line: data.category === "solutions" ? data.solution_line ?? null : null, message: data.message, charger_id: chargerId });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -96,7 +98,7 @@ export const listMySupportRequests = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("support_requests")
-      .select("id,category,message,status,created_at,updated_at,session_id,charger_id,chargers(name),support_replies(id,is_admin,body,created_at,author_id)")
+      .select("id,category,solution_line,message,status,created_at,updated_at,session_id,charger_id,chargers(name),support_replies(id,is_admin,body,created_at,author_id)")
       .eq("user_id", context.userId)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -146,7 +148,7 @@ export const adminListSupport = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin
       .from("support_requests")
-      .select("id,user_id,contact_email,category,message,status,created_at,updated_at,session_id,charger_id,support_replies(id,is_admin,body,created_at)")
+      .select("id,user_id,contact_email,category,solution_line,message,status,created_at,updated_at,session_id,charger_id,support_replies(id,is_admin,body,created_at)")
       .order("created_at", { ascending: false })
       .limit(100);
     if (data.status) q = q.eq("status", data.status);
@@ -185,6 +187,7 @@ export const adminListSupport = createServerFn({ method: "POST" })
       return {
         id: r.id,
         category: r.category,
+        solution_line: r.solution_line,
         message: r.message,
         status: r.status,
         created_at: r.created_at,

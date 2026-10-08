@@ -54,6 +54,7 @@ function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
         <StatusPill status={r.status} />
       </div>
       <div className="mt-1 font-mono text-[10px] text-muted-foreground" dir="ltr">{format(new Date(r.created_at), "PPp")}{chargerName ? ` · ${chargerName}` : ""}{r.session_id ? ` · #${r.session_id.slice(0, 8)}` : ""}</div>
+      {r.solution_line && <p className="mt-3 text-sm font-semibold text-primary">{t(`solutions.${r.solution_line}_title`)}</p>}
       <p className="mt-3 whitespace-pre-line text-sm">{r.message}</p>
       {r.support_replies.map((x) => (
         <div key={x.id} className={`mt-3 rounded-xl p-3 text-sm ${x.is_admin ? "border border-primary/40 bg-primary/10" : "bg-surface"}`}>

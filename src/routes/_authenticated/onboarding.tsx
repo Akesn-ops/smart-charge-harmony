@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { chooseRole } from "@/lib/roles.functions";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { HostProposal } from "@/components/HostProposal";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
@@ -67,6 +68,7 @@ function Onboarding() {
             <p className="mt-2 text-sm text-muted-foreground">{t("role.host_desc")}</p>
           </button>
         </div>
+        <HostProposal />
       </main>
     </div>
   );

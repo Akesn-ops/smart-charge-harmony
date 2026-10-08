@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "EV charging in Beirut, Tripoli & Sidon | ChargeLink Lebanon" },
-      { name: "description", content: "Find, book and pay for EV charging points across Lebanon: Beirut, Tripoli and Sidon. AI picks the best charger for you." },
+      { name: "description", content: "Find and book EV charging in Lebanon. During the pilot, drivers pay hosts directly after charging; ChargeLink does not process payments." },
       { property: "og:title", content: "EV charging in Beirut, Tripoli & Sidon | ChargeLink Lebanon" },
       { property: "og:description", content: "Lebanon's EV charging marketplace. Share your charger or find the best one in seconds." },
       { property: "og:type", content: "website" },
@@ -177,6 +177,7 @@ function Landing() {
             {t("landing.footer_note")}
           </p>
           <Link to="/legal" className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline hover:text-primary">{t("legal.link")}</Link>
+          <Link to="/solutions" className="text-sm font-semibold text-primary underline">{t("solutions.nav")}</Link>
           <LanguageSwitcher />
         </div>
       </footer>

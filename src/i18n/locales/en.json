@@ -16,7 +16,7 @@
     "notifications": "Power alerts",
     "lost_notification": "{{name}}: the host reported no power. Your booking is still held; check with the host before travelling.",
     "view_booking": "View booking"
-},
+  },
   "charger_page": {
     "photos": "Charger photos",
     "photo_help": "Add up to four photos. The first photo is required and appears first to drivers.",
@@ -33,7 +33,7 @@
     "latest_review": "Most recent review",
     "no_reviews": "No reviews yet.",
     "typical_charge": "Typical charge · 30 kWh"
-},
+  },
   "brand": "ChargeLink",
   "tagline": "Power that flows with precision.",
   "nav": {
@@ -56,7 +56,7 @@
   },
   "landing": {
     "hero_title": "Lebanon's marketplace for charging.",
-    "hero_subtitle": "Find, reserve and pay for charging points across Lebanon. Shared by people, businesses and communities.",
+    "hero_subtitle": "Find and reserve charging points across Lebanon. After charging, pay the host directly using a method they accept. ChargeLink does not take payment.",
     "cta_driver": "I'm a driver",
     "cta_host": "I own a charger",
     "how_title": "How it works",
@@ -65,7 +65,7 @@
     "how_2": "Reserve",
     "how_2_desc": "Lock your slot and arrive knowing the charger is waiting.",
     "how_3": "Charge and pay",
-    "how_3_desc": "Check in, monitor the session and pay automatically from your wallet.",
+    "how_3_desc": "After charging, pay the host directly — cash, Whish, OMT or bank transfer, according to what they accept. The app does not take payment.",
     "hosts_title": "Own a charger?",
     "hosts_desc": "Monetize your point. Publish price, availability and start receiving drivers in minutes.",
     "footer_note": "by 4Vision",
@@ -103,7 +103,7 @@
     "choose_title": "How do you want to start?",
     "choose_sub": "You can switch roles later.",
     "driver_title": "Driver",
-    "driver_desc": "Search, reserve and pay for chargers.",
+    "driver_desc": "Find and book chargers, then pay the host directly after charging.",
     "host_title": "Host",
     "host_desc": "List your charger and earn income."
   },
@@ -206,7 +206,8 @@
     "received_direct_tag": "Paid directly",
     "wallet_not_holding": "Payments drivers made to you directly are not in this balance.",
     "wallet_payouts_total": "Credited to wallet",
-    "wallet_payout": "Wallet payout"
+    "wallet_payout": "Wallet payout",
+    "driver_name_unavailable": "Driver name not provided"
   },
   "reservation": {
     "back_to_map": "← Map",
@@ -261,7 +262,7 @@
     "processing": "Processing…",
     "insufficient_balance": "Insufficient balance",
     "pay_amount": "Pay {{amount}}",
-    "simulated_pay_note": "Simulated payment from your wallet",
+    "simulated_pay_note": "Pay the host directly; no wallet payment during the pilot.",
     "payment_confirmed": "✓ Payment confirmed",
     "view_history": "View history →"
   },
@@ -353,10 +354,10 @@
     "dismiss": "Dismiss",
     "driver_1": "Pick a charger on the map and check price, power and availability.",
     "driver_2": "Book a time slot; the host confirms it.",
-    "driver_3": "Scan the charger QR to start, then pay from your wallet.",
+    "driver_3": "Scan the charger QR to start. After charging, pay the host directly using an accepted method.",
     "host_1": "Add your charger with address, connector and price per kWh.",
     "host_2": "Print the QR and place it on the charger.",
-    "host_3": "Approve bookings and watch your earnings add up."
+    "host_3": "Approve bookings, enter the actual kWh and confirm payment received directly from the driver."
   },
   "empty": {
     "no_sessions_title": "No charging sessions yet",
@@ -473,11 +474,12 @@
     "responsibility_title": "4. ChargeLink is not a party to the payment",
     "responsibility_body": "The agreement to charge and to pay is between the driver and the host. ChargeLink is not a party to it, does not act as an agent for either side, and is not responsible for a charger's condition, safety, availability or accuracy, or for a payment that is not made. Hosts are responsible for their equipment and for any taxes on what they earn. ChargeLink takes no commission during the pilot.",
     "data_title": "5. Your data",
-    "data_body": "We store your name, email address, language, your vehicle details if you add them, your bookings, charging sessions, reviews and the chargers you list, including their exact location. We use this only to run the service: showing chargers on the map, handling bookings and sessions, and showing you your history. Hosts see your bookings and sessions at their chargers, identified by a short driver code, not your email. Trip searches are sent to our map provider to find places and routes. We do not sell your data or use it for advertising.",
+    "data_body": "We store your name, email address, language, your vehicle details if you add them, your bookings, charging sessions, reviews and the chargers you list, including their exact location. We use this only to run the service: showing chargers on the map, handling bookings and sessions, and showing you your history. Hosts see your bookings and sessions at their chargers, identified by your first name and last initial, without your email or other profile details. Trip searches are sent to our map provider to find places and routes. We do not sell your data or use it for advertising.",
     "deletion_title": "6. Deleting your data",
     "deletion_body": "You can ask us to delete your account at any time. We then delete your profile, bookings, reviews and listed chargers. Records of settled sessions are kept in anonymised form, without your name or email, so the other side keeps an accurate history.",
     "contact_title": "7. Contact",
-    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team on WhatsApp or by phone at {{phone}}, or through the contact form in the app. We will reply within 30 days."
+    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team on WhatsApp or by phone at {{phone}}, or through the contact form in the app. We will reply within 30 days.",
+    "free_verification": "Charger verification is free and never depends on buying anything from AKESN."
   },
   "support": {
     "whatsapp": "Help on WhatsApp",
@@ -570,6 +572,24 @@
     "ctx_amount": "Amount",
     "anon_note": "This sender is not signed in and cannot see replies in the app. Email is not sent yet; reply via WhatsApp or later by email.",
     "reply_answered": "Reply and mark answered",
-    "mark": "Mark"
+    "mark": "Mark",
+    "cat_solutions": "AKESN solutions"
+  },
+  "solutions": {
+    "nav": "Solutions",
+    "title": "AKESN solutions",
+    "proposal": "Ask for a proposal",
+    "generator_title": "Cut your generator bill",
+    "generator_body": "AKESN helps you explore solar and energy storage matched to your site, so you can reduce reliance on your generator. Tell us about your power needs to discuss a suitable installation.",
+    "backup_title": "Keep the power on",
+    "backup_body": "Plan reliable backup power for your home or business with AKESN. We can assess your essential loads and discuss batteries and power systems suited to your site.",
+    "ev_title": "Be EV-ready",
+    "ev_body": "AKESN supplies and installs EV chargers for homes, businesses and shared parking. Tell us about your parking and electricity supply to discuss the right charger and installation.",
+    "no_charger": "No charger yet?",
+    "installation": "AKESN supplies and installs EV chargers in Lebanon. Ask for a proposal before you become a host.",
+    "have_charger": "I already have a charger",
+    "line": "Solution",
+    "choose_line": "Choose a solution",
+    "image_alt": "Illustrative home with solar panels, backup power equipment and an EV charger in Lebanon"
   }
 }

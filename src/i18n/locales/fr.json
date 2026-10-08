@@ -16,7 +16,7 @@
     "notifications": "Alertes d’alimentation",
     "lost_notification": "{{name}} : l’hôte a signalé une coupure. Votre réservation est conservée ; contactez l’hôte avant de vous déplacer.",
     "view_booking": "Voir la réservation"
-},
+  },
   "charger_page": {
     "photos": "Photos de la borne",
     "photo_help": "Ajoutez jusqu’à quatre photos. La première est obligatoire et s’affiche en premier aux conducteurs.",
@@ -33,7 +33,7 @@
     "latest_review": "Avis le plus récent",
     "no_reviews": "Aucun avis pour le moment.",
     "typical_charge": "Recharge type · 30 kWh"
-},
+  },
   "brand": "ChargeLink",
   "tagline": "La puissance, délivrée avec précision.",
   "nav": {
@@ -56,7 +56,7 @@
   },
   "landing": {
     "hero_title": "La plateforme de recharge au Liban.",
-    "hero_subtitle": "Trouvez, réservez et payez pour des bornes de recharge à travers le Liban. Partagées par des particuliers, des entreprises et des communautés.",
+    "hero_subtitle": "Trouvez et réservez des bornes de recharge à travers le Liban. Après la session de recharge, payez directement l’hôte avec un moyen qu’il accepte. ChargeLink ne traite aucun paiement.",
     "cta_driver": "Je suis conducteur",
     "cta_host": "Je possède une borne",
     "how_title": "Comment ça marche",
@@ -65,7 +65,7 @@
     "how_2": "Réservez",
     "how_2_desc": "Réservez votre créneau et arrivez en sachant que la borne vous attend.",
     "how_3": "Rechargez et payez",
-    "how_3_desc": "Enregistrez-vous, suivez la recharge et payez automatiquement depuis votre portefeuille.",
+    "how_3_desc": "Après la session de recharge, payez directement l’hôte — en espèces, par Whish, OMT ou virement bancaire, selon les moyens acceptés. L’application ne traite aucun paiement.",
     "hosts_title": "Vous possédez une borne ?",
     "hosts_desc": "Monétisez votre borne. Publiez vos prix et disponibilités, et commencez à accueillir des conducteurs en quelques minutes.",
     "footer_note": "par 4Vision",
@@ -103,7 +103,7 @@
     "choose_title": "Comment voulez-vous commencer ?",
     "choose_sub": "Vous pouvez changer de rôle plus tard.",
     "driver_title": "Conducteur",
-    "driver_desc": "Recherchez, réservez et payez des bornes de recharge.",
+    "driver_desc": "Trouvez et réservez des bornes de recharge, puis payez directement l’hôte après la session de recharge.",
     "host_title": "Hôte",
     "host_desc": "Ajoutez votre borne de recharge et générez un revenu."
   },
@@ -206,7 +206,8 @@
     "received_direct_tag": "Payé directement",
     "wallet_not_holding": "Les paiements reçus directement des conducteurs ne figurent pas dans ce solde.",
     "wallet_payouts_total": "Crédité au portefeuille",
-    "wallet_payout": "Versement au portefeuille"
+    "wallet_payout": "Versement au portefeuille",
+    "driver_name_unavailable": "Nom du conducteur non renseigné"
   },
   "reservation": {
     "back_to_map": "← Carte",
@@ -261,7 +262,7 @@
     "processing": "Traitement en cours…",
     "insufficient_balance": "Solde insuffisant",
     "pay_amount": "Payer {{amount}}",
-    "simulated_pay_note": "Paiement simulé depuis votre portefeuille",
+    "simulated_pay_note": "Payez directement l’hôte ; aucun paiement par portefeuille pendant le projet pilote.",
     "payment_confirmed": "✓ Paiement confirmé",
     "view_history": "Voir l'historique →"
   },
@@ -353,10 +354,10 @@
     "dismiss": "Fermer",
     "driver_1": "Choisissez une borne de recharge sur la carte et vérifiez le prix, la puissance et la disponibilité.",
     "driver_2": "Réservez un créneau horaire; l'hôte le confirme.",
-    "driver_3": "Scannez le QR de la borne de recharge pour démarrer, puis payez depuis votre portefeuille.",
+    "driver_3": "Scannez le QR de la borne de recharge pour démarrer. Après la session de recharge, payez directement l’hôte avec un moyen accepté.",
     "host_1": "Ajoutez votre borne de recharge avec l'adresse, le connecteur et le prix par kWh.",
     "host_2": "Imprimez le QR et placez-le sur la borne de recharge.",
-    "host_3": "Approuvez les réservations et regardez vos revenus s'accumuler."
+    "host_3": "Approuvez les réservations, saisissez les kWh réels et confirmez le paiement reçu directement du conducteur."
   },
   "empty": {
     "no_sessions_title": "Aucune session de recharge pour le moment",
@@ -473,11 +474,12 @@
     "responsibility_title": "4. ChargeLink n'est pas partie au paiement",
     "responsibility_body": "L'accord de recharge et de paiement est conclu entre le conducteur et l'hôte. ChargeLink n'y est pas partie, n'agit pas en tant qu'agent pour l'une ou l'autre des parties, et n'est pas responsable de l'état, de la sécurité, de la disponibilité ou de la précision d'une borne de recharge, ni d'un paiement non effectué. Les hôtes sont responsables de leur équipement et de toutes les taxes sur leurs revenus. ChargeLink ne prend aucune commission pendant la phase pilote.",
     "data_title": "5. Vos données",
-    "data_body": "Nous stockons votre nom, votre adresse e-mail, votre langue, les détails de votre véhicule si vous les ajoutez, vos réservations, vos sessions de recharge, vos avis et les bornes de recharge que vous publiez, y compris leur emplacement exact. Nous utilisons ces données uniquement pour faire fonctionner le service : afficher les bornes de recharge sur la carte, gérer les réservations et les sessions, et vous montrer votre historique. Les hôtes voient vos réservations et vos sessions à leurs bornes de recharge, identifiées par un code conducteur court, et non par votre e-mail. Les recherches de trajet sont envoyées à notre fournisseur de cartes pour trouver des lieux et des itinéraires. Nous ne vendons pas vos données et ne les utilisons pas à des fins publicitaires.",
+    "data_body": "Nous stockons votre nom, votre adresse e-mail, votre langue, les détails de votre véhicule si vous les ajoutez, vos réservations, vos sessions de recharge, vos avis et les bornes de recharge que vous publiez, y compris leur emplacement exact. Nous utilisons ces données uniquement pour faire fonctionner le service : afficher les bornes de recharge sur la carte, gérer les réservations et les sessions, et vous montrer votre historique. Les hôtes voient vos réservations et vos sessions à leurs bornes de recharge, identifiées par votre prénom et l’initiale de votre nom, sans votre e-mail ni d’autres informations de profil. Les recherches de trajet sont envoyées à notre fournisseur de cartes pour trouver des lieux et des itinéraires. Nous ne vendons pas vos données et ne les utilisons pas à des fins publicitaires.",
     "deletion_title": "6. Suppression de vos données",
     "deletion_body": "Vous pouvez nous demander de supprimer votre compte à tout moment. Nous supprimons alors votre profil, vos réservations, vos avis et les bornes de recharge que vous avez publiées. Les enregistrements des sessions réglées sont conservés sous forme anonymisée, sans votre nom ni votre e-mail, afin que l'autre partie conserve un historique précis.",
     "contact_title": "7. Contact",
-    "contact_body": "Pour toute question, tout litige concernant une session ou toute demande de suppression, contactez l'équipe ChargeLink sur WhatsApp ou par téléphone au {{phone}}, ou via le formulaire de contact de l'application. Nous vous répondrons dans un délai de 30 jours."
+    "contact_body": "Pour toute question, tout litige concernant une session ou toute demande de suppression, contactez l'équipe ChargeLink sur WhatsApp ou par téléphone au {{phone}}, ou via le formulaire de contact de l'application. Nous vous répondrons dans un délai de 30 jours.",
+    "free_verification": "La vérification d’une borne de recharge est gratuite et ne dépend jamais d’un achat auprès d’AKESN."
   },
   "support": {
     "whatsapp": "Assistance sur WhatsApp",
@@ -570,6 +572,24 @@
     "ctx_amount": "Montant",
     "anon_note": "Cet expéditeur n'est pas connecté et ne voit pas les réponses dans l'application. Aucun e-mail n'est encore envoyé ; répondez via WhatsApp ou plus tard par e-mail.",
     "reply_answered": "Répondre et marquer répondue",
-    "mark": "Marquer"
+    "mark": "Marquer",
+    "cat_solutions": "Solutions AKESN"
+  },
+  "solutions": {
+    "nav": "Solutions",
+    "title": "Les solutions AKESN",
+    "proposal": "Demander une proposition",
+    "generator_title": "Réduisez votre facture de générateur",
+    "generator_body": "AKESN vous aide à étudier une installation solaire et un stockage d’énergie adaptés à votre site pour moins dépendre du générateur. Présentez-nous vos besoins en électricité pour discuter d’une installation adaptée.",
+    "backup_title": "Gardez le courant",
+    "backup_body": "Préparez une alimentation de secours fiable pour votre logement ou votre entreprise avec AKESN. Nous pouvons évaluer vos équipements essentiels et discuter des batteries et systèmes adaptés à votre site.",
+    "ev_title": "Préparez-vous à la mobilité électrique",
+    "ev_body": "AKESN fournit et installe des bornes de recharge pour les logements, les entreprises et les parkings partagés. Décrivez votre stationnement et votre alimentation électrique pour discuter de la borne et de l’installation adaptées.",
+    "no_charger": "Pas encore de borne de recharge ?",
+    "installation": "AKESN fournit et installe des bornes de recharge au Liban. Demandez une proposition avant de devenir hôte.",
+    "have_charger": "Je possède déjà une borne de recharge",
+    "line": "Solution",
+    "choose_line": "Choisir une solution",
+    "image_alt": "Illustration d’un logement au Liban avec panneaux solaires, alimentation de secours et borne de recharge"
   }
 }
