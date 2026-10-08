@@ -4,11 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * ChargeLink design system — Ocean Deep.
- * Deep navy (#0c2340) + teal accents (#5cbdb9, #2d8a9e).
- * Space Grotesk headings, DM Sans body. Soft grid, glass panels, calm glow.
- */
+/* AKESN semantic light/dark design system. */
 
 @theme inline {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -53,105 +49,126 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-generator: var(--generator);
+  --color-mains: var(--mains);
+  --color-no-power: var(--no-power);
+  --color-status-text: var(--status-text);
 }
 
 :root {
-  /* Ocean Deep core */
-  --ocean: #0c2340;           /* deep navy background */
-  --ocean-light: #1a4a6e;     /* lighter navy */
-  --teal: #5cbdb9;            /* bright teal accent */
-  --teal-glow: #2d8a9e;       /* deeper teal */
-  --surface: #081b33;         /* card/panel surface */
-  --ink: #081b33;             /* dark panel alias */
-
-  --chile: #FF4D4D;
-  --lebanon: #5cbdb9;
-  --success: #5cbdb9;
-  --warning: #FFC53D;
-  --warning-foreground: #0c2340;
-
-  --background: #0c2340;
-  --foreground: #E8F4F8;
-  --card: #081b33;
-  --card-foreground: #E8F4F8;
-  --popover: #081b33;
-  --popover-foreground: #E8F4F8;
-  --primary: #5cbdb9;
-  --primary-foreground: #0c2340;
-  --secondary: #1a4a6e;
-  --secondary-foreground: #E8F4F8;
-  --muted: #0f2d4a;
-  --muted-foreground: #7da3b8;
-  --accent: #5cbdb9;
-  --accent-foreground: #0c2340;
-  --destructive: #FF4D4D;
-  --destructive-foreground: #E8F4F8;
-  --border: rgba(92, 189, 185, 0.18);
-  --input: rgba(92, 189, 185, 0.22);
-  --ring: #5cbdb9;
+  color-scheme: light;
+  --brand-cyan: #6BFFFF;
+  --brand-charcoal: #262626;
+  --brand-white: #FFFFFF;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.269 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #056168;
+  --primary-foreground: var(--brand-white);
+  --secondary: oklch(0.955 0.004 180);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.43 0 0);
+  --accent: var(--brand-cyan);
+  --accent-foreground: var(--brand-charcoal);
+  --destructive: oklch(0.49 0.19 27);
+  --destructive-foreground: var(--brand-white);
+  --border: oklch(0.83 0 0);
+  --input: oklch(0.7 0 0);
+  --ring: var(--primary);
+  --generator: #C77B04;
+  --mains: #1E8A4E;
+  --no-power: oklch(0.48 0 0);
+  /* Status swatches use exact specified hues; their text uses AA-safe tones. */
+  --success: oklch(0.42 0.105 151);
+  --warning: oklch(0.43 0.09 70);
+  --warning-foreground: var(--brand-white);
+  --status-text: var(--foreground);
+  --surface: var(--card);
+  --ink: var(--card);
+  --ocean: var(--background);
+  --ocean-light: var(--secondary);
+  --teal: var(--primary);
+  --teal-glow: var(--primary);
+  --lebanon: var(--primary);
+  --chile: var(--destructive);
   --radius: 8px;
+  --panel-shadow: 0 6px 28px color-mix(in srgb, var(--brand-charcoal) 14%, transparent);
+  --pin-fill: var(--brand-white);
+  --pin-text: var(--brand-charcoal);
+  --pin-border: var(--brand-charcoal);
+  --route-line: var(--brand-cyan);
+  --route-casing: #056168;
 }
-
+.dark {
+  color-scheme: dark;
+  --background: var(--brand-charcoal);
+  --foreground: var(--brand-white);
+  --card: oklch(0.22 0 0);
+  --card-foreground: var(--brand-white);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand-cyan);
+  --primary-foreground: var(--brand-charcoal);
+  --secondary: oklch(0.32 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.32 0 0);
+  --muted-foreground: oklch(0.8 0 0);
+  --destructive: oklch(0.75 0.14 25);
+  --destructive-foreground: var(--brand-charcoal);
+  --border: oklch(0.45 0 0);
+  --input: oklch(0.58 0 0);
+  --generator: #F2A33C;
+  --mains: #43D17A;
+  --no-power: oklch(0.73 0 0);
+  --success: var(--mains);
+  --warning: var(--generator);
+  --warning-foreground: var(--brand-charcoal);
+  --panel-shadow: 0 6px 28px color-mix(in srgb, var(--brand-charcoal) 35%, transparent);
+}
+/* Before hydration, automatic theme follows the device without reading storage. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) {
+    color-scheme: dark;
+    --background: var(--brand-charcoal);
+    --foreground: var(--brand-white);
+    --card: oklch(0.22 0 0);
+    --card-foreground: var(--brand-white);
+    --primary: var(--brand-cyan);
+    --primary-foreground: var(--brand-charcoal);
+    --muted: oklch(0.32 0 0);
+    --muted-foreground: oklch(0.8 0 0);
+    --secondary: oklch(0.32 0 0);
+    --secondary-foreground: var(--brand-white);
+  }
+}
 @layer base {
-  * {
-    border-color: var(--color-border);
-  }
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    /* subtle ocean grid + soft radial glows */
-    background-image:
-      linear-gradient(to right, rgba(92, 189, 185, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(92, 189, 185, 0.05) 1px, transparent 1px),
-      radial-gradient(ellipse at 20% 0%, rgba(92, 189, 185, 0.10), transparent 50%),
-      radial-gradient(ellipse at 90% 100%, rgba(45, 138, 158, 0.10), transparent 50%);
-    background-size: 60px 60px, 60px 60px, 100% 100%, 100% 100%;
-    background-attachment: fixed;
-  }
-  html[dir="rtl"] body {
-    font-family: var(--font-arabic);
-  }
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-  }
-  ::selection {
-    background: var(--teal);
-    color: var(--ocean);
-  }
+  * { border-color: var(--border); letter-spacing: 0 !important; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  html[dir="rtl"] body { font-family: var(--font-arabic); }
+  h1, h2, h3, h4 { font-family: var(--font-display); }
+  html[dir="rtl"] :is(h1, h2, h3, h4) { font-family: var(--font-arabic); }
+  ::selection { background: var(--accent); color: var(--accent-foreground); }
+  input::placeholder, textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
 }
-
-/* Glass panel: subtle teal border + soft glow */
-@utility brut {
-  border: 1px solid rgba(92, 189, 185, 0.25);
-  border-radius: var(--radius-lg);
-  box-shadow:
-    0 0 0 1px rgba(92, 189, 185, 0.05) inset,
-    0 0 24px -6px rgba(92, 189, 185, 0.18);
-}
-@utility brut-lg {
-  border: 1px solid rgba(92, 189, 185, 0.40);
-  border-radius: var(--radius-xl);
-  box-shadow:
-    0 0 0 1px rgba(92, 189, 185, 0.08) inset,
-    0 0 40px -8px rgba(92, 189, 185, 0.30);
-}
-@utility brut-inset {
-  border: 1px solid rgba(92, 189, 185, 0.18);
-  border-radius: var(--radius-md);
-  background-color: rgba(8, 27, 51, 0.55);
-}
-
-/* Leaflet map baseline */
-.leaflet-container {
-  background: #0c2340;
-  font-family: var(--font-sans);
-}
-.leaflet-tile {
-  filter: hue-rotate(160deg) saturate(0.5) brightness(0.85);
-}
-
-/* Mapbox: the floating "recentre on me" button replaces the default geolocate button */
+@utility brut { border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--panel-shadow); }
+@utility brut-lg { border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--panel-shadow); }
+@utility brut-inset { border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); }
 .cl-mapbox .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate) { display: none; }
+.map-price-pin { font: 700 12px var(--font-sans); min-height: 32px; padding: 5px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; box-shadow: var(--panel-shadow); background: var(--pin-fill); color: var(--pin-text); border: 2px solid var(--pin-border); }
+.map-price-pin[data-selected="true"], .map-price-pin[data-stop="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent-foreground); }
+.map-price-pin[data-unavailable="true"] { text-decoration: line-through; background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
+.map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.map-endpoint { width: 16px; height: 16px; background: var(--pin-text); border: 4px solid var(--pin-fill); box-shadow: var(--panel-shadow); }
+.map-endpoint[data-kind="start"] { border-radius: 999px; background: var(--pin-fill); border: 5px solid var(--pin-text); }
+.explore-screen { height: calc(100dvh - var(--explore-top, 110px)); min-height: 420px; }
+.explore-floating { box-shadow: var(--panel-shadow); }
+.explore-map .mapboxgl-ctrl-top-left, .explore-map .mapboxgl-ctrl-top-right { top: 134px; }
+/* Old translucent foreground text is made opaque to retain AA contrast. */
+[class*="text-muted-foreground/"] { color: var(--muted-foreground); }
+[class*="text-primary/"] { color: var(--primary); }
+[class*="text-foreground/"] { color: var(--foreground); }
+[class*="text-primary-foreground/"] { color: var(--primary-foreground); }
