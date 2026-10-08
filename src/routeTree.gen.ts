@@ -13,14 +13,17 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LegalRouteImport } from './routes/legal'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAdminChargersRouteImport } from './routes/_authenticated/admin.chargers'
+import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppAiRouteImport } from './routes/_authenticated/app.ai'
 import { Route as AuthenticatedAppHistoryRouteImport } from './routes/_authenticated/app.history'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
+import { Route as AuthenticatedAppSupportRouteImport } from './routes/_authenticated/app.support'
 import { Route as AuthenticatedAppTripRouteImport } from './routes/_authenticated/app.trip'
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
 import { Route as AuthenticatedHostIndexRouteImport } from './routes/_authenticated/host.index'
@@ -53,6 +56,11 @@ const LegalRoute = LegalRouteImport.update({
   path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   id: '/app',
   path: '/app',
@@ -74,6 +82,12 @@ const AuthenticatedAdminChargersRoute =
     path: '/admin/chargers',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminSupportRoute =
+  AuthenticatedAdminSupportRouteImport.update({
+    id: '/admin/support',
+    path: '/admin/support',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -92,6 +106,11 @@ const AuthenticatedAppHistoryRoute = AuthenticatedAppHistoryRouteImport.update({
 const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppSupportRoute = AuthenticatedAppSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
 const AuthenticatedAppTripRoute = AuthenticatedAppTripRouteImport.update({
@@ -167,13 +186,16 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/support': typeof SupportRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/host': typeof AuthenticatedHostRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
+  '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
+  '/app/support': typeof AuthenticatedAppSupportRoute
   '/app/trip': typeof AuthenticatedAppTripRoute
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
@@ -192,11 +214,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/support': typeof SupportRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
+  '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
+  '/app/support': typeof AuthenticatedAppSupportRoute
   '/app/trip': typeof AuthenticatedAppTripRoute
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
@@ -217,13 +242,16 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/support': typeof SupportRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/admin/chargers': typeof AuthenticatedAdminChargersRoute
+  '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
   '/_authenticated/app/ai': typeof AuthenticatedAppAiRoute
   '/_authenticated/app/history': typeof AuthenticatedAppHistoryRoute
   '/_authenticated/app/profile': typeof AuthenticatedAppProfileRoute
+  '/_authenticated/app/support': typeof AuthenticatedAppSupportRoute
   '/_authenticated/app/trip': typeof AuthenticatedAppTripRoute
   '/_authenticated/app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/host/earnings': typeof AuthenticatedHostEarningsRoute
@@ -244,13 +272,16 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/legal'
+    | '/support'
     | '/app'
     | '/host'
     | '/onboarding'
     | '/admin/chargers'
+    | '/admin/support'
     | '/app/ai'
     | '/app/history'
     | '/app/profile'
+    | '/app/support'
     | '/app/trip'
     | '/app/wallet'
     | '/host/earnings'
@@ -269,11 +300,14 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/legal'
+    | '/support'
     | '/onboarding'
     | '/admin/chargers'
+    | '/admin/support'
     | '/app/ai'
     | '/app/history'
     | '/app/profile'
+    | '/app/support'
     | '/app/trip'
     | '/app/wallet'
     | '/host/earnings'
@@ -293,13 +327,16 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/legal'
+    | '/support'
     | '/_authenticated/app'
     | '/_authenticated/host'
     | '/_authenticated/onboarding'
     | '/_authenticated/admin/chargers'
+    | '/_authenticated/admin/support'
     | '/_authenticated/app/ai'
     | '/_authenticated/app/history'
     | '/_authenticated/app/profile'
+    | '/_authenticated/app/support'
     | '/_authenticated/app/trip'
     | '/_authenticated/app/wallet'
     | '/_authenticated/host/earnings'
@@ -320,6 +357,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   LegalRoute: typeof LegalRoute
+  SupportRoute: typeof SupportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/app': {
       id: '/_authenticated/app'
       path: '/app'
@@ -380,6 +425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminChargersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/support': {
+      id: '/_authenticated/admin/support'
+      path: '/admin/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AuthenticatedAdminSupportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/app/': {
       id: '/_authenticated/app/'
       path: '/'
@@ -406,6 +458,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/app/profile'
       preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/support': {
+      id: '/_authenticated/app/support'
+      path: '/support'
+      fullPath: '/app/support'
+      preLoaderRoute: typeof AuthenticatedAppSupportRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/trip': {
@@ -499,6 +558,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppAiRoute: typeof AuthenticatedAppAiRoute
   AuthenticatedAppHistoryRoute: typeof AuthenticatedAppHistoryRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
+  AuthenticatedAppSupportRoute: typeof AuthenticatedAppSupportRoute
   AuthenticatedAppTripRoute: typeof AuthenticatedAppTripRoute
   AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
@@ -512,6 +572,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppAiRoute: AuthenticatedAppAiRoute,
   AuthenticatedAppHistoryRoute: AuthenticatedAppHistoryRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
+  AuthenticatedAppSupportRoute: AuthenticatedAppSupportRoute,
   AuthenticatedAppTripRoute: AuthenticatedAppTripRoute,
   AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
@@ -550,6 +611,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHostRoute: typeof AuthenticatedHostRouteWithChildren
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedAdminChargersRoute: typeof AuthenticatedAdminChargersRoute
+  AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -557,6 +619,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHostRoute: AuthenticatedHostRouteWithChildren,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedAdminChargersRoute: AuthenticatedAdminChargersRoute,
+  AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -567,6 +630,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   LegalRoute: LegalRoute,
+  SupportRoute: SupportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
