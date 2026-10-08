@@ -26,7 +26,7 @@ function LegalPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/"><Logo /></Link>
+          <Logo />
           <LanguageSwitcher />
         </div>
       </header>

@@ -67,7 +67,7 @@ function SupportPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/"><Logo /></Link>
+          <Logo />
           <div className="flex items-center gap-3">
             {signedIn && <Link to="/app/support" className="font-mono text-[10px] font-bold uppercase text-primary underline">{t("contact.my_requests")}</Link>}
             <LanguageSwitcher />

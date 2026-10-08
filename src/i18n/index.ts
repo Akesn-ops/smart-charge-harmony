@@ -24,7 +24,8 @@ export function detectStoredLanguage(): string {
   }
 }
 
-const initialLang = detectStoredLanguage();
+// Match the Arabic server render; RootComponent restores stored language after hydration.
+const initialLang = DEFAULT_LANG;
 
 if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({

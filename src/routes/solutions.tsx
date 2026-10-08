@@ -24,7 +24,7 @@ function SolutionsPage() {
   const icons = { generator: Sun, backup: BatteryCharging, ev: PlugZap };
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b border-border"><div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-      <Link to="/"><Logo /></Link><LanguageSwitcher />
+      <Logo /><LanguageSwitcher />
     </div></header>
     <main className="mx-auto max-w-6xl px-4 pb-12">
       <Button asChild variant="ghost" className="my-4"><Link to="/"><ArrowLeft className="rtl:rotate-180" />{t("common.back")}</Link></Button>
