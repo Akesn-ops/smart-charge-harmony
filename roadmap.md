@@ -1,4 +1,7 @@
 # Visual update
+- [ ] Preserve typed Mapbox text and canonicalise aliases only
+- [ ] Private four-photo galleries and optional host access notes
+- [ ] Photo-first charger page, translations and build verification
 - [x] Unified driver map search and shared Lebanese normaliser
 - [x] French terminology fixes
 - [x] Verify search matching and app build

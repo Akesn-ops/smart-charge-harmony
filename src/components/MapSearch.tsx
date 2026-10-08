@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MapPin, Search, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { searchPlaces } from "@/lib/places.functions";
-import { matchSearch, prepareSearch } from "@/lib/search-normalizer";
+import { matchSearch, prepareSearch, mapboxSearchText } from "@/lib/search-normalizer";
 import type { Place } from "@/lib/trip";
 
 type SearchCharger = { id: string; name: string; address: string; city: string | null; country: string; latitude: number; longitude: number; is_available: boolean };
@@ -24,6 +24,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
   const request = useRef(0);
   const id = useId();
   const prepared = useMemo(() => prepareSearch(text), [text]);
+  const providerQuery = mapboxSearchText(text);
   const local = useMemo(() => chargers.filter((c) => c.country === "LB").flatMap((c) => {
     const match = matchSearch(text, [c.name, c.address, c.city]);
     return match ? [{ ...c, score: match.score, alias: match.alias }] : [];
@@ -33,11 +34,11 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
     const current = ++request.current;
     setPlaces([]);
     setActive(-1);
-    if (prepared.query.length < 2) { setStatus("idle"); return; }
+    if (providerQuery.length < 2) { setStatus("idle"); return; }
     setStatus("loading");
     const timer = setTimeout(async () => {
       try {
-        const result = await search({ data: { q: prepared.query, lang } });
+        const result = await search({ data: { q: providerQuery, lang } });
         if (request.current !== current) return;
         setPlaces(result);
         setStatus("idle");
@@ -46,7 +47,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
       }
     }, 300);
     return () => { clearTimeout(timer); request.current++; };
-  }, [prepared.query, lang, search, retry]);
+  }, [providerQuery, lang, search, retry]);
 
   const results: Result[] = [
     ...local.map((c) => ({ id: `charger-${c.id}`, chargerId: c.id, name: c.name, detail: c.address || c.city || "", latitude: Number(c.latitude), longitude: Number(c.longitude), alias: c.alias, unavailable: !c.is_available })),

@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, LocateFixed, MapPin, X } from "lucide-react";
 import { reversePlace, searchPlaces } from "@/lib/places.functions";
 import type { Place } from "@/lib/trip";
-import { prepareSearch } from "@/lib/search-normalizer";
+import { prepareSearch, mapboxSearchText } from "@/lib/search-normalizer";
 
 export type PlaceSearchHandle = {
   /** Returns the chosen place, or picks the best match for the typed text. Null if nothing matches. */
@@ -49,7 +49,7 @@ const PlaceSearch = forwardRef<
     setActive(-1);
     const id = ++reqId.current;
     if (value && text === value.name) return;
-    const q = prepareSearch(text).query;
+    const q = mapboxSearchText(text);
     if (q.length < 2) {
       setItems([]);
       setStatus("idle");
@@ -85,7 +85,7 @@ const PlaceSearch = forwardRef<
         const first = list[0];
         if (first) { pick(first); return first; }
       }
-      const q = prepareSearch(typed).query;
+      const q = mapboxSearchText(typed);
       if (q.length < 2) return null;
       try {
         const res = await search({ data: { q, lang, near } });
