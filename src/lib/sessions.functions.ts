@@ -105,6 +105,14 @@ export const submitMeterReading = createServerFn({ method: "POST" })
       throw new Error(s.status === "active" ? "Stop the session before entering the reading" : "This session is already settled");
     }
     const kwh = roundMoney(data.kwh);
+    // Independent plausibility check: the reading cannot exceed the energy the
+    // charger could physically deliver between start and stop (5% tolerance).
+    const endMs = s.ended_at ? new Date(s.ended_at).getTime() : Date.now();
+    const elapsedH = Math.max(0, (endMs - new Date(s.started_at).getTime()) / 3_600_000);
+    const maxDeliverable = roundMoney(Number(s.chargers.power_kw) * elapsedH * 1.05);
+    if (kwh > maxDeliverable) {
+      throw new Error(`Reading exceeds what this charger can deliver in the session time (max ${maxDeliverable} kWh)`);
+    }
     const cost = roundMoney(kwh * Number(s.chargers.price_per_kwh));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
