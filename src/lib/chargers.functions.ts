@@ -20,7 +20,6 @@ export const listPublicChargers = createServerFn({ method: "GET" }).handler(asyn
     .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url")
     .eq("visibility", "public")
     .eq("approval_status", "approved")
-    .eq("is_available", true)
     .order("rating", { ascending: false })
     .limit(200);
   if (error) throw new Error(error.message);

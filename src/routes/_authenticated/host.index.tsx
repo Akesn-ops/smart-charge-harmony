@@ -12,6 +12,7 @@ import { VerifiedBadge } from "@/components/Support";
 import { listHostOpenSessions } from "@/lib/sessions.functions";
 import { format } from "date-fns";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
+import { PowerStatusEditor } from "@/components/PowerStatus";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatLbp, formatUsd, settingsFor } from "@/lib/country";
@@ -195,6 +196,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
         <span>{formatUsd(c.price_per_kwh)}/kWh</span>
         <span>{c.connector.toUpperCase()}</span>
       </div>
+      <PowerStatusEditor chargerId={c.id} />
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           to="/host/chargers/$id/qr"

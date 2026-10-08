@@ -22,6 +22,13 @@
       "when": 1791490144516,
       "tag": "0002_charger_private_gallery_access",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791490726722,
+      "tag": "0003_live_charger_power_and_notifications",
+      "breakpoints": true
     }
   ]
 }

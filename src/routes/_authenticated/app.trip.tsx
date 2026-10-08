@@ -10,6 +10,8 @@ import { getProfile } from "@/lib/profiles.functions";
 import type { MapCharger } from "@/lib/map-types";
 import type { Place, TripPlan } from "@/lib/trip";
 import PlaceSearch, { type PlaceSearchHandle } from "@/components/PlaceSearch";
+import { PowerStatusLine } from "@/components/PowerStatus";
+import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 
 const CHARGE_TO = 80;
 
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/app/trip")({
 
 function TripPlanner() {
   const { t, i18n } = useTranslation();
+  const { reports, now } = usePowerStatuses();
   const [origin, setOrigin] = useState<Place | null>(null);
   const [destination, setDestination] = useState<Place | null>(null);
   const [battery, setBattery] = useState(80);
@@ -96,8 +99,9 @@ function TripPlanner() {
         power_kw: c.power_kw,
         is_available: c.is_available,
         city: c.city,
+        powerReport: reports.get(c.id),
       })),
-    [result],
+    [result, reports, now],
   );
 
   const [stops, setStops] = useState<Stop[]>([]);
@@ -350,6 +354,7 @@ function TripPlanner() {
                           </span>
                           <MapPin className="size-3" /> {c.city} · <span dir="ltr">{c.power_kw} kW · {formatUsd(c.price_per_kwh)}/kWh</span>
                         </div>
+                        <PowerStatusLine report={reports.get(c.id)} now={now} />
                       </div>
                       <div className="flex shrink-0 gap-1">
                         <IconBtn label={t("trip.move_up")} disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp className="size-4" /></IconBtn>
@@ -410,6 +415,7 @@ function TripPlanner() {
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-display text-sm font-extrabold uppercase">{c.name}</div>
                         <div className="text-[10px] text-muted-foreground" dir="ltr">{c.city} · {c.power_kw} kW · {formatUsd(c.price_per_kwh)}/kWh</div>
+                        <PowerStatusLine report={reports.get(c.id)} now={now} />
                       </div>
                       <span className="text-[11px] font-semibold text-primary">{t("trip.add_stop")}</span>
                     </button>

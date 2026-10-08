@@ -5,6 +5,9 @@ import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Zap, ChevronUp, ChevronDown, Route as RouteIcon } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
+import { PowerStatusLine } from "@/components/PowerStatus";
+import { usePowerStatuses } from "@/hooks/usePowerStatuses";
+import { isPoweredNow } from "@/lib/power-status";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
@@ -74,6 +77,8 @@ function DriverExplore() {
   const { data: chargers } = useSuspenseQuery(chargersQuery());
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [poweredOnly, setPoweredOnly] = useState(false);
+  const { reports, now } = usePowerStatuses();
   
 
   // Never show an empty map on a fresh deployment: seed the demo network once.
@@ -92,10 +97,11 @@ function DriverExplore() {
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
       if (c.country !== COUNTRY_CODE) return false;
+      if (poweredOnly && !isPoweredNow(reports.get(c.id), now)) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
       return true;
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
-  }, [chargers, connectorFilter, center]);
+  }, [chargers, connectorFilter, center, poweredOnly, reports, now]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -107,6 +113,7 @@ function DriverExplore() {
     power_kw: Number(c.power_kw),
     is_available: c.is_available,
     city: c.city,
+    powerReport: reports.get(c.id),
   }));
 
   const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0];
@@ -152,6 +159,7 @@ function DriverExplore() {
           <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
         </MapSearch>
         <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t("driver.filter")}>
+          <Button size="sm" variant={poweredOnly ? "default" : "outline"} aria-pressed={poweredOnly} onClick={() => setPoweredOnly((value) => !value)} className="explore-floating min-h-11 shrink-0 rounded-full px-4"><Zap className="size-4" />{t("power.powered_filter")}</Button>
           {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="explore-floating min-h-11 shrink-0 rounded-full px-4">{c === "all" ? copy.all : c.toUpperCase()}</Button>)}
         </div>
       </div>
@@ -167,7 +175,8 @@ function DriverExplore() {
               {c.photo_url ? <img src={c.photo_url} alt={c.name} loading="lazy" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
               <span className="min-w-0 flex-1">
                 <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className={`size-2 shrink-0 rounded-full ${c.is_available ? "bg-mains" : "bg-no-power"}`} />{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
+                <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} /></span>
+                <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
                 {selected?.id === c.id && <VerifiedBadge status={c.approval_status} className="mt-1" />}
               </span>
@@ -176,7 +185,7 @@ function DriverExplore() {
           ))}
         </div>
         <div className="shrink-0 px-4 py-3">
-          <Button disabled={!selected?.is_available} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>
+          <Button disabled={!selected?.is_available || reports.get(selected?.id ?? "")?.status === "no_power"} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{reports.get(selected?.id ?? "")?.status === "no_power" ? t("power.no_power") : t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>
           <details className="mt-2 text-xs text-muted-foreground">
             <summary className="cursor-pointer py-1">{t("driver.ai_pick")} · {copy.details}</summary>
             <div className="py-2"><Button variant="outline" size="sm" disabled={rec.isPending || filtered.length === 0} onClick={() => rec.mutate()}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button><p className="mt-2">{rec.data?.text ?? t("driver.ai_pick_reason")}</p><HowItWorks role="driver" /></div>

@@ -1,4 +1,22 @@
 {
+  "power": {
+    "title": "Alimentation électrique",
+    "mains": "Sur le réseau",
+    "generator": "Sur générateur",
+    "no_power": "Sans alimentation",
+    "now": "alimentée actuellement",
+    "no_power_since": "Sans alimentation depuis {{time}}",
+    "unknown": "Alimentation non renseignée",
+    "stale": "{{status}} · aucune mise à jour depuis plus de 6 heures ; alimentation actuelle inconnue",
+    "powered_filter": "Alimentée maintenant",
+    "saved": "Alimentation mise à jour",
+    "save_failed": "Impossible de mettre à jour l’alimentation. Réessayez.",
+    "load_failed": "Impossible de charger l’état de l’alimentation.",
+    "booking_blocked": "Cette borne n’a pas d’alimentation. Les nouvelles réservations sont indisponibles tant que l’hôte n’a pas signalé son rétablissement.",
+    "notifications": "Alertes d’alimentation",
+    "lost_notification": "{{name}} : l’hôte a signalé une coupure. Votre réservation est conservée ; contactez l’hôte avant de vous déplacer.",
+    "view_booking": "Voir la réservation"
+},
   "charger_page": {
     "photos": "Photos de la borne",
     "photo_help": "Ajoutez jusqu’à quatre photos. La première est obligatoire et s’affiche en premier aux conducteurs.",

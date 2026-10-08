@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LocateFixed } from "lucide-react";
 import { formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
 import type { MapCharger, MapPoint } from "@/lib/map-types";
+import { isPowerStale } from "@/lib/power-status";
 
 const ROUTE_SRC = "cl-route";
 const STYLES = {
@@ -84,6 +85,11 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   el.dataset.stop = String(stopNo > 0);
   el.setAttribute("aria-pressed", String(selected || stopNo > 0));
   el.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatUsd(c.price_per_kwh)}`;
+  const dot = document.createElement("span");
+  dot.className = "map-power-dot";
+  dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";
+  dot.setAttribute("aria-hidden", "true");
+  el.prepend(dot);
   return el;
 }
 
@@ -197,6 +203,7 @@ export default function MapboxMap({
     markersRef.current = [];
     for (const c of chargers) {
       const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
+      el.setAttribute("aria-label", `${c.name} ${formatUsd(c.price_per_kwh)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}`);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelect?.(c.id);

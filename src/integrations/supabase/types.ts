@@ -43,6 +43,35 @@ export type Database = {
           },
         ]
       }
+      charger_power_status: {
+        Row: {
+          changed_at: string
+          charger_id: string
+          reported_at: string
+          status: string
+        }
+        Insert: {
+          changed_at?: string
+          charger_id: string
+          reported_at?: string
+          status: string
+        }
+        Update: {
+          changed_at?: string
+          charger_id?: string
+          reported_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_power_status_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: true
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chargers: {
         Row: {
           address: string
@@ -283,6 +312,51 @@ export type Database = {
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "charging_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      power_notifications: {
+        Row: {
+          charger_id: string
+          charger_name: string
+          created_at: string
+          id: string
+          read_at: string | null
+          reservation_id: string
+          user_id: string
+        }
+        Insert: {
+          charger_id: string
+          charger_name: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          reservation_id: string
+          user_id: string
+        }
+        Update: {
+          charger_id?: string
+          charger_name?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          reservation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "power_notifications_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "power_notifications_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
             referencedColumns: ["id"]
           },
         ]
@@ -644,6 +718,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      report_charger_power: {
+        Args: { _charger_id: string; _host_id: string; _status: string }
+        Returns: undefined
       }
       seed_demo_chargers: { Args: never; Returns: number }
       settle_session: {
