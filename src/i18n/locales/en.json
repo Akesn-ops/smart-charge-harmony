@@ -1,4 +1,21 @@
 {
+  "charger_page": {
+    "photos": "Charger photos",
+    "photo_help": "Add up to four photos. The first photo is required and appears first to drivers.",
+    "add_photos": "Add photos",
+    "photo_limit": "A charger can have up to four photos.",
+    "photo_type": "Choose JPEG, PNG or WebP photos.",
+    "previous_photo": "Previous photo",
+    "next_photo": "Next photo",
+    "remove_photo": "Remove photo",
+    "access_note": "How to find it and get in",
+    "access_help": "Optional, up to 500 characters. Include the level, entrance or who to tell — drivers rely on these directions.",
+    "your_host": "Your host",
+    "host_unavailable": "Host name not provided",
+    "latest_review": "Most recent review",
+    "no_reviews": "No reviews yet.",
+    "typical_charge": "Typical charge · 30 kWh"
+},
   "brand": "ChargeLink",
   "tagline": "Power that flows with precision.",
   "nav": {
