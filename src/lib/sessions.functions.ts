@@ -76,12 +76,12 @@ async function loadForHost(
 ) {
   const { data: s, error } = await supabase
     .from("charging_sessions")
-    .select("id,status,charger_id,chargers(host_id,price_per_kwh,country)")
+    .select("id,status,charger_id,started_at,ended_at,chargers(host_id,price_per_kwh,country,power_kw)")
     .eq("id", id)
     .single();
   if (error || !s) throw new Error("Session not found");
   if (s.chargers?.host_id !== userId) throw new Error("Only the charger's host can do this");
-  return s as { id: string; status: string; charger_id: string; chargers: { host_id: string; price_per_kwh: number; country: string } };
+  return s as { id: string; status: string; charger_id: string; started_at: string; ended_at: string | null; chargers: { host_id: string; price_per_kwh: number; country: string; power_kw: number } };
 }
 
 /** Host enters the kWh shown on their charger's display. The amount is computed from it. */
@@ -105,6 +105,14 @@ export const submitMeterReading = createServerFn({ method: "POST" })
       throw new Error(s.status === "active" ? "Stop the session before entering the reading" : "This session is already settled");
     }
     const kwh = roundMoney(data.kwh);
+    // Independent plausibility check: the reading cannot exceed the energy the
+    // charger could physically deliver between start and stop (5% tolerance).
+    const endMs = s.ended_at ? new Date(s.ended_at).getTime() : Date.now();
+    const elapsedH = Math.max(0, (endMs - new Date(s.started_at).getTime()) / 3_600_000);
+    const maxDeliverable = roundMoney(Number(s.chargers.power_kw) * elapsedH * 1.05);
+    if (kwh > maxDeliverable) {
+      throw new Error(`Reading exceeds what this charger can deliver in the session time (max ${maxDeliverable} kWh)`);
+    }
     const cost = roundMoney(kwh * Number(s.chargers.price_per_kwh));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
