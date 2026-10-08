@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
+import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
+import { saveChargerDetails } from "@/lib/charger-details.functions";
 import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
@@ -40,9 +41,9 @@ function NewCharger() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [name, setName] = useState("");
-  const [city, setCity] = useState(CITIES[0]!.name);
+  const [city, setCity] = useState(CITIES[0]?.name ?? "Beirut");
   const [loc, setLoc] = useState<PickedLocation>(() => {
-    const [latitude, longitude] = CITIES[0]!.coords;
+    const [latitude, longitude] = CITIES[0]?.coords ?? [33.8938, 35.5018];
     return { address: "", latitude, longitude };
   });
   const address = loc.address;
@@ -50,7 +51,9 @@ function NewCharger() {
   const [powerKw, setPowerKw] = useState(22);
   const [price, setPrice] = useState(0.45);
   const [description, setDescription] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photos, setPhotos] = useState<EditablePhoto[]>([]);
+  const [accessNote, setAccessNote] = useState("");
+  const saveDetailsFn = useServerFn(saveChargerDetails);
 
   const priceFn = useServerFn(suggestDynamicPrice);
   const priceSuggestion = useMutation({
@@ -66,16 +69,11 @@ function NewCharger() {
     mutationFn: async () => {
       if (!loc.address.trim()) throw new Error(t("host.form.address_required"));
       if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
-      if (!photo) throw new Error(t("verify.photo_required"));
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Not signed in");
-      const ext = (photo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const path = `${u.user.id}/${crypto.randomUUID()}.${ext}`;
-      const up = await supabase.storage.from("charger-photos").upload(path, photo, { contentType: photo.type });
-      if (up.error) throw new Error(up.error.message);
+      const first = photos[0];
+      if (!first) throw new Error(t("verify.photo_required"));
       const lat = loc.latitude;
       const lng = loc.longitude;
-      return createFn({
+      const charger = await createFn({
         data: {
           name,
           description,
@@ -89,9 +87,11 @@ function NewCharger() {
           price_per_kwh: price,
           currency: CURRENCY,
           visibility: "public",
-          photo_path: path,
+          photo_path: first.path,
         },
       });
+      await saveDetailsFn({ data: { id: charger.id, photoPaths: photos.map((p) => p.path), accessNote } });
+      return charger;
     },
     onSuccess: () => {
       toast.success(t("verify.submitted"));
@@ -117,15 +117,10 @@ function NewCharger() {
         <Field label={t("host.form.name")}>
           <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
         </Field>
-        <Field label={t("verify.photo_label")}>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            required
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm file:me-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-primary-foreground"
-          />
-          <span className="mt-1 block text-[11px] text-muted-foreground">{t("verify.photo_help")}</span>
+        <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} />
+        <Field label={t("charger_page.access_note")}>
+          <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+          <span className="block text-xs text-muted-foreground">{t("charger_page.access_help")}</span>
         </Field>
         <Field label={t("host.form.description")}>
           <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
@@ -139,7 +134,7 @@ function NewCharger() {
                 setCity(next);
                 // Only re-centre while the pin has not been placed yet.
                 if (isCityCentre(loc.latitude, loc.longitude)) {
-                  const [latitude, longitude] = CITY_COORDS[next] ?? CITIES[0]!.coords;
+                  const [latitude, longitude] = CITY_COORDS[next] ?? CITIES[0]?.coords ?? [33.8938, 35.5018];
                   setLoc((l) => ({ ...l, latitude, longitude }));
                 }
               }} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">

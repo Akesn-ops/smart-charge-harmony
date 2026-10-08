@@ -4,7 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
+import { getChargerDetails, saveChargerDetails } from "@/lib/charger-details.functions";
+import { Button } from "@/components/ui/button";
 import { getHostChargerLocation, updateChargerLocation, resubmitCharger } from "@/lib/chargers.functions";
 import { isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
@@ -32,7 +34,17 @@ function EditChargerLocation() {
   const saveFn = useServerFn(updateChargerLocation);
   const q = useQuery({ queryKey: ["host-charger-location", id], queryFn: () => getFn({ data: { id } }), retry: false });
   const [loc, setLoc] = useState<PickedLocation | null>(null);
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photos, setPhotos] = useState<EditablePhoto[] | null>(null);
+  const [accessNote, setAccessNote] = useState("");
+  const detailsFn = useServerFn(getChargerDetails);
+  const saveDetailsFn = useServerFn(saveChargerDetails);
+  const details = useQuery({ queryKey: ["charger-details-edit", id], queryFn: () => detailsFn({ data: { id, editing: true } }), retry: false });
+  useEffect(() => {
+    if (details.data && photos === null) {
+      setPhotos(details.data.photos.flatMap((p) => p.path ? [{ path: p.path, url: p.url }] : []));
+      setAccessNote(details.data.accessNote);
+    }
+  }, [details.data, photos]);
   const resubmitFn = useServerFn(resubmitCharger);
   const rejected = q.data?.approval_status === "rejected";
   useEffect(() => {
@@ -44,18 +56,9 @@ function EditChargerLocation() {
       if (!loc) throw new Error("not_ready");
       if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
       await saveFn({ data: { id, ...loc } });
-      if (rejected) {
-        let photo_path: string | undefined;
-        if (photo) {
-          const { data: u } = await supabase.auth.getUser();
-          if (!u.user) throw new Error("Not signed in");
-          const ext = (photo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-          photo_path = `${u.user.id}/${crypto.randomUUID()}.${ext}`;
-          const up = await supabase.storage.from("charger-photos").upload(photo_path, photo, { contentType: photo.type });
-          if (up.error) throw new Error(up.error.message);
-        }
-        await resubmitFn({ data: { id, photo_path } });
-      }
+      if (!photos?.length) throw new Error(t("verify.photo_required"));
+      await saveDetailsFn({ data: { id, photoPaths: photos.map((p) => p.path), accessNote } });
+      if (rejected) await resubmitFn({ data: { id } });
     },
     onSuccess: () => {
       toast.success(rejected ? t("verify.resubmitted") : t("host.form.location_saved"));
@@ -86,20 +89,20 @@ function EditChargerLocation() {
             </div>
           )}
           <LocationPicker value={loc} onChange={setLoc} />
-          {rejected && (
-            <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase text-muted-foreground">{t("verify.photo_label")}</label>
-              {q.data?.photo_url && !photo && <img src={q.data.photo_url} alt={q.data.name} className="mb-2 h-32 w-full rounded-xl object-cover" />}
-              <input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} className="block w-full text-sm" />
-            </div>
-          )}
-          <button
+          {details.isError && <p role="alert" className="text-sm text-destructive">{t("common.error_generic")}</p>}
+          {photos && <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={save.isPending || !photos?.length} />}
+          <label className="block space-y-1">
+            <span className="text-sm font-semibold">{t("charger_page.access_note")}</span>
+            <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            <span className="block text-xs text-muted-foreground">{t("charger_page.access_help")}</span>
+          </label>
+          <Button
             type="submit"
-            disabled={save.isPending}
+            disabled={save.isPending || !photos?.length}
             className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {save.isPending ? t("host.form.saving") : rejected ? t("verify.fix_resubmit") : t("host.form.save_location")}
-          </button>
+          </Button>
         </form>
       )}
     </main>
