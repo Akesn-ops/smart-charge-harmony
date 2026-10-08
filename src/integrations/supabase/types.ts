@@ -98,6 +98,9 @@ export type Database = {
           kwh_delivered: number | null
           live_kwh: number
           live_percent: number
+          metered_at: string | null
+          metered_by: string | null
+          metered_kwh: number | null
           reservation_id: string | null
           started_at: string
           status: string
@@ -114,6 +117,9 @@ export type Database = {
           kwh_delivered?: number | null
           live_kwh?: number
           live_percent?: number
+          metered_at?: string | null
+          metered_by?: string | null
+          metered_kwh?: number | null
           reservation_id?: string | null
           started_at?: string
           status?: string
@@ -130,6 +136,9 @@ export type Database = {
           kwh_delivered?: number | null
           live_kwh?: number
           live_percent?: number
+          metered_at?: string | null
+          metered_by?: string | null
+          metered_kwh?: number | null
           reservation_id?: string | null
           started_at?: string
           status?: string
@@ -489,7 +498,10 @@ export type Database = {
         Returns: boolean
       }
       seed_demo_chargers: { Args: never; Returns: number }
-      settle_session: { Args: { _session_id: string }; Returns: Json }
+      settle_session: {
+        Args: { _fee_rate: number; _host_id: string; _session_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "driver" | "host" | "admin"
