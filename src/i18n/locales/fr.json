@@ -465,5 +465,15 @@
     "reject": "Rejeter",
     "approved": "Borne de recharge approuvée",
     "rejected": "Borne de recharge rejetée"
+  },
+  "pay_methods": {
+    "accepts_title": "Cet hôte accepte",
+    "none_set": "Cet hôte n'a indiqué aucun moyen de paiement. Convenez du paiement avec l'hôte avant la recharge.",
+    "edit_title": "Moyens de paiement acceptés",
+    "edit_hint": "Les conducteurs voient cette liste pour venir préparés. Échangez les coordonnées en personne.",
+    "m_cash": "Espèces",
+    "m_whish": "Whish",
+    "m_omt": "OMT",
+    "m_bank_transfer": "Virement bancaire"
   }
 }

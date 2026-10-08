@@ -12,6 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { VerifiedBadge, WhatsAppHelp } from "@/components/Support";
+import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
 import { formatUsd, formatMoney, roundMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
@@ -143,6 +144,8 @@ function ChargerDetail() {
           <Cell label={t("driver.connector")} value={c.connector.toUpperCase()} />
           <Cell label={t("driver.rating")} value={`★ ${Number(c.rating ?? 0).toFixed(1)}`} icon={<Star className="size-3" />} />
         </div>
+
+        <div className="mt-6"><AcceptedPaymentMethods chargerId={id} /></div>
 
         <div className="mt-6 rounded-2xl border border-border bg-background p-4">
           <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">

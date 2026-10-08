@@ -465,5 +465,15 @@
     "reject": "Reject",
     "approved": "Charger approved",
     "rejected": "Charger rejected"
+  },
+  "pay_methods": {
+    "accepts_title": "This host accepts",
+    "none_set": "This host has not listed payment methods. Agree how to pay with the host before charging.",
+    "edit_title": "Payment methods you accept",
+    "edit_hint": "Drivers see this list so they arrive prepared. Exchange any account details in person.",
+    "m_cash": "Cash",
+    "m_whish": "Whish",
+    "m_omt": "OMT",
+    "m_bank_transfer": "Bank transfer"
   }
 }

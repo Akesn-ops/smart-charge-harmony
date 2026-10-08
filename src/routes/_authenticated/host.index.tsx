@@ -11,6 +11,7 @@ import { HostSessionCard } from "@/components/HostSessionCard";
 import { VerifiedBadge } from "@/components/Support";
 import { listHostOpenSessions } from "@/lib/sessions.functions";
 import { format } from "date-fns";
+import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatLbp, formatUsd, PLATFORM_FEE_RATE } from "@/lib/country";
@@ -89,6 +90,8 @@ function HostDashboard() {
         <Kpi icon={<Star className="size-5" strokeWidth={2.5} />} label={t("host.avg_rating")} value={stats?.avgRating != null ? `★ ${stats.avgRating.toFixed(1)}` : "—"} hint={stats && stats.avgRating == null ? noData : undefined} />
         <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.occupancy")} value={stats?.occupancy != null ? `${stats.occupancy.toFixed(0)}%` : "—"} hint={stats && stats.occupancy == null ? noData : undefined} />
       </div>
+
+      <div className="mt-8"><PaymentMethodsEditor /></div>
 
       <div className="mt-8">
         <h2 className="mb-4 font-display text-xl font-extrabold uppercase">{t("host.my_chargers")}</h2>
