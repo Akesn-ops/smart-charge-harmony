@@ -7,6 +7,7 @@ import { chooseRole } from "@/lib/roles.functions";
 import { AppHeader } from "@/components/AppHeader";
 import { DemoBanner } from "@/components/DemoBanner";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
+import { HostProposal } from "@/components/HostProposal";
 
 export const Route = createFileRoute("/_authenticated/host")({
   component: HostLayout,
@@ -52,6 +53,7 @@ function NotHost() {
             {t("nav.switch_to_driver")}
           </button>
         </div>
+        <HostProposal />
       </main>
     </div>
   );
