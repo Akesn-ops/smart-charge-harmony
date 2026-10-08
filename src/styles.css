@@ -160,7 +160,8 @@
 .cl-mapbox .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate) { display: none; }
 .map-price-pin { font: 700 12px var(--font-sans); min-height: 32px; padding: 5px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; box-shadow: var(--panel-shadow); background: var(--pin-fill); color: var(--pin-text); border: 2px solid var(--pin-border); }
 .map-price-pin[data-selected="true"], .map-price-pin[data-stop="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent-foreground); }
-.map-price-pin[data-unavailable="true"] { text-decoration: line-through; background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
+.map-price-pin[data-unavailable="true"] { text-decoration: line-through; }
+.map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .map-endpoint { width: 16px; height: 16px; background: var(--pin-text); border: 4px solid var(--pin-fill); box-shadow: var(--panel-shadow); }
 .map-endpoint[data-kind="start"] { border-radius: 999px; background: var(--pin-fill); border: 5px solid var(--pin-text); }
