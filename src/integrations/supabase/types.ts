@@ -557,6 +557,7 @@ export type Database = {
           id: string
           message: string
           session_id: string | null
+          solution_line: string | null
           status: string
           updated_at: string
           user_id: string | null
@@ -569,6 +570,7 @@ export type Database = {
           id?: string
           message: string
           session_id?: string | null
+          solution_line?: string | null
           status?: string
           updated_at?: string
           user_id?: string | null
@@ -581,6 +583,7 @@ export type Database = {
           id?: string
           message?: string
           session_id?: string | null
+          solution_line?: string | null
           status?: string
           updated_at?: string
           user_id?: string | null

@@ -29,6 +29,13 @@
       "when": 1791490726722,
       "tag": "0003_live_charger_power_and_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791491872244,
+      "tag": "0004_solutions_support_context",
+      "breakpoints": true
     }
   ]
 }
