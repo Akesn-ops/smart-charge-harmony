@@ -1,4 +1,7 @@
 # Visual update
+- [ ] Solutions page and preset contact enquiries in Arabic/French/English, outside charging workflows
+- [ ] Charger-less hosting enquiry, private abbreviated driver names, pilot public copy and free verification statement
+- [ ] Verify Solutions, enquiry presets, privacy and current app build
 - [x] Live power reports, host controls, shared map/list/page display and six-hour warnings
 - [x] Booking power protection and persisted realtime driver notifications; rollback-only tests passed for ownership, outage alerts, duplicate prevention and booking blocking/restoration
 - [x] Verify live power permissions, translations and app build
