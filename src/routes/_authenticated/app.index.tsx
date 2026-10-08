@@ -5,6 +5,7 @@ import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Zap, Filter, Route as RouteIcon } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
+import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
 import { ensureDemoNetwork } from "@/lib/demo.functions";
 import { HowItWorks } from "@/components/HowItWorks";
@@ -232,6 +233,7 @@ function DriverExplore() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="font-display text-base font-extrabold uppercase">{c.name}</div>
+                  <VerifiedBadge status={c.approval_status} className="mt-1" />
                   <div className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
                 </div>
                 <span
@@ -263,6 +265,7 @@ function DriverExplore() {
                 <div>
                   <div className="font-mono text-[10px] uppercase text-muted-foreground">{selected.city}</div>
                   <h3 className="font-display text-xl font-extrabold uppercase">{selected.name}</h3>
+                  <VerifiedBadge status={selected.approval_status} className="mt-1" />
                 </div>
                 <button
                   onClick={() => setSelectedId(undefined)}

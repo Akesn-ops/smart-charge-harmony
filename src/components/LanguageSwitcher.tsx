@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 const LANGS = [
   { code: "ar", label: "AR" },
   { code: "en", label: "EN" },
+  { code: "fr", label: "FR" },
 ] as const;
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Banknote, Clock, CheckCircle2 } from "lucide-react";
 import { getSession } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
+import { WhatsAppHelp } from "@/components/Support";
 import { formatMoney, formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
@@ -33,7 +34,7 @@ function SessionPay() {
 
   if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const c = (s as any).chargers as { name: string; currency: string; price_per_kwh: number };
+  const c = (s as any).chargers as { name: string; currency: string; price_per_kwh: number; country?: string };
   const metered = s.metered_kwh != null ? Number(s.metered_kwh) : null;
   const amount = Number(s.final_cost ?? 0);
   const settled = s.status === "settled";
@@ -57,7 +58,7 @@ function SessionPay() {
             <div className="mt-4 space-y-2 font-mono text-sm">
               <Row label={t("pilot.meter_reading")} value={`${metered.toFixed(2)} kWh`} />
               <Row label={t("session.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
-              <Row label={t("session.total")} value={formatMoney(amount, c.currency)} bold />
+              <Row label={t("session.total")} value={formatMoney(amount, c.currency, c.country)} bold />
             </div>
             <p className="mt-2 text-[11px] text-muted-foreground">{t("pilot.reading_by_host")}</p>
             {settled ? (
@@ -76,6 +77,10 @@ function SessionPay() {
             )}
           </>
         )}
+        <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
+          <p className="text-sm">{t("support.dispute")}</p>
+          <div className="mt-2"><WhatsAppHelp context={`ChargeLink session ${id}`} /></div>
+        </div>
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
           {t("pilot.no_processing")} <Link to="/legal" className="underline">{t("legal.link")}</Link>
         </p>

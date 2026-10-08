@@ -42,7 +42,7 @@ function ProfilePage() {
   useEffect(() => {
     if (!profile) return;
     setFullName(profile.full_name ?? "");
-    setLang(profile.preferred_language === "en" ? "en" : "ar");
+    setLang(profile.preferred_language === "en" || profile.preferred_language === "fr" ? profile.preferred_language : "ar");
     setVehicleMake(profile.vehicle_make ?? "");
     setVehicleModel(profile.vehicle_model ?? "");
     setBattery(profile.vehicle_battery_kwh ?? "");
@@ -87,6 +87,7 @@ function ProfilePage() {
             <select value={lang} onChange={(e) => setLang(e.target.value as "en" | "ar")} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
               <option value="ar">العربية</option>
               <option value="en">English</option>
+              <option value="fr">Français</option>
             </select>
           </Field>
         </div>
