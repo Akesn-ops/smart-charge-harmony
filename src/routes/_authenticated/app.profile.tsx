@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
 import { COUNTRY_CODE, COUNTRY_NAME } from "@/lib/country";
 import type { Database } from "@/integrations/supabase/types";
+import { useThemePreference } from "@/components/ThemeProvider";
+import { Button } from "@/components/ui/button";
+import { Monitor, Sun, Moon } from "lucide-react";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
@@ -27,6 +30,8 @@ export const Route = createFileRoute("/_authenticated/app/profile")({
 
 function ProfilePage() {
   const { t, i18n } = useTranslation();
+  const { preference, setPreference } = useThemePreference();
+  const appearance = i18n.language.startsWith("ar") ? { title: "المظهر", automatic: "تلقائي", light: "فاتح", dark: "داكن" } : i18n.language.startsWith("fr") ? { title: "Apparence", automatic: "Automatique", light: "Clair", dark: "Sombre" } : { title: "Appearance", automatic: "Automatic", light: "Light", dark: "Dark" };
   const getFn = useServerFn(getProfile);
   const updateFn = useServerFn(updateProfile);
   const { data: profile, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => getFn() });
@@ -74,6 +79,15 @@ function ProfilePage() {
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("profile.title")}</h1>
       <div className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-4">
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">{appearance.title}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {(["automatic", "light", "dark"] as const).map((value) => {
+              const Icon = value === "automatic" ? Monitor : value === "light" ? Sun : Moon;
+              return <Button key={value} type="button" variant={preference === value ? "default" : "outline"} aria-pressed={preference === value} onClick={() => setPreference(value)} className="h-auto min-h-11 flex-col gap-1 px-1 py-2 text-xs sm:flex-row"><Icon />{appearance[value]}</Button>;
+            })}
+          </div>
+        </fieldset>
         <Field label={t("profile.full_name")}>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
         </Field>
