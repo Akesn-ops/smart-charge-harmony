@@ -36,6 +36,13 @@
       "when": 1791491872244,
       "tag": "0004_solutions_support_context",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791493445134,
+      "tag": "0005_scope_reviews_power_payment_reads",
+      "breakpoints": true
     }
   ]
 }
