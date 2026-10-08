@@ -116,7 +116,8 @@ export const listHostReservations = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    const { withHostDriverNames } = await import("@/lib/driver-names.server");
+    return withHostDriverNames(data ?? []);
   });
 
 export const checkInWithQr = createServerFn({ method: "POST" })
