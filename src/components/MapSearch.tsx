@@ -19,6 +19,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
   const [active, setActive] = useState(-1);
   const [places, setPlaces] = useState<Place[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [retry, setRetry] = useState(0);
   const search = useServerFn(searchPlaces);
   const request = useRef(0);
   const id = useId();
@@ -45,7 +46,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
       }
     }, 300);
     return () => { clearTimeout(timer); request.current++; };
-  }, [prepared.query, lang, search]);
+  }, [prepared.query, lang, search, retry]);
 
   const results: Result[] = [
     ...local.map((c) => ({ id: `charger-${c.id}`, chargerId: c.id, name: c.name, detail: c.address || c.city, latitude: Number(c.latitude), longitude: Number(c.longitude), alias: c.alias, unavailable: !c.is_available })),
@@ -71,7 +72,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
         <span className="min-w-0"><span className={`block text-sm font-semibold ${result.unavailable ? "line-through" : ""}`}>{result.name}</span><span className="block text-xs text-muted-foreground">{result.detail}</span>{result.alias && <span className="block text-xs text-muted-foreground">{copy.matched} “{result.alias}”</span>}</span>
       </Button></li>)}
       {status === "loading" && <li className="p-3 text-sm text-muted-foreground" role="status">{copy.loading}</li>}
-      {status === "error" && <li className="p-3 text-sm text-destructive" role="alert">{t("trip.search_failed")} <Button variant="ghost" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => setText((value) => `${value} `)}>{t("common.retry")}</Button></li>}
+      {status === "error" && <li className="p-3 text-sm text-destructive" role="alert">{t("trip.search_failed")} <Button variant="ghost" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => setRetry((value) => value + 1)}>{t("common.retry")}</Button></li>}
       {!results.length && status === "idle" && <li className="p-3 text-sm text-muted-foreground">{copy.empty}</li>}
     </ul>}
   </div>;

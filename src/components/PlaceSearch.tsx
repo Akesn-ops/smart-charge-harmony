@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, LocateFixed, MapPin, X } from "lucide-react";
 import { reversePlace, searchPlaces } from "@/lib/places.functions";
 import type { Place } from "@/lib/trip";
+import { prepareSearch } from "@/lib/search-normalizer";
 
 export type PlaceSearchHandle = {
   /** Returns the chosen place, or picks the best match for the typed text. Null if nothing matches. */
@@ -47,7 +48,7 @@ const PlaceSearch = forwardRef<
   useEffect(() => {
     setActive(-1);
     if (value && text === value.name) return;
-    const q = text.trim();
+    const q = prepareSearch(text).query;
     if (q.length < 2) {
       setItems([]);
       setStatus("idle");
@@ -81,16 +82,17 @@ const PlaceSearch = forwardRef<
       const { value: v, items: list, text: typed } = latest.current;
       if (v) return v;
       if (list.length > 0) {
-        pick(list[0]!);
-        return list[0]!;
+        const first = list[0];
+        if (first) { pick(first); return first; }
       }
-      const q = typed.trim();
+      const q = prepareSearch(typed).query;
       if (q.length < 2) return null;
       try {
         const res = await search({ data: { q, lang, near } });
-        if (!res.length) return null;
-        pick(res[0]!);
-        return res[0]!;
+        const first = res[0];
+        if (!first) return null;
+        pick(first);
+        return first;
       } catch {
         return null;
       }
@@ -137,7 +139,8 @@ const PlaceSearch = forwardRef<
       setActive((i) => (i <= 0 ? items.length - 1 : i - 1));
     } else if ((e.key === "Enter" || e.key === "Tab") && !value && items.length) {
       if (e.key === "Enter") e.preventDefault();
-      pick(items[active >= 0 ? active : 0]!);
+      const item = items[active >= 0 ? active : 0];
+      if (item) pick(item);
     } else if (e.key === "Escape") {
       setOpen(false);
       setActive(-1);
@@ -160,7 +163,8 @@ const PlaceSearch = forwardRef<
           onFocus={() => setOpen(true)}
           onBlur={() => {
             const { value: v, items: list, text: typed } = latest.current;
-            if (!v && typed.trim() && list.length) pick(list[0]!);
+            const first = list[0];
+            if (!v && typed.trim() && first) pick(first);
             setTimeout(() => setOpen(false), 150);
           }}
           placeholder={placeholder}
@@ -208,6 +212,7 @@ const PlaceSearch = forwardRef<
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{p.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">{p.detail}</span>
+                  {prepareSearch(text).alias && <span className="block text-xs text-muted-foreground">{lang === "ar" ? "مطابقة" : lang === "fr" ? "Correspondance" : "Matched"} “{prepareSearch(text).alias}”</span>}
                 </span>
               </button>
             </li>
