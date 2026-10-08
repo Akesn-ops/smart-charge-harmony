@@ -156,6 +156,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
   const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
+      {c.photo_url && <img src={c.photo_url} alt={c.name} loading="lazy" className="mb-3 h-32 w-full rounded-xl object-cover" />}
       <div className="flex justify-between">
         <div>
           <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
@@ -170,7 +171,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
             )}
           </div>
           {c.approval_status === "rejected" && c.rejection_reason && (
-            <p className="mt-1 max-w-xs text-[11px] text-destructive">{t("verify.reason")}: {c.rejection_reason}</p>
+            <p className="mt-2 max-w-xs rounded-lg border border-destructive/40 bg-destructive/10 p-2 text-xs font-semibold text-destructive">{t("verify.reason")}: {c.rejection_reason}</p>
           )}
         </div>
         <button
@@ -201,6 +202,15 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
         >
           {t("host.form.edit_location")}
         </Link>
+        {c.approval_status === "rejected" && (
+          <Link
+            to="/host/chargers/$id/edit"
+            params={{ id: c.id }}
+            className="inline-block rounded-xl bg-destructive px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-destructive-foreground"
+          >
+            {t("verify.fix_resubmit")}
+          </Link>
+        )}
       </div>
     </div>
   );

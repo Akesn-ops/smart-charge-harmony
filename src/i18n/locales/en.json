@@ -435,7 +435,7 @@
     "deletion_title": "6. Deleting your data",
     "deletion_body": "You can ask us to delete your account at any time. We then delete your profile, bookings, reviews and listed chargers. Records of settled sessions are kept in anonymised form, without your name or email, so the other side keeps an accurate history.",
     "contact_title": "7. Contact",
-    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team through the person who invited you to the pilot. We will reply within 30 days."
+    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team on WhatsApp or by phone at {{phone}}. We will reply within 30 days. A contact form inside the app is coming soon."
   },
   "support": {
     "whatsapp": "Help on WhatsApp",
@@ -450,7 +450,10 @@
     "photo_label": "Photo of the charger",
     "photo_help": "Required. A clear photo of the charging point and its plug helps us approve it quickly.",
     "photo_required": "Add a photo of the charger before submitting.",
-    "submitted": "Charger submitted. It will appear on the map once approved."
+    "submitted": "Charger submitted. It will appear on the map once approved.",
+    "fix_resubmit": "Fix and resubmit",
+    "fix_hint": "Correct the position or photo, then resubmit for review.",
+    "resubmitted": "Resubmitted for review"
   },
   "admin": {
     "nav": "Approvals",
