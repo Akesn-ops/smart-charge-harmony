@@ -43,6 +43,9 @@ function LegalPage() {
                 WhatsApp {supportPhoneDisplay()}
               </a>
             )}
+            {k === "contact" && (
+              <Link to="/support" className="ms-4 mt-2 inline-block text-sm font-semibold text-primary underline">{t("contact.legal_link")}</Link>
+            )}
           </section>
         ))}
       </main>

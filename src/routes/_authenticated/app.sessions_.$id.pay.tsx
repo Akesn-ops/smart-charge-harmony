@@ -81,7 +81,10 @@ function SessionPay() {
         )}
         <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
           <p className="text-sm">{t("support.dispute")}</p>
-          <div className="mt-2"><WhatsAppHelp context={`ChargeLink session ${id}`} /></div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <WhatsAppHelp context={`ChargeLink session ${id}`} />
+            <Link to="/support" search={{ session: id, category: "payment" }} className="inline-flex items-center rounded-2xl border border-border px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary">{t("contact.write_us")}</Link>
+          </div>
         </div>
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
           {t("pilot.no_processing")} <Link to="/legal" className="underline">{t("legal.link")}</Link>

@@ -1,0 +1,79 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
+import { listMySupportRequests, replyMySupportRequest } from "@/lib/support.functions";
+
+export const Route = createFileRoute("/_authenticated/app/support")({
+  head: () => ({
+    meta: [
+      { title: "My support requests | ChargeLink Lebanon" },
+      { name: "description", content: "See the messages you sent to the ChargeLink team, their status and the replies." },
+      { property: "og:title", content: "My support requests | ChargeLink Lebanon" },
+      { property: "og:description", content: "Your messages to ChargeLink and the team's replies." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: MyRequests,
+});
+
+function MyRequests() {
+  const { t } = useTranslation();
+  const fn = useServerFn(listMySupportRequests);
+  const q = useQuery({ queryKey: ["my-support"], queryFn: () => fn() });
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-extrabold uppercase">{t("contact.my_requests")}</h1>
+        <Link to="/support" className="rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
+      </div>
+      {q.data?.length === 0 && <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">{t("contact.none_yet")}</p>}
+      <div className="mt-6 space-y-4">
+        {q.data?.map((r) => <RequestCard key={r.id} r={r} onDone={() => void q.refetch()} />)}
+      </div>
+    </main>
+  );
+}
+
+type R = Awaited<ReturnType<typeof listMySupportRequests>>[number];
+
+function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
+  const { t } = useTranslation();
+  const [body, setBody] = useState("");
+  const fn = useServerFn(replyMySupportRequest);
+  const reply = useMutation({ mutationFn: () => fn({ data: { id: r.id, body } }), onSuccess: () => { setBody(""); onDone(); } });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const chargerName = (r as any).chargers?.name as string | undefined;
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-display font-extrabold">{t(`contact.cat_${r.category}`)}</span>
+        <StatusPill status={r.status} />
+      </div>
+      <div className="mt-1 font-mono text-[10px] text-muted-foreground" dir="ltr">{format(new Date(r.created_at), "PPp")}{chargerName ? ` · ${chargerName}` : ""}{r.session_id ? ` · #${r.session_id.slice(0, 8)}` : ""}</div>
+      <p className="mt-3 whitespace-pre-line text-sm">{r.message}</p>
+      {r.support_replies.map((x) => (
+        <div key={x.id} className={`mt-3 rounded-xl p-3 text-sm ${x.is_admin ? "border border-primary/40 bg-primary/10" : "bg-surface"}`}>
+          <div className="font-mono text-[10px] uppercase text-muted-foreground">{x.is_admin ? t("contact.team") : t("contact.you")} · <span dir="ltr">{format(new Date(x.created_at), "PPp")}</span></div>
+          <p className="mt-1 whitespace-pre-line">{x.body}</p>
+        </div>
+      ))}
+      {r.status !== "closed" && (
+        <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (body.trim()) reply.mutate(); }}>
+          <input value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+          <button disabled={reply.isPending || !body.trim()} className="shrink-0 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
+        </form>
+      )}
+      {reply.error && <p className="mt-2 text-xs text-destructive">{(reply.error as Error).message.startsWith("rate_limited") ? t("contact.rate_limited_day") : (reply.error as Error).message}</p>}
+    </div>
+  );
+}
+
+export function StatusPill({ status }: { status: string }) {
+  const { t } = useTranslation();
+  const cls = status === "open" ? "bg-warning/15 text-warning" : status === "answered" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground";
+  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${cls}`}>{t(`contact.status_${status}`)}</span>;
+}

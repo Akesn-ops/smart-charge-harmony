@@ -11,6 +11,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMyRoles } from "@/hooks/useMyRoles";
 import { WhatsAppHelp } from "@/components/Support";
 import { chooseRole } from "@/lib/roles.functions";
+import { useQuery } from "@tanstack/react-query";
+import { adminSupportCounts } from "@/lib/support.functions";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
@@ -20,6 +22,9 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { data: roles } = useMyRoles();
   const isHost = roles?.includes("host") ?? false;
   const chooseFn = useServerFn(chooseRole);
+  const isAdmin = roles?.includes("admin") ?? false;
+  const countFn = useServerFn(adminSupportCounts);
+  const { data: inbox } = useQuery({ queryKey: ["admin-support-count"], queryFn: () => countFn(), enabled: isAdmin, refetchInterval: 60_000 });
   const becomeHost = useMutation({
     mutationFn: () => chooseFn({ data: { role: "host" } }),
     onSuccess: async () => {
@@ -42,12 +47,14 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           { to: "/app/wallet", label: t("nav.wallet") },
           { to: "/app/profile", label: t("nav.profile") },
           { to: "/app/ai", label: t("driver.ask_ai") },
+          { to: "/support", label: t("nav.contact") },
         ]
       : [
           { to: "/host", label: t("nav.dashboard") },
           { to: "/host/reservations", label: t("nav.reservations") },
           { to: "/host/earnings", label: t("nav.earnings") },
           { to: "/host/new", label: t("host.add_charger") },
+          { to: "/support", label: t("nav.contact") },
         ];
 
   return (
@@ -67,6 +74,12 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           {roles?.includes("admin") && (
             <Link to="/admin/chargers" className="hidden rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-block">
               {t("admin.nav")}
+            </Link>
+          )}
+          {isAdmin && (
+            <Link to="/admin/support" className="hidden items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-flex">
+              {t("contact.inbox")}
+              {(inbox?.open ?? 0) > 0 && <span className="rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox!.open}</span>}
             </Link>
           )}
           <WhatsAppHelp compact />

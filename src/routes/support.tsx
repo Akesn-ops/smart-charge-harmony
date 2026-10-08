@@ -1,0 +1,124 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { WhatsAppHelp } from "@/components/Support";
+import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } from "@/lib/support.functions";
+
+type Search = { session?: string; charger?: string; category?: string };
+const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
+
+export const Route = createFileRoute("/support")({
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    session: uuid(s.session),
+    charger: uuid(s.charger),
+    category: typeof s.category === "string" ? s.category : undefined,
+  }),
+  head: () => ({
+    meta: [
+      { title: "Contact ChargeLink support | ChargeLink Lebanon" },
+      { name: "description", content: "Send the ChargeLink team a message about a charging session, a payment, becoming a host or your account." },
+      { property: "og:title", content: "Contact ChargeLink support | ChargeLink Lebanon" },
+      { property: "og:description", content: "Reach the ChargeLink team from inside the app." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: SupportPage,
+});
+
+function SupportPage() {
+  const { t } = useTranslation();
+  const search = Route.useSearch();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+  }, []);
+  const initialCat = (SUPPORT_CATEGORIES as readonly string[]).includes(search.category ?? "")
+    ? (search.category as (typeof SUPPORT_CATEGORIES)[number])
+    : search.session ? "payment" : search.charger ? "charging" : "other";
+  const [category, setCategory] = useState<(typeof SUPPORT_CATEGORIES)[number]>(initialCat);
+  const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const authFn = useServerFn(createSupportRequest);
+  const pubFn = useServerFn(createPublicSupportRequest);
+  const send = useMutation({
+    mutationFn: async () => {
+      if (signedIn) {
+        await authFn({ data: { category, message, session_id: search.session, charger_id: search.charger } });
+      } else {
+        await pubFn({ data: { category, message, email, charger_id: search.charger, website: website || undefined } });
+      }
+    },
+  });
+  const errKey = (send.error as Error | null)?.message;
+  const errText = errKey?.startsWith("rate_limited") ? t(`contact.${errKey}`) : errKey;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+          <Link to="/"><Logo /></Link>
+          <div className="flex items-center gap-3">
+            {signedIn && <Link to="/app/support" className="font-mono text-[10px] font-bold uppercase text-primary underline">{t("contact.my_requests")}</Link>}
+            <LanguageSwitcher />
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-xl px-4 py-10">
+        <h1 className="font-display text-3xl font-extrabold">{t("contact.title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("contact.subtitle")}</p>
+        <div className="mt-3"><WhatsAppHelp compact /></div>
+
+        {send.isSuccess ? (
+          <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/10 p-5">
+            <p className="font-semibold">{t("contact.sent_title")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{signedIn ? t("contact.sent_body_signed") : t("contact.sent_body_anon")}</p>
+            {signedIn && <Link to="/app/support" className="mt-3 inline-block text-sm font-semibold text-primary underline">{t("contact.my_requests")}</Link>}
+          </div>
+        ) : (
+          <form
+            className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send.mutate();
+            }}
+          >
+            {(search.session || search.charger) && (
+              <p className="rounded-xl border border-border bg-surface p-3 text-xs text-muted-foreground">
+                {search.session && signedIn ? t("contact.attached_session") : search.charger ? t("contact.attached_charger") : t("contact.session_needs_login")}
+              </p>
+            )}
+            <label className="block">
+              <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.category")}</span>
+              <select value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm">
+                {SUPPORT_CATEGORIES.map((c) => <option key={c} value={c}>{t(`contact.cat_${c}`)}</option>)}
+              </select>
+            </label>
+            {signedIn === false && (
+              <label className="block">
+                <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.email")}</span>
+                <input type="email" required maxLength={255} dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+                <span className="mt-1 block text-[11px] text-muted-foreground">{t("contact.email_hint")}</span>
+              </label>
+            )}
+            <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" name="website" />
+            <label className="block">
+              <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.message")}</span>
+              <textarea required minLength={5} maxLength={4000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+            </label>
+            {errText && <p className="text-xs text-destructive">{errText}</p>}
+            <button type="submit" disabled={signedIn === null || send.isPending} className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50">
+              {send.isPending ? t("contact.sending") : t("contact.send")}
+            </button>
+          </form>
+        )}
+      </main>
+    </div>
+  );
+}
