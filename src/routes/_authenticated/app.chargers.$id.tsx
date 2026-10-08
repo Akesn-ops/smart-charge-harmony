@@ -129,7 +129,7 @@ function ChargerDetail() {
         <div className="mt-6"><AcceptedPaymentMethods chargerId={id} /></div>
         <section className="mt-6 border-t border-border pt-5">
           <h2 className="text-xs font-semibold text-muted-foreground">{t("charger_page.your_host")}</h2>
-          <p className="mt-1 font-display text-lg font-semibold">{details.data?.hostFirstName || t("host.charger")}</p>
+          <p className="mt-1 font-display text-lg font-semibold">{details.data?.hostFirstName || t("charger_page.host_unavailable")}</p>
         </section>
         <section className="mt-5 border-t border-border pt-5">
           <h2 className="text-sm font-semibold">{t("charger_page.latest_review")}</h2>

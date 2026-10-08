@@ -37,7 +37,8 @@ export const saveChargerDetails = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!charger || charger.host_id !== context.userId) throw new Error("Not authorized");
     if (new Set(data.photoPaths).size !== data.photoPaths.length) throw new Error("Duplicate photos");
-    const { data: old } = await context.supabase.from("charger_details").select("photo_paths").eq("charger_id", data.id).maybeSingle();
+    const { data: old, error: oldError } = await context.supabase.from("charger_details").select("photo_paths").eq("charger_id", data.id).maybeSingle();
+    if (oldError) throw new Error(oldError.message);
     const existing = new Set(old?.photo_paths ?? (charger.photo_url ? [charger.photo_url] : []));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     for (const path of data.photoPaths) {

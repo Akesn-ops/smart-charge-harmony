@@ -47,7 +47,8 @@ const consonants = (text: string) => text.replace(/[aeiou]/g, "");
 /** Provider queries preserve the typed street spelling and numbers; only known aliases change. */
 export function mapboxSearchText(text: string): string {
   return text.trim().replace(/[^\s,;]+/gu, (token) => {
-    const group = ALIASES.find((names) => names.some((name) => normalizeSearch(name) === normalizeSearch(token)));
+    const aliasKey = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const group = ALIASES.find((names) => names.some((name) => aliasKey(name) === aliasKey(token)));
     return group && token.toLowerCase() !== group[0].toLowerCase() ? group[0] : token;
   });
 }
