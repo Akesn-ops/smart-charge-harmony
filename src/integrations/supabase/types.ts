@@ -199,6 +199,24 @@ export type Database = {
           },
         ]
       }
+      host_payment_methods: {
+        Row: {
+          host_id: string
+          methods: string[]
+          updated_at: string
+        }
+        Insert: {
+          host_id: string
+          methods?: string[]
+          updated_at?: string
+        }
+        Update: {
+          host_id?: string
+          methods?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
