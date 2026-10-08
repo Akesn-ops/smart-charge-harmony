@@ -14,10 +14,10 @@ import LocationPicker, { type PickedLocation } from "@/components/LocationPicker
 export const Route = createFileRoute("/_authenticated/host/chargers/$id/edit")({
   head: () => ({
     meta: [
-      { title: "Edit charger location | ChargeLink Lebanon" },
-      { name: "description", content: "Correct the exact address and map position of a charger you host in Lebanon." },
-      { property: "og:title", content: "Edit charger location | ChargeLink Lebanon" },
-      { property: "og:description", content: "Move your charger's pin to its exact spot so drivers find it." },
+      { title: "Edit charger photos and access | ChargeLink Lebanon" },
+      { name: "description", content: "Update private charger photos, access directions and the exact map position of your charger in Lebanon." },
+      { property: "og:title", content: "Edit charger photos and access | ChargeLink Lebanon" },
+      { property: "og:description", content: "Manage your charger gallery, access note and map position." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
