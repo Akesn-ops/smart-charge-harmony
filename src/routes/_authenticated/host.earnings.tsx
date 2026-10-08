@@ -27,7 +27,11 @@ function HostEarnings() {
   const { data: earnings = [] } = useQuery({ queryKey: ["host-earnings"], queryFn: () => eFn() });
   const { data: wallet } = useQuery({ queryKey: ["wallet-me"], queryFn: () => wFn() });
 
-  const total = earnings.reduce((s, e) => s + Number(e.amount), 0);
+  // Offline payouts are recorded for the books; the host was paid directly, so the wallet balance does not hold them.
+  const isOffline = (e: { description: string | null }) => (e.description ?? "").includes("paid offline");
+  const direct = earnings.filter(isOffline);
+  const directTotal = direct.reduce((s, e) => s + Number(e.amount), 0);
+  const walletTotal = earnings.filter((e) => !isOffline(e)).reduce((s, e) => s + Number(e.amount), 0);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6">
@@ -39,13 +43,16 @@ function HostEarnings() {
           <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
             {formatUsd(wallet?.balance ?? 0)}
           </div>
+          <div className="mt-1 text-[11px] text-primary-foreground/80">{t("host.wallet_not_holding")}</div>
+          {walletTotal > 0 && <div className="mt-1 font-mono text-[10px] uppercase text-primary-foreground/70">{t("host.wallet_payouts_total")}: {formatUsd(walletTotal)}</div>}
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            <TrendingUp className="size-3" /> {t("host.cumulative_payouts")}
+            <TrendingUp className="size-3" /> {t("host.received_direct")}
           </div>
-          <div className="mt-2 font-display text-3xl font-extrabold">{formatUsd(total)}</div>
-          <div className="mt-1 font-mono text-[10px] uppercase text-muted-foreground">{t("host.sessions_count", { count: earnings.length })}</div>
+          <div className="mt-2 font-display text-3xl font-extrabold">{formatUsd(directTotal)}</div>
+          <div className="mt-1 font-mono text-[10px] uppercase text-muted-foreground">{t("host.sessions_count", { count: direct.length })}</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">{t("host.received_direct_note")}</div>
         </div>
       </div>
 
@@ -63,6 +70,7 @@ function HostEarnings() {
                 {new Date(e.created_at).toLocaleString()}
               </div>
             </div>
+            {isOffline(e) && <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">{t("host.received_direct_tag")}</span>}
             <div className="font-display text-lg font-extrabold text-success">
               +{formatUsd(e.amount)}
             </div>

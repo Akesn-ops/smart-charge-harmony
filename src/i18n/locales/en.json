@@ -164,7 +164,13 @@
     "pay_status_succeeded": "Paid",
     "pay_status_pending": "Pending",
     "pay_status_failed": "Failed",
-    "pay_status_refunded": "Refunded"
+    "pay_status_refunded": "Refunded",
+    "received_direct": "Received directly from drivers",
+    "received_direct_note": "Paid to you in person (cash, Whish, OMT or transfer). Not held in your wallet balance.",
+    "received_direct_tag": "Paid directly",
+    "wallet_not_holding": "Payments drivers made to you directly are not in this balance.",
+    "wallet_payouts_total": "Credited to wallet",
+    "wallet_payout": "Wallet payout"
   },
   "reservation": {
     "back_to_map": "← Map",
