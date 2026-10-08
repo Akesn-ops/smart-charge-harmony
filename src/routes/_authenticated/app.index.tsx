@@ -3,7 +3,8 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Search, ChevronUp, ChevronDown, Route as RouteIcon } from "lucide-react";
+import { Sparkles, Zap, ChevronUp, ChevronDown, Route as RouteIcon } from "lucide-react";
+import { MapSearch } from "@/components/MapSearch";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
@@ -55,7 +56,7 @@ function haversine(a: [number, number], b: [number, number]) {
 function DriverExplore() {
   const { t, i18n } = useTranslation();
   const copy = i18n.language.startsWith("ar") ? { search: "ابحث عن اسم البورن أو المدينة", nearby: "بورنات قريبة", distance: "المسافة الجغرافية", all: "الكل", details: "التفاصيل", expand: "توسيع القائمة", collapse: "تصغير القائمة", noPower: "لا كهرباء" } : i18n.language.startsWith("fr") ? { search: "Nom de la borne ou ville", nearby: "Bornes à proximité", distance: "Distance géographique", all: "Toutes", details: "Détails", expand: "Agrandir la liste", collapse: "Réduire la liste", noPower: "Sans alimentation" } : { search: "Search charger or city", nearby: "Nearby chargers", distance: "Geographic distance", all: "All", details: "Details", expand: "Expand charger list", collapse: "Collapse charger list", noPower: "No power" };
-  const [search, setSearch] = useState("");
+  const [center, setCenter] = useState<[number, number]>(MAP_CENTER);
   const [expanded, setExpanded] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -88,16 +89,13 @@ function DriverExplore() {
     if ((seed.data?.seeded ?? 0) > 0) void qc.invalidateQueries({ queryKey: ["chargers", "public"] });
   }, [seed.data, qc]);
 
-  const center: [number, number] = MAP_CENTER;
-
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
       if (c.country !== COUNTRY_CODE) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
-      if (search.trim() && !`${c.name} ${c.city}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())) return false;
       return true;
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
-  }, [chargers, connectorFilter, search]);
+  }, [chargers, connectorFilter, center]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -150,11 +148,9 @@ function DriverExplore() {
         </Suspense>
       </div>
       <div className="absolute inset-x-3 top-3 z-10 mx-auto max-w-2xl space-y-2 sm:inset-x-5">
-        <div className="explore-floating flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-3">
-          <Search className="size-5 shrink-0 text-muted-foreground" />
-          <input type="search" aria-label={copy.search} placeholder={copy.search} value={search} onChange={(e) => setSearch(e.target.value)} className="min-w-0 flex-1 bg-transparent py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" />
+        <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setSelectedId(result.chargerId); }}>
           <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
-        </div>
+        </MapSearch>
         <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t("driver.filter")}>
           {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="explore-floating min-h-11 shrink-0 rounded-full px-4">{c === "all" ? copy.all : c.toUpperCase()}</Button>)}
         </div>

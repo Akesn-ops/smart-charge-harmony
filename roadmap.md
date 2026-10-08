@@ -1,4 +1,7 @@
 # Visual update
+- [x] Unified driver map search and shared Lebanese normaliser
+- [x] French terminology fixes
+- [x] Verify search matching and app build
 - [x] Automatic light/dark theme and per-user preference
 - [x] AKESN brand and accessible status tokens
 - [x] Full-screen driver map and charger sheet
