@@ -262,7 +262,7 @@
     "processing": "جارٍ المعالجة…",
     "insufficient_balance": "الرصيد غير كافٍ",
     "pay_amount": "ادفع {{amount}}",
-    "simulated_pay_note": "دفع محاكى من محفظتك",
+    "simulated_pay_note": "ادفع للمضيف مباشرة؛ لا يوجد دفع بالمحفظة خلال المرحلة التجريبية.",
     "payment_confirmed": "✓ تم تأكيد الدفع",
     "view_history": "عرض السجل →"
   },

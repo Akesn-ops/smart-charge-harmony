@@ -262,7 +262,7 @@
     "processing": "Traitement en cours…",
     "insufficient_balance": "Solde insuffisant",
     "pay_amount": "Payer {{amount}}",
-    "simulated_pay_note": "Paiement simulé depuis votre portefeuille",
+    "simulated_pay_note": "Payez directement l’hôte ; aucun paiement par portefeuille pendant le projet pilote.",
     "payment_confirmed": "✓ Paiement confirmé",
     "view_history": "Voir l'historique →"
   },
