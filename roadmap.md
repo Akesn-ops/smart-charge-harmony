@@ -1,4 +1,7 @@
 # Visual update
+- [ ] Live power reports, host controls, shared map/list/page display and six-hour warnings
+- [ ] Booking power protection and persisted realtime driver notifications
+- [ ] Verify live power permissions, translations and app build
 - [x] Preserve typed Mapbox text and canonicalise aliases only; regression tests passed
 - [x] Private four-photo galleries and optional host access notes; authenticated SELECT-only permissions verified
 - [x] Photo-first charger page, Arabic/French/English translations and successful app build
