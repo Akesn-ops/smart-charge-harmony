@@ -7,6 +7,8 @@ import { format } from "date-fns";
 import { Zap, MapPin, Star, ArrowLeft, Calendar as CalIcon, Heart, Navigation } from "lucide-react";
 import { getPublicCharger, toggleFavorite, listFavorites } from "@/lib/chargers.functions";
 import { createReservation } from "@/lib/reservations.functions";
+import { getChargerDetails } from "@/lib/charger-details.functions";
+import { ChargerGallery } from "@/components/ChargerGallery";
 import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -44,6 +46,10 @@ function ChargerDetail() {
     queryKey: ["charger", id],
     queryFn: () => getCharger({ data: { id } }),
   });
+
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const detailsFn = useServerFn(getChargerDetails);
+  const details = useQuery({ queryKey: ["charger-details", id], queryFn: () => detailsFn({ data: { id } }) });
 
   const getProfileFn = useServerFn(getProfile);
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: () => getProfileFn() });
@@ -89,7 +95,7 @@ function ChargerDetail() {
         },
       });
     },
-    onSuccess: (r) => navigate({ to: "/app/reservations/$id", params: { id: r!.id } }),
+    onSuccess: (r) => { if (r?.id) void navigate({ to: "/app/reservations/$id", params: { id: r.id } }); },
   });
 
   const estCost = useMemo(() => roundMoney(Number(c?.price_per_kwh ?? 0) * kwh), [c, kwh]);
@@ -99,57 +105,46 @@ function ChargerDetail() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
-      <Link to="/app" className="mb-4 inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-muted-foreground hover:text-foreground transition-colors">
-        <ArrowLeft className="size-3" /> {t("charger_detail.back")}
-      </Link>
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-lg shadow-primary/5">
-        {c.photo_url && <img src={c.photo_url} alt={c.name} className="mb-4 h-48 w-full rounded-xl object-cover" />}
+    <main className="mx-auto w-full max-w-3xl pb-36">
+      <ChargerGallery photos={(details.data?.photos.map((p) => p.url).filter((url): url is string => Boolean(url)) ?? (c.photo_url ? [c.photo_url] : []))} name={c.name} available={c.is_available} />
+      <div className="px-4 py-6 sm:px-6">
         <div className="flex items-start justify-between gap-3">
-          <span className="inline-block rounded-lg bg-surface px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-            {c.city}, {c.country}
-          </span>
-          <button
-            onClick={() => toggle.mutate()}
-            disabled={toggle.isPending}
-            aria-label={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")}
-            className={`grid size-9 place-items-center rounded-2xl border transition-colors ${isFavorite ? "border-destructive bg-destructive text-destructive-foreground" : "border-border bg-background hover:border-primary"}`}
-          >
-            <Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} strokeWidth={2.5} />
-          </button>
+          <p className="text-sm text-muted-foreground">{c.city}, {c.country}</p>
+          <Button variant="outline" size="icon" onClick={() => toggle.mutate()} disabled={toggle.isPending} aria-label={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} title={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} className={isFavorite ? "border-destructive text-destructive" : ""}><Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} /></Button>
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <VerifiedBadge status={c.approval_status} />
-          <WhatsAppHelp compact context={`ChargeLink: ${c.name}`} />
-          <Link to="/support" search={{ charger: id, category: "charging" }} className="inline-flex items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary">{t("contact.write_us")}</Link>
-        </div>
-        {c.description && <p className="mt-2 text-sm text-muted-foreground">{c.description}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-            <MapPin className="size-3.5" /> {c.address}
-          </span>
-          <a
-            href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors hover:border-primary hover:text-primary"
-          >
-            <Navigation className="size-3" strokeWidth={2.5} /> {t("charger_detail.open_in_maps")}
-          </a>
-        </div>
-
-
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
+        <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" />{c.address}</p>
+        <div className="mt-3"><VerifiedBadge status={c.approval_status} /></div>
+        <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
           <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
+          <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
           <Cell label={t("driver.connector")} value={c.connector.toUpperCase()} />
-          <Cell label={t("driver.rating")} value={`★ ${Number(c.rating ?? 0).toFixed(1)}`} icon={<Star className="size-3" />} />
         </div>
-
+        <p className="mt-3 flex items-center gap-1.5 text-sm"><Star className="size-4 text-primary" />{t("driver.rating")} · {Number(c.rating ?? 0).toFixed(1)}</p>
+        {details.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t("common.error_generic")}</p>}
+        {details.data?.accessNote && <section className="mt-6 rounded-lg border-s-4 border-primary bg-primary/10 p-4">
+          <h2 className="text-sm font-semibold">{t("charger_page.access_note")}</h2>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm">{details.data.accessNote}</p>
+        </section>}
         <div className="mt-6"><AcceptedPaymentMethods chargerId={id} /></div>
-
-        <div className="mt-6 rounded-2xl border border-border bg-background p-4">
+        <section className="mt-6 border-t border-border pt-5">
+          <h2 className="text-xs font-semibold text-muted-foreground">{t("charger_page.your_host")}</h2>
+          <p className="mt-1 font-display text-lg font-semibold">{details.data?.hostFirstName || t("charger_page.host_unavailable")}</p>
+        </section>
+        <section className="mt-5 border-t border-border pt-5">
+          <h2 className="text-sm font-semibold">{t("charger_page.latest_review")}</h2>
+          {details.data?.review ? <div className="mt-2 space-y-2 text-sm">
+            <p className="flex items-center gap-1"><Star className="size-4 text-primary" />{details.data.review.rating}/5 · {new Date(details.data.review.created_at).toLocaleDateString()}</p>
+            {details.data.review.comment && <p className="whitespace-pre-wrap break-words text-muted-foreground">{details.data.review.comment}</p>}
+          </div> : <p className="mt-2 text-sm text-muted-foreground">{t("charger_page.no_reviews")}</p>}
+        </section>
+        {c.description && <p className="mt-5 text-sm text-muted-foreground">{c.description}</p>}
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button asChild variant="outline"><a href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`} target="_blank" rel="noopener noreferrer"><Navigation className="size-4" />{t("charger_detail.open_in_maps")}</a></Button>
+          <WhatsAppHelp compact context={`ChargeLink: ${c.name}`} />
+          <Button asChild variant="outline"><Link to="/support" search={{ charger: id, category: "charging" }}>{t("contact.write_us")}</Link></Button>
+        </div>
+        {bookingOpen && <div id="charger-booking" className="mt-6 border-t border-border pt-5">
           <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             {t("charger_detail.book_slot")}
           </div>
@@ -193,15 +188,16 @@ function ChargerDetail() {
             />
             <span className="font-display text-lg font-extrabold text-primary">= {formatMoney(estCost)}</span>
           </div>
-          <button
-            onClick={() => book.mutate()}
-            disabled={!c.is_available || book.isPending}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
-          >
-            <Zap className="size-4" strokeWidth={3} />
-            {book.isPending ? t("charger_detail.reserving") : c.is_available ? t("charger_detail.reserve_and_pay_later") : t("charger_detail.unavailable")}
-          </button>
+          <Button onClick={() => book.mutate()} disabled={!c.is_available || book.isPending} className="mt-4 w-full">
+            <Zap className="size-4" />{book.isPending ? t("charger_detail.reserving") : t("charger_detail.reserve_and_pay_later")}
+          </Button>
           {book.error && <p className="mt-2 font-mono text-xs text-destructive">{(book.error as Error).message}</p>}
+        </div>}
+      </div>
+      <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+          <div className="min-w-0"><p className="text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="mt-0.5 font-display text-lg font-bold text-primary">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30))}</p></div>
+          <Button disabled={!c.is_available || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="max-w-[55%] whitespace-normal py-3 h-auto text-center"><Zap className="size-4 shrink-0" />{c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>
         </div>
       </div>
     </main>
@@ -217,9 +213,9 @@ function combineDateTime(d: Date, time: string) {
 
 function Cell({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-background p-3">
-      <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1 inline-flex items-center gap-1 font-display text-base font-extrabold">{icon}{value}</div>
+    <div className="min-w-0 rounded-lg border border-border bg-surface p-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-1 inline-flex max-w-full flex-wrap items-center gap-1 break-words font-display text-sm font-bold">{icon}{value}</div>
     </div>
   );
 }

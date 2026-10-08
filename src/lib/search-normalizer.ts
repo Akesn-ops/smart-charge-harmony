@@ -44,6 +44,15 @@ export function prepareSearch(text: string): { query: string; alias?: string } {
 
 const consonants = (text: string) => text.replace(/[aeiou]/g, "");
 
+/** Provider queries preserve the typed street spelling and numbers; only known aliases change. */
+export function mapboxSearchText(text: string): string {
+  return text.trim().replace(/[^\s,;]+/gu, (token) => {
+    const aliasKey = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const group = ALIASES.find((names) => names.some((name) => aliasKey(name) === aliasKey(token)));
+    return group && token.toLowerCase() !== group[0].toLowerCase() ? group[0] : token;
+  });
+}
+
 /** Exact/substring matches outrank aliases, which outrank consonant fallbacks. */
 export function matchSearch(query: string, fields: Array<string | null | undefined>): { score: number; alias?: string } | null {
   const plain = normalizeSearch(query);

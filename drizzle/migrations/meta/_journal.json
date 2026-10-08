@@ -15,6 +15,13 @@
       "when": 1791488466545,
       "tag": "0001_support_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791490144516,
+      "tag": "0002_charger_private_gallery_access",
+      "breakpoints": true
     }
   ]
 }

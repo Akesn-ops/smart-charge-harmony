@@ -1,4 +1,21 @@
 {
+  "charger_page": {
+    "photos": "Photos de la borne",
+    "photo_help": "Ajoutez jusqu’à quatre photos. La première est obligatoire et s’affiche en premier aux conducteurs.",
+    "add_photos": "Ajouter des photos",
+    "photo_limit": "Une borne peut avoir jusqu’à quatre photos.",
+    "photo_type": "Choisissez des photos JPEG, PNG ou WebP.",
+    "previous_photo": "Photo précédente",
+    "next_photo": "Photo suivante",
+    "remove_photo": "Supprimer la photo",
+    "access_note": "Comment trouver la borne et y accéder",
+    "access_help": "Facultatif, 500 caractères maximum. Précisez l’étage, l’entrée ou la personne à prévenir : les conducteurs comptent sur ces indications.",
+    "your_host": "Votre hôte",
+    "host_unavailable": "Prénom de l’hôte non renseigné",
+    "latest_review": "Avis le plus récent",
+    "no_reviews": "Aucun avis pour le moment.",
+    "typical_charge": "Recharge type · 30 kWh"
+},
   "brand": "ChargeLink",
   "tagline": "La puissance, délivrée avec précision.",
   "nav": {

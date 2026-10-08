@@ -1,4 +1,8 @@
 # Visual update
+- [x] Preserve typed Mapbox text and canonicalise aliases only; regression tests passed
+- [x] Private four-photo galleries and optional host access notes; authenticated SELECT-only permissions verified
+- [x] Photo-first charger page, Arabic/French/English translations and successful app build
+- [ ] Signed-in gallery, host editing and booking interaction checks — blocked: no requesting-user preview session
 - [x] Unified driver map search and shared Lebanese normaliser
 - [x] French terminology fixes
 - [x] Verify search matching and app build
