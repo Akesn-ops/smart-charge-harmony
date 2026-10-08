@@ -104,6 +104,7 @@ function ChargerDetail() {
         <ArrowLeft className="size-3" /> {t("charger_detail.back")}
       </Link>
       <div className="rounded-2xl border border-border bg-card p-6 shadow-lg shadow-primary/5">
+        {c.photo_url && <img src={c.photo_url} alt={c.name} className="mb-4 h-48 w-full rounded-xl object-cover" />}
         <div className="flex items-start justify-between gap-3">
           <span className="inline-block rounded-lg bg-surface px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
             {c.city}, {c.country}

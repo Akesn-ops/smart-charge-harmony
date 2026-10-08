@@ -231,7 +231,8 @@ function DriverExplore() {
               className={`block w-full border-b border-border p-4 text-left transition-colors ${selectedId === c.id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div>
+                {c.photo_url && <img src={c.photo_url} alt={c.name} loading="lazy" className="size-12 shrink-0 rounded-lg object-cover" />}
+                <div className="flex-1">
                   <div className="font-display text-base font-extrabold uppercase">{c.name}</div>
                   <VerifiedBadge status={c.approval_status} className="mt-1" />
                   <div className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
@@ -261,6 +262,7 @@ function DriverExplore() {
         {selected && (
           <div className="absolute bottom-4 left-4 right-4 z-[1000] mx-auto max-w-md">
             <div className="rounded-2xl border border-primary/40 bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
+              {selected.photo_url && <img src={selected.photo_url} alt={selected.name} className="mb-3 h-28 w-full rounded-xl object-cover" />}
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="font-mono text-[10px] uppercase text-muted-foreground">{selected.city}</div>

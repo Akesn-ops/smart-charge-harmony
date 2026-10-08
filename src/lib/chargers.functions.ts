@@ -17,13 +17,13 @@ export const listPublicChargers = createServerFn({ method: "GET" }).handler(asyn
   const supabase = publicClient();
   const { data, error } = await supabase
     .from("chargers")
-    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status")
+    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url")
     .eq("visibility", "public")
     .eq("is_available", true)
     .order("rating", { ascending: false })
     .limit(200);
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return signPhotos(data ?? []);
 });
 
 export const getPublicCharger = createServerFn({ method: "POST" })
@@ -37,7 +37,7 @@ export const getPublicCharger = createServerFn({ method: "POST" })
       .eq("visibility", "public")
       .single();
     if (error) throw new Error(error.message);
-    return c;
+    return (await signPhotos([c]))[0]!;
   });
 
 export const toggleFavorite = createServerFn({ method: "POST" })
@@ -113,6 +113,18 @@ export const createCharger = createServerFn({ method: "POST" })
     return inserted;
   });
 
+/** Replace each private photo path with a short-lived signed URL (bucket stays private). */
+async function signPhotos<T extends { photo_url?: string | null }>(rows: T[]): Promise<T[]> {
+  const paths = rows.map((r) => r.photo_url).filter((p): p is string => !!p && !/^https?:\/\//.test(p));
+  if (!paths.length) return rows;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.storage.from("charger-photos").createSignedUrls([...new Set(paths)], 3600);
+  const map = new Map((data ?? []).map((d) => [d.path, d.signedUrl]));
+  return rows.map((r) =>
+    r.photo_url && !/^https?:\/\//.test(r.photo_url) ? { ...r, photo_url: map.get(r.photo_url) ?? null } : r,
+  );
+}
+
 function assertRealPosition(lat: number, lng: number, code?: string | null) {
   if (!isInCountry(lat, lng, code)) throw new Error(`The charger position must be inside ${settingsFor(code).name}.`);
   if (isCityCentre(lat, lng, code)) throw new Error("This is the plain city centre. Place the pin on the charger's exact spot.");
@@ -124,12 +136,13 @@ export const getHostChargerLocation = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: c, error } = await context.supabase
       .from("chargers")
-      .select("id,host_id,name,address,city,country,latitude,longitude")
+      .select("id,host_id,name,address,city,country,latitude,longitude,approval_status,rejection_reason,photo_url")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
-    return { id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, latitude: Number(c.latitude), longitude: Number(c.longitude) };
+    const [signed] = await signPhotos([c]);
+    return { approval_status: c.approval_status, rejection_reason: c.rejection_reason, photo_url: signed!.photo_url, id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, latitude: Number(c.latitude), longitude: Number(c.longitude) };
   });
 
 export const updateChargerLocation = createServerFn({ method: "POST" })
@@ -192,7 +205,7 @@ export const getHostChargers = createServerFn({ method: "GET" })
       .eq("host_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return signPhotos(data ?? []);
   });
 
 export const getHostChargerQr = createServerFn({ method: "POST" })

@@ -435,7 +435,7 @@
     "deletion_title": "6. Suppression de vos données",
     "deletion_body": "Vous pouvez nous demander de supprimer votre compte à tout moment. Nous supprimons alors votre profil, vos réservations, vos avis et les bornes de recharge que vous avez publiées. Les enregistrements des sessions réglées sont conservés sous forme anonymisée, sans votre nom ni votre e-mail, afin que l'autre partie conserve un historique précis.",
     "contact_title": "7. Contact",
-    "contact_body": "Pour toute question, tout litige concernant une session ou toute demande de suppression, contactez l'équipe ChargeLink via la personne qui vous a invité au projet pilote. Nous vous répondrons dans un délai de 30 jours."
+    "contact_body": "Pour toute question, tout litige concernant une session ou toute demande de suppression, contactez l'équipe ChargeLink sur WhatsApp ou par téléphone au {{phone}}. Nous vous répondrons dans un délai de 30 jours. Un formulaire de contact dans l'application arrive bientôt."
   },
   "support": {
     "whatsapp": "Assistance sur WhatsApp",
@@ -450,7 +450,10 @@
     "photo_label": "Photo de la borne de recharge",
     "photo_help": "Requise. Une photo claire de la borne de recharge et de sa prise nous aide à l'approuver rapidement.",
     "photo_required": "Ajoutez une photo de la borne de recharge avant de soumettre.",
-    "submitted": "Borne de recharge soumise. Elle apparaîtra sur la carte une fois approuvée."
+    "submitted": "Borne de recharge soumise. Elle apparaîtra sur la carte une fois approuvée.",
+    "fix_resubmit": "Corriger et resoumettre",
+    "fix_hint": "Corrigez la position ou la photo, puis resoumettez pour vérification.",
+    "resubmitted": "Resoumis pour vérification"
   },
   "admin": {
     "nav": "Approbations",
