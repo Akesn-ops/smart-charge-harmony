@@ -1,4 +1,22 @@
 {
+  "power": {
+    "title": "Power status",
+    "mains": "On mains",
+    "generator": "On generator",
+    "no_power": "No power",
+    "now": "power now",
+    "no_power_since": "No power since {{time}}",
+    "unknown": "Power not reported",
+    "stale": "{{status}} · not updated for over 6 hours; current power unknown",
+    "powered_filter": "Powered now",
+    "saved": "Power report updated",
+    "save_failed": "Could not update power. Try again.",
+    "load_failed": "Power status could not be loaded.",
+    "booking_blocked": "This charger has no power. New bookings are unavailable until the host reports power restored.",
+    "notifications": "Power alerts",
+    "lost_notification": "{{name}}: the host reported no power. Your booking is still held; check with the host before travelling.",
+    "view_booking": "View booking"
+},
   "charger_page": {
     "photos": "Charger photos",
     "photo_help": "Add up to four photos. The first photo is required and appears first to drivers.",
