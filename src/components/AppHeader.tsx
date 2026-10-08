@@ -13,6 +13,7 @@ import { WhatsAppHelp } from "@/components/Support";
 import { chooseRole } from "@/lib/roles.functions";
 import { useQuery } from "@tanstack/react-query";
 import { adminSupportCounts } from "@/lib/support.functions";
+import { Button } from "@/components/ui/button";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
@@ -59,10 +60,10 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <Logo />
-          <nav className="hidden md:flex gap-1">
+          <nav aria-label={t("nav.explore")} className="hidden xl:flex gap-1">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} active={pathname === l.to}>
                 {l.label}
@@ -70,7 +71,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           {roles?.includes("admin") && (
             <Link to="/admin/chargers" className="hidden rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-block">
               {t("admin.nav")}
@@ -79,21 +80,21 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           {isAdmin && (
             <Link to="/admin/support" className="hidden items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-flex">
               {t("contact.inbox")}
-              {(inbox?.open ?? 0) > 0 && <span className="rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox!.open}</span>}
+              {(inbox?.open ?? 0) > 0 && <span className="rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
             </Link>
           )}
           <WhatsAppHelp compact />
           <WalletBadge />
           <LanguageSwitcher />
           {role === "driver" && !isHost ? (
-            <button
+            <Button variant="outline"
               type="button"
               onClick={() => becomeHost.mutate()}
               disabled={!roles || becomeHost.isPending}
               className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
             >
               {t("nav.become_host")}
-            </button>
+            </Button>
           ) : (
           <Link
             to={role === "driver" ? "/host" : "/app"}
@@ -102,15 +103,18 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
             {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
           </Link>
           )}
-          <button
+          <Button variant="outline" size="icon"
             onClick={signOut}
             aria-label={t("auth.sign_out")}
-            className="grid size-8 place-items-center rounded-2xl border border-border bg-surface text-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            className="min-h-11 min-w-11 rounded-lg bg-surface text-foreground hover:bg-destructive hover:text-destructive-foreground"
           >
             <LogOut className="size-4" />
-          </button>
+          </Button>
         </div>
       </div>
+      <nav aria-label={t("nav.explore")} className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1 xl:hidden">
+        {links.map((l) => <NavLink key={l.to} to={l.to} active={pathname === l.to || (l.to === "/app" && pathname === "/app/")}>{l.label}</NavLink>)}
+      </nav>
     </header>
   );
 }
@@ -119,7 +123,7 @@ function NavLink({ to, active, children }: { to: string; active: boolean; childr
   return (
     <Link
       to={to}
-      className={`rounded-xl px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-tight transition-colors ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:text-primary"}`}
+      className={`shrink-0 whitespace-nowrap rounded-md px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-tight transition-colors ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:text-primary"}`}
     >
       {children}
     </Link>

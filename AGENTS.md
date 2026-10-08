@@ -10,3 +10,6 @@
 <!-- LOVABLE:END -->
 - Maps/routing use Mapbox: browser renders with the public token (VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN); server calls go through src/lib/mapbox.server.ts, which prefers the gateway secret token and falls back to the public token — so adding an sk. token needs no code change.
 - Trip distances come only from Mapbox Directions; never show straight-line estimates — fail with an error + retry instead.
+- Appearance preferences are stored per authenticated user in browser storage through ThemeProvider, not profile writes, to keep visual settings independent of business data and server flows.
+- Product name is defined in src/lib/brand.ts as APP_NAME; shared branding uses this value so renaming does not require editing the logo.
+- Map marker colours come from global semantic CSS tokens so Mapbox DOM markers and app controls follow the same theme.

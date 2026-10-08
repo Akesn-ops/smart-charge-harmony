@@ -1,15 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Filter, Route as RouteIcon } from "lucide-react";
+import { Sparkles, Zap, Search, ChevronUp, ChevronDown, Route as RouteIcon } from "lucide-react";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
 import { ensureDemoNetwork } from "@/lib/demo.functions";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import type { MapCharger } from "@/lib/map-types";
 import { COUNTRY_CODE, MAP_CENTER, formatUsd } from "@/lib/country";
 
@@ -52,12 +53,25 @@ function haversine(a: [number, number], b: [number, number]) {
 }
 
 function DriverExplore() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const copy = i18n.language.startsWith("ar") ? { search: "ابحث عن اسم البورن أو المدينة", nearby: "بورنات قريبة", distance: "المسافة الجغرافية", all: "الكل", details: "التفاصيل", expand: "توسيع القائمة", collapse: "تصغير القائمة", noPower: "لا كهرباء" } : i18n.language.startsWith("fr") ? { search: "Nom de la borne ou ville", nearby: "Bornes à proximité", distance: "Distance géographique", all: "Toutes", details: "Détails", expand: "Agrandir la liste", collapse: "Réduire la liste", noPower: "Sans alimentation" } : { search: "Search charger or city", nearby: "Nearby chargers", distance: "Geographic distance", all: "All", details: "Details", expand: "Expand charger list", collapse: "Collapse charger list", noPower: "No power" };
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const screenRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const screen = screenRef.current;
+    if (!screen) return;
+    const update = () => screen.style.setProperty("--explore-top", `${screen.getBoundingClientRect().top}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    if (screen.parentElement) observer.observe(screen.parentElement);
+    window.addEventListener("resize", update);
+    return () => { observer.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: chargers } = useSuspenseQuery(chargersQuery());
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
-  const [availableOnly, setAvailableOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   
 
@@ -80,10 +94,10 @@ function DriverExplore() {
     return chargers.filter((c) => {
       if (c.country !== COUNTRY_CODE) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
-      if (availableOnly && !c.is_available) return false;
+      if (search.trim() && !`${c.name} ${c.city}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())) return false;
       return true;
-    });
-  }, [chargers, connectorFilter, availableOnly]);
+    }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
+  }, [chargers, connectorFilter, search]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -97,7 +111,7 @@ function DriverExplore() {
     city: c.city,
   }));
 
-  const selected = filtered.find((c) => c.id === selectedId);
+  const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0];
 
   const recommendFn = useServerFn(recommendCharger);
   const rec = useMutation({
@@ -109,18 +123,18 @@ function DriverExplore() {
           batteryPercent: 25,
           preferences: `Preferred language: ${t("brand") === "شارج لينك" ? "Arabic" : "English"}. Country: Lebanon.`,
           chargers: mapChargers.slice(0, 12).map((c) => {
-            const src = filtered.find((x) => x.id === c.id)!;
+            const src = filtered.find((x) => x.id === c.id);
             return {
               id: c.id,
               name: c.name,
-              city: src.city,
+              city: src?.city ?? "",
               distanceKm: haversine(center, [c.latitude, c.longitude]),
               power_kw: c.power_kw,
               price_per_kwh: c.price_per_kwh,
               currency: c.currency,
-              connector: src.connector,
+              connector: src?.connector ?? "type2",
               is_available: c.is_available,
-              rating: Number(src.rating ?? 0),
+              rating: Number(src?.rating ?? 0),
             };
           }),
         },
@@ -128,180 +142,51 @@ function DriverExplore() {
   });
 
   return (
-    <div className="flex flex-1 flex-col lg:flex-row">
-      {/* Left panel (filters + AI + results) */}
-      <aside className="w-full border-r border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
-        <div className="border-b border-border px-4 pt-4">
-          <h1 className="font-display text-2xl font-extrabold uppercase tracking-tighter">
-            {t("driver.explore_title", "Explore EV charging stations in Lebanon")}
-          </h1>
+    <div ref={screenRef} className="explore-screen explore-map relative isolate w-full overflow-hidden">
+      <h1 className="sr-only">{t("driver.explore_title")}</h1>
+      <div className="absolute inset-0">
+        <Suspense fallback={<div className="grid h-full place-items-center bg-surface text-sm text-muted-foreground">{t("driver.loading_map")}</div>}>
+          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={setSelectedId} bottomPadding={expanded ? 370 : 245} />
+        </Suspense>
+      </div>
+      <div className="absolute inset-x-3 top-3 z-10 mx-auto max-w-2xl space-y-2 sm:inset-x-5">
+        <div className="explore-floating flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-3">
+          <Search className="size-5 shrink-0 text-muted-foreground" />
+          <input type="search" aria-label={copy.search} placeholder={copy.search} value={search} onChange={(e) => setSearch(e.target.value)} className="min-w-0 flex-1 bg-transparent py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" />
+          <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
         </div>
-
-        {/* First-run guidance */}
-        <div className="border-b border-border p-4 pb-0 empty:hidden">
-          <HowItWorks role="driver" />
+        <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t("driver.filter")}>
+          {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="explore-floating min-h-11 shrink-0 rounded-full px-4">{c === "all" ? copy.all : c.toUpperCase()}</Button>)}
         </div>
-
-        {/* Trip planner CTA */}
-        <div className="border-b border-border p-4">
-          <Link
-            to="/app/trip"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            <RouteIcon className="size-4" /> {t("nav.trip")}
-          </Link>
+      </div>
+      <section aria-label={copy.nearby} className="explore-floating absolute inset-x-0 bottom-0 z-20 flex max-h-[66%] flex-col rounded-t-lg border border-border bg-card sm:inset-x-5 sm:bottom-5 sm:mx-auto sm:max-w-2xl sm:rounded-lg">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
+          <div><h2 className="text-base font-semibold">{copy.nearby}</h2><p className="text-xs text-muted-foreground">{filtered.length} · {copy.distance}</p></div>
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11" onClick={() => setExpanded((v) => !v)} aria-label={expanded ? copy.collapse : copy.expand} aria-expanded={expanded}>{expanded ? <ChevronDown /> : <ChevronUp />}</Button>
         </div>
-
-        {/* Filters */}
-        <div className="border-b border-border p-4">
-
-          <div className="mb-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              <Filter className="size-3" /> {t("driver.filter")}
-            </span>
-            <span className="rounded-lg border border-primary/30 bg-surface px-2 py-1 font-mono text-[10px] font-bold uppercase text-primary">
-              Lebanon
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {CONNECTORS.map((c) => (
-              <button
-                key={c}
-                onClick={() => setConnectorFilter(c)}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors ${connectorFilter === c ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:border-primary/30"}`}
-              >
-                {c}
-              </button>
-            ))}
-            <button
-              onClick={() => setAvailableOnly((v) => !v)}
-              className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors ${availableOnly ? "bg-success text-primary-foreground border-success" : "bg-background border-border hover:border-primary/30"}`}
-            >
-              ● {t("driver.available")}
-            </button>
-          </div>
-        </div>
-
-        {/* AI Pick */}
-        <div className="border-b border-border bg-primary p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-foreground px-2 py-1 font-mono text-[10px] font-bold uppercase text-primary">
-              <Sparkles className="size-3" /> {t("driver.ai_pick")}
-            </span>
-            <button
-              onClick={() => rec.mutate()}
-              disabled={rec.isPending || filtered.length === 0}
-              className="rounded-lg bg-primary-foreground px-3 py-1 font-mono text-[10px] font-bold uppercase text-primary disabled:opacity-50"
-            >
-              {rec.isPending ? t("driver.asking") : t("driver.run_ai")}
-            </button>
-          </div>
-          <p className="font-display text-sm font-bold text-primary-foreground">
-            {rec.data?.text ?? t("driver.ai_pick_reason")}
-          </p>
-        </div>
-
-        {/* Results */}
-        <div>
-          {filtered.length === 0 && seed.isFetching && (
-            <div className="space-y-2 p-4">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="rounded-2xl border border-border bg-card p-4">
-                  <Skeleton className="h-4 w-2/5" />
-                  <Skeleton className="mt-2 h-3 w-1/3" />
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    <Skeleton className="h-10 rounded-xl" />
-                    <Skeleton className="h-10 rounded-xl" />
-                    <Skeleton className="h-10 rounded-xl" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {filtered.length === 0 && !seed.isFetching && (
-            <div className="p-6 text-center">
-              <p className="font-mono text-xs uppercase text-muted-foreground">{t("driver.no_results")}</p>
-            </div>
-          )}
-
+        <div className={`min-h-0 overflow-y-auto overscroll-contain ${expanded ? "max-h-80" : "max-h-32"}`}>
+          {filtered.length === 0 && <div className="p-4 text-sm text-muted-foreground">{seed.isFetching ? <Skeleton className="h-12 w-full" /> : t("driver.no_results")}</div>}
           {filtered.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => setSelectedId(c.id)}
-              className={`block w-full border-b border-border p-4 text-left transition-colors ${selectedId === c.id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                {c.photo_url && <img src={c.photo_url} alt={c.name} loading="lazy" className="size-12 shrink-0 rounded-lg object-cover" />}
-                <div className="flex-1">
-                  <div className="font-display text-base font-extrabold uppercase">{c.name}</div>
-                  <VerifiedBadge status={c.approval_status} className="mt-1" />
-                  <div className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">{c.city}, {c.country}</div>
-                </div>
-                <span
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${c.is_available ? "border-success/50 bg-success/15 text-success" : "border-border bg-muted text-muted-foreground"}`}
-                >
-                  <span className="size-1.5 rounded-full bg-current" /> {c.is_available ? t("driver.available") : t("driver.busy")}
-                </span>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <Metric label={t("driver.power")} value={`${c.power_kw}kW`} />
-                <Metric label={t("driver.price")} value={formatUsd(c.price_per_kwh)} />
-                <Metric label={t("driver.connector")} value={c.connector.toUpperCase()} />
-              </div>
-            </button>
+            <Button key={c.id} variant="ghost" onClick={() => setSelectedId(c.id)} aria-pressed={selected?.id === c.id} className={`h-auto min-h-24 w-full justify-start gap-3 whitespace-normal rounded-none border-b border-border px-4 py-3 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
+              {c.photo_url ? <img src={c.photo_url} alt={c.name} loading="lazy" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
+              <span className="min-w-0 flex-1">
+                <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
+                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className={`size-2 shrink-0 rounded-full ${c.is_available ? "bg-mains" : "bg-no-power"}`} />{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
+                {selected?.id === c.id && <VerifiedBadge status={c.approval_status} className="mt-1" />}
+              </span>
+              <span className={`shrink-0 text-end text-sm font-bold text-primary ${c.is_available ? "" : "line-through"}`}>{formatUsd(c.price_per_kwh)}<span className="block text-[10px] font-normal text-muted-foreground">/kWh</span></span>
+            </Button>
           ))}
         </div>
-      </aside>
-
-      {/* Map */}
-      <section className="relative flex-1 min-h-[400px] lg:h-[calc(100vh-57px)]">
-        <Suspense fallback={<div className="grid h-full place-items-center bg-surface text-primary font-mono text-xs uppercase">{t("driver.loading_map")}</div>}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selectedId} onSelect={setSelectedId} />
-        </Suspense>
-
-        {selected && (
-          <div className="absolute bottom-4 left-4 right-4 z-[1000] mx-auto max-w-md">
-            <div className="rounded-2xl border border-primary/40 bg-background/95 p-4 shadow-2xl backdrop-blur-xl">
-              {selected.photo_url && <img src={selected.photo_url} alt={selected.name} className="mb-3 h-28 w-full rounded-xl object-cover" />}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="font-mono text-[10px] uppercase text-muted-foreground">{selected.city}</div>
-                  <h3 className="font-display text-xl font-extrabold uppercase">{selected.name}</h3>
-                  <VerifiedBadge status={selected.approval_status} className="mt-1" />
-                </div>
-                <button
-                  onClick={() => setSelectedId(undefined)}
-                  className="font-mono text-xs underline text-muted-foreground hover:text-foreground"
-                  aria-label={t("common.close")}
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <Metric label={t("driver.power")} value={`${selected.power_kw}kW`} />
-                <Metric label={t("driver.price")} value={formatUsd(selected.price_per_kwh)} />
-                <Metric label={t("driver.rating")} value={`★ ${Number(selected.rating ?? 0).toFixed(1)}`} />
-              </div>
-              <button
-                disabled={!selected.is_available}
-                onClick={() => navigate({ to: "/app/chargers/$id", params: { id: selected.id } })}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
-              >
-                <Zap className="size-4" strokeWidth={3} /> {t("driver.book")}
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="shrink-0 px-4 py-3">
+          <Button disabled={!selected?.is_available} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>
+          <details className="mt-2 text-xs text-muted-foreground">
+            <summary className="cursor-pointer py-1">{t("driver.ai_pick")} · {copy.details}</summary>
+            <div className="py-2"><Button variant="outline" size="sm" disabled={rec.isPending || filtered.length === 0} onClick={() => rec.mutate()}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button><p className="mt-2">{rec.data?.text ?? t("driver.ai_pick_reason")}</p><HowItWorks role="driver" /></div>
+          </details>
+        </div>
       </section>
-    </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-border bg-background p-2">
-      <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-0.5 font-display text-sm font-extrabold">{value}</div>
     </div>
   );
 }

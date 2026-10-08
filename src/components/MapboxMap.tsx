@@ -1,6 +1,7 @@
 import mapboxgl from "mapbox-gl";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { LocateFixed } from "lucide-react";
 import { formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
 import type { MapCharger, MapPoint } from "@/lib/map-types";
@@ -61,14 +62,14 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
     type: "line",
     source: ROUTE_SRC,
     layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": "#0b4f4c", "line-width": 9 },
+    paint: { "line-color": getComputedStyle(document.documentElement).getPropertyValue("--route-casing").trim(), "line-width": 9 },
   });
   map.addLayer({
     id: "cl-route-line",
     type: "line",
     source: ROUTE_SRC,
     layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": "#2ee6d6", "line-width": 5 },
+    paint: { "line-color": getComputedStyle(document.documentElement).getPropertyValue("--route-line").trim(), "line-width": 5 },
   });
 }
 
@@ -77,35 +78,19 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatUsd(c.price_per_kwh)}/kWh`);
   el.dir = "ltr";
-  const on = c.is_available;
-  el.style.cssText = [
-    "font:700 11px 'DM Sans',sans-serif",
-    "padding:4px 8px",
-    "border-radius:9999px",
-    "white-space:nowrap",
-    "cursor:pointer",
-    "box-shadow:0 2px 6px rgba(0,0,0,.35)",
-    `background:${selected ? "#111" : on ? "#fff" : "#d6d9dc"}`,
-    `color:${selected ? "#fff" : "#111"}`,
-    `border:2px solid ${selected ? "#2ee6d6" : on ? "#111" : "#9aa1a7"}`,
-  ].join(";");
-  el.textContent = formatUsd(c.price_per_kwh);
-  if (stopNo) {
-    el.style.background = "#2ee6d6";
-    el.style.color = "#062b29";
-    el.style.border = "2px solid #062b29";
-    el.textContent = `${stopNo} · ${formatUsd(c.price_per_kwh)}`;
-    el.setAttribute("aria-pressed", "true");
-  }
+  el.className = "map-price-pin";
+  el.dataset.selected = String(selected);
+  el.dataset.unavailable = String(!c.is_available);
+  el.dataset.stop = String(stopNo > 0);
+  el.setAttribute("aria-pressed", String(selected || stopNo > 0));
+  el.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatUsd(c.price_per_kwh)}`;
   return el;
 }
 
 function endpointEl(kind: "start" | "end") {
   const el = document.createElement("div");
-  el.style.cssText =
-    kind === "start"
-      ? "width:16px;height:16px;border-radius:9999px;background:#fff;border:5px solid #111;box-shadow:0 2px 6px rgba(0,0,0,.4)"
-      : "width:16px;height:16px;background:#111;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)";
+  el.className = "map-endpoint";
+  el.dataset.kind = kind;
   return el;
 }
 
@@ -182,9 +167,10 @@ export default function MapboxMap({
     ro.observe(box.current);
 
     // Follow app theme changes.
+    let currentStyle = isDarkTheme() ? STYLES.dark : STYLES.light;
     const obs = new MutationObserver(() => {
       const want = isDarkTheme() ? STYLES.dark : STYLES.light;
-      map.setStyle(want);
+      if (want !== currentStyle) { currentStyle = want; map.setStyle(want); }
     });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
@@ -255,14 +241,15 @@ export default function MapboxMap({
   return (
     <div className="relative h-full w-full">
       <div ref={box} className="cl-mapbox h-full w-full" />
-      <button
+      <Button
         type="button"
         onClick={() => geoRef.current?.trigger()}
-        className="absolute bottom-8 end-3 z-10 inline-flex items-center gap-2 rounded-full bg-card px-3 py-2 text-xs font-semibold text-card-foreground shadow-lg ring-1 ring-border hover:bg-muted"
+        variant="outline"
+        className="absolute bottom-8 end-3 z-10 min-h-11 gap-2 rounded-full bg-card px-3 text-xs font-semibold text-card-foreground"
         style={{ marginBottom: bottomPadding }}
       >
         <LocateFixed className="size-4 text-primary" /> {t("map.recentre")}
-      </button>
+      </Button>
       {geoError && (
         <p className="absolute bottom-20 end-3 z-10 max-w-[240px] rounded-xl bg-card p-2 text-[11px] text-muted-foreground shadow ring-1 ring-border">
           {t("map.location_denied")}

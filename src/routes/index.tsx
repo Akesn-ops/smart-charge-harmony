@@ -47,8 +47,6 @@ function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
-        {/* Background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full bg-ocean-light/25 blur-[160px] pointer-events-none" />
 
         <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
@@ -83,11 +81,11 @@ function Landing() {
 
           {/* Live network card */}
           <div className="relative">
-            <div className="rounded-3xl border border-white/10 bg-surface/60 p-6 shadow-2xl backdrop-blur-2xl">
+            <div className="rounded-lg border border-border bg-surface p-6">
               <div className="mb-6 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{t("landing.live_network")}</span>
                 <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-primary">
-                  <span className="size-2 rounded-full bg-primary shadow-[0_0_10px_rgba(92,189,185,0.9)]" /> {t("landing.online")}
+                  <span className="size-2 rounded-full bg-mains" /> {t("landing.online")}
                 </span>
               </div>
 
@@ -103,7 +101,7 @@ function Landing() {
 
               <div className="mt-6 space-y-3">
                 {network && network.examples.length === 0 && (
-                  <p className="rounded-xl border border-white/10 bg-surface/50 p-4 text-sm text-muted-foreground">{t("landing.no_stations")}</p>
+                  <p className="rounded-lg border border-border bg-surface p-4 text-sm text-muted-foreground">{t("landing.no_stations")}</p>
                 )}
                 {network?.examples.map((c) => (
                   <StationRow
@@ -118,7 +116,7 @@ function Landing() {
                 ))}
               </div>
 
-              <div className="mt-6 border-t border-white/10 pt-6">
+              <div className="mt-6 border-t border-border pt-6">
                 <div className="flex items-end gap-2 h-20">
                   <div className="flex-1 rounded-t bg-teal-glow/30 h-[40%]" />
                   <div className="flex-1 rounded-t bg-teal-glow/50 h-[65%]" />
@@ -132,9 +130,6 @@ function Landing() {
               </div>
             </div>
 
-            {/* Decorative glows */}
-            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-primary/10 blur-xl" />
-            <div className="absolute -bottom-10 -left-10 h-32 w-32 bg-teal-glow/20 rounded-full blur-2xl" />
           </div>
         </div>
       </section>
@@ -191,7 +186,7 @@ function Landing() {
 
 function StationRow({ code, name, status, power, price, available }: { code: string; name: string; status: string; power: string; price: string; available: boolean }) {
   return (
-    <div className={`flex items-center justify-between rounded-xl border border-white/10 p-3 transition-colors ${available ? "bg-surface/80" : "bg-surface/50 opacity-70"}`}>
+    <div className={`flex items-center justify-between rounded-lg border border-border bg-surface p-3 transition-colors`}>
       <div className="flex items-center gap-3">
         <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary font-bold text-sm">
           {code}
