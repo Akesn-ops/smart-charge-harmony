@@ -47,6 +47,7 @@ const PlaceSearch = forwardRef<
 
   useEffect(() => {
     setActive(-1);
+    const id = ++reqId.current;
     if (value && text === value.name) return;
     const q = prepareSearch(text).query;
     if (q.length < 2) {
@@ -54,7 +55,6 @@ const PlaceSearch = forwardRef<
       setStatus("idle");
       return;
     }
-    const id = ++reqId.current;
     setStatus("loading");
     const h = setTimeout(async () => {
       try {
@@ -66,7 +66,7 @@ const PlaceSearch = forwardRef<
         if (id === reqId.current) setStatus("error");
       }
     }, 300);
-    return () => clearTimeout(h);
+    return () => { clearTimeout(h); reqId.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, lang]);
 
