@@ -164,7 +164,13 @@
     "pay_status_succeeded": "مدفوع",
     "pay_status_pending": "قيد الانتظار",
     "pay_status_failed": "فشل",
-    "pay_status_refunded": "مسترد"
+    "pay_status_refunded": "مسترد",
+    "received_direct": "مبالغ استلمتها مباشرة من السائقين",
+    "received_direct_note": "دُفعت لك مباشرة (نقداً أو Whish أو OMT أو تحويل). غير محفوظة في رصيد محفظتك.",
+    "received_direct_tag": "دُفع مباشرة",
+    "wallet_not_holding": "المبالغ التي دفعها السائقون لك مباشرة ليست ضمن هذا الرصيد.",
+    "wallet_payouts_total": "أُضيف إلى المحفظة",
+    "wallet_payout": "دفعة إلى المحفظة"
   },
   "reservation": {
     "back_to_map": "← الخريطة",

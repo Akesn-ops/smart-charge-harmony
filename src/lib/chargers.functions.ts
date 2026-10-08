@@ -19,6 +19,7 @@ export const listPublicChargers = createServerFn({ method: "GET" }).handler(asyn
     .from("chargers")
     .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url")
     .eq("visibility", "public")
+    .eq("approval_status", "approved")
     .eq("is_available", true)
     .order("rating", { ascending: false })
     .limit(200);
@@ -35,6 +36,7 @@ export const getPublicCharger = createServerFn({ method: "POST" })
       .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url,approval_status")
       .eq("id", data.id)
       .eq("visibility", "public")
+      .eq("approval_status", "approved")
       .single();
     if (error) throw new Error(error.message);
     return (await signPhotos([c]))[0]!;
@@ -356,7 +358,8 @@ export const getHostMoney = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(50);
     if (tErr) throw new Error(tErr.message);
-    const payouts = (tx ?? []).map((t) => ({ id: t.id, amount: Number(t.amount), created_at: t.created_at }));
+    // Offline payouts are recorded for the books only; the host was paid directly and the wallet balance does not hold them.
+    const payouts = (tx ?? []).map((t) => ({ id: t.id, amount: Number(t.amount), created_at: t.created_at, offline: (t.description ?? "").includes("paid offline") }));
     return { payments, payouts };
   });
 

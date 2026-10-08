@@ -14,7 +14,7 @@ import { format } from "date-fns";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
-import { formatLbp, formatUsd, PLATFORM_FEE_RATE } from "@/lib/country";
+import { formatLbp, formatUsd, settingsFor } from "@/lib/country";
 
 type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by">;
 
@@ -143,10 +143,18 @@ function HostDashboard() {
           rows={(money?.payments ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: p.charger, tag: t(`host.pay_status_${p.status}`) }))}
         />
         <MoneyList
-          title={t("host.dash_payouts")}
+          title={t("host.received_direct")}
+          note={t("host.received_direct_note")}
           empty={t("host.dash_no_payouts")}
-          rows={(money?.payouts ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: t("host.dash_payout_label", { fee: Math.round(PLATFORM_FEE_RATE * 10000) / 100 }) }))}
+          rows={(money?.payouts ?? []).filter((p) => p.offline).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: t("host.dash_payout_label", { fee: Math.round(settingsFor(chargers[0]?.country).platformFeeRate * 10000) / 100 }) }))}
         />
+        {(money?.payouts ?? []).some((p) => !p.offline) && (
+          <MoneyList
+            title={t("host.dash_payouts")}
+            empty={t("host.dash_no_payouts")}
+            rows={(money?.payouts ?? []).filter((p) => !p.offline).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: t("host.wallet_payout") }))}
+          />
+        )}
       </section>
     </main>
   );
@@ -233,7 +241,7 @@ function EmptyBox({ text }: { text: string }) {
   return <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">{text}</div>;
 }
 
-function MoneyList({ title, empty, rows }: { title: string; empty: string; rows: { id: string; amount: number; date: string; label: string; tag?: string }[] }) {
+function MoneyList({ title, empty, rows, note }: { title: string; empty: string; note?: string; rows: { id: string; amount: number; date: string; label: string; tag?: string }[] }) {
   const total = rows.reduce((s, r) => s + r.amount, 0);
   return (
     <div>
@@ -241,6 +249,7 @@ function MoneyList({ title, empty, rows }: { title: string; empty: string; rows:
         <h2 className="font-display text-2xl font-extrabold uppercase">{title}</h2>
         {rows.length > 0 && <span className="font-display font-extrabold text-primary" dir="ltr">{formatUsd(total)}</span>}
       </div>
+      {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
       <div className="mt-4 space-y-2">
         {rows.length === 0 && <EmptyBox text={empty} />}
         {rows.map((r) => (

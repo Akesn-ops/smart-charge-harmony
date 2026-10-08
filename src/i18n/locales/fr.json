@@ -164,7 +164,13 @@
     "pay_status_succeeded": "Payé",
     "pay_status_pending": "En attente",
     "pay_status_failed": "Échoué",
-    "pay_status_refunded": "Remboursé"
+    "pay_status_refunded": "Remboursé",
+    "received_direct": "Reçu directement des conducteurs",
+    "received_direct_note": "Payé en main propre (espèces, Whish, OMT ou virement). Non inclus dans le solde de votre portefeuille.",
+    "received_direct_tag": "Payé directement",
+    "wallet_not_holding": "Les paiements reçus directement des conducteurs ne figurent pas dans ce solde.",
+    "wallet_payouts_total": "Crédité au portefeuille",
+    "wallet_payout": "Versement au portefeuille"
   },
   "reservation": {
     "back_to_map": "← Carte",

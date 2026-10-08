@@ -38,7 +38,7 @@ export const tickSession = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin
       .from("charging_sessions")
-      .update({ live_kwh: kwh, live_percent: pct, kwh_delivered: kwh })
+      .update({ live_kwh: kwh, live_percent: pct })
       .eq("id", s.id);
     return { ...s, live_kwh: kwh, live_percent: pct };
   });
