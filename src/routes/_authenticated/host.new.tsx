@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
+import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -187,6 +188,7 @@ function NewCharger() {
           )}
         </div>
 
+        <PaymentMethodsEditor />
         <button
           type="submit"
           disabled={create.isPending}

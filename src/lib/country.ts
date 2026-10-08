@@ -25,6 +25,8 @@ export type CountrySettings = {
   platformFeeRate: number;
   /** Typical local reference price per kWh, in the primary currency (AI price hints). */
   avgPricePerKwh: number;
+  /** TEMPORARY (pilot): payment method codes hosts may say they accept. */
+  paymentMethods: string[];
 };
 
 export const COUNTRIES: Record<string, CountrySettings> = {
@@ -56,6 +58,7 @@ export const COUNTRIES: Record<string, CountrySettings> = {
     languages: ["ar", "en", "fr"],
     platformFeeRate: 0,
     avgPricePerKwh: 0.45,
+    paymentMethods: ["cash", "whish", "omt", "bank_transfer"],
   },
 };
 

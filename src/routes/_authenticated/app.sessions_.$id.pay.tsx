@@ -6,6 +6,7 @@ import { Banknote, Clock, CheckCircle2 } from "lucide-react";
 import { getSession } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
 import { WhatsAppHelp } from "@/components/Support";
+import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
 import { formatMoney, formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
@@ -61,6 +62,7 @@ function SessionPay() {
               <Row label={t("session.total")} value={formatMoney(amount, c.currency, c.country)} bold />
             </div>
             <p className="mt-2 text-[11px] text-muted-foreground">{t("pilot.reading_by_host")}</p>
+            {!settled && <div className="mt-4"><AcceptedPaymentMethods chargerId={s.charger_id} /></div>}
             {settled ? (
               <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-success p-4 font-display text-lg font-extrabold uppercase text-primary-foreground">
                 <CheckCircle2 className="size-5" /> {t("pilot.settled")}
