@@ -13,4 +13,5 @@
 - Appearance preferences are stored per authenticated user in browser storage through ThemeProvider, not profile writes, to keep visual settings independent of business data and server flows.
 - Product name is defined in src/lib/brand.ts as APP_NAME; shared branding uses this value so renaming does not require editing the logo.
 - Map marker colours come from global semantic CSS tokens so Mapbox DOM markers and app controls follow the same theme.
-- Driver map and trip place search share the browser-safe search-normalizer module; only query text is normalised, preserving stored labels and existing Mapbox server restrictions.
+- Driver map and trip place search share local matching normalisation; Mapbox queries use mapboxSearchText to preserve user spelling and street numbers while canonicalising known aliases.
+- Charger galleries and access notes live in charger_details with ownership-checked server writes and signed private-bucket URLs; photo_url remains the first photo for existing listings and approval checks.
