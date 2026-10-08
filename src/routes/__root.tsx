@@ -68,7 +68,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ChargeLink Lebanon — EV charging marketplace" },
-      { name: "description", content: "Find, book and pay for EV charging points across Lebanon. Prices in USD with an indicative LBP equivalent." },
+      { name: "description", content: "Find and book EV charging in Lebanon. Drivers pay hosts directly after charging; ChargeLink does not process payments during the pilot." },
       { name: "author", content: "ChargeLink" },
       { property: "og:title", content: "ChargeLink Lebanon — EV charging marketplace" },
       { property: "og:description", content: "Lebanon's shared EV charging network: Beirut, Tripoli and Sidon." },
