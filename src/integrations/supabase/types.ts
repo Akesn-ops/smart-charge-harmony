@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      charger_details: {
+        Row: {
+          access_note: string
+          charger_id: string
+          photo_paths: string[]
+          updated_at: string
+        }
+        Insert: {
+          access_note?: string
+          charger_id: string
+          photo_paths: string[]
+          updated_at?: string
+        }
+        Update: {
+          access_note?: string
+          charger_id?: string
+          photo_paths?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_details_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: true
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chargers: {
         Row: {
           address: string
