@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { isCityCentre, isInLebanon } from "./country";
+import { isCityCentre, isInCountry, settingsFor } from "./country";
 
 function publicClient() {
   return createClient<Database>(
@@ -17,7 +17,7 @@ export const listPublicChargers = createServerFn({ method: "GET" }).handler(asyn
   const supabase = publicClient();
   const { data, error } = await supabase
     .from("chargers")
-    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions")
+    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status")
     .eq("visibility", "public")
     .eq("is_available", true)
     .order("rating", { ascending: false })
@@ -32,7 +32,7 @@ export const getPublicCharger = createServerFn({ method: "POST" })
     const supabase = publicClient();
     const { data: c, error } = await supabase
       .from("chargers")
-      .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url")
+      .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url,approval_status")
       .eq("id", data.id)
       .eq("visibility", "public")
       .single();
@@ -93,24 +93,29 @@ export const createCharger = createServerFn({ method: "POST" })
         price_per_kwh: z.number().positive(),
         currency: z.string().length(3),
         visibility: z.enum(["public", "community", "private"]),
+        photo_path: z.string().min(1).max(300),
       })
       .parse(raw),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
-    assertRealPosition(data.latitude, data.longitude);
+    const { photo_path, ...data } = input;
+    if (!photo_path.startsWith(`${userId}/`)) throw new Error("Upload a photo of the charger first.");
+    if (!settingsFor(data.country) || settingsFor(data.country).code !== data.country) throw new Error("Unsupported country");
+    data.currency = settingsFor(data.country).currency;
+    assertRealPosition(data.latitude, data.longitude, data.country);
     const { data: inserted, error } = await supabase
       .from("chargers")
-      .insert({ ...data, host_id: userId })
+      .insert({ ...data, photo_url: photo_path, host_id: userId })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
     return inserted;
   });
 
-function assertRealPosition(lat: number, lng: number) {
-  if (!isInLebanon(lat, lng)) throw new Error("The charger position must be inside Lebanon.");
-  if (isCityCentre(lat, lng)) throw new Error("This is the plain city centre. Place the pin on the charger's exact spot.");
+function assertRealPosition(lat: number, lng: number, code?: string | null) {
+  if (!isInCountry(lat, lng, code)) throw new Error(`The charger position must be inside ${settingsFor(code).name}.`);
+  if (isCityCentre(lat, lng, code)) throw new Error("This is the plain city centre. Place the pin on the charger's exact spot.");
 }
 
 export const getHostChargerLocation = createServerFn({ method: "POST" })
@@ -119,12 +124,12 @@ export const getHostChargerLocation = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: c, error } = await context.supabase
       .from("chargers")
-      .select("id,host_id,name,address,city,latitude,longitude")
+      .select("id,host_id,name,address,city,country,latitude,longitude")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
-    return { id: c.id, name: c.name, address: c.address, city: c.city, latitude: Number(c.latitude), longitude: Number(c.longitude) };
+    return { id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, latitude: Number(c.latitude), longitude: Number(c.longitude) };
   });
 
 export const updateChargerLocation = createServerFn({ method: "POST" })
@@ -142,12 +147,12 @@ export const updateChargerLocation = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: c, error: cErr } = await context.supabase
       .from("chargers")
-      .select("id,host_id")
+      .select("id,host_id,country")
       .eq("id", data.id)
       .maybeSingle();
     if (cErr) throw new Error(cErr.message);
     if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
-    assertRealPosition(data.latitude, data.longitude);
+    assertRealPosition(data.latitude, data.longitude, c.country);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("chargers")
@@ -176,7 +181,7 @@ export const toggleChargerAvailability = createServerFn({ method: "POST" })
   });
 
 const HOST_CHARGER_COLUMNS =
-  "id,host_id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,photo_url,rating,total_sessions,created_at,updated_at";
+  "id,host_id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,photo_url,rating,total_sessions,created_at,updated_at,approval_status,rejection_reason";
 
 export const getHostChargers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -340,4 +345,91 @@ export const getHostMoney = createServerFn({ method: "GET" })
     if (tErr) throw new Error(tErr.message);
     const payouts = (tx ?? []).map((t) => ({ id: t.id, amount: Number(t.amount), created_at: t.created_at }));
     return { payments, payouts };
+  });
+
+async function assertAdmin(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  userId: string,
+) {
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error || data !== true) throw new Error("Not authorized");
+}
+
+/** Admin queue: chargers waiting for approval, with a short-lived link to each photo. */
+export const listPendingChargers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("chargers")
+      .select("id,host_id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,photo_url,created_at")
+      .eq("approval_status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (error) throw new Error(error.message);
+    return Promise.all(
+      (data ?? []).map(async (c) => {
+        let photo: string | null = null;
+        if (c.photo_url) {
+          const { data: signed } = await supabaseAdmin.storage.from("charger-photos").createSignedUrl(c.photo_url, 3600);
+          photo = signed?.signedUrl ?? null;
+        }
+        return { ...c, latitude: Number(c.latitude), longitude: Number(c.longitude), photo };
+      }),
+    );
+  });
+
+export const reviewCharger = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        decision: z.enum(["approved", "rejected"]),
+        reason: z.string().trim().max(500).optional(),
+      })
+      .refine((d) => d.decision === "approved" || (d.reason && d.reason.length >= 3), "A reason is required to reject")
+      .parse(raw),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("chargers")
+      .update({
+        approval_status: data.decision,
+        rejection_reason: data.decision === "rejected" ? data.reason! : null,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: context.userId,
+      })
+      .eq("id", data.id)
+      .eq("approval_status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) throw new Error("This charger is no longer waiting for review");
+    return { ok: true };
+  });
+
+/** Host resubmits a rejected charger, optionally with a new photo. */
+export const resubmitCharger = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid(), photo_path: z.string().min(1).max(300).optional() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { data: c, error } = await context.supabase.from("chargers").select("id,host_id,approval_status,photo_url").eq("id", data.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
+    if (c.approval_status !== "rejected") throw new Error("Only a rejected charger can be resubmitted");
+    if (data.photo_path && !data.photo_path.startsWith(`${context.userId}/`)) throw new Error("Invalid photo");
+    const photo = data.photo_path ?? c.photo_url;
+    if (!photo) throw new Error("Upload a photo of the charger first.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: uErr } = await supabaseAdmin
+      .from("chargers")
+      .update({ approval_status: "pending", photo_url: photo, rejection_reason: null })
+      .eq("id", data.id);
+    if (uErr) throw new Error(uErr.message);
+    return { ok: true };
   });
