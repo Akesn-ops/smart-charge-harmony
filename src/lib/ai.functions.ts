@@ -80,7 +80,7 @@ export const chatAssistant = createServerFn({ method: "POST" })
         ? "Respond in Arabic."
         : data.lang === "en"
           ? "Respond in English."
-          : "Respond in English.";
+          : "Respond in French.";
 
     try {
       const { text } = await generateText({

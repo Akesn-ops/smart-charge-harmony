@@ -436,5 +436,34 @@
     "deletion_body": "You can ask us to delete your account at any time. We then delete your profile, bookings, reviews and listed chargers. Records of settled sessions are kept in anonymised form, without your name or email, so the other side keeps an accurate history.",
     "contact_title": "7. Contact",
     "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team through the person who invited you to the pilot. We will reply within 30 days."
+  },
+  "support": {
+    "whatsapp": "Help on WhatsApp",
+    "dispute": "If you and the host disagree about the reading or the payment, message us and we'll help sort it out."
+  },
+  "verify": {
+    "badge": "Verified by AKESN",
+    "status_pending": "Awaiting approval",
+    "status_rejected": "Not approved",
+    "status_approved": "Approved",
+    "reason": "Reason",
+    "photo_label": "Photo of the charger",
+    "photo_help": "Required. A clear photo of the charging point and its plug helps us approve it quickly.",
+    "photo_required": "Add a photo of the charger before submitting.",
+    "submitted": "Charger submitted. It will appear on the map once approved."
+  },
+  "admin": {
+    "nav": "Approvals",
+    "title": "Chargers awaiting approval",
+    "subtitle": "Check the photo and the position, then approve or reject. A rejection reason is shown to the host.",
+    "empty": "Nothing waiting for review.",
+    "not_admin": "This page is for administrators only.",
+    "no_photo": "No photo",
+    "open_map": "Check the position on a map",
+    "reason_ph": "Reason for rejection (shown to the host)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Charger approved",
+    "rejected": "Charger rejected"
   }
 }
