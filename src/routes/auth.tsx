@@ -124,6 +124,12 @@ function AuthPage() {
           </button>
         </form>
 
+        {mode === "signup" && (
+          <p className="text-center text-[11px] text-muted-foreground">
+            {t("legal.signup_note")} <Link to="/legal" className="underline text-primary">{t("legal.link")}</Link>
+          </p>
+        )}
+
         <div className="text-center text-sm">
           {mode === "signin" ? (
             <>
