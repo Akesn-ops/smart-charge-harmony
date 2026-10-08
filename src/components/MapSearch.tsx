@@ -7,7 +7,7 @@ import { searchPlaces } from "@/lib/places.functions";
 import { matchSearch, prepareSearch } from "@/lib/search-normalizer";
 import type { Place } from "@/lib/trip";
 
-type SearchCharger = { id: string; name: string; address: string; city: string; country: string; latitude: number; longitude: number; is_available: boolean };
+type SearchCharger = { id: string; name: string; address: string; city: string | null; country: string; latitude: number; longitude: number; is_available: boolean };
 type Result = { id: string; name: string; detail: string; latitude: number; longitude: number; chargerId?: string; alias?: string; unavailable?: boolean };
 
 export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCharger[]; onSelect: (result: Result) => void; children?: React.ReactNode }) {
@@ -49,7 +49,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
   }, [prepared.query, lang, search, retry]);
 
   const results: Result[] = [
-    ...local.map((c) => ({ id: `charger-${c.id}`, chargerId: c.id, name: c.name, detail: c.address || c.city, latitude: Number(c.latitude), longitude: Number(c.longitude), alias: c.alias, unavailable: !c.is_available })),
+    ...local.map((c) => ({ id: `charger-${c.id}`, chargerId: c.id, name: c.name, detail: c.address || c.city || "", latitude: Number(c.latitude), longitude: Number(c.longitude), alias: c.alias, unavailable: !c.is_available })),
     ...places.map((p) => ({ ...p, alias: prepared.alias })),
   ];
   const visible = open && prepared.query.length > 0;

@@ -5,7 +5,7 @@ export function normalizeSearch(text: string): string {
     .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .replace(/[237589]/g, (digit) => chat[digit] ?? digit)
     .replace(/ou/g, "u").replace(/ee/g, "i").replace(/y/g, "i")
-    .replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+    .replace(/ـ/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
 }
 
 const ALIASES = [
@@ -30,10 +30,10 @@ export function prepareSearch(text: string): { query: string; alias?: string } {
       const variant = normalizeSearch(spelling);
       const needle = ` ${variant} `;
       if (!` ${query} `.includes(needle)) continue;
-      if (variant !== canonical) {
+      const token = text.trim().split(/\s+/).find((part) => normalizeSearch(part) === variant);
+      if (variant !== canonical || (token && token.toLowerCase() !== group[0].toLowerCase())) {
         // Preserve the sender's spelling, not the rewritten spelling, in the note.
-        const tokens = text.trim().split(/\s+/);
-        alias ??= tokens.find((token) => normalizeSearch(token) === variant) ?? spelling;
+        alias ??= token ?? spelling;
         query = ` ${query} `.replace(needle, ` ${canonical} `).trim();
       }
       break;
@@ -54,7 +54,7 @@ export function matchSearch(query: string, fields: Array<string | null | undefin
     if (!field) continue;
     const normalized = normalizeSearch(field);
     const canonical = prepareSearch(field).query;
-    let match: typeof best = null;
+    let match: { score: number; alias?: string } | null = null;
     if (normalized === plain) match = { score: 100 };
     else if (normalized.includes(plain)) match = { score: 90 };
     else if (canonical.includes(prepared.query)) match = { score: 80, alias: prepared.alias };
