@@ -60,7 +60,7 @@ function SessionLive() {
       <div className="rounded-2xl border border-primary/40 bg-surface p-6 text-foreground shadow-2xl shadow-primary/10">
         <div className="flex items-center justify-between">
           <span className="rounded-lg bg-primary px-3 py-1 font-mono text-[10px] font-bold uppercase text-primary-foreground">
-            {s.status === "active" ? t("session.charging") : s.status.toUpperCase()}
+            {s.status === "active" ? t("session.charging") : t(`pilot.status_${s.status}`)}
           </span>
           <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-primary">
             <Zap className="size-3" strokeWidth={3} /> {c.power_kw} kW
@@ -69,11 +69,13 @@ function SessionLive() {
         <h1 className="mt-3 font-display text-2xl font-extrabold uppercase">{c.name}</h1>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Big label={t("session.energy")} value={`${kwh.toFixed(1)} kWh`} />
+          <Big label={t("pilot.energy_estimate")} value={`${kwh.toFixed(1)} kWh`} />
           <Big label={t("session.battery")} value={`${pct.toFixed(0)}%`} />
-          <Big label={t("session.estimated_cost")} value={formatUsd(est)} />
+          <Big label={t("pilot.cost_estimate")} value={formatUsd(est)} />
           <Big label={t("session.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
         </div>
+
+        <p className="mt-3 text-[11px] text-muted-foreground">{t("pilot.estimate_note")}</p>
 
         <div className="mt-6 h-3 overflow-hidden rounded-full border border-primary bg-surface/50">
           <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, pct)}%` }} />
@@ -89,7 +91,7 @@ function SessionLive() {
             {stop.isPending ? t("session.stopping") : t("session.stop")}
           </button>
         )}
-        {(s.status === "stopped") && (
+        {(s.status === "stopped" || s.status === "awaiting_payment" || s.status === "settled") && (
           <button
             onClick={() => navigate({ to: "/app/sessions/$id/pay", params: { id } })}
             className="mt-6 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"

@@ -181,6 +181,7 @@ function Landing() {
           <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             {t("landing.footer_note")}
           </p>
+          <Link to="/legal" className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline hover:text-primary">{t("legal.link")}</Link>
           <LanguageSwitcher />
         </div>
       </footer>

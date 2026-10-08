@@ -48,6 +48,16 @@ export const CURRENCY = "USD";
 /** Indicative market rate, kept in one place so it is easy to update. */
 export const LBP_PER_USD = 89_500;
 
+/**
+ * Platform commission taken from each settled session (0.10 = 10%).
+ * Pilot: 0 — hosts keep the full amount. Raise this number to bring the fee back.
+ */
+export const PLATFORM_FEE_RATE = 0;
+
+/** Allowed host meter reading per session, in kWh. */
+export const METER_KWH_MIN = 0.01;
+export const METER_KWH_MAX = 200;
+
 /** Typical local reference price per kWh in USD (used for AI price hints). */
 export const AVG_LOCAL_PRICE_PER_KWH = 0.45;
 

@@ -9,46 +9,52 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
-import { Route as AuthenticatedHostIndexRouteImport } from './routes/_authenticated/host.index'
+import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
-import { Route as AuthenticatedHostReservationsRouteImport } from './routes/_authenticated/host.reservations'
-import { Route as AuthenticatedHostNewRouteImport } from './routes/_authenticated/host.new'
-import { Route as AuthenticatedHostEarningsRouteImport } from './routes/_authenticated/host.earnings'
-import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
-import { Route as AuthenticatedAppTripRouteImport } from './routes/_authenticated/app.trip'
-import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
-import { Route as AuthenticatedAppHistoryRouteImport } from './routes/_authenticated/app.history'
 import { Route as AuthenticatedAppAiRouteImport } from './routes/_authenticated/app.ai'
-import { Route as AuthenticatedAppSessionsIdRouteImport } from './routes/_authenticated/app.sessions.$id'
-import { Route as AuthenticatedAppReservationsIdRouteImport } from './routes/_authenticated/app.reservations.$id'
+import { Route as AuthenticatedAppHistoryRouteImport } from './routes/_authenticated/app.history'
+import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
+import { Route as AuthenticatedAppTripRouteImport } from './routes/_authenticated/app.trip'
+import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
+import { Route as AuthenticatedHostIndexRouteImport } from './routes/_authenticated/host.index'
+import { Route as AuthenticatedHostEarningsRouteImport } from './routes/_authenticated/host.earnings'
+import { Route as AuthenticatedHostNewRouteImport } from './routes/_authenticated/host.new'
+import { Route as AuthenticatedHostReservationsRouteImport } from './routes/_authenticated/host.reservations'
 import { Route as AuthenticatedAppChargersIdRouteImport } from './routes/_authenticated/app.chargers.$id'
-import { Route as AuthenticatedHostChargersIdQrRouteImport } from './routes/_authenticated/host.chargers.$id.qr'
-import { Route as AuthenticatedHostChargersIdEditRouteImport } from './routes/_authenticated/host.chargers.$id.edit'
+import { Route as AuthenticatedAppReservationsIdRouteImport } from './routes/_authenticated/app.reservations.$id'
+import { Route as AuthenticatedAppSessionsIdRouteImport } from './routes/_authenticated/app.sessions.$id'
 import { Route as AuthenticatedAppSessionsIdPayRouteImport } from './routes/_authenticated/app.sessions_.$id.pay'
+import { Route as AuthenticatedHostChargersIdEditRouteImport } from './routes/_authenticated/host.chargers.$id.edit'
+import { Route as AuthenticatedHostChargersIdQrRouteImport } from './routes/_authenticated/host.chargers.$id.qr'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/app',
+  path: '/app',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedHostRoute = AuthenticatedHostRouteImport.update({
@@ -56,30 +62,44 @@ const AuthenticatedHostRoute = AuthenticatedHostRouteImport.update({
   path: '/host',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
-  id: '/app',
-  path: '/app',
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedHostIndexRoute = AuthenticatedHostIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedHostRoute,
 } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const AuthenticatedHostReservationsRoute =
-  AuthenticatedHostReservationsRouteImport.update({
-    id: '/reservations',
-    path: '/reservations',
-    getParentRoute: () => AuthenticatedHostRoute,
-  } as any)
-const AuthenticatedHostNewRoute = AuthenticatedHostNewRouteImport.update({
-  id: '/new',
-  path: '/new',
+const AuthenticatedAppAiRoute = AuthenticatedAppAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppHistoryRoute = AuthenticatedAppHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppTripRoute = AuthenticatedAppTripRouteImport.update({
+  id: '/trip',
+  path: '/trip',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedHostIndexRoute = AuthenticatedHostIndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => AuthenticatedHostRoute,
 } as any)
 const AuthenticatedHostEarningsRoute =
@@ -88,35 +108,21 @@ const AuthenticatedHostEarningsRoute =
     path: '/earnings',
     getParentRoute: () => AuthenticatedHostRoute,
   } as any)
-const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
-  getParentRoute: () => AuthenticatedAppRoute,
+const AuthenticatedHostNewRoute = AuthenticatedHostNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthenticatedHostRoute,
 } as any)
-const AuthenticatedAppTripRoute = AuthenticatedAppTripRouteImport.update({
-  id: '/trip',
-  path: '/trip',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppHistoryRoute = AuthenticatedAppHistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppAiRoute = AuthenticatedAppAiRouteImport.update({
-  id: '/ai',
-  path: '/ai',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppSessionsIdRoute =
-  AuthenticatedAppSessionsIdRouteImport.update({
-    id: '/sessions/$id',
-    path: '/sessions/$id',
+const AuthenticatedHostReservationsRoute =
+  AuthenticatedHostReservationsRouteImport.update({
+    id: '/reservations',
+    path: '/reservations',
+    getParentRoute: () => AuthenticatedHostRoute,
+  } as any)
+const AuthenticatedAppChargersIdRoute =
+  AuthenticatedAppChargersIdRouteImport.update({
+    id: '/chargers/$id',
+    path: '/chargers/$id',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppReservationsIdRoute =
@@ -125,23 +131,11 @@ const AuthenticatedAppReservationsIdRoute =
     path: '/reservations/$id',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
-const AuthenticatedAppChargersIdRoute =
-  AuthenticatedAppChargersIdRouteImport.update({
-    id: '/chargers/$id',
-    path: '/chargers/$id',
+const AuthenticatedAppSessionsIdRoute =
+  AuthenticatedAppSessionsIdRouteImport.update({
+    id: '/sessions/$id',
+    path: '/sessions/$id',
     getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedHostChargersIdQrRoute =
-  AuthenticatedHostChargersIdQrRouteImport.update({
-    id: '/chargers/$id/qr',
-    path: '/chargers/$id/qr',
-    getParentRoute: () => AuthenticatedHostRoute,
-  } as any)
-const AuthenticatedHostChargersIdEditRoute =
-  AuthenticatedHostChargersIdEditRouteImport.update({
-    id: '/chargers/$id/edit',
-    path: '/chargers/$id/edit',
-    getParentRoute: () => AuthenticatedHostRoute,
   } as any)
 const AuthenticatedAppSessionsIdPayRoute =
   AuthenticatedAppSessionsIdPayRouteImport.update({
@@ -149,10 +143,23 @@ const AuthenticatedAppSessionsIdPayRoute =
     path: '/sessions/$id/pay',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedHostChargersIdEditRoute =
+  AuthenticatedHostChargersIdEditRouteImport.update({
+    id: '/chargers/$id/edit',
+    path: '/chargers/$id/edit',
+    getParentRoute: () => AuthenticatedHostRoute,
+  } as any)
+const AuthenticatedHostChargersIdQrRoute =
+  AuthenticatedHostChargersIdQrRouteImport.update({
+    id: '/chargers/$id/qr',
+    path: '/chargers/$id/qr',
+    getParentRoute: () => AuthenticatedHostRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/legal': typeof LegalRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/host': typeof AuthenticatedHostRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/legal': typeof LegalRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/legal': typeof LegalRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/legal'
     | '/app'
     | '/host'
     | '/onboarding'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/legal'
     | '/onboarding'
     | '/app/ai'
     | '/app/history'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/legal'
     | '/_authenticated/app'
     | '/_authenticated/host'
     | '/_authenticated/onboarding'
@@ -294,15 +306,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  LegalRoute: typeof LegalRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -312,18 +325,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/app': {
+      id: '/_authenticated/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/host': {
@@ -333,74 +353,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHostRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/app': {
-      id: '/_authenticated/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AuthenticatedAppRouteImport
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/host/': {
-      id: '/_authenticated/host/'
-      path: '/'
-      fullPath: '/host/'
-      preLoaderRoute: typeof AuthenticatedHostIndexRouteImport
-      parentRoute: typeof AuthenticatedHostRoute
     }
     '/_authenticated/app/': {
       id: '/_authenticated/app/'
       path: '/'
       fullPath: '/app/'
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/host/reservations': {
-      id: '/_authenticated/host/reservations'
-      path: '/reservations'
-      fullPath: '/host/reservations'
-      preLoaderRoute: typeof AuthenticatedHostReservationsRouteImport
-      parentRoute: typeof AuthenticatedHostRoute
-    }
-    '/_authenticated/host/new': {
-      id: '/_authenticated/host/new'
-      path: '/new'
-      fullPath: '/host/new'
-      preLoaderRoute: typeof AuthenticatedHostNewRouteImport
-      parentRoute: typeof AuthenticatedHostRoute
-    }
-    '/_authenticated/host/earnings': {
-      id: '/_authenticated/host/earnings'
-      path: '/earnings'
-      fullPath: '/host/earnings'
-      preLoaderRoute: typeof AuthenticatedHostEarningsRouteImport
-      parentRoute: typeof AuthenticatedHostRoute
-    }
-    '/_authenticated/app/wallet': {
-      id: '/_authenticated/app/wallet'
-      path: '/wallet'
-      fullPath: '/app/wallet'
-      preLoaderRoute: typeof AuthenticatedAppWalletRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/trip': {
-      id: '/_authenticated/app/trip'
-      path: '/trip'
-      fullPath: '/app/trip'
-      preLoaderRoute: typeof AuthenticatedAppTripRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/profile': {
-      id: '/_authenticated/app/profile'
-      path: '/profile'
-      fullPath: '/app/profile'
-      preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/history': {
-      id: '/_authenticated/app/history'
-      path: '/history'
-      fullPath: '/app/history'
-      preLoaderRoute: typeof AuthenticatedAppHistoryRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/ai': {
@@ -410,11 +374,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAiRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/app/sessions/$id': {
-      id: '/_authenticated/app/sessions/$id'
-      path: '/sessions/$id'
-      fullPath: '/app/sessions/$id'
-      preLoaderRoute: typeof AuthenticatedAppSessionsIdRouteImport
+    '/_authenticated/app/history': {
+      id: '/_authenticated/app/history'
+      path: '/history'
+      fullPath: '/app/history'
+      preLoaderRoute: typeof AuthenticatedAppHistoryRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/profile': {
+      id: '/_authenticated/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/trip': {
+      id: '/_authenticated/app/trip'
+      path: '/trip'
+      fullPath: '/app/trip'
+      preLoaderRoute: typeof AuthenticatedAppTripRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/wallet': {
+      id: '/_authenticated/app/wallet'
+      path: '/wallet'
+      fullPath: '/app/wallet'
+      preLoaderRoute: typeof AuthenticatedAppWalletRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/host/': {
+      id: '/_authenticated/host/'
+      path: '/'
+      fullPath: '/host/'
+      preLoaderRoute: typeof AuthenticatedHostIndexRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
+    }
+    '/_authenticated/host/earnings': {
+      id: '/_authenticated/host/earnings'
+      path: '/earnings'
+      fullPath: '/host/earnings'
+      preLoaderRoute: typeof AuthenticatedHostEarningsRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
+    }
+    '/_authenticated/host/new': {
+      id: '/_authenticated/host/new'
+      path: '/new'
+      fullPath: '/host/new'
+      preLoaderRoute: typeof AuthenticatedHostNewRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
+    }
+    '/_authenticated/host/reservations': {
+      id: '/_authenticated/host/reservations'
+      path: '/reservations'
+      fullPath: '/host/reservations'
+      preLoaderRoute: typeof AuthenticatedHostReservationsRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
+    }
+    '/_authenticated/app/chargers/$id': {
+      id: '/_authenticated/app/chargers/$id'
+      path: '/chargers/$id'
+      fullPath: '/app/chargers/$id'
+      preLoaderRoute: typeof AuthenticatedAppChargersIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/reservations/$id': {
@@ -424,19 +444,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppReservationsIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/app/chargers/$id': {
-      id: '/_authenticated/app/chargers/$id'
-      path: '/chargers/$id'
-      fullPath: '/app/chargers/$id'
-      preLoaderRoute: typeof AuthenticatedAppChargersIdRouteImport
+    '/_authenticated/app/sessions/$id': {
+      id: '/_authenticated/app/sessions/$id'
+      path: '/sessions/$id'
+      fullPath: '/app/sessions/$id'
+      preLoaderRoute: typeof AuthenticatedAppSessionsIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/host/chargers/$id/qr': {
-      id: '/_authenticated/host/chargers/$id/qr'
-      path: '/chargers/$id/qr'
-      fullPath: '/host/chargers/$id/qr'
-      preLoaderRoute: typeof AuthenticatedHostChargersIdQrRouteImport
-      parentRoute: typeof AuthenticatedHostRoute
+    '/_authenticated/app/sessions_/$id/pay': {
+      id: '/_authenticated/app/sessions_/$id/pay'
+      path: '/sessions/$id/pay'
+      fullPath: '/app/sessions/$id/pay'
+      preLoaderRoute: typeof AuthenticatedAppSessionsIdPayRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/host/chargers/$id/edit': {
       id: '/_authenticated/host/chargers/$id/edit'
@@ -445,12 +465,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHostChargersIdEditRouteImport
       parentRoute: typeof AuthenticatedHostRoute
     }
-    '/_authenticated/app/sessions_/$id/pay': {
-      id: '/_authenticated/app/sessions_/$id/pay'
-      path: '/sessions/$id/pay'
-      fullPath: '/app/sessions/$id/pay'
-      preLoaderRoute: typeof AuthenticatedAppSessionsIdPayRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
+    '/_authenticated/host/chargers/$id/qr': {
+      id: '/_authenticated/host/chargers/$id/qr'
+      path: '/chargers/$id/qr'
+      fullPath: '/host/chargers/$id/qr'
+      preLoaderRoute: typeof AuthenticatedHostChargersIdQrRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
     }
   }
 }
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  LegalRoute: LegalRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

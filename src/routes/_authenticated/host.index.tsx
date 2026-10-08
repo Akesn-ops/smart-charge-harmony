@@ -7,10 +7,12 @@ import { toast } from "sonner";
 import { getHostChargers, toggleChargerAvailability, getHostStats, getHostMoney } from "@/lib/chargers.functions";
 import { listHostReservations } from "@/lib/reservations.functions";
 import { ReservationCard } from "@/components/HostReservationCard";
+import { HostSessionCard } from "@/components/HostSessionCard";
+import { listHostOpenSessions } from "@/lib/sessions.functions";
 import { format } from "date-fns";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
-import { formatLbp, formatUsd } from "@/lib/country";
+import { formatLbp, formatUsd, PLATFORM_FEE_RATE } from "@/lib/country";
 
 type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code">;
 
@@ -52,6 +54,8 @@ function HostDashboard() {
 
   const resFn = useServerFn(listHostReservations);
   const { data: bookings = [], refetch: refetchBookings } = useQuery({ queryKey: ["host-reservations"], queryFn: () => resFn() });
+  const openFn = useServerFn(listHostOpenSessions);
+  const { data: openSessions = [], refetch: refetchOpen } = useQuery({ queryKey: ["host-open-sessions"], queryFn: () => openFn(), refetchInterval: 10_000 });
   const moneyFn = useServerFn(getHostMoney);
   const { data: money } = useQuery({ queryKey: ["host-money"], queryFn: () => moneyFn() });
 
@@ -103,6 +107,18 @@ function HostDashboard() {
         )}
       </div>
       <section className="mt-10">
+        <h2 className="font-display text-2xl font-extrabold uppercase">{t("pilot.host_sessions")}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t("pilot.host_sessions_help")}</p>
+        <div className="mt-4 space-y-2">
+          {openSessions.length === 0 && <EmptyBox text={t("pilot.no_open_sessions")} />}
+          {openSessions.map((x) => (
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            <HostSessionCard key={x.id} s={x as any} refetch={() => void refetchOpen()} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10">
         <h2 className="font-display text-2xl font-extrabold uppercase">{t("host.dash_bookings")}</h2>
         <div className="mt-4 space-y-2">
           {bookings.length === 0 && <EmptyBox text={t("host.no_reservations")} />}
@@ -125,7 +141,7 @@ function HostDashboard() {
         <MoneyList
           title={t("host.dash_payouts")}
           empty={t("host.dash_no_payouts")}
-          rows={(money?.payouts ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: t("host.dash_payout_label") }))}
+          rows={(money?.payouts ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: t("host.dash_payout_label", { fee: Math.round(PLATFORM_FEE_RATE * 10000) / 100 }) }))}
         />
       </section>
     </main>

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { roundMoney } from "@/lib/country";
+import { METER_KWH_MAX, METER_KWH_MIN, PLATFORM_FEE_RATE, roundMoney } from "@/lib/country";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getSession = createServerFn({ method: "POST" })
@@ -50,32 +50,113 @@ export const stopSession = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: s, error } = await supabase
       .from("charging_sessions")
-      .select("id,driver_id,live_kwh,chargers(price_per_kwh,currency)")
+      .select("id,driver_id,status,chargers(host_id)")
       .eq("id", data.id)
       .single();
     if (error || !s) throw new Error("Session not found");
-    if (s.driver_id !== userId) throw new Error("Not authorized");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const price = Number((s.chargers as any)?.price_per_kwh ?? 0);
-    const cost = roundMoney(Number(s.live_kwh) * price);
+    const hostId = (s.chargers as any)?.host_id as string | undefined;
+    if (s.driver_id !== userId && hostId !== userId) throw new Error("Not authorized");
+    if (s.status !== "active") return { ok: true };
+    // The running estimate is never used for money; the host enters the real meter reading next.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: uErr } = await supabaseAdmin
       .from("charging_sessions")
-      .update({ status: "stopped", ended_at: new Date().toISOString(), final_cost: cost, total_cost: cost })
+      .update({ status: "stopped", ended_at: new Date().toISOString() })
       .eq("id", s.id);
     if (uErr) throw new Error(uErr.message);
-    return { final_cost: cost };
+    return { ok: true };
   });
 
-export const settleSession = createServerFn({ method: "POST" })
+async function loadForHost(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  id: string,
+  userId: string,
+) {
+  const { data: s, error } = await supabase
+    .from("charging_sessions")
+    .select("id,status,charger_id,chargers(host_id,price_per_kwh)")
+    .eq("id", id)
+    .single();
+  if (error || !s) throw new Error("Session not found");
+  if (s.chargers?.host_id !== userId) throw new Error("Only the charger's host can do this");
+  return s as { id: string; status: string; charger_id: string; chargers: { host_id: string; price_per_kwh: number } };
+}
+
+/** Host enters the kWh shown on their charger's display. The amount is computed from it. */
+export const submitMeterReading = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        kwh: z
+          .number()
+          .min(METER_KWH_MIN)
+          .max(METER_KWH_MAX)
+          .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "Use at most two decimals"),
+      })
+      .parse(raw),
+  )
+  .handler(async ({ data, context }) => {
+    const s = await loadForHost(context.supabase, data.id, context.userId);
+    if (s.status !== "stopped" && s.status !== "awaiting_payment") {
+      throw new Error(s.status === "active" ? "Stop the session before entering the reading" : "This session is already settled");
+    }
+    const kwh = roundMoney(data.kwh);
+    const cost = roundMoney(kwh * Number(s.chargers.price_per_kwh));
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("charging_sessions")
+      .update({
+        metered_kwh: kwh,
+        metered_at: new Date().toISOString(),
+        metered_by: context.userId,
+        final_cost: cost,
+        total_cost: cost,
+        status: "awaiting_payment",
+      })
+      .eq("id", s.id)
+      .in("status", ["stopped", "awaiting_payment"]);
+    if (error) throw new Error(error.message);
+    return { kwh, cost };
+  });
+
+/** Host confirms the driver paid them directly. Atomic in the database; no wallet moves. */
+export const confirmOfflinePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
-    // Single atomic DB transaction: locks session + wallet, recomputes cost, idempotent.
-    const { data: result, error } = await context.supabase.rpc("settle_session", { _session_id: data.id });
+    await loadForHost(context.supabase, data.id, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc("settle_session", {
+      _session_id: data.id,
+      _host_id: context.userId,
+      _fee_rate: PLATFORM_FEE_RATE,
+    });
     if (error) throw new Error(error.message);
     const r = result as { cost: number; fee: number; payout: number; currency: string };
     return { cost: Number(r.cost), fee: Number(r.fee), payout: Number(r.payout), currency: r.currency };
+  });
+
+/** Sessions on the host's chargers that still need the host: running, needing a reading, or awaiting payment. */
+export const listHostOpenSessions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: ch, error: cErr } = await context.supabase.from("chargers").select("id").eq("host_id", context.userId);
+    if (cErr) throw new Error(cErr.message);
+    const ids = (ch ?? []).map((c) => c.id);
+    if (!ids.length) return [];
+    const { data, error } = await context.supabase
+      .from("charging_sessions")
+      .select("id,status,started_at,ended_at,live_kwh,metered_kwh,final_cost,driver_id,chargers(name,price_per_kwh)")
+      .in("charger_id", ids)
+      .in("status", ["active", "stopped", "awaiting_payment"])
+      .order("started_at", { ascending: false })
+      .limit(50);
+    if (error) throw new Error(error.message);
+    return data ?? [];
   });
 
 export const listMySessions = createServerFn({ method: "GET" })
