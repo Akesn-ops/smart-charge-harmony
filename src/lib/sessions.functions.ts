@@ -76,12 +76,12 @@ async function loadForHost(
 ) {
   const { data: s, error } = await supabase
     .from("charging_sessions")
-    .select("id,status,charger_id,chargers(host_id,price_per_kwh,country)")
+    .select("id,status,charger_id,started_at,ended_at,chargers(host_id,price_per_kwh,country,power_kw)")
     .eq("id", id)
     .single();
   if (error || !s) throw new Error("Session not found");
   if (s.chargers?.host_id !== userId) throw new Error("Only the charger's host can do this");
-  return s as { id: string; status: string; charger_id: string; chargers: { host_id: string; price_per_kwh: number; country: string } };
+  return s as { id: string; status: string; charger_id: string; started_at: string; ended_at: string | null; chargers: { host_id: string; price_per_kwh: number; country: string; power_kw: number } };
 }
 
 /** Host enters the kWh shown on their charger's display. The amount is computed from it. */
