@@ -9,6 +9,8 @@ import { getPublicCharger, toggleFavorite, listFavorites } from "@/lib/chargers.
 import { createReservation } from "@/lib/reservations.functions";
 import { getChargerDetails } from "@/lib/charger-details.functions";
 import { ChargerGallery } from "@/components/ChargerGallery";
+import { PowerStatusLine } from "@/components/PowerStatus";
+import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -48,6 +50,8 @@ function ChargerDetail() {
   });
 
   const [bookingOpen, setBookingOpen] = useState(false);
+  const { reports, now } = usePowerStatuses();
+  const noPower = reports.get(id)?.status === "no_power";
   const detailsFn = useServerFn(getChargerDetails);
   const details = useQuery({ queryKey: ["charger-details", id], queryFn: () => detailsFn({ data: { id } }) });
 
@@ -115,6 +119,8 @@ function ChargerDetail() {
         <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}</h1>
         <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" />{c.address}</p>
         <div className="mt-3"><VerifiedBadge status={c.approval_status} /></div>
+        <div className="mt-3"><PowerStatusLine report={reports.get(id)} now={now} /></div>
+        {noPower && <p className="mt-2 text-sm text-muted-foreground">{t("power.booking_blocked")}</p>}
         <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
           <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
           <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
@@ -188,16 +194,16 @@ function ChargerDetail() {
             />
             <span className="font-display text-lg font-extrabold text-primary">= {formatMoney(estCost)}</span>
           </div>
-          <Button onClick={() => book.mutate()} disabled={!c.is_available || book.isPending} className="mt-4 w-full">
+          <Button onClick={() => book.mutate()} disabled={!c.is_available || noPower || book.isPending} className="mt-4 w-full">
             <Zap className="size-4" />{book.isPending ? t("charger_detail.reserving") : t("charger_detail.reserve_and_pay_later")}
           </Button>
-          {book.error && <p className="mt-2 font-mono text-xs text-destructive">{(book.error as Error).message}</p>}
+          {book.error && <p className="mt-2 font-mono text-xs text-destructive">{(book.error as Error).message.includes("charger_no_power") ? t("power.booking_blocked") : (book.error as Error).message}</p>}
         </div>}
       </div>
       <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <div className="min-w-0"><p className="text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="mt-0.5 font-display text-lg font-bold text-primary">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30))}</p></div>
-          <Button disabled={!c.is_available || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="max-w-[55%] whitespace-normal py-3 h-auto text-center"><Zap className="size-4 shrink-0" />{c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>
+          <Button disabled={!c.is_available || noPower || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="max-w-[55%] whitespace-normal py-3 h-auto text-center"><Zap className="size-4 shrink-0" />{noPower ? t("power.no_power") : c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>
         </div>
       </div>
     </main>
