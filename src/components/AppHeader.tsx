@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMyRoles } from "@/hooks/useMyRoles";
+import { WhatsAppHelp } from "@/components/Support";
 import { chooseRole } from "@/lib/roles.functions";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
@@ -63,6 +64,12 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          {roles?.includes("admin") && (
+            <Link to="/admin/chargers" className="hidden rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-block">
+              {t("admin.nav")}
+            </Link>
+          )}
+          <WhatsAppHelp compact />
           <WalletBadge />
           <LanguageSwitcher />
           {role === "driver" && !isHost ? (

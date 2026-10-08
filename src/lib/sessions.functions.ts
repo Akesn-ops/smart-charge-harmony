@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { METER_KWH_MAX, METER_KWH_MIN, PLATFORM_FEE_RATE, roundMoney } from "@/lib/country";
+import { METER_KWH_MAX, METER_KWH_MIN, roundMoney, settingsFor } from "@/lib/country";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getSession = createServerFn({ method: "POST" })
@@ -9,7 +9,7 @@ export const getSession = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: s, error } = await context.supabase
       .from("charging_sessions")
-      .select("*, chargers(name,city,power_kw,price_per_kwh,currency,connector)")
+      .select("*, chargers(name,city,country,power_kw,price_per_kwh,currency,connector)")
       .eq("id", data.id)
       .single();
     if (error) throw new Error(error.message);
@@ -76,12 +76,12 @@ async function loadForHost(
 ) {
   const { data: s, error } = await supabase
     .from("charging_sessions")
-    .select("id,status,charger_id,chargers(host_id,price_per_kwh)")
+    .select("id,status,charger_id,chargers(host_id,price_per_kwh,country)")
     .eq("id", id)
     .single();
   if (error || !s) throw new Error("Session not found");
   if (s.chargers?.host_id !== userId) throw new Error("Only the charger's host can do this");
-  return s as { id: string; status: string; charger_id: string; chargers: { host_id: string; price_per_kwh: number } };
+  return s as { id: string; status: string; charger_id: string; chargers: { host_id: string; price_per_kwh: number; country: string } };
 }
 
 /** Host enters the kWh shown on their charger's display. The amount is computed from it. */
@@ -128,12 +128,12 @@ export const confirmOfflinePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
-    await loadForHost(context.supabase, data.id, context.userId);
+    const s = await loadForHost(context.supabase, data.id, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: result, error } = await supabaseAdmin.rpc("settle_session", {
       _session_id: data.id,
       _host_id: context.userId,
-      _fee_rate: PLATFORM_FEE_RATE,
+      _fee_rate: settingsFor(s.chargers.country).platformFeeRate,
     });
     if (error) throw new Error(error.message);
     const r = result as { cost: number; fee: number; payout: number; currency: string };

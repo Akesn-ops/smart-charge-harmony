@@ -1,3 +1,4 @@
+import { bboxString } from "./country";
 /**
  * Server-only Mapbox access.
  * Token preference: a secret token (sk.) on the Mapbox connection, used through the
@@ -46,4 +47,4 @@ export async function mapboxGet<T>(path: string, params: Record<string, string>)
 }
 
 /** Lebanon bounding box: minLon,minLat,maxLon,maxLat */
-export const LB_BBOX = "35.10,33.05,36.63,34.70";
+export const LB_BBOX = bboxString("LB");

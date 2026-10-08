@@ -11,6 +11,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { VerifiedBadge, WhatsAppHelp } from "@/components/Support";
 import { formatUsd, formatMoney, roundMoney } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
@@ -116,6 +117,10 @@ function ChargerDetail() {
           </button>
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <VerifiedBadge status={c.approval_status} />
+          <WhatsAppHelp compact context={`ChargeLink: ${c.name}`} />
+        </div>
         {c.description && <p className="mt-2 text-sm text-muted-foreground">{c.description}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">

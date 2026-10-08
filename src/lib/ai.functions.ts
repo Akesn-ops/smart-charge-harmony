@@ -64,7 +64,7 @@ Pick the BEST charger considering availability, power matched to urgency (low ba
 
 const ChatInput = z.object({
   message: z.string().min(1),
-  lang: z.enum(["en", "ar"]).default("ar"),
+  lang: z.enum(["en", "ar", "fr"]).default("ar"),
 });
 
 export const chatAssistant = createServerFn({ method: "POST" })
@@ -80,7 +80,7 @@ export const chatAssistant = createServerFn({ method: "POST" })
         ? "Respond in Arabic."
         : data.lang === "en"
           ? "Respond in English."
-          : "Respond in English.";
+          : "Respond in French.";
 
     try {
       const { text } = await generateText({
