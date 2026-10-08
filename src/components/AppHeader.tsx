@@ -126,7 +126,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
         <DialogContent>
           <DialogHeader><DialogTitle>{t("nav.become_host")}</DialogTitle></DialogHeader>
           <Button disabled={becomeHost.isPending} onClick={() => becomeHost.mutate()}>{t("solutions.have_charger")}</Button>
-          <HostProposal />
+          {!chargingFlow && <HostProposal />}
         </DialogContent>
       </Dialog>
     </header>
