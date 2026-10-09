@@ -61,7 +61,8 @@ function DriverExplore() {
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
   const copy = i18n.language.startsWith("ar") ? { search: "ابحث عن اسم البورن أو المدينة", nearby: "بورنات قريبة", distance: "المسافة الجغرافية", all: "الكل", details: "التفاصيل", expand: "توسيع القائمة", collapse: "تصغير القائمة", noPower: "لا كهرباء" } : i18n.language.startsWith("fr") ? { search: "Nom de la borne ou ville", nearby: "Bornes à proximité", distance: "Distance géographique", all: "Toutes", details: "Détails", expand: "Agrandir la liste", collapse: "Réduire la liste", noPower: "Sans alimentation" } : { search: "Search charger or city", nearby: "Nearby chargers", distance: "Geographic distance", all: "All", details: "Details", expand: "Expand charger list", collapse: "Collapse charger list", noPower: "No power" };
-  const [center, setCenter] = useState<[number, number]>(MAP_CENTER);
+  const [center, setCenter] = useState<[number, number]>(settings?.mapCenter ?? MAP_CENTER);
+  useEffect(() => { if (settings) setCenter(settings.mapCenter); }, [settings?.code]);
   const [expanded, setExpanded] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -98,12 +99,12 @@ function DriverExplore() {
 
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
-      if (c.country !== COUNTRY_CODE) return false;
+      if (c.country !== settings?.code) return false;
       if (poweredOnly && !isPoweredNow(reports.get(c.id), now)) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
       return true;
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
-  }, [chargers, connectorFilter, center, poweredOnly, reports, now]);
+  }, [chargers, connectorFilter, center, poweredOnly, reports, now, settings?.code]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,

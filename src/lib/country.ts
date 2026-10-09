@@ -87,7 +87,7 @@ export function formatUsd(amount: number | string | null | undefined, currency =
 
 /** "≈ 1,118,750 LBP" — indicative conversion into the country's secondary currency ("" if none). */
 export function formatSecondary(amount: number | string | null | undefined, code?: string | null) {
-  const sec = settingsFor(code).secondaryCurrency;
+  const sec = COUNTRIES[(code ?? COUNTRY_CODE).toUpperCase()]?.secondaryCurrency;
   if (!sec) return "";
   return `≈ ${Math.round(Number(amount ?? 0) * sec.ratePerPrimary).toLocaleString("en-US")} ${sec.code}`;
 }

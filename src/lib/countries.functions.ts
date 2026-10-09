@@ -23,6 +23,14 @@ export const getCountries = createServerFn({ method: "GET" }).handler(async () =
   return (data ?? []).map(row => CountrySchema.parse(row));
 });
 
+export const getAccountCountries = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.from("countries").select("*").order("code");
+    if (error) throw new Error(error.message);
+    return (data ?? []).map(row => CountrySchema.parse(row));
+  });
+
 export const saveCountry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => CountrySchema.parse(raw))
