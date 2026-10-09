@@ -1,4 +1,6 @@
 # Visual update
+- [ ] Country-neutral opening page redesign and page-local browser language, preserving signed-in screens
+- [ ] Verify opening page at 390px and desktop in Arabic, French and English and confirm app build
 - [x] Solutions page and preset contact enquiries in Arabic/French/English, outside charging workflows
 - [x] Charger-less hosting enquiry, private abbreviated driver names, pilot public copy and free verification statement
 - [x] Verify Solutions, all nine enquiry presets, abbreviated-name tests, SELECT-only enquiry context, responsive layout and current app build
