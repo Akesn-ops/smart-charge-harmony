@@ -3,7 +3,7 @@ import { Zap, Search, MapPin, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { OpeningCopy } from './copy';
 
-type Example = { price_per_kwh: number; power_kw: number; connector: string };
+type Example = { price_per_kwh: number; power_kw: number };
 export function PhonePreview({ copy, examples }: { copy: OpeningCopy; examples: Example[] }) {
   const first = examples[0];
   return <div className="opening-phone-scene" role="img" aria-label={copy.preview}>
@@ -16,7 +16,7 @@ export function PhonePreview({ copy, examples }: { copy: OpeningCopy; examples: 
         {[0, 1, 2].map(i => <div key={i} className={`opening-preview-pin opening-preview-pin-${i}`} dir="ltr"><span className={`opening-dot ${i === 1 ? 'opening-dot-generator' : 'opening-dot-mains'}`} />{examples[i] ? Number(examples[i].price_per_kwh).toFixed(2) : '—'}</div>)}
         <div className="opening-map-location"><Navigation size={13} /></div>
       </div>
-      <div className="opening-phone-card"><div className="opening-charger-art"><Zap size={28} /><span /></div><div className="opening-card-info"><strong>{copy.charger}</strong><span><span className="opening-dot opening-dot-mains" />{copy.power}</span><small dir="ltr">{first ? `${first.power_kw} kW · ${first.connector}` : '— kW'}</small></div><div className="opening-card-bottom"><div><strong dir="ltr">{first ? Number(first.price_per_kwh).toFixed(2) : '—'}</strong><small>{copy.perKwh}</small></div><Button asChild className="opening-button opening-button-dark"><Link to="/auth">{copy.book}</Link></Button></div></div>
+      <div className="opening-phone-card"><div className="opening-charger-art"><Zap size={28} /><span /></div><div className="opening-card-info"><strong>{copy.charger}</strong><span><span className="opening-dot opening-dot-mains" />{copy.power}</span><small dir="ltr">{first ? `${first.power_kw} kW` : '— kW'}</small></div><div className="opening-card-bottom"><div><strong dir="ltr">{first ? Number(first.price_per_kwh).toFixed(2) : '—'}</strong><small>{copy.perKwh}</small></div><Button asChild className="opening-button opening-button-dark"><Link to="/auth">{copy.book}</Link></Button></div></div>
       <div className="opening-phone-home" />
     </div>
     <span className="opening-floating-bolt" aria-hidden="true"><Zap /></span>
