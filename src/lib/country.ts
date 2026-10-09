@@ -1,107 +1,65 @@
-/**
- * Country settings, keyed by ISO country code.
- * This deployment serves Lebanon only. To add a country, add one entry to COUNTRIES;
- * screens read settings through the helpers below and need no change.
- */
+import type { CountryRecord } from "./country-schema";
 
-export type AppLanguage = "ar" | "en" | "fr";
-
+export type AppLanguage = "ar" | "en" | "fr" | "es";
 export type CountrySettings = {
-  code: string;
-  name: string;
-  /** Primary currency all prices and payments use. */
-  currency: string;
-  /** Optional local currency shown alongside, with an indicative rate (units per 1 primary). */
-  secondaryCurrency?: { code: string; ratePerPrimary: number };
-  /** Default map center [lat, lng] and zoom. */
-  mapCenter: [number, number];
-  mapZoom: number;
-  /** Bounding box: [minLng, minLat, maxLng, maxLat]. */
-  bbox: [number, number, number, number];
+  code: string; name: string; names: Record<string, string>; isOpen: boolean;
+  currency: string; secondaryCurrency?: { code: string; ratePerPrimary: number };
+  mapCenter: [number, number]; mapZoom: number; bbox: [number, number, number, number];
+  mapboxCountryFilter: string; supportWhatsapp: string;
   cities: { name: string; coords: [number, number] }[];
-  defaultLanguage: AppLanguage;
-  languages: AppLanguage[];
-  /** Platform commission per settled session (0.10 = 10%). Raise it to bring the fee back. */
-  platformFeeRate: number;
-  /** Typical local reference price per kWh, in the primary currency (AI price hints). */
-  avgPricePerKwh: number;
-  /** TEMPORARY (pilot): payment method codes hosts may say they accept. */
-  paymentMethods: string[];
+  defaultLanguage: AppLanguage; languages: AppLanguage[];
+  platformFeeRate: number; avgPricePerKwh: number; paymentMethods: string[];
 };
-
-export const COUNTRIES: Record<string, CountrySettings> = {
-  LB: {
-    code: "LB",
-    name: "Lebanon",
-    currency: "USD",
-    secondaryCurrency: { code: "LBP", ratePerPrimary: 89_500 },
-    mapCenter: [33.8938, 35.5018],
-    mapZoom: 12,
-    bbox: [35.1, 33.05, 36.63, 34.7],
-    cities: [
-      { name: "Beirut", coords: [33.8938, 35.5018] },
-      { name: "Tripoli", coords: [34.4367, 35.8497] },
-      { name: "Sidon", coords: [33.5571, 35.3729] },
-      { name: "Jounieh", coords: [33.9808, 35.6178] },
-      { name: "Byblos (Jbeil)", coords: [34.123, 35.6519] },
-      { name: "Batroun", coords: [34.2553, 35.6581] },
-      { name: "Zahle", coords: [33.8463, 35.902] },
-      { name: "Chtoura", coords: [33.8189, 35.8517] },
-      { name: "Baalbek", coords: [34.0047, 36.211] },
-      { name: "Tyre (Sour)", coords: [33.2705, 35.2038] },
-      { name: "Nabatieh", coords: [33.3772, 35.4836] },
-      { name: "Aley", coords: [33.8106, 35.5972] },
-      { name: "Halba", coords: [34.5428, 36.0797] },
-      { name: "Bint Jbeil", coords: [33.1208, 35.4331] },
-    ],
-    defaultLanguage: "ar",
-    languages: ["ar", "en", "fr"],
-    platformFeeRate: 0,
-    avgPricePerKwh: 0.45,
-    paymentMethods: ["cash", "whish", "omt", "bank_transfer"],
-  },
-};
-
-/** The country this deployment serves. */
+export function countrySettings(row: CountryRecord): CountrySettings {
+  return { code: row.code, name: row.names.en ?? row.code, names: row.names, isOpen: row.is_open,
+    currency: row.currency, secondaryCurrency: row.secondary_currency ?? undefined,
+    mapCenter: row.map_center, mapZoom: row.map_zoom, bbox: row.search_bbox,
+    mapboxCountryFilter: row.mapbox_country_filter, supportWhatsapp: row.support_whatsapp,
+    cities: row.cities, defaultLanguage: row.default_language, languages: row.languages,
+    platformFeeRate: row.platform_fee_rate, avgPricePerKwh: row.avg_price_per_kwh,
+    paymentMethods: row.payment_methods };
+}
+/** Existing accounts default to Lebanon, not a deployment region. */
 export const DEFAULT_COUNTRY = "LB";
-
-/** Settings for a row's country value; falls back to the deployment country. */
+// Hydrated browser catalog only. Server callers load rows per request instead.
+export let COUNTRIES: Record<string, CountrySettings> = {};
+export let COUNTRY_CODE = DEFAULT_COUNTRY;
+export let COUNTRY_NAME = "";
+export let MAP_CENTER: [number, number] = [0, 0];
+export let MAP_ZOOM = 1;
+export let CITIES: CountrySettings["cities"] = [];
+export let CITY_COORDS: Record<string, [number, number]> = {};
+export let CURRENCY = "USD";
+export let LBP_PER_USD = 0;
+export let PLATFORM_FEE_RATE = 0;
+export let AVG_LOCAL_PRICE_PER_KWH = 0;
+export function installCountryCatalog(rows: CountryRecord[], code = DEFAULT_COUNTRY) {
+  if (typeof window === "undefined") return;
+  COUNTRIES = Object.fromEntries(rows.map(row => [row.code, countrySettings(row)]));
+  const home = COUNTRIES[code];
+  if (!home) throw new Error("Country settings unavailable");
+  COUNTRY_CODE = home.code; COUNTRY_NAME = home.name; MAP_CENTER = home.mapCenter;
+  MAP_ZOOM = home.mapZoom; CITIES = home.cities;
+  CITY_COORDS = Object.fromEntries(CITIES.map(c => [c.name, c.coords]));
+  CURRENCY = home.currency; LBP_PER_USD = home.secondaryCurrency?.ratePerPrimary ?? 0;
+  PLATFORM_FEE_RATE = home.platformFeeRate; AVG_LOCAL_PRICE_PER_KWH = home.avgPricePerKwh;
+}
 export function settingsFor(code?: string | null): CountrySettings {
-  return COUNTRIES[(code ?? "").toUpperCase()] ?? COUNTRIES[DEFAULT_COUNTRY]!;
+  const row = COUNTRIES[(code ?? COUNTRY_CODE).toUpperCase()];
+  if (!row) throw new Error("Country settings unavailable");
+  return row;
 }
-
-const HOME = settingsFor(DEFAULT_COUNTRY);
-
-// Deployment-level shortcuts, so existing screens behave exactly as before.
-export const COUNTRY_CODE = HOME.code;
-export const COUNTRY_NAME = HOME.name;
-export const MAP_CENTER: [number, number] = HOME.mapCenter;
-export const MAP_ZOOM = HOME.mapZoom;
-export const CITIES = HOME.cities;
-export const CITY_COORDS: Record<string, [number, number]> = Object.fromEntries(CITIES.map((c) => [c.name, c.coords]));
-export const CURRENCY = HOME.currency;
-export const LBP_PER_USD = HOME.secondaryCurrency?.ratePerPrimary ?? 0;
-export const PLATFORM_FEE_RATE = HOME.platformFeeRate;
-export const AVG_LOCAL_PRICE_PER_KWH = HOME.avgPricePerKwh;
-
-/** Mapbox-style bbox string "minLng,minLat,maxLng,maxLat". */
-export function bboxString(code?: string | null) {
-  return settingsFor(code).bbox.join(",");
-}
-
-/** True when a point is (within ~150 m of) a plain city-centre placeholder. */
+export function bboxString(code?: string | null) { return settingsFor(code).bbox.join(","); }
 export function isCityCentre(lat: number, lng: number, code?: string | null): boolean {
   return settingsFor(code).cities.some(({ coords: [a, b] }) => Math.abs(a - lat) < 0.0014 && Math.abs(b - lng) < 0.0016);
 }
-
-/** True when a point lies inside the country's bounding box. */
-export function isInCountry(lat: number, lng: number, code?: string | null): boolean {
-  const [minLng, minLat, maxLng, maxLat] = settingsFor(code).bbox;
+export function withinCountry(lat: number, lng: number, country: CountrySettings): boolean {
+  const [minLng, minLat, maxLng, maxLat] = country.bbox;
   return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
 }
-/** Kept for existing callers. */
-export const isInLebanon = (lat: number, lng: number) => isInCountry(lat, lng, "LB");
-
+export function isInCountry(lat: number, lng: number, code?: string | null): boolean {
+  return withinCountry(lat, lng, settingsFor(code));
+}
 /** Allowed host meter reading per session, in kWh. */
 export const METER_KWH_MIN = 0.01;
 export const METER_KWH_MAX = 200;
@@ -124,7 +82,8 @@ function trim(n: number) {
 /** "$12.50" */
 export function formatUsd(amount: number | string | null | undefined) {
   const n = Number(amount ?? 0);
-  return `$${trim(roundMoney(n))}`;
+  const currency = CURRENCY;
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(roundMoney(n));
 }
 
 /** "≈ 1,118,750 LBP" — indicative conversion into the country's secondary currency ("" if none). */
@@ -140,7 +99,7 @@ export function formatLbp(amountUsd: number | string | null | undefined, code?: 
 }
 
 /** "$12.50 (≈ 1,118,750 LBP)" */
-export function formatMoney(amount: number | string | null | undefined, currency = CURRENCY, code?: string | null) {
+export function formatMoney(amount: number | string | null | undefined, currency = settingsFor(code).currency, code?: string | null) {
   if (currency !== "USD") return `${Number(amount ?? 0).toLocaleString("en-US")} ${currency}`;
   const sec = formatSecondary(amount, code);
   return sec ? `${formatUsd(amount)} (${sec})` : formatUsd(amount);
