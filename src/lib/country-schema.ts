@@ -17,5 +17,6 @@ export const CountrySchema = z.object({
   cities: z.array(z.object({ name: z.string(), coords: z.tuple([z.number(), z.number()]) })),
   platform_fee_rate: z.number().min(0).max(1),
   avg_price_per_kwh: z.number().min(0),
-}).refine(c => c.languages.includes(c.default_language), "Default language must be offered");
+}).refine(c => c.languages.includes(c.default_language), "Default language must be offered")
+  .refine(c => c.search_bbox[0] < c.search_bbox[2] && c.search_bbox[1] < c.search_bbox[3], "Invalid search bounding box");
 export type CountryRecord = z.infer<typeof CountrySchema>;

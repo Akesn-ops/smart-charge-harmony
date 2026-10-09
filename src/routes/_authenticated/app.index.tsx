@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/app/")({
     ],
   }),
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(chargersQuery());
+    return context.queryClient.ensureQueryData(chargersQuery());
   },
   component: DriverExplore,
 });

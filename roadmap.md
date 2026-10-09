@@ -1,8 +1,9 @@
 # Visual update
-- [ ] Central countries configuration, SELECT-only access, admin writes, and open-country booking guard
-- [ ] Country confirmation with one-time non-stored location and closed-country contact enquiry
-- [ ] Account-country languages, maps, searches, money, payment methods, support and host charger defaults
-- [ ] Verify country permissions, account-country behavior and app build
+- [x] Central countries configuration, SELECT-only access, admin writes, and open-country booking guard
+- [x] Country confirmation with one-time non-stored location and closed-country contact enquiry
+- [x] Account-country languages, maps, searches, money, payment methods, support and host charger defaults
+- [x] Verify country permissions, outline matching, signup suggestions, closed-country enquiries and app build
+- [ ] Signed-in country confirmation and map end-to-end checks — blocked: no app account matches the requesting user; sign in to preview
 - [x] Country-neutral opening page redesign and page-local browser language, preserving signed-in screens
 - [x] Verify opening page at 390px and desktop in Arabic, French and English and confirm app build
 - [ ] Role-specific signup and Solutions preselection — blocked: destination pages have no preset handling and are outside the requested opening-page-only scope

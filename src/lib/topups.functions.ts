@@ -71,6 +71,14 @@ export const approveTopUp = createServerFn({ method: "POST" })
     if (rErr || !req) throw new Error("Top-up request not found");
     if (req.status !== "pending") throw new Error("Top-up request is not pending");
 
+    const { data: wallet, error: wErr } = await supabaseAdmin
+      .from("wallets")
+      .select("balance,currency")
+      .eq("user_id", req.user_id)
+      .maybeSingle();
+    if (wErr) throw new Error(wErr.message);
+    if (wallet && wallet.currency !== req.currency) throw new Error("Wallet currency differs; no currency conversion is performed");
+
     // Claim the request first so concurrent approvals cannot both credit the wallet.
     const { data: claimed, error: claimErr } = await supabaseAdmin
       .from("top_up_requests")
@@ -80,14 +88,6 @@ export const approveTopUp = createServerFn({ method: "POST" })
       .select("id");
     if (claimErr) throw new Error(claimErr.message);
     if (!claimed || claimed.length === 0) throw new Error("Top-up request is not pending");
-
-    const { data: wallet, error: wErr } = await supabaseAdmin
-      .from("wallets")
-      .select("balance,currency")
-      .eq("user_id", req.user_id)
-      .maybeSingle();
-    if (wErr) throw new Error(wErr.message);
-    if (wallet && wallet.currency !== req.currency) throw new Error("Wallet currency differs; no currency conversion is performed");
 
     if (wallet) {
       const { error } = await supabaseAdmin
