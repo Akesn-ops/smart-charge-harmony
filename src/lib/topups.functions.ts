@@ -31,6 +31,7 @@ export const requestTopUp = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { accountCountry } = await import("./countries.server");
     const country = await accountCountry(context.supabase, context.userId);
+    if (!country.walletEnabled) throw new Error("In-app wallet is coming soon");
     if (data.currency !== country.currency) throw new Error("Use your account country's currency");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("top_up_requests").insert({

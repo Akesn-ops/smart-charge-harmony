@@ -134,16 +134,15 @@ export const submitMeterReading = createServerFn({ method: "POST" })
 /** Host confirms the driver paid them directly. Atomic in the database; no wallet moves. */
 export const confirmOfflinePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid(), method: z.string().min(1).max(60) }).parse(raw))
   .handler(async ({ data, context }) => {
     const s = await loadForHost(context.supabase, data.id, context.userId);
     const { loadCountrySettings } = await import("./countries.server");
     const country = await loadCountrySettings(context.supabase, s.chargers.country);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: result, error } = await supabaseAdmin.rpc("settle_session", {
-      _session_id: data.id,
-      _host_id: context.userId,
-      _fee_rate: country.platformFeeRate,
+    if (data.method === "wallet") throw new Error("The driver must authorize wallet payment");
+    const { data: result, error } = await supabaseAdmin.rpc("settle_session_method", {
+      _session_id: data.id, _actor_id: context.userId, _method: data.method,
     });
     if (error) throw new Error(error.message);
     const r = result as { cost: number; fee: number; payout: number; currency: string };
@@ -160,7 +159,7 @@ export const listHostOpenSessions = createServerFn({ method: "GET" })
     if (!ids.length) return [];
     const { data, error } = await context.supabase
       .from("charging_sessions")
-      .select("id,status,started_at,ended_at,live_kwh,metered_kwh,final_cost,driver_id,chargers(name,price_per_kwh)")
+      .select("id,charger_id,status,started_at,ended_at,live_kwh,metered_kwh,final_cost,driver_id,chargers(name,price_per_kwh)")
       .in("charger_id", ids)
       .in("status", ["active", "stopped", "awaiting_payment"])
       .order("started_at", { ascending: false })
@@ -194,7 +193,25 @@ export const listHostEarnings = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    const { data: chargers, error: chargerError } = await context.supabase.from("chargers").select("id").eq("host_id", context.userId);
+    if (chargerError) throw new Error(chargerError.message);
+    const ids = (chargers ?? []).map(c => c.id);
+    const sessions = ids.length ? await context.supabase.from("charging_sessions").select("id,payment_method").in("charger_id", ids) : { data: [], error: null };
+    if (sessions.error) throw new Error(sessions.error.message);
+    const methods = new Map((sessions.data ?? []).map(s => [s.id, s.payment_method]));
+    return (data ?? []).map(t => ({ ...t, payment_method: t.session_id ? methods.get(t.session_id) ?? null : null }));
+  });
+
+export const paySessionWithWallet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { data: session, error: readError } = await context.supabase.from("charging_sessions").select("driver_id").eq("id", data.id).single();
+    if (readError || session.driver_id !== context.userId) throw new Error("Only the driver can authorize wallet payment");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc("settle_session_method", { _session_id: data.id, _actor_id: context.userId, _method: "wallet" });
+    if (error) throw new Error(error.message);
+    return result;
   });
 
 export const getWallet = createServerFn({ method: "GET" })
