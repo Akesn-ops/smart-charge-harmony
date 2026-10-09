@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -29,7 +29,8 @@ type Cat = (typeof SUPPORT_CATEGORIES)[number];
 
 function Inbox() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<Status | "">("");
+  const search = useRouterState({ select: s => s.location.searchStr });
+  const [status, setStatus] = useState<Status | "">(new URLSearchParams(search).has("notification") ? "" : "open");
   const [category, setCategory] = useState<Cat | "">("");
   const fn = useServerFn(adminListSupport);
   const q = useQuery({
