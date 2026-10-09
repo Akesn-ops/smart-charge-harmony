@@ -203,7 +203,7 @@ export default function MapboxMap({
     markersRef.current = [];
     for (const c of chargers) {
       const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
-      el.setAttribute("aria-label", `${c.name} ${formatUsd(c.price_per_kwh)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}`);
+      el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}`);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelect?.(c.id);

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LocateFixed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CountryRecord } from "@/lib/country-schema";
+import { countryAtLocation } from "@/lib/location-country";
 
 export function CountryPicker({ countries, value, onChange, locationKey }: { countries: CountryRecord[]; value: string; onChange: (code: string) => void; locationKey: string }) {
   const { i18n } = useTranslation();
@@ -20,7 +21,7 @@ export function CountryPicker({ countries, value, onChange, locationKey }: { cou
     if (!navigator.geolocation) { setFailed(true); return; }
     navigator.geolocation.getCurrentPosition(position => {
       const { latitude: lat, longitude: lng } = position.coords;
-      const match = countries.find(c => { const [west, south, east, north] = c.search_bbox; return lat >= south && lat <= north && lng >= west && lng <= east; });
+      const match = countries.find(c => c.code === countryAtLocation(lat, lng));
       if (match) onChange(match.code); else setFailed(true);
     }, () => setFailed(true), { maximumAge: 0, timeout: 10000, enableHighAccuracy: false });
   };
