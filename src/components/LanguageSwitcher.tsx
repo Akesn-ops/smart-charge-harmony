@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { applyLanguage } from "@/i18n";
-import { supabase } from "@/integrations/supabase/client";
+import { useCountry } from "./CountryProvider";
+import { useServerFn } from "@tanstack/react-start";
+import { updateProfile } from "@/lib/profiles.functions";
+import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 
 const LANGS = [
@@ -11,6 +14,9 @@ const LANGS = [
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const { i18n } = useTranslation();
+  const { settings, userId } = useCountry();
+  const update = useServerFn(updateProfile);
+  const offered = LANGS.filter(l => !userId || !settings || settings.languages.includes(l.code));
   const [current, setCurrent] = useState(i18n.language);
   const [mounted, setMounted] = useState(false);
 
@@ -22,9 +28,8 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const change = async (code: string) => {
     applyLanguage(code);
     setCurrent(code);
-    const { data } = await supabase.auth.getUser();
-    if (data.user) {
-      await supabase.from("profiles").update({ preferred_language: code }).eq("id", data.user.id);
+    if (userId && (code === "ar" || code === "en" || code === "fr")) {
+      await update({ data: { preferred_language: code } });
     }
   };
 
@@ -33,14 +38,14 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
 
   return (
     <div className={`inline-flex gap-0.5 rounded-2xl border border-primary/30 p-0.5 font-mono text-[11px] font-bold uppercase tracking-tight ${dark ? "text-background" : "text-foreground"}`}>
-      {LANGS.map((l) => (
-        <button
+      {offered.map((l) => (
+        <Button variant="ghost" size="sm"
           key={l.code}
           onClick={() => change(l.code)}
           className={`rounded-xl px-2 py-1 transition-colors ${activeCode.startsWith(l.code) ? "bg-primary text-primary-foreground" : "hover:bg-primary/10"}`}
         >
           {l.label}
-        </button>
+        </Button>
       ))}
     </div>
   );

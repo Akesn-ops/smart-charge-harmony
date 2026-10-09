@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LocateFixed } from "lucide-react";
-import { formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
+import { formatMoney, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
 import type { MapCharger, MapPoint } from "@/lib/map-types";
 import { isPowerStale } from "@/lib/power-status";
 
@@ -77,14 +77,14 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
 function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   const el = document.createElement("button");
   el.type = "button";
-  el.setAttribute("aria-label", `${c.name} ${formatUsd(c.price_per_kwh)}/kWh`);
+  el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
   el.dir = "ltr";
   el.className = "map-price-pin";
   el.dataset.selected = String(selected);
   el.dataset.unavailable = String(!c.is_available);
   el.dataset.stop = String(stopNo > 0);
   el.setAttribute("aria-pressed", String(selected || stopNo > 0));
-  el.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatUsd(c.price_per_kwh)}`;
+  el.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
   const dot = document.createElement("span");
   dot.className = "map-power-dot";
   dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";

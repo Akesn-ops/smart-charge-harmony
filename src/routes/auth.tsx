@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { CountryPicker } from "@/components/CountryPicker";
+import { useCountry } from "@/components/CountryProvider";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -30,6 +33,8 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { countries } = useCountry();
+  const [country, setCountry] = useState("LB");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +47,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/onboarding`,
-            data: { full_name: name },
+            data: { full_name: name, country, country_confirmed: true },
           },
         });
         if (err) throw err;
@@ -78,6 +83,7 @@ function AuthPage() {
         </div>
 
         <form onSubmit={submit} className="rounded-2xl border border-border bg-card p-6 space-y-4">
+          {mode === "signup" && <CountryPicker countries={countries} value={country} onChange={setCountry} locationKey="signup" />}
           {mode === "signup" && (
             <Field label={t("auth.full_name")}>
               <input
@@ -116,12 +122,12 @@ function AuthPage() {
             </div>
           )}
 
-          <button
-            disabled={loading}
+          <Button type="submit"
+            disabled={loading || (mode === "signup" && countries.length === 0)}
             className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
             {loading ? t("common.loading") : mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
-          </button>
+          </Button>
         </form>
 
         {mode === "signup" && (

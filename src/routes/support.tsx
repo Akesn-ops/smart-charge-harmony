@@ -12,7 +12,7 @@ import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } 
 import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
 import { Button } from "@/components/ui/button";
 
-type Search = { session?: string; charger?: string; category?: string; solution?: SolutionLine };
+type Search = { session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
 
 export const Route = createFileRoute("/support")({
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/support")({
     charger: uuid(s.charger),
     category: typeof s.category === "string" ? s.category : undefined,
     solution: SOLUTION_LINES.find(line => line === s.solution),
+    country: typeof s.country === "string" && /^[A-Z]{2}$/.test(s.country) ? s.country : undefined,
   }),
   head: () => ({
     meta: [
@@ -47,7 +48,7 @@ function SupportPage() {
     : search.session ? "payment" : search.charger ? "charging" : "other";
   const [category, setCategory] = useState<(typeof SUPPORT_CATEGORIES)[number]>(initialCat);
   const [solution, setSolution] = useState<SolutionLine | "">(search.solution ?? "");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(search.country ? `Please tell me when ChargeLink opens in ${search.country}.` : "");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const authFn = useServerFn(createSupportRequest);
