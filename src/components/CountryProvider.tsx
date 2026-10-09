@@ -30,14 +30,15 @@ export function CountryProvider({ children, userId, identityReady }: { children:
   const settings = row ? countrySettings(row) : undefined;
   const [readyCode, setReadyCode] = useState("");
   const [selected, setSelected] = useState("LB");
+  useEffect(() => { if (profile.data?.country) setSelected(profile.data.country); }, [profile.data?.country, userId]);
   useEffect(() => {
     if (!catalog.data || (userId && !profile.data)) return;
     installCountryCatalog(catalog.data, code); setReadyCode(`${userId}:${code}`);
-    if (!userId || !row) return;
+    if (!userId || !row || path === "/") return;
     const preferred = profile.data?.preferred_language;
     const language = preferred && row.languages.includes(preferred as "ar" | "en" | "fr" | "es") && SUPPORTED_LANGS.some(l => l === preferred) ? preferred : SUPPORTED_LANGS.find(l => l === row.default_language) ?? "en";
     applyLanguage(language);
-  }, [catalog.data, code, row, userId, profile.data]);
+  }, [catalog.data, code, row, userId, profile.data, path]);
   const confirm = useMutation({ mutationFn: () => confirmFn({ data: { country: selected } }), onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["account-country"] }); await qc.invalidateQueries({ queryKey: ["profile"] }); } });
   const ar = i18n.language.startsWith("ar"), fr = i18n.language.startsWith("fr");
   const loading = !identityReady || !catalog.data || !profile.data || readyCode !== `${userId}:${code}`;

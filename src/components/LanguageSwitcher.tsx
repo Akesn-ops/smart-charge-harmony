@@ -5,6 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { updateProfile } from "@/lib/profiles.functions";
 import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 const LANGS = [
   { code: "ar", label: "AR" },
@@ -16,7 +18,8 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const { i18n } = useTranslation();
   const { settings, userId } = useCountry();
   const update = useServerFn(updateProfile);
-  const offered = LANGS.filter(l => !userId || !settings || settings.languages.includes(l.code));
+  const qc = useQueryClient();
+  const offered = userId && settings ? settings.languages.flatMap(code => { const language = LANGS.find(l => l.code === code); return language ? [language] : []; }) : LANGS;
   const [current, setCurrent] = useState(i18n.language);
   const [mounted, setMounted] = useState(false);
 
@@ -29,7 +32,8 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
     applyLanguage(code);
     setCurrent(code);
     if (userId && (code === "ar" || code === "en" || code === "fr")) {
-      await update({ data: { preferred_language: code } });
+      try { await update({ data: { preferred_language: code } }); await qc.invalidateQueries({ queryKey: ["account-country"] }); }
+      catch (error) { toast.error(error instanceof Error ? error.message : "Language could not be saved"); }
     }
   };
 
