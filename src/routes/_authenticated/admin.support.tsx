@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { adminListSupport, adminReplySupport, SUPPORT_CATEGORIES, SUPPORT_STATUSES } from "@/lib/support.functions";
 import { formatMoney } from "@/lib/country";
+import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 
 export const Route = createFileRoute("/_authenticated/admin/support")({
   head: () => ({
@@ -28,7 +29,7 @@ type Cat = (typeof SUPPORT_CATEGORIES)[number];
 
 function Inbox() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<Status | "">("open");
+  const [status, setStatus] = useState<Status | "">("");
   const [category, setCategory] = useState<Cat | "">("");
   const fn = useServerFn(adminListSupport);
   const q = useQuery({
@@ -36,6 +37,7 @@ function Inbox() {
     queryFn: () => fn({ data: { status: status || undefined, category: category || undefined } }),
     retry: false,
   });
+  useNotificationTarget(q.data);
   const sel = "rounded-xl border border-border bg-background px-3 py-2 text-sm";
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -73,7 +75,7 @@ function Item({ r }: { r: R }) {
     onError: (e) => toast.error((e as Error).message),
   });
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div data-notification-id={r.id} className="rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 font-display font-extrabold">{t(`contact.cat_${r.category}`)}{r.via_assistant && <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">{t("assistant.via_badge")}</span>}</span>
         <span className="font-mono text-[10px] uppercase">{t(`contact.status_${r.status}`)}</span>

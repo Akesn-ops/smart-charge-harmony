@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { listMySupportRequests, replyMySupportRequest } from "@/lib/support.functions";
+import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 
 export const Route = createFileRoute("/_authenticated/app/support")({
   head: () => ({
@@ -24,6 +25,7 @@ function MyRequests() {
   const { t } = useTranslation();
   const fn = useServerFn(listMySupportRequests);
   const q = useQuery({ queryKey: ["my-support"], queryFn: () => fn() });
+  useNotificationTarget(q.data);
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
       <div className="flex items-center justify-between gap-3">
@@ -48,7 +50,7 @@ function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const chargerName = (r as any).chargers?.name as string | undefined;
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div data-notification-id={r.id} className="rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-display font-extrabold">{t(`contact.cat_${r.category}`)}</span>
         <StatusPill status={r.status} />

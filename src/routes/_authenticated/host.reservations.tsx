@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { listHostReservations } from "@/lib/reservations.functions";
 import { ReservationCard } from "@/components/HostReservationCard";
 import { supabase } from "@/integrations/supabase/client";
+import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 
 export const Route = createFileRoute("/_authenticated/host/reservations")({
   head: () => ({
@@ -30,6 +31,7 @@ function HostReservations() {
     refetchInterval: 10_000,
   });
 
+  useNotificationTarget(data);
   useEffect(() => {
     const ch = supabase
       .channel("host-reservations-live")
@@ -53,7 +55,7 @@ function HostReservations() {
         )}
         {data.map((r) => (
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          <ReservationCard key={r.id} r={r} refetch={refetch} chargerName={(r as any).chargers?.name} />
+          <div key={r.id} data-notification-id={r.id} className="rounded-lg"><ReservationCard r={r} refetch={refetch} chargerName={(r as any).chargers?.name} /></div>
         ))}
       </div>
     </main>
