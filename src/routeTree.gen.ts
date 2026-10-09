@@ -19,6 +19,7 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/ap
 import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAdminChargersRouteImport } from './routes/_authenticated/admin.chargers'
+import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppAiRouteImport } from './routes/_authenticated/app.ai'
@@ -86,6 +87,12 @@ const AuthenticatedAdminChargersRoute =
   AuthenticatedAdminChargersRouteImport.update({
     id: '/admin/chargers',
     path: '/admin/chargers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminPaymentsRoute =
+  AuthenticatedAdminPaymentsRouteImport.update({
+    id: '/admin/payments',
+    path: '/admin/payments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminSupportRoute =
@@ -198,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/host': typeof AuthenticatedHostRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
+  '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
@@ -225,6 +233,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
+  '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/history': typeof AuthenticatedAppHistoryRoute
@@ -256,6 +265,7 @@ export interface FileRoutesById {
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/admin/chargers': typeof AuthenticatedAdminChargersRoute
+  '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
   '/_authenticated/app/ai': typeof AuthenticatedAppAiRoute
   '/_authenticated/app/history': typeof AuthenticatedAppHistoryRoute
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/host'
     | '/onboarding'
     | '/admin/chargers'
+    | '/admin/payments'
     | '/admin/support'
     | '/app/ai'
     | '/app/history'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/onboarding'
     | '/admin/chargers'
+    | '/admin/payments'
     | '/admin/support'
     | '/app/ai'
     | '/app/history'
@@ -344,6 +356,7 @@ export interface FileRouteTypes {
     | '/_authenticated/host'
     | '/_authenticated/onboarding'
     | '/_authenticated/admin/chargers'
+    | '/_authenticated/admin/payments'
     | '/_authenticated/admin/support'
     | '/_authenticated/app/ai'
     | '/_authenticated/app/history'
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/chargers'
       fullPath: '/admin/chargers'
       preLoaderRoute: typeof AuthenticatedAdminChargersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/payments': {
+      id: '/_authenticated/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/support': {
@@ -631,6 +651,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHostRoute: typeof AuthenticatedHostRouteWithChildren
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedAdminChargersRoute: typeof AuthenticatedAdminChargersRoute
+  AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
 }
 
@@ -639,6 +660,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHostRoute: AuthenticatedHostRouteWithChildren,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedAdminChargersRoute: AuthenticatedAdminChargersRoute,
+  AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
 }
 
