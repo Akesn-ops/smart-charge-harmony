@@ -1,8 +1,4 @@
 .opening-page {
-  --opening-cyan: oklch(0.928 0.137 195.4);
-  --opening-coral: oklch(0.712 0.18 31.5);
-  --opening-dark: oklch(0.269 0 0);
-  --opening-white: oklch(1 0 0);
   --opening-soft: oklch(0.972 0.005 180);
   --opening-muted: oklch(0.43 0 0);
   --opening-green: oklch(0.527 0.128 151);
@@ -75,7 +71,7 @@
 .opening-preview-pin { position: absolute; padding: 7px 10px; display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; background: var(--opening-white); border: 1.5px solid var(--opening-dark); border-radius: 20px; }
 .opening-preview-pin-0 { top: 77px; inset-inline-start: 42px; background: var(--opening-cyan); }
 .opening-preview-pin-1 { top: 148px; inset-inline-end: 24px; }
-.opening-preview-pin-2 { top: 215px; inset-inline-start: 32px; }
+.opening-preview-pin-2 { top: 188px; inset-inline-start: 20px; }
 .opening-map-location { position: absolute; top: 196px; inset-inline-start: 137px; background: var(--opening-dark); color: var(--opening-cyan); padding: 7px; border: 4px solid var(--opening-white); border-radius: 50%; }
 .opening-phone-card { position: absolute; bottom: 24px; inset-inline: 12px; background: var(--opening-white); border: 1px solid var(--opening-border); padding: 12px; border-radius: 14px; display: grid; grid-template-columns: 46px 1fr; gap: 9px; }
 .opening-charger-art { background: var(--opening-soft); border-radius: 7px; display: grid; place-items: center; }
@@ -133,7 +129,7 @@
  .opening-container { width: calc(100% - 40px); } .opening-header { padding-block: 19px; } .opening-header-actions { gap: 8px; } .opening-signin { display: none; } .opening-brand-name { font-size: 21px; }
  .opening-hero { padding-bottom: 36px; } .opening-hero-content { grid-template-columns: 1fr; padding-block: 22px 0; gap: 14px; min-height: 0; } .opening-page h1 { font-size: 43px; margin-block: 22px 18px; line-height: 1.13; } .opening-page[lang=fr] h1 { font-size: 40px; }
  .opening-subtitle { font-size: 16px; line-height: 1.8; } .opening-hero-buttons { flex-direction: column; gap: 10px; margin-top: 23px; } .opening-hero-buttons .opening-button { width: 100%; min-height: 50px; }
- .opening-live { font-size: 11px; } .opening-phone-scene { height: 400px; } .opening-phone { transform: rotate(7deg) scale(.76); } .opening-page[dir=rtl] .opening-phone { transform: rotate(-7deg) scale(.76); }
+ .opening-live { font-size: 11px; } .opening-phone-scene { height: 440px; } .opening-phone { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(7deg) scale(.76); } .opening-page[dir=rtl] .opening-phone { transform: translate(-50%,-50%) rotate(-7deg) scale(.76); }
  .opening-coral-circle { width: 355px; height: 355px; top: auto; bottom: 30px; inset-inline-end: -100px; } .opening-flow { width: 440px; height: 420px; top: auto; bottom: 20px; inset-inline-end: -70px; }
  .opening-section { padding-block: 35px; } .opening-section-heading { flex-direction: column; align-items: start; gap: 8px; margin-bottom: 20px; } .opening-page h2 { font-size: 28px; } .opening-section-note { font-size: 14px; }
  .opening-steps { grid-template-columns: 1fr; gap: 14px; } .opening-step { padding: 24px; } .opening-number { margin-bottom: 18px; } .opening-step p { margin-top: 8px; }
