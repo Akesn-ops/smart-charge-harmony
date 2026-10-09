@@ -1,4 +1,8 @@
 # Visual update
+- [ ] Per-charger payment choices with host-choice backfill and ownership-checked writes
+- [ ] Admin country wallet switch, disabled top-ups and optional atomic wallet settlement
+- [ ] Record session payment method and display direct/wallet classification in earnings and admin
+- [ ] Verify unchanged historical money rows, permissions, payment guards and app build
 - [x] Central countries configuration, SELECT-only access, admin writes, and open-country booking guard
 - [x] Country confirmation with one-time non-stored location and closed-country contact enquiry
 - [x] Account-country languages, maps, searches, money, payment methods, support and host charger defaults
