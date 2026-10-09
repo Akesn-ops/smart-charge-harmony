@@ -591,5 +591,20 @@
     "line": "Solution",
     "choose_line": "Choisir une solution",
     "image_alt": "Illustration d’un logement au Liban avec panneaux solaires, alimentation de secours et borne de recharge"
+  },
+  "assistant": {
+    "title": "Demander à l'assistant",
+    "intro": "Questions sur le fonctionnement de ChargeLink : réservation, arrivée, relevé, paiement de l'hôte, état de l'alimentation, devenir hôte, langues. Pour une recharge précise, de l'argent, la sécurité ou votre compte, l'assistant transmet la conversation à Ahmad.",
+    "placeholder": "Écrivez votre question…",
+    "send": "Envoyer",
+    "thinking": "Réflexion…",
+    "escalated": "Cela demande une personne. Votre conversation a été envoyée et Ahmad vous répondra dans Mes demandes.",
+    "escalate_failed": "Impossible de créer la demande. Utilisez le formulaire ci-dessous ou WhatsApp.",
+    "rate_limited": "Vous avez atteint la limite de l'assistant pour le moment. Réessayez plus tard ou utilisez le formulaire.",
+    "busy": "L'assistant est occupé. Réessayez dans un instant.",
+    "unavailable": "L'assistant est indisponible. Utilisez le formulaire ci-dessous.",
+    "sign_in": "Connectez-vous pour utiliser l'assistant.",
+    "via_badge": "Via l'assistant",
+    "restart": "Nouvelle conversation"
   }
 }

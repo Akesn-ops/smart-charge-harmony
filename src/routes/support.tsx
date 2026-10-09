@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { WhatsAppHelp } from "@/components/Support";
+import { SupportAssistant } from "@/components/SupportAssistant";
 import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } from "@/lib/support.functions";
 import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ function SupportPage() {
         <h1 className="font-display text-3xl font-extrabold">{t("contact.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("contact.subtitle")}</p>
         <div className="mt-3"><WhatsAppHelp compact /></div>
+        {signedIn ? <SupportAssistant /> : signedIn === false ? <p className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary underline">{t("assistant.sign_in")}</Link></p> : null}
 
         {send.isSuccess ? (
           <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/10 p-5">
