@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { listHostEarnings, getWallet } from "@/lib/sessions.functions";
 import { TrendingUp } from "lucide-react";
 import { formatUsd } from "@/lib/country";
+import { useCountry } from "@/components/CountryProvider";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_authenticated/host/earnings")({
 });
 
 function HostEarnings() {
+  const { settings } = useCountry();
   const { t } = useTranslation();
   const eFn = useServerFn(listHostEarnings);
   const wFn = useServerFn(getWallet);
@@ -28,7 +30,7 @@ function HostEarnings() {
   const { data: wallet } = useQuery({ queryKey: ["wallet-me"], queryFn: () => wFn() });
 
   // Offline payouts are recorded for the books; the host was paid directly, so the wallet balance does not hold them.
-  const isOffline = (e: { description: string | null }) => (e.description ?? "").includes("paid offline");
+  const isOffline = (e: { payment_method: string | null }) => e.payment_method !== "wallet";
   const direct = earnings.filter(isOffline);
   const directTotal = direct.reduce((s, e) => s + Number(e.amount), 0);
   const walletTotal = earnings.filter((e) => !isOffline(e)).reduce((s, e) => s + Number(e.amount), 0);
@@ -43,7 +45,7 @@ function HostEarnings() {
           <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
             {formatUsd(wallet?.balance ?? 0)}
           </div>
-          <div className="mt-1 text-[11px] text-primary-foreground/80">{t("host.wallet_not_holding")}</div>
+          <div className="mt-1 text-[11px] text-primary-foreground/80">{settings?.walletEnabled ? t("host.wallet_not_holding") : t("wallet.coming_soon")}</div>
           {walletTotal > 0 && <div className="mt-1 font-mono text-[10px] uppercase text-primary-foreground/70">{t("host.wallet_payouts_total")}: {formatUsd(walletTotal)}</div>}
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
@@ -66,6 +68,7 @@ function HostEarnings() {
           <div key={e.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
               <div className="font-mono text-xs">{e.description}</div>
+              <div className="text-xs text-muted-foreground">{e.payment_method ? t(`pay_methods.m_${e.payment_method}`, { defaultValue: e.payment_method }) : t("pay_methods.direct")}</div>
               <div className="font-mono text-[10px] uppercase text-muted-foreground">
                 {new Date(e.created_at).toLocaleString()}
               </div>

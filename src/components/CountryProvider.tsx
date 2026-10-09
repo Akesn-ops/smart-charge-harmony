@@ -24,7 +24,7 @@ export function CountryProvider({ children, userId, identityReady }: { children:
   const { i18n } = useTranslation();
   const path = useRouterState({ select: state => state.location.pathname });
   const protectedPage = path === "/onboarding" || /^\/(app|host|admin)(\/|$)/.test(path);
-  const catalog = useQuery({ queryKey: ["countries", userId], queryFn: () => userId ? accountCatalogFn() : catalogFn(), enabled: identityReady, staleTime: 60000 });
+  const catalog = useQuery({ queryKey: ["countries", userId], queryFn: () => userId ? accountCatalogFn() : catalogFn(), enabled: identityReady, staleTime: 60000, refetchInterval: userId ? 60000 : false });
   const profile = useQuery({ queryKey: ["account-country", userId], queryFn: () => profileFn(), enabled: !!userId && identityReady });
   const code = profile.data?.country ?? "LB";
   const row = catalog.data?.find(c => c.code === code);

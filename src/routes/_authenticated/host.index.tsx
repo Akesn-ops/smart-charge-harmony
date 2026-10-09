@@ -92,7 +92,7 @@ function HostDashboard() {
         <Kpi icon={<TrendingUp className="size-5" strokeWidth={2.5} />} label={t("host.occupancy")} value={stats?.occupancy != null ? `${stats.occupancy.toFixed(0)}%` : "—"} hint={stats && stats.occupancy == null ? noData : undefined} />
       </div>
 
-      <div className="mt-8"><PaymentMethodsEditor /></div>
+
 
       <div className="mt-8">
         <h2 className="mb-4 font-display text-xl font-extrabold uppercase">{t("host.my_chargers")}</h2>
@@ -141,7 +141,7 @@ function HostDashboard() {
         <MoneyList
           title={t("host.dash_payments")}
           empty={t("host.dash_no_payments")}
-          rows={(money?.payments ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: p.charger, tag: t(`host.pay_status_${p.status}`) }))}
+          rows={(money?.payments ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: `${p.charger} · ${p.payment_method ? t(`pay_methods.m_${p.payment_method}`, { defaultValue: p.payment_method }) : t("pay_methods.direct")}`, tag: t(`host.pay_status_${p.status}`) }))}
         />
         <MoneyList
           title={t("host.received_direct")}
@@ -197,6 +197,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
         <span>{c.connector.toUpperCase()}</span>
       </div>
       <PowerStatusEditor chargerId={c.id} />
+      <PaymentMethodsEditor chargerId={c.id} />
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           to="/host/chargers/$id/qr"

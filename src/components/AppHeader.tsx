@@ -63,6 +63,8 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           { to: "/support", label: t("nav.contact") },
         ];
 
+  if (isAdmin) links.push({ to: "/admin/payments", label: t("host.dash_payments") });
+
   if (!chargingFlow) links.push({ to: "/solutions", label: t("solutions.nav") });
 
   return (

@@ -4,6 +4,7 @@ export const CountrySchema = z.object({
   code: z.string().regex(/^[A-Z]{2}$/),
   names: z.record(z.string(), z.string()),
   is_open: z.boolean(),
+  wallet_enabled: z.boolean().default(false),
   languages: z.array(z.enum(["ar", "en", "fr", "es"])).min(1),
   default_language: z.enum(["ar", "en", "fr", "es"]),
   currency: z.string().regex(/^[A-Z]{3}$/),

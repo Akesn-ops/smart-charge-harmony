@@ -3,10 +3,11 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
-import { PaymentMethodsEditor } from "@/components/PaymentMethods";
+import { PaymentMethodsChoices } from "@/components/PaymentMethods";
 import { useServerFn } from "@tanstack/react-start";
 import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
 import { saveChargerDetails } from "@/lib/charger-details.functions";
+import { setChargerPaymentMethods } from "@/lib/payment-methods.functions";
 import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
@@ -55,6 +56,8 @@ function NewCharger() {
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<EditablePhoto[]>([]);
   const [accessNote, setAccessNote] = useState("");
+  const [methods, setMethods] = useState<string[]>([]);
+  const saveMethodsFn = useServerFn(setChargerPaymentMethods);
   const saveDetailsFn = useServerFn(saveChargerDetails);
 
   const priceFn = useServerFn(suggestDynamicPrice);
@@ -92,6 +95,7 @@ function NewCharger() {
           photo_path: first.path,
         },
       });
+      await saveMethodsFn({ data: { chargerId: charger.id, methods } });
       await saveDetailsFn({ data: { id: charger.id, photoPaths: photos.map((p) => p.path), accessNote } });
       return charger;
     },
@@ -185,7 +189,7 @@ function NewCharger() {
           )}
         </div>
 
-        <PaymentMethodsEditor />
+        <PaymentMethodsChoices methods={methods} allowed={settings?.paymentMethods ?? []} onChange={setMethods} disabled={create.isPending} />
         <button
           type="submit"
           disabled={create.isPending}

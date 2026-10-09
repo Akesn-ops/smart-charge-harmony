@@ -325,13 +325,14 @@ export const getHostMoney = createServerFn({ method: "GET" })
     const names = new Map((chargers ?? []).map((c) => [c.id, c.name]));
 
     // Sessions on this host's chargers are visible to the host by RLS.
-    let payments: { id: string; amount: number; status: string; created_at: string; charger: string }[] = [];
+    let payments: { id: string; amount: number; status: string; created_at: string; charger: string; payment_method: string | null }[] = [];
     if (names.size) {
       const { data: sessions, error: sErr } = await supabase
         .from("charging_sessions")
-        .select("id,charger_id")
+        .select("id,charger_id,payment_method")
         .in("charger_id", [...names.keys()]);
       if (sErr) throw new Error(sErr.message);
+      const methodBySession = new Map((sessions ?? []).map(s => [s.id, s.payment_method]));
       const bySession = new Map((sessions ?? []).map((s) => [s.id, s.charger_id]));
       if (bySession.size) {
         // Payments are driver-owned rows; read them server-side, scoped to this host's sessions only.
@@ -348,14 +349,15 @@ export const getHostMoney = createServerFn({ method: "GET" })
           amount: Number(p.amount),
           status: p.status,
           created_at: p.created_at,
-          charger: names.get(bySession.get(p.session_id!) ?? "") ?? "",
+          charger: names.get(bySession.get(p.session_id ?? "") ?? "") ?? "",
+          payment_method: methodBySession.get(p.session_id ?? "") ?? null,
         }));
       }
     }
 
     const { data: tx, error: tErr } = await supabase
       .from("wallet_transactions")
-      .select("id,amount,created_at,description")
+      .select("id,amount,created_at,description,session_id")
       .eq("user_id", userId)
       .eq("kind", "credit")
       .like("description", "Payout session%")
@@ -363,7 +365,11 @@ export const getHostMoney = createServerFn({ method: "GET" })
       .limit(50);
     if (tErr) throw new Error(tErr.message);
     // Offline payouts are recorded for the books only; the host was paid directly and the wallet balance does not hold them.
-    const payouts = (tx ?? []).map((t) => ({ id: t.id, amount: Number(t.amount), created_at: t.created_at, offline: (t.description ?? "").includes("paid offline") }));
+    const sessionIds = (tx ?? []).flatMap(t => t.session_id ? [t.session_id] : []);
+    const sessionMethods = sessionIds.length ? await supabase.from("charging_sessions").select("id,payment_method").in("id", sessionIds) : { data: [], error: null };
+    if (sessionMethods.error) throw new Error(sessionMethods.error.message);
+    const methodMap = new Map((sessionMethods.data ?? []).map(s => [s.id, s.payment_method]));
+    const payouts = (tx ?? []).map(t => ({ id: t.id, amount: Number(t.amount), created_at: t.created_at, payment_method: t.session_id ? methodMap.get(t.session_id) ?? null : null, offline: !t.session_id || methodMap.get(t.session_id) !== "wallet" }));
     return { payments, payouts };
   });
 

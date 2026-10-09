@@ -2,7 +2,7 @@ import type { CountryRecord } from "./country-schema";
 
 export type AppLanguage = "ar" | "en" | "fr" | "es";
 export type CountrySettings = {
-  code: string; name: string; names: Record<string, string>; isOpen: boolean;
+  code: string; name: string; names: Record<string, string>; isOpen: boolean; walletEnabled: boolean;
   currency: string; secondaryCurrency?: { code: string; ratePerPrimary: number };
   mapCenter: [number, number]; mapZoom: number; bbox: [number, number, number, number];
   mapboxCountryFilter: string; supportWhatsapp: string;
@@ -17,7 +17,7 @@ export function countrySettings(row: CountryRecord): CountrySettings {
     mapboxCountryFilter: row.mapbox_country_filter, supportWhatsapp: row.support_whatsapp,
     cities: row.cities, defaultLanguage: row.default_language, languages: row.languages,
     platformFeeRate: row.platform_fee_rate, avgPricePerKwh: row.avg_price_per_kwh,
-    paymentMethods: row.payment_methods };
+    walletEnabled: row.wallet_enabled, paymentMethods: [...row.payment_methods.filter(m => m !== "wallet"), ...(row.wallet_enabled ? ["wallet"] : [])] };
 }
 /** Existing accounts default to Lebanon, not a deployment region. */
 export const DEFAULT_COUNTRY = "LB";

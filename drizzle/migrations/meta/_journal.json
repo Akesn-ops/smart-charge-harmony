@@ -71,6 +71,20 @@
       "when": 1791528636520,
       "tag": "0009_limit_public_country_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791528881133,
+      "tag": "0010_charger_payments_wallet_ready",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791529064339,
+      "tag": "0011_link_new_settlement_payouts_only",
+      "breakpoints": true
     }
   ]
 }

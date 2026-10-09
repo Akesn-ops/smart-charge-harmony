@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { Banknote } from "lucide-react";
-import { getChargerPaymentMethods, getMyPaymentMethods, setMyPaymentMethods } from "@/lib/payment-methods.functions";
+import { getChargerPaymentMethods, setChargerPaymentMethods } from "@/lib/payment-methods.functions";
 import { useCountry } from "./CountryProvider";
 
 export function AcceptedPaymentMethods({ chargerId }: { chargerId: string }) {
@@ -29,32 +29,16 @@ export function AcceptedPaymentMethods({ chargerId }: { chargerId: string }) {
   );
 }
 
-export function PaymentMethodsEditor() {
-  const { settings } = useCountry();
+export function PaymentMethodsChoices({ methods, allowed, onChange, disabled = false }: { methods: string[]; allowed: string[]; onChange: (methods: string[]) => void; disabled?: boolean }) {
   const { t } = useTranslation();
+  return <fieldset className="space-y-3 border-t border-border pt-4"><legend className="text-sm font-semibold">{t("pay_methods.edit_title")}</legend><div className="flex flex-wrap gap-3">{allowed.map(m => <label key={m} className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={methods.includes(m)} disabled={disabled} onChange={() => onChange(methods.includes(m) ? methods.filter(x => x !== m) : [...methods, m])} />{t(`pay_methods.m_${m}`, { defaultValue: m })}</label>)}</div></fieldset>;
+}
+
+export function PaymentMethodsEditor({ chargerId }: { chargerId: string }) {
   const qc = useQueryClient();
-  const getFn = useServerFn(getMyPaymentMethods);
-  const setFn = useServerFn(setMyPaymentMethods);
-  const { data } = useQuery({ queryKey: ["my-pay-methods"], queryFn: () => getFn() });
-  const save = useMutation({
-    mutationFn: (methods: string[]) => setFn({ data: { methods } }),
-    onSuccess: (r) => qc.setQueryData(["my-pay-methods"], r),
-  });
-  const selected = data?.methods ?? [];
-  const toggle = (m: string) => save.mutate(selected.includes(m) ? selected.filter((x) => x !== m) : [...selected, m]);
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4">
-      <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("pay_methods.edit_title")}</div>
-      <p className="mt-1 text-xs text-muted-foreground">{t("pay_methods.edit_hint")}</p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        {(settings?.paymentMethods ?? []).map((m) => (
-          <label key={m} className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm">
-            <input type="checkbox" checked={selected.includes(m)} disabled={!data || save.isPending} onChange={() => toggle(m)} className="accent-primary" />
-            {t(`pay_methods.m_${m}`)}
-          </label>
-        ))}
-      </div>
-      {save.error && <p className="mt-2 font-mono text-xs text-destructive">{(save.error as Error).message}</p>}
-    </div>
-  );
+  const getFn = useServerFn(getChargerPaymentMethods);
+  const setFn = useServerFn(setChargerPaymentMethods);
+  const { data, error } = useQuery({ queryKey: ["pay-methods", chargerId], queryFn: () => getFn({ data: { chargerId } }) });
+  const save = useMutation({ mutationFn: (methods: string[]) => setFn({ data: { chargerId, methods } }), onSuccess: r => qc.setQueryData(["pay-methods", chargerId], r) });
+  return <div><PaymentMethodsChoices methods={data?.methods ?? []} allowed={data?.allowed ?? []} onChange={methods => save.mutate(methods)} disabled={!data || save.isPending} />{(save.error || error) && <p role="alert" className="text-sm text-destructive">{(save.error || error)?.message}</p>}</div>;
 }

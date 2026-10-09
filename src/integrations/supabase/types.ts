@@ -61,6 +61,32 @@ export type Database = {
           },
         ]
       }
+      charger_payment_methods: {
+        Row: {
+          charger_id: string
+          methods: string[]
+          updated_at: string
+        }
+        Insert: {
+          charger_id: string
+          methods?: string[]
+          updated_at?: string
+        }
+        Update: {
+          charger_id?: string
+          methods?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_payment_methods_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: true
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       charger_power_status: {
         Row: {
           changed_at: string
@@ -189,6 +215,7 @@ export type Database = {
           metered_at: string | null
           metered_by: string | null
           metered_kwh: number | null
+          payment_method: string | null
           reservation_id: string | null
           started_at: string
           status: string
@@ -208,6 +235,7 @@ export type Database = {
           metered_at?: string | null
           metered_by?: string | null
           metered_kwh?: number | null
+          payment_method?: string | null
           reservation_id?: string | null
           started_at?: string
           status?: string
@@ -227,6 +255,7 @@ export type Database = {
           metered_at?: string | null
           metered_by?: string | null
           metered_kwh?: number | null
+          payment_method?: string | null
           reservation_id?: string | null
           started_at?: string
           status?: string
@@ -267,6 +296,7 @@ export type Database = {
           search_bbox: Json
           secondary_currency: Json | null
           support_whatsapp: string
+          wallet_enabled: boolean
         }
         Insert: {
           avg_price_per_kwh?: number
@@ -285,6 +315,7 @@ export type Database = {
           search_bbox: Json
           secondary_currency?: Json | null
           support_whatsapp?: string
+          wallet_enabled?: boolean
         }
         Update: {
           avg_price_per_kwh?: number
@@ -303,6 +334,7 @@ export type Database = {
           search_bbox?: Json
           secondary_currency?: Json | null
           support_whatsapp?: string
+          wallet_enabled?: boolean
         }
         Relationships: []
       }
@@ -748,6 +780,7 @@ export type Database = {
           description: string | null
           id: string
           kind: string
+          session_id: string | null
           user_id: string
         }
         Insert: {
@@ -757,6 +790,7 @@ export type Database = {
           description?: string | null
           id?: string
           kind?: string
+          session_id?: string | null
           user_id: string
         }
         Update: {
@@ -766,9 +800,18 @@ export type Database = {
           description?: string | null
           id?: string
           kind?: string
+          session_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "charging_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       wallets: {
         Row: {
@@ -815,6 +858,7 @@ export type Database = {
           search_bbox: Json
           secondary_currency: Json | null
           support_whatsapp: string
+          wallet_enabled: boolean
         }[]
         SetofOptions: {
           from: "*"
@@ -837,6 +881,10 @@ export type Database = {
       seed_demo_chargers: { Args: never; Returns: number }
       settle_session: {
         Args: { _fee_rate: number; _host_id: string; _session_id: string }
+        Returns: Json
+      }
+      settle_session_method: {
+        Args: { _actor_id: string; _method: string; _session_id: string }
         Returns: Json
       }
     }

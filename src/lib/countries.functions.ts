@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 import { CountrySchema } from "./country-schema";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -40,6 +41,17 @@ export const saveCountry = createServerFn({ method: "POST" })
     if (data.is_open && data.languages.includes("es")) throw new Error("Spanish translations must be added before opening Chile");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("countries").upsert(data);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+export const setCountryWallet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ code: z.string().regex(/^[A-Z]{2}$/), enabled: z.boolean() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || admin !== true) throw new Error("Not authorized");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("countries").update({ wallet_enabled: data.enabled }).eq("code", data.code);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

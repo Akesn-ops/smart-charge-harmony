@@ -315,7 +315,9 @@
     "no_transactions": "Aucune transaction pour le moment.",
     "top_up_requests": "Demandes de recharge de solde",
     "no_top_ups": "Aucune demande de recharge de solde pour le moment.",
-    "lbp_note": "Les montants en devise secondaire sont indicatifs uniquement."
+    "lbp_note": "Les montants en devise secondaire sont indicatifs uniquement.",
+    "coming_soon": "Le portefeuille intégré arrive bientôt.",
+    "pay": "Payer avec le portefeuille intégré"
   },
   "common": {
     "loading": "Chargement…",
@@ -521,7 +523,10 @@
     "m_cash": "Espèces",
     "m_whish": "Whish",
     "m_omt": "OMT",
-    "m_bank_transfer": "Virement bancaire"
+    "m_bank_transfer": "Virement bancaire",
+    "m_wallet": "Portefeuille intégré",
+    "used": "Moyen de paiement utilisé",
+    "direct": "Paiement direct"
   },
   "contact": {
     "title": "Contacter l'équipe ChargeLink",
