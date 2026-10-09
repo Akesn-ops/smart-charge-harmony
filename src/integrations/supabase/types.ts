@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      assistant_usage: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       charger_details: {
         Row: {
           access_note: string
@@ -561,6 +579,7 @@ export type Database = {
           status: string
           updated_at: string
           user_id: string | null
+          via_assistant: boolean
         }
         Insert: {
           category: string
@@ -574,6 +593,7 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string | null
+          via_assistant?: boolean
         }
         Update: {
           category?: string
@@ -587,6 +607,7 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string | null
+          via_assistant?: boolean
         }
         Relationships: [
           {
