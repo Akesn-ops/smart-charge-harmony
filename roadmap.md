@@ -1,8 +1,9 @@
 # Visual update
-- [ ] Per-charger payment choices with host-choice backfill and ownership-checked writes
-- [ ] Admin country wallet switch, disabled top-ups and optional atomic wallet settlement
-- [ ] Record session payment method and display direct/wallet classification in earnings and admin
-- [ ] Verify unchanged historical money rows, permissions, payment guards and app build
+- [x] Per-charger payment choices with host-choice backfill and ownership-checked writes
+- [x] Admin country wallet switch, disabled top-ups and optional atomic wallet settlement
+- [x] Record session payment method and display direct/wallet classification in earnings and admin
+- [x] Verify unchanged historical money rows, SELECT-only permissions, eight regression checks and app build
+- [ ] Signed-in payment controls and settlement end-to-end checks — blocked: no requesting-user app session; rollback-only SQL tests cannot assume the service role with the test connection
 - [x] Central countries configuration, SELECT-only access, admin writes, and open-country booking guard
 - [x] Country confirmation with one-time non-stored location and closed-country contact enquiry
 - [x] Account-country languages, maps, searches, money, payment methods, support and host charger defaults
