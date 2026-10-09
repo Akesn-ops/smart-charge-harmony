@@ -75,7 +75,7 @@ function Item({ r }: { r: R }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-display font-extrabold">{t(`contact.cat_${r.category}`)}</span>
+        <span className="flex items-center gap-2 font-display font-extrabold">{t(`contact.cat_${r.category}`)}{r.via_assistant && <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">{t("assistant.via_badge")}</span>}</span>
         <span className="font-mono text-[10px] uppercase">{t(`contact.status_${r.status}`)}</span>
       </div>
       <div className="mt-1 text-xs text-muted-foreground" dir="auto">

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText } from "ai";
+import { generateText, streamText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
@@ -124,4 +124,110 @@ Suggest an optimal price per kWh in USD that maximises revenue while staying com
     } catch {
       return { text: "Unavailable" };
     }
+  });
+
+// ---------------- Support assistant ----------------
+
+const ASSISTANT_PER_HOUR = 20;
+const ASSISTANT_PER_DAY = 60;
+
+const AssistantInput = z.object({
+  lang: z.enum(["en", "ar", "fr"]).default("ar"),
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(1500) }))
+    .min(1)
+    .max(20),
+});
+
+// Server-side guard: these topics always go to a human, whatever the model says.
+const ESCALATE_PATTERNS: { category: "payment" | "charging" | "account" | "other"; re: RegExp }[] = [
+  { category: "payment", re: /refund|reimburs|money back|overcharg|charged me|dispute|rembours|litige|factur|استرداد|استرجاع|ارجاع|إرجاع|مصاري|فلوس|نزاع|خلاف|\$\s?\d|\d+\s?(usd|lbp|\$|dollars?|ل\.ل|ليرة)/i },
+  { category: "other", re: /shock|spark|fire|smoke|burn|electrocut|wiring|cable.*(damag|hot)|danger|unsafe|choc|étincel|incendie|fumée|danger|câblage|كهربني|صعقة|شرار|حريق|دخان|خطر|تمديد/i },
+  { category: "account", re: /password|can'?t log|cannot log|hacked|delete my account|my account|mot de passe|mon compte|كلمة السر|كلمة المرور|حسابي|حذف الحساب/i },
+  { category: "charging", re: /my (session|booking|reservation|charge)|this (session|charge)|ma (session|réservation|recharge)|جلستي|حجزي|شحنتي/i },
+];
+
+const ESCALATE_MARKER = /\[\[ESCALATE(?::(payment|charging|account|other))?\]\]/i;
+
+export const supportAssistant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => AssistantInput.parse(raw))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { ASSISTANT_KNOWLEDGE } = await import("./assistant-knowledge");
+
+    // Per-user rate limit (ad-hoc, counted from assistant_usage).
+    const now = Date.now();
+    const { data: usage, error: uErr } = await supabaseAdmin
+      .from("assistant_usage")
+      .select("created_at")
+      .eq("user_id", context.userId)
+      .gte("created_at", new Date(now - 86_400_000).toISOString())
+      .limit(ASSISTANT_PER_DAY);
+    if (uErr) throw new Error(uErr.message);
+    const rows = usage ?? [];
+    const lastHour = rows.filter((r) => now - new Date(r.created_at).getTime() < 3_600_000).length;
+    if (rows.length >= ASSISTANT_PER_DAY || lastHour >= ASSISTANT_PER_HOUR) {
+      return { kind: "rate_limited" as const, text: "" };
+    }
+    await supabaseAdmin.from("assistant_usage").insert({ user_id: context.userId });
+
+    const last = data.messages[data.messages.length - 1]!.text;
+    const forced = ESCALATE_PATTERNS.find((p) => p.re.test(last));
+
+    let category: "payment" | "charging" | "account" | "other" | null = forced?.category ?? null;
+    let answer = "";
+
+    if (!forced) {
+      const key = process.env.LOVABLE_API_KEY;
+      if (!key) throw new Error("LOVABLE_API_KEY missing");
+      const gateway = createLovableAiGatewayProvider(key);
+      const langName = data.lang === "ar" ? "Arabic" : data.lang === "fr" ? "French" : "English";
+      const system = `You are the ChargeLink support assistant (EV charging, Lebanon only). Answer ONLY from the facts below, in ${langName}, in at most 4 short sentences. If the facts do not cover it, say so briefly and suggest the contact form.
+HARD RULES — never break them:
+- Never promise or suggest a refund, compensation or credit.
+- Never decide or take sides in a disagreement between a driver and a host.
+- Never state an amount, price total or kWh figure for a specific session or booking.
+- Never give safety, electrical, wiring or repair advice.
+If the user's question is about a specific charge/session/booking, money owed or paid, a dispute, safety, or their account, output exactly [[ESCALATE:payment]], [[ESCALATE:charging]], [[ESCALATE:account]] or [[ESCALATE:other]] and nothing else.
+
+FACTS:
+${ASSISTANT_KNOWLEDGE[data.lang]}`;
+      try {
+        const result = streamText({
+          model: gateway("openai/gpt-6-astra"),
+          system,
+          messages: data.messages.map((m) => ({ role: m.role, content: m.text })),
+          providerOptions: { lovable: { reasoningEffort: "low" } },
+        });
+        answer = (await result.text).trim();
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        console.error("supportAssistant", msg);
+        return { kind: msg.includes("429") ? ("busy" as const) : ("unavailable" as const), text: "" };
+      }
+      const m = answer.match(ESCALATE_MARKER);
+      if (m) category = (m[1]?.toLowerCase() as typeof category) ?? "other";
+      // Output guard: no amounts or refund promises slip through.
+      else if (/\$\s?\d|\d+(\.\d+)?\s?(usd|lbp|kwh)|refund|rembours|استرداد/i.test(answer)) category = "payment";
+    }
+
+    if (!category) return { kind: "answer" as const, text: answer };
+
+    // Escalate: create an inbox request with the conversation attached.
+    const transcript = data.messages
+      .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.text}`)
+      .join("\n")
+      .slice(0, 3900);
+    const { error } = await supabaseAdmin.from("support_requests").insert({
+      user_id: context.userId,
+      category,
+      message: `[Assistant conversation]\n${transcript}`,
+      via_assistant: true,
+    });
+    if (error) {
+      console.error("supportAssistant escalate", error.message);
+      return { kind: "escalate_failed" as const, text: "" };
+    }
+    return { kind: "escalated" as const, text: "" };
   });

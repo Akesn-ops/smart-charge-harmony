@@ -148,7 +148,7 @@ export const adminListSupport = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin
       .from("support_requests")
-      .select("id,user_id,contact_email,category,solution_line,message,status,created_at,updated_at,session_id,charger_id,support_replies(id,is_admin,body,created_at)")
+      .select("id,user_id,contact_email,category,solution_line,message,status,created_at,updated_at,session_id,charger_id,via_assistant,support_replies(id,is_admin,body,created_at)")
       .order("created_at", { ascending: false })
       .limit(100);
     if (data.status) q = q.eq("status", data.status);
@@ -188,6 +188,7 @@ export const adminListSupport = createServerFn({ method: "POST" })
         id: r.id,
         category: r.category,
         solution_line: r.solution_line,
+        via_assistant: r.via_assistant,
         message: r.message,
         status: r.status,
         created_at: r.created_at,

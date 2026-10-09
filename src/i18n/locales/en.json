@@ -591,5 +591,20 @@
     "line": "Solution",
     "choose_line": "Choose a solution",
     "image_alt": "Illustrative home with solar panels, backup power equipment and an EV charger in Lebanon"
+  },
+  "assistant": {
+    "title": "Ask the assistant",
+    "intro": "Questions about how ChargeLink works: booking, arriving, the reading, paying the host, power status, hosting, languages. For a specific charge, money, safety or your account, the assistant passes your conversation to Ahmad.",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "escalated": "This needs a person. Your conversation has been sent to the inbox and Ahmad will answer you in My requests.",
+    "escalate_failed": "I could not create the request. Please use the form below or WhatsApp.",
+    "rate_limited": "You have reached the assistant limit for now. Try again later or use the form below.",
+    "busy": "The assistant is busy. Try again in a moment.",
+    "unavailable": "The assistant is unavailable right now. Use the form below.",
+    "sign_in": "Sign in to use the assistant.",
+    "via_badge": "Via assistant",
+    "restart": "New conversation"
   }
 }
