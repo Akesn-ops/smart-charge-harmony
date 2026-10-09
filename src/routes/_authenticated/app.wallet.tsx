@@ -55,7 +55,7 @@ function WalletPage() {
       <div className="mt-6 rounded-2xl border border-primary/50 bg-primary p-5">
         <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("wallet.balance")}</div>
         <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
-          {formatUsd(wallet?.balance ?? 0)}
+          {formatUsd(wallet?.balance ?? 0, wallet?.currency)}
         </div>
         <div className="mt-1 font-mono text-[11px] text-primary-foreground/70">{formatLbp(wallet?.balance ?? 0)}</div>
       </div>
@@ -100,7 +100,7 @@ function WalletPage() {
               <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(tx.created_at), "PPp")}</div>
             </div>
             <div className={`font-display text-lg font-extrabold ${tx.amount > 0 ? "text-success" : "text-destructive"}`}>
-              {tx.amount > 0 ? "+" : ""}{formatUsd(tx.amount)}
+              {tx.amount > 0 ? "+" : ""}{formatUsd(tx.amount, tx.currency)}
             </div>
           </div>
         ))}
@@ -118,7 +118,7 @@ function WalletPage() {
         {topUps.map((r) => (
           <div key={r.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
-              <div className="font-mono text-xs">{formatUsd(r.amount)}</div>
+              <div className="font-mono text-xs">{formatUsd(r.amount, r.currency)}</div>
               <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(r.created_at), "PPp")}</div>
             </div>
             <span className={`rounded-lg border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${r.status === "approved" ? "border-success/50 bg-success/15 text-success" : "border-warning/50 bg-warning/15 text-warning"}`}>

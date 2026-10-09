@@ -80,9 +80,8 @@ function trim(n: number) {
 }
 
 /** "$12.50" */
-export function formatUsd(amount: number | string | null | undefined) {
+export function formatUsd(amount: number | string | null | undefined, currency = CURRENCY) {
   const n = Number(amount ?? 0);
-  const currency = CURRENCY;
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(roundMoney(n));
 }
 
@@ -99,8 +98,8 @@ export function formatLbp(amountUsd: number | string | null | undefined, code?: 
 }
 
 /** "$12.50 (≈ 1,118,750 LBP)" */
-export function formatMoney(amount: number | string | null | undefined, currency = settingsFor(code).currency, code?: string | null) {
-  if (currency !== "USD") return `${Number(amount ?? 0).toLocaleString("en-US")} ${currency}`;
+export function formatMoney(amount: number | string | null | undefined, currency = CURRENCY, code?: string | null) {
+  if (currency !== "USD") return formatUsd(amount, currency);
   const sec = formatSecondary(amount, code);
-  return sec ? `${formatUsd(amount)} (${sec})` : formatUsd(amount);
+  return sec ? `${formatUsd(amount, currency)} (${sec})` : formatUsd(amount, currency);
 }

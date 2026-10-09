@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { z as countryZ } from "zod";
 
 const VehicleInput = z.object({
   vehicle_make: z.string().max(60).optional(),
@@ -48,7 +47,7 @@ export const updateProfile = createServerFn({ method: "POST" })
 
 export const confirmCountry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => countryZ.object({ country: countryZ.string().regex(/^[A-Z]{2}$/) }).parse(raw))
+  .inputValidator((raw: unknown) => z.object({ country: z.string().regex(/^[A-Z]{2}$/) }).parse(raw))
   .handler(async ({ data, context }) => {
     const { loadCountrySettings } = await import("./countries.server");
     const settings = await loadCountrySettings(context.supabase, data.country);

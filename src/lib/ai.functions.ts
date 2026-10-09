@@ -28,7 +28,9 @@ const RecommendInput = z.object({
 export const recommendCharger = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => RecommendInput.parse(raw))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY missing");
 
@@ -41,12 +43,12 @@ export const recommendCharger = createServerFn({ method: "POST" })
       )
       .join("\n");
 
-    const prompt = `You are ChargeLink's assistant, an EV charging marketplace in Lebanon. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "none"}.
+    const prompt = `You are ChargeLink's assistant, an EV charging marketplace in ${country.name}. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "none"}.
 
 Nearby chargers:
 ${list}
 
-Pick the BEST charger considering availability, power matched to urgency (low battery = more power), price in USD and distance. Answer in 2-3 clear sentences in the driver's language (default English, Arabic if they use it). Start with the charger name in brackets, e.g. [Beirut Downtown Hub] It is your best option because...`;
+Pick the BEST charger considering availability, power matched to urgency (low battery = more power), price in ${country.currency} and distance. Answer in 2-3 clear sentences in the driver's language. Start with the charger name in brackets.`;
 
     try {
       const { text } = await generateText({
@@ -70,7 +72,9 @@ const ChatInput = z.object({
 export const chatAssistant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => ChatInput.parse(raw))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY missing");
     const gateway = createLovableAiGatewayProvider(key);
@@ -85,7 +89,7 @@ export const chatAssistant = createServerFn({ method: "POST" })
     try {
       const { text } = await generateText({
         model: gateway("openai/gpt-5.5"),
-        prompt: `You are ChargeLink's EV charging assistant for drivers in Lebanon (prices in USD, indicative LBP equivalents). Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
+        prompt: `You are ChargeLink's EV charging assistant for drivers in ${country.name} (prices in ${country.currency}). Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
 
 User: ${data.message}`,
       });
@@ -108,7 +112,9 @@ const PriceInput = z.object({
 export const suggestDynamicPrice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => PriceInput.parse(raw))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY missing");
     const gateway = createLovableAiGatewayProvider(key);
@@ -116,9 +122,9 @@ export const suggestDynamicPrice = createServerFn({ method: "POST" })
     try {
       const { text } = await generateText({
         model: gateway("openai/gpt-5.5"),
-        prompt: `You are a pricing analyst for an EV charging marketplace in Lebanon. City: ${data.city}. Power: ${data.power_kw}kW. Connector: ${data.connector}. Average local price per kWh in USD: ${data.avgLocalPrice ?? "unknown"}.
+        prompt: `You are a pricing analyst for an EV charging marketplace in ${country.name}. City: ${data.city}. Power: ${data.power_kw}kW. Connector: ${data.connector}. Average local price per kWh in ${country.currency}: ${country.avgPricePerKwh || "unknown"}.
 
-Suggest an optimal price per kWh in USD that maximises revenue while staying competitive. Answer ONLY with the number and a very short justification. Example: "0.55 — competitive for 150kW during daytime".`,
+Suggest an optimal price per kWh in ${country.currency} that maximises revenue while staying competitive. Answer ONLY with the number and a very short justification.`,
       });
       return { text };
     } catch {

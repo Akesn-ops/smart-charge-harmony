@@ -17,12 +17,15 @@ export const createReservation = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) => CreateInput.parse(raw))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(supabase, userId);
     const { data: charger, error: cErr } = await supabase
       .from("chargers")
-      .select("price_per_kwh,currency,is_available")
+      .select("price_per_kwh,currency,is_available,country")
       .eq("id", data.charger_id)
       .single();
     if (cErr || !charger) throw new Error("Charger not found");
+    if (charger.country !== country.code) throw new Error("Choose a charger in your account country");
     if (!charger.is_available) throw new Error("Charger is not available for new reservations");
 
     const { data: overlapping, error: oErr } = await supabase
