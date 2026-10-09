@@ -72,7 +72,7 @@ export const cancelReservation = createServerFn({ method: "POST" })
     const hostId = (res.chargers as any)?.host_id as string | undefined;
     if (res.driver_id !== userId && hostId !== userId) throw new Error("Not authorized to cancel this reservation");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("reservations").update({ status: "cancelled" }).eq("id", res.id);
+    const { error } = await supabaseAdmin.from("reservations").update({ status: "cancelled", cancelled_by: userId }).eq("id", res.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

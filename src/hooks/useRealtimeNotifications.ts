@@ -36,10 +36,6 @@ export function useRealtimeNotifications(role: Role) {
         .on("postgres_changes", { event: "*", schema: "public", table: "charger_power_status" }, () => {
           void queryClient.invalidateQueries({ queryKey: ["charger-power"] });
         })
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "power_notifications", filter: `user_id=eq.${userId}` }, (payload) => {
-          void queryClient.invalidateQueries({ queryKey: ["power-notifications"] });
-          if (role === "driver") toast.warning(t("power.lost_notification", { name: payload.new.charger_name }));
-        })
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "reservations" },
