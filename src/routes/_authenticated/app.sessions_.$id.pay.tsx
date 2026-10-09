@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { Banknote, Clock, CheckCircle2 } from "lucide-react";
-import { getSession } from "@/lib/sessions.functions";
+import { getSession, paySessionWithWallet } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
 import { WhatsAppHelp } from "@/components/Support";
 import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
+import { getChargerPaymentMethods } from "@/lib/payment-methods.functions";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { formatMoney, formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
@@ -26,12 +29,18 @@ export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
 function SessionPay() {
   const { t } = useTranslation();
   const { id } = Route.useParams();
+  const qc = useQueryClient();
+  const walletFn = useServerFn(paySessionWithWallet);
+  const methodsFn = useServerFn(getChargerPaymentMethods);
+  const walletPay = useMutation({ mutationFn: () => walletFn({ data: { id } }), onSuccess: () => { void qc.invalidateQueries(); }, onError: e => toast.error(e.message) });
   const getFn = useServerFn(getSession);
   const { data: s } = useQuery({
     queryKey: ["session", id, "pay"],
     queryFn: () => getFn({ data: { id } }),
     refetchInterval: 5000,
   });
+
+  const methods = useQuery({ queryKey: ["pay-methods", s?.charger_id], enabled: !!s, queryFn: () => s ? methodsFn({ data: { chargerId: s.charger_id } }) : Promise.resolve({ methods: [] as string[], allowed: [] as string[] }) });
 
   if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,6 +71,8 @@ function SessionPay() {
               <Row label={t("session.total")} value={formatMoney(amount, c.currency, c.country)} bold />
             </div>
             <p className="mt-2 text-[11px] text-muted-foreground">{t("pilot.reading_by_host")}</p>
+            {settled && <p className="mt-3 text-sm">{t("pay_methods.used")}: {s.payment_method ? t(`pay_methods.m_${s.payment_method}`, { defaultValue: s.payment_method }) : t("pay_methods.direct")}</p>}
+            {!settled && s.status === "awaiting_payment" && methods.data?.methods.includes("wallet") && <Button className="mt-4 w-full" disabled={walletPay.isPending} onClick={() => walletPay.mutate()}>{t("wallet.pay")}</Button>}
             {!settled && <div className="mt-4"><AcceptedPaymentMethods chargerId={s.charger_id} /></div>}
             {settled ? (
               <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-success p-4 font-display text-lg font-extrabold uppercase text-primary-foreground">

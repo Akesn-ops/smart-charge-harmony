@@ -9,6 +9,7 @@ import { getWallet, listWalletTransactions } from "@/lib/sessions.functions";
 import { requestTopUp, listMyTopUps } from "@/lib/topups.functions";
 import { EmptyState } from "@/components/EmptyState";
 import { Wallet, ArrowLeftRight } from "lucide-react";
+import { useCountry } from "@/components/CountryProvider";
 import { CURRENCY, DEFAULT_TOP_UP, MIN_TOP_UP, formatLbp, formatUsd } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/app/wallet")({
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/app/wallet")({
 
 function WalletPage() {
   const { t } = useTranslation();
+  const { settings } = useCountry();
   const [amount, setAmount] = useState<number | "">(DEFAULT_TOP_UP);
 
   const walletFn = useServerFn(getWallet);
@@ -60,7 +62,8 @@ function WalletPage() {
         <div className="mt-1 font-mono text-[11px] text-primary-foreground/70">{formatLbp(wallet?.balance ?? 0)}</div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-border bg-card p-6">
+      {!settings?.walletEnabled && <p role="status" className="mt-6 text-muted-foreground">{t("wallet.coming_soon")}</p>}
+      {settings?.walletEnabled && <div className="mt-6 rounded-2xl border border-border bg-card p-6">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.request_top_up")}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
@@ -82,7 +85,7 @@ function WalletPage() {
           </button>
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase text-muted-foreground">{t("wallet.top_up_note")}</p>
-      </div>
+      </div>}
 
       <div className="mt-6 space-y-2">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.transactions")}</h2>

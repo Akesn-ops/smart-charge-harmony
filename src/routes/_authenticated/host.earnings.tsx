@@ -28,7 +28,7 @@ function HostEarnings() {
   const { data: wallet } = useQuery({ queryKey: ["wallet-me"], queryFn: () => wFn() });
 
   // Offline payouts are recorded for the books; the host was paid directly, so the wallet balance does not hold them.
-  const isOffline = (e: { description: string | null }) => (e.description ?? "").includes("paid offline");
+  const isOffline = (e: { payment_method: string | null }) => e.payment_method !== "wallet";
   const direct = earnings.filter(isOffline);
   const directTotal = direct.reduce((s, e) => s + Number(e.amount), 0);
   const walletTotal = earnings.filter((e) => !isOffline(e)).reduce((s, e) => s + Number(e.amount), 0);
@@ -66,6 +66,7 @@ function HostEarnings() {
           <div key={e.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
               <div className="font-mono text-xs">{e.description}</div>
+              <div className="text-xs text-muted-foreground">{e.payment_method ? t(`pay_methods.m_${e.payment_method}`, { defaultValue: e.payment_method }) : t("pay_methods.direct")}</div>
               <div className="font-mono text-[10px] uppercase text-muted-foreground">
                 {new Date(e.created_at).toLocaleString()}
               </div>

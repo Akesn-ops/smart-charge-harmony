@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { confirmOfflinePayment, stopSession, submitMeterReading } from "@/lib/sessions.functions";
+import { getChargerPaymentMethods } from "@/lib/payment-methods.functions";
+import { Button } from "@/components/ui/button";
 import { formatMoney, formatUsd, METER_KWH_MAX, METER_KWH_MIN, roundMoney } from "@/lib/country";
 
 type S = {
   id: string;
+  charger_id: string;
   status: string;
   live_kwh: number | null;
   metered_kwh: number | null;
@@ -19,6 +22,9 @@ type S = {
 /** Host side of a session: stop, enter the real meter reading, confirm the driver paid. */
 export function HostSessionCard({ s, refetch }: { s: S; refetch: () => void }) {
   const { t } = useTranslation();
+  const [method, setMethod] = useState("");
+  const methodsFn = useServerFn(getChargerPaymentMethods);
+  const methods = useQuery({ queryKey: ["pay-methods", s.charger_id], queryFn: () => methodsFn({ data: { chargerId: s.charger_id } }) });
   const price = Number(s.chargers?.price_per_kwh ?? 0);
   const [kwh, setKwh] = useState(s.metered_kwh != null ? String(s.metered_kwh) : "");
   const n = Number(kwh);
@@ -32,7 +38,7 @@ export function HostSessionCard({ s, refetch }: { s: S; refetch: () => void }) {
   const stop = useMutation({ mutationFn: () => stopFn({ data: { id: s.id } }), onSuccess: refetch, onError: onErr });
   const read = useMutation({ mutationFn: () => readFn({ data: { id: s.id, kwh: n } }), onSuccess: refetch, onError: onErr });
   const paid = useMutation({
-    mutationFn: () => payFn({ data: { id: s.id } }),
+    mutationFn: () => payFn({ data: { id: s.id, method } }),
     onSuccess: () => {
       toast.success(t("pilot.settled"));
       refetch();
@@ -106,7 +112,8 @@ export function HostSessionCard({ s, refetch }: { s: S; refetch: () => void }) {
           <p className="text-sm" dir="auto">
             {t("pilot.collect")}: <span dir="ltr" className="font-extrabold">{formatMoney(s.final_cost)}</span>
           </p>
-          <button onClick={() => paid.mutate()} disabled={paid.isPending} className="rounded-xl bg-success px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">
+          <label className="text-sm">{t("pay_methods.used")}<select aria-label={t("pay_methods.used")} className="ms-2 rounded-md border border-border bg-background p-2" value={method} onChange={e => setMethod(e.target.value)}><option value="">—</option>{methods.data?.methods.filter(m => m !== "wallet").map(m => <option key={m} value={m}>{t(`pay_methods.m_${m}`, { defaultValue: m })}</option>)}</select></label>
+          <button onClick={() => paid.mutate()} disabled={paid.isPending || !method || !methods.data?.methods.includes(method)} className="rounded-xl bg-success px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">
             {t("pilot.confirm_received")}
           </button>
         </div>
