@@ -29,15 +29,17 @@ export const searchPlaces = createServerFn({ method: "POST" })
       })
       .parse(raw),
   )
-  .handler(async ({ data }): Promise<Place[]> => {
-    const { mapboxGet, LB_BBOX } = await import("./mapbox.server");
+  .handler(async ({ data, context }): Promise<Place[]> => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
+    const { mapboxGet } = await import("./mapbox.server");
     const params: Record<string, string> = {
       q: data.q,
-      country: "lb",
-      bbox: LB_BBOX,
+      country: country.mapboxCountryFilter,
+      bbox: country.bbox.join(","),
       autocomplete: "true",
       limit: "6",
-      language: data.lang,
+      language: country.languages.includes(data.lang) ? data.lang : country.defaultLanguage,
     };
     if (data.near) params.proximity = `${data.near[1]},${data.near[0]}`;
     const res = await mapboxGet<{ features: V6Feature[] }>("/search/geocode/v6/forward", params);
@@ -49,14 +51,18 @@ export const reversePlace = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) =>
     z.object({ latitude: z.number(), longitude: z.number(), lang: z.enum(["en", "ar", "fr"]).default("ar") }).parse(raw),
   )
-  .handler(async ({ data }): Promise<Place | null> => {
+  .handler(async ({ data, context }): Promise<Place | null> => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
+    const { withinCountry } = await import("./country");
+    if (!withinCountry(data.latitude, data.longitude, country)) throw new Error("Position is outside your country");
     const { mapboxGet } = await import("./mapbox.server");
     const res = await mapboxGet<{ features: V6Feature[] }>("/search/geocode/v6/reverse", {
       longitude: String(data.longitude),
       latitude: String(data.latitude),
-      country: "lb",
+      country: country.mapboxCountryFilter,
       limit: "1",
-      language: data.lang,
+      language: country.languages.includes(data.lang) ? data.lang : country.defaultLanguage,
     });
     const f = res.features?.[0];
     if (!f) return null;

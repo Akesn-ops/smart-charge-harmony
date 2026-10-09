@@ -14,8 +14,8 @@ import {
 
 const PointInput = z.object({
   name: z.string().min(1).max(200),
-  latitude: z.number().min(33.0).max(34.75),
-  longitude: z.number().min(35.05).max(36.7),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
 });
 
 const PlanInput = z.object({
@@ -68,6 +68,10 @@ export const planTrip = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => PlanInput.parse(raw))
   .handler(async ({ data, context }): Promise<TripPlan> => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
+    const { withinCountry } = await import("./country");
+    if (![data.origin, data.destination].every(p => withinCountry(p.latitude, p.longitude, country))) throw new Error("Trip points must be inside your country");
     const { data: profile } = await context.supabase
       .from("profiles")
       .select("vehicle_battery_kwh, vehicle_make, vehicle_model")
@@ -88,7 +92,9 @@ export const planTrip = createServerFn({ method: "POST" })
     const { data: chargersRaw, error } = await context.supabase
       .from("chargers")
       .select("id,name,city,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating")
-      .eq("visibility", "public");
+      .eq("visibility", "public")
+      .eq("approval_status", "approved")
+      .eq("country", country.code);
     if (error) throw new Error(error.message);
 
     const corridor: TripCorridorCharger[] = [];
@@ -220,7 +226,7 @@ Write a brief trip briefing in ${langName} (max 5 short sentences): confirm if t
 
 const RouteInput = z.object({
   points: z
-    .array(z.object({ latitude: z.number().min(33.0).max(34.75), longitude: z.number().min(35.05).max(36.7) }))
+    .array(z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) }))
     .min(2)
     .max(12),
 });
@@ -229,7 +235,11 @@ const RouteInput = z.object({
 export const routeThrough = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => RouteInput.parse(raw))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
+    const { withinCountry } = await import("./country");
+    if (!data.points.every(p => withinCountry(p.latitude, p.longitude, country))) throw new Error("Trip points must be inside your country");
     const { mapboxGet } = await import("./mapbox.server");
     const coords = data.points.map((p) => `${p.longitude},${p.latitude}`).join(";");
     let res: {

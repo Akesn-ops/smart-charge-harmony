@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { METER_KWH_MAX, METER_KWH_MIN, roundMoney, settingsFor } from "@/lib/country";
+import { METER_KWH_MAX, METER_KWH_MIN, roundMoney } from "@/lib/country";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getSession = createServerFn({ method: "POST" })
@@ -137,11 +137,13 @@ export const confirmOfflinePayment = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
     const s = await loadForHost(context.supabase, data.id, context.userId);
+    const { loadCountrySettings } = await import("./countries.server");
+    const country = await loadCountrySettings(context.supabase, s.chargers.country);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: result, error } = await supabaseAdmin.rpc("settle_session", {
       _session_id: data.id,
       _host_id: context.userId,
-      _fee_rate: settingsFor(s.chargers.country).platformFeeRate,
+      _fee_rate: country.platformFeeRate,
     });
     if (error) throw new Error(error.message);
     const r = result as { cost: number; fee: number; payout: number; currency: string };
