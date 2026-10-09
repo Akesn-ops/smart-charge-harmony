@@ -1,219 +1,65 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
-import { getNetworkSummary } from "@/lib/chargers.functions";
-import { formatUsd } from "@/lib/country";
-import { Zap, MapPin, Calendar, Wallet, ArrowRight } from "lucide-react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
+import { getNetworkSummary } from '@/lib/chargers.functions';
+import { APP_NAME } from '@/lib/brand';
+import { SUPPORTED_LANGS } from '@/i18n';
+import { whatsappUrl } from '@/lib/support';
+import { Button } from '@/components/ui/button';
+import { openingCopy, type OpeningLanguage } from '@/components/opening/copy';
+import { PhonePreview } from '@/components/opening/PhonePreview';
+import '@/components/opening/opening.css';
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: "EV charging in Beirut, Tripoli & Sidon | ChargeLink Lebanon" },
-      { name: "description", content: "Find and book EV charging in Lebanon. During the pilot, drivers pay hosts directly after charging; ChargeLink does not process payments." },
-      { property: "og:title", content: "EV charging in Beirut, Tripoli & Sidon | ChargeLink Lebanon" },
-      { property: "og:description", content: "Lebanon's EV charging marketplace. Share your charger or find the best one in seconds." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://smart-charge-harmony.lovable.app/" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { title: `${APP_NAME} by AKESN | Charge wherever you are` },
+      { name: 'description', content: 'Find a charger, check the latest power report, book and pay the host directly. Free charger verification by AKESN.' },
+      { property: 'og:title', content: `${APP_NAME} by AKESN | Charge wherever you are` },
+      { property: 'og:description', content: 'A charger nearby. Book, charge and pay the host directly. The app never holds your money.' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: 'https://smart-charge-harmony.lovable.app/' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
-    links: [{ rel: "canonical", href: "https://smart-charge-harmony.lovable.app/" }],
+    links: [{ rel: 'canonical', href: 'https://smart-charge-harmony.lovable.app/' }],
   }),
-  component: Landing,
+  component: OpeningPage,
 });
 
-function Landing() {
-  const { t } = useTranslation();
-  const { data: network } = useQuery({ queryKey: ["network-summary"], queryFn: () => getNetworkSummary() });
-
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Nav */}
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <Logo />
-          <div className="flex items-center gap-4">
-            <LanguageSwitcher />
-            <Link
-              to="/auth"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-bold uppercase text-xs text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              {t("auth.sign_in")} <ArrowRight className="size-3.5" strokeWidth={3} />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border">
-
-        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-secondary/40 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-              </span>
-              BEIRUT · TRIPOLI · SIDON
-            </span>
-            <h1 className="mt-6 font-display text-5xl font-extrabold leading-[1.05] tracking-tighter md:text-7xl">
-              {t("landing.hero_title")} <span className="text-primary">EV</span>
-            </h1>
-            <p className="mt-6 max-w-lg text-lg text-teal-glow">
-              {t("landing.hero_subtitle")}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/auth"
-                className="rounded-2xl inline-flex items-center gap-2 bg-primary px-6 py-4 font-display font-extrabold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
-              >
-                <Zap className="size-5" strokeWidth={3} /> {t("landing.cta_driver")}
-              </Link>
-              <Link
-                to="/auth"
-                className="rounded-2xl inline-flex items-center gap-2 border border-primary/50 px-6 py-4 font-display font-extrabold uppercase text-primary hover:bg-primary/10 transition-colors"
-              >
-                {t("landing.cta_host")}
-              </Link>
-            </div>
-          </div>
-
-          {/* Live network card */}
-          <div className="relative">
-            <div className="rounded-lg border border-border bg-surface p-6">
-              <div className="mb-6 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{t("landing.live_network")}</span>
-                <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-primary">
-                  <span className="size-2 rounded-full bg-mains" /> {t("landing.online")}
-                </span>
-              </div>
-
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="font-mono text-sm text-primary">{t("landing.active_stations")}</p>
-                  <h2 className="font-display text-4xl font-extrabold text-foreground">{network ? network.count : "—"}</h2>
-                </div>
-                <div className="grid size-12 place-items-center rounded-xl bg-primary/15 text-primary">
-                  <Zap className="size-6" strokeWidth={2.5} />
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-3">
-                {network && network.examples.length === 0 && (
-                  <p className="rounded-lg border border-border bg-surface p-4 text-sm text-muted-foreground">{t("landing.no_stations")}</p>
-                )}
-                {network?.examples.map((c) => (
-                  <StationRow
-                    key={c.id}
-                    code={(c.city ?? c.name).slice(0, 2).toUpperCase()}
-                    name={c.name}
-                    status={t("landing.available")}
-                    power={`${c.power_kw}kW`}
-                    price={formatUsd(c.price_per_kwh)}
-                    available
-                  />
-                ))}
-              </div>
-
-              <div className="mt-6 border-t border-border pt-6">
-                <div className="flex items-end gap-2 h-20">
-                  <div className="flex-1 rounded-t bg-teal-glow/30 h-[40%]" />
-                  <div className="flex-1 rounded-t bg-teal-glow/50 h-[65%]" />
-                  <div className="flex-1 rounded-t bg-primary h-[90%]" />
-                  <div className="flex-1 rounded-t bg-teal-glow/50 h-[55%]" />
-                  <div className="flex-1 rounded-t bg-teal-glow/30 h-[30%]" />
-                </div>
-                <div className="flex justify-between mt-2 text-teal-glow text-[10px] uppercase tracking-widest font-medium">
-                  <span>{t("day.mon")}</span><span>{t("day.tue")}</span><span>{t("day.wed")}</span><span>{t("day.thu")}</span><span>{t("day.fri")}</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <h2 className="font-display text-3xl font-extrabold uppercase tracking-tight md:text-4xl">
-            {t("landing.how_title")}
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <Step icon={<MapPin className="size-6" strokeWidth={2.5} />} num="01" title={t("landing.how_1")} desc={t("landing.how_1_desc")} />
-            <Step icon={<Calendar className="size-6" strokeWidth={2.5} />} num="02" title={t("landing.how_2")} desc={t("landing.how_2_desc")} />
-            <Step icon={<Wallet className="size-6" strokeWidth={2.5} />} num="03" title={t("landing.how_3")} desc={t("landing.how_3_desc")} />
-          </div>
-        </div>
-      </section>
-
-      {/* Host CTA */}
-      <section className="border-b border-border">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 md:grid-cols-[2fr_1fr] md:items-end">
-          <div>
-            <span className="inline-block rounded-full border border-primary/30 bg-secondary/40 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-              HOST
-            </span>
-            <h2 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight md:text-5xl">
-              {t("landing.hosts_title")}
-            </h2>
-            <p className="mt-4 max-w-xl text-muted-foreground">{t("landing.hosts_desc")}</p>
-          </div>
-          <Link
-            to="/auth"
-            className="rounded-2xl inline-flex items-center justify-center gap-2 bg-primary px-6 py-4 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            {t("landing.cta_host")} <ArrowRight className="size-4" strokeWidth={3} />
-          </Link>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8">
-          <Logo />
-          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-            {t("landing.footer_note")}
-          </p>
-          <Link to="/legal" className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline hover:text-primary">{t("legal.link")}</Link>
-          <Link to="/solutions" className="text-sm font-semibold text-primary underline">{t("solutions.nav")}</Link>
-          <LanguageSwitcher />
-        </div>
-      </footer>
-    </div>
-  );
+const languageNames = { ar: 'العربية', en: 'English', fr: 'Français' };
+function OpeningBrand() {
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
 }
-
-function StationRow({ code, name, status, power, price, available }: { code: string; name: string; status: string; power: string; price: string; available: boolean }) {
-  return (
-    <div className={`flex items-center justify-between rounded-lg border border-border bg-surface p-3 transition-colors`}>
-      <div className="flex items-center gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary font-bold text-sm">
-          {code}
+function OpeningPage() {
+  // Page-local language never changes the authenticated user's stored preferences.
+  const [language, setLanguage] = useState<OpeningLanguage>('en');
+  useEffect(() => {
+    const matched = navigator.languages.map(value => value.toLowerCase().split('-')[0]).find(value => SUPPORTED_LANGS.some(code => code === value));
+    if (matched === 'ar' || matched === 'fr' || matched === 'en') setLanguage(matched);
+  }, []);
+  const copy = openingCopy[language];
+  const { data: network, isError, refetch } = useQuery({ queryKey: ['network-summary'], queryFn: () => getNetworkSummary() });
+  const solutionIcons = [Sun, BatteryCharging, PlugZap];
+  const lines = ['generator', 'backup', 'ev'] as const;
+  return <div className="opening-page" dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
+    <section className="opening-hero">
+      <div className="opening-coral-circle" aria-hidden="true" />
+      <svg className="opening-flow" viewBox="0 0 700 580" aria-hidden="true"><path d="M-20 520C140 440 60 90 315 70S560 340 740 210"/><path d="M-30 580C140 500 90 155 340 135S590 405 750 280"/></svg>
+      <header className="opening-header opening-container"><OpeningBrand /><div className="opening-header-actions"><div className="opening-languages" role="group" aria-label={copy.language}>{SUPPORTED_LANGS.map(code => <Button key={code} variant="ghost" className="opening-language" aria-label={languageNames[code]} aria-pressed={language === code} onClick={() => setLanguage(code)}>{code.toUpperCase()}</Button>)}</div><Link to="/auth" className="opening-signin">{copy.signIn}</Link></div></header>
+      <main className="opening-hero-content opening-container">
+        <div className="opening-hero-copy"><div className="opening-live" aria-live="polite">{network ? <><span className="opening-dot opening-dot-mains" /><span><strong className="opening-number-inline">{network.count}</strong> {copy.live}</span></> : isError ? <><span>{copy.unavailable}</span><Button variant="ghost" className="opening-button opening-button-dark" onClick={() => void refetch()}>{copy.retry}</Button></> : <span>{copy.loading}</span>}</div>
+          <h1>{copy.headline}</h1><p className="opening-subtitle">{copy.subtitle}</p>
+          <div className="opening-hero-buttons"><Button asChild className="opening-button opening-button-dark"><Link to="/auth"><Zap />{copy.driver}</Link></Button><Button asChild className="opening-button opening-button-white"><Link to="/auth">{copy.host}<ArrowUpRight /></Link></Button></div>
         </div>
-        <div>
-          <p className="font-display text-sm font-bold uppercase">{name}</p>
-          <p className="font-mono text-[10px] text-muted-foreground">{status} • {power}</p>
-        </div>
-      </div>
-      <div className="text-right">
-        <p className="font-mono text-sm font-bold text-primary">{price}</p>
-        <p className="font-mono text-[9px] text-muted-foreground">/kWh</p>
-      </div>
-    </div>
-  );
-}
-
-function Step({ icon, num, title, desc }: { icon: React.ReactNode; num: string; title: string; desc: string }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
-      <div className="mb-4 flex items-center justify-between">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary/15 border border-primary/30 text-primary">{icon}</span>
-        <span className="font-mono text-xs text-muted-foreground">{num}</span>
-      </div>
-      <h3 className="font-display text-xl font-extrabold uppercase">{title}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
-    </div>
-  );
+        <PhonePreview copy={copy} examples={network?.examples ?? []} />
+      </main>
+      <svg className="opening-edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15C400 90 1040-30 1440 15V60H0Z" /></svg>
+    </section>
+    <section className="opening-section opening-container"><div className="opening-section-heading"><h2>{copy.how}</h2><p className="opening-section-note">{copy.howNote}</p></div><div className="opening-steps">{copy.steps.map(([title, body], index) => <article className="opening-step" key={index}><span className="opening-number">0{index + 1}</span><h3>{title}</h3><p>{body}</p>{index === 1 && <div className="opening-statuses"><span><i className="opening-dot opening-dot-mains" />{copy.grid}</span><span><i className="opening-dot opening-dot-generator" />{copy.generator}</span><span><i className="opening-dot" />{copy.noPower}</span></div>}</article>)}</div></section>
+    <section className="opening-host opening-container"><div><h2>{copy.hostTitle}</h2><p>{copy.hostBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to="/auth">{copy.become}<ArrowRight /></Link></Button><a href="/solutions?solution=ev">{copy.noCharger}</a></div></section>
+    <section className="opening-solutions opening-container"><div className="opening-section-heading"><h2>{copy.solutions}</h2><span className="opening-section-note">{copy.solutionNote}</span></div><div>{lines.map((line,index) => { const Icon = solutionIcons[index]; return <a key={line} href={`/solutions?solution=${line}`} className="opening-solution-row">{Icon && <Icon />}<strong>{copy.lines[index]}</strong><ArrowUpRight /></a>; })}</div></section>
+    <section className="opening-trust opening-container"><article className="opening-trust-tile"><ShieldCheck /><div><h3>{copy.verified}</h3><p>{copy.verifiedBody}</p></div></article><Link to="/support" className="opening-trust-tile"><MessageCircle /><div><h3>{copy.support}</h3><p>{copy.supportBody}</p></div></Link></section>
+    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><OpeningBrand /><nav aria-label={copy.contact}><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{copy.whatsapp}</a><Link to="/solutions">{copy.solutionsLink}</Link><Link to="/support">{copy.contact}</Link><Link to="/legal">{copy.terms}</Link></nav></div><p className="opening-footer-note" dir={language === 'ar' ? 'rtl' : 'ltr'}>AKESN · {copy.footer}</p></div></footer>
+  </div>;
 }
