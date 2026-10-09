@@ -7,7 +7,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -15,6 +15,7 @@ import { applyLanguage, detectStoredLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { CountryProvider } from "@/components/CountryProvider";
 
 function NotFoundComponent() {
   const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
@@ -105,14 +106,19 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 
+  const [userId, setUserId] = useState<string | null>(null);
+  const [identityReady, setIdentityReady] = useState(false);
   useEffect(() => {
     // Client boot: load fonts, map CSS, i18n. Dynamic import prevents SSR touching browser APIs.
     void import("@/lib/client-boot").then(() => {
       applyLanguage(detectStoredLanguage());
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+    void supabase.auth.getSession().then(({ data }) => { setUserId(data.session?.user.id ?? null); setIdentityReady(true); });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        setUserId(session?.user.id ?? null);
+        setIdentityReady(true);
         router.invalidate();
         if (event !== "SIGNED_OUT") {
           queryClient.invalidateQueries();
@@ -125,7 +131,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+      <CountryProvider userId={userId} identityReady={identityReady}>
       <Outlet />
+      </CountryProvider>
       <Toaster position="top-center" richColors />
       </ThemeProvider>
     </QueryClientProvider>
