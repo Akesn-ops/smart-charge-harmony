@@ -315,7 +315,9 @@
     "no_transactions": "No transactions yet.",
     "top_up_requests": "Top-up requests",
     "no_top_ups": "No top-up requests yet.",
-    "lbp_note": "Secondary currency amounts are indicative only."
+    "lbp_note": "Secondary currency amounts are indicative only.",
+    "coming_soon": "In-app wallet is coming soon.",
+    "pay": "Pay with in-app wallet"
   },
   "common": {
     "loading": "Loading…",
@@ -521,7 +523,10 @@
     "m_cash": "Cash",
     "m_whish": "Whish",
     "m_omt": "OMT",
-    "m_bank_transfer": "Bank transfer"
+    "m_bank_transfer": "Bank transfer",
+    "m_wallet": "In-app wallet",
+    "used": "Payment method used",
+    "direct": "Direct payment"
   },
   "contact": {
     "title": "Contact the ChargeLink team",

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
 import { getChargerDetails, saveChargerDetails } from "@/lib/charger-details.functions";
+import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { getHostChargerLocation, updateChargerLocation, resubmitCharger } from "@/lib/chargers.functions";
 import { isCityCentre } from "@/lib/country";
@@ -88,6 +89,7 @@ function EditChargerLocation() {
               <p className="mt-1 text-xs text-muted-foreground">{t("verify.fix_hint")}</p>
             </div>
           )}
+          <PaymentMethodsEditor chargerId={id} />
           <LocationPicker value={loc} onChange={setLoc} />
           {details.isError && <p role="alert" className="text-sm text-destructive">{t("common.error_generic")}</p>}
           {photos && <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={save.isPending || !photos?.length} />}
