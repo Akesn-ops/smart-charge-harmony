@@ -25,24 +25,3 @@ export const setChargerPower = createServerFn({ method: "POST" })
     if (writeError) throw new Error(writeError.message);
     return { ok: true };
   });
-
-export const listPowerNotifications = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.from("power_notifications").select("id,charger_name,charger_id,reservation_id,created_at,read_at").eq("user_id", context.userId).is("read_at", null).order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
-    return data ?? [];
-  });
-
-export const dismissPowerNotification = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
-  .handler(async ({ data, context }) => {
-    const { data: notification, error } = await context.supabase.from("power_notifications").select("id,user_id").eq("id", data.id).maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!notification || notification.user_id !== context.userId) throw new Error("Not authorized");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: writeError } = await supabaseAdmin.from("power_notifications").update({ read_at: new Date().toISOString() }).eq("id", notification.id).eq("user_id", context.userId);
-    if (writeError) throw new Error(writeError.message);
-    return { ok: true };
-  });

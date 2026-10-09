@@ -382,6 +382,60 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          charger_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          link: string
+          parameters: Json
+          read_at: string | null
+          reservation_id: string | null
+          text_key: string
+          user_id: string
+        }
+        Insert: {
+          charger_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          link: string
+          parameters?: Json
+          read_at?: string | null
+          reservation_id?: string | null
+          text_key: string
+          user_id: string
+        }
+        Update: {
+          charger_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string
+          parameters?: Json
+          read_at?: string | null
+          reservation_id?: string | null
+          text_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -521,6 +575,7 @@ export type Database = {
       }
       reservations: {
         Row: {
+          cancelled_by: string | null
           charger_id: string
           created_at: string
           driver_id: string
@@ -534,6 +589,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          cancelled_by?: string | null
           charger_id: string
           created_at?: string
           driver_id: string
@@ -547,6 +603,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cancelled_by?: string | null
           charger_id?: string
           created_at?: string
           driver_id?: string
@@ -874,6 +931,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      notification_safe_reason: { Args: { _text: string }; Returns: string }
       report_charger_power: {
         Args: { _charger_id: string; _host_id: string; _status: string }
         Returns: undefined

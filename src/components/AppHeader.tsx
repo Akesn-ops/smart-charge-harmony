@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HostProposal } from "@/components/HostProposal";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
@@ -92,6 +93,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
               {(inbox?.open ?? 0) > 0 && <span className="rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
             </Link>
           )}
+          <NotificationBell />
           <WhatsAppHelp compact />
           <WalletBadge />
           <LanguageSwitcher />

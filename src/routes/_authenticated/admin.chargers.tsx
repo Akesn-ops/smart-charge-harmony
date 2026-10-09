@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { listPendingChargers, reviewCharger } from "@/lib/chargers.functions";
 import { formatUsd } from "@/lib/country";
 import { AppHeader } from "@/components/AppHeader";
+import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 
 export const Route = createFileRoute("/_authenticated/admin/chargers")({
   head: () => ({
@@ -26,6 +27,7 @@ function AdminChargers() {
   const { t } = useTranslation();
   const listFn = useServerFn(listPendingChargers);
   const q = useQuery({ queryKey: ["admin-pending-chargers"], queryFn: () => listFn(), retry: false });
+  useNotificationTarget(q.data);
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader role="host" />
@@ -56,7 +58,7 @@ function Row({ c, onDone }: { c: any; onDone: () => void }) {
     onError: (e) => toast.error((e as Error).message),
   });
   return (
-    <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[160px_1fr]">
+    <div data-notification-id={c.id} className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[160px_1fr]">
       {c.photo ? <img src={c.photo} alt={c.name} className="h-40 w-full rounded-xl object-cover" /> : <div className="grid h-40 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">{t("admin.no_photo")}</div>}
       <div>
         <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
