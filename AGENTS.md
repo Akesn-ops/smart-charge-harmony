@@ -19,3 +19,4 @@
 - Driver map and trip place search share local matching normalisation; Mapbox queries use mapboxSearchText to preserve user spelling and street numbers while canonicalising known aliases.
 - Charger galleries and access notes live in charger_details with ownership-checked server writes and signed private-bucket URLs; photo_url remains the first photo for existing listings and approval checks.
 - Live power reports and driver alerts use authenticated SELECT-only tables with ownership-checked server writes; power updates and new-booking guards lock the charger row so outages cannot race past booking protection.
+- Support assistant answers only from src/lib/assistant-knowledge.ts and escalates specific-charge/money/safety/account questions into support_requests (via_assistant) with a server-side keyword guard, so hard limits don't depend on the model alone.
