@@ -10,10 +10,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/host/reservations")({
   head: () => ({
     meta: [
-      { title: "Incoming reservations | ChargeLink Lebanon" },
-      { name: "description", content: "Approve, decline or mark no-shows for the bookings drivers request at your chargers in Lebanon." },
-      { property: "og:title", content: "Incoming reservations | ChargeLink Lebanon" },
-      { property: "og:description", content: "Approve, decline or mark no-shows for the bookings drivers request at your chargers in Lebanon." },
+      { title: "Incoming reservations | ChargeLink" },
+      { name: "description", content: "Approve, decline or mark no-shows for the bookings drivers request at your chargers in your country." },
+      { property: "og:title", content: "Incoming reservations | ChargeLink" },
+      { property: "og:description", content: "Approve, decline or mark no-shows for the bookings drivers request at your chargers in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

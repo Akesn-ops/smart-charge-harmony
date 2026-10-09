@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { Banknote } from "lucide-react";
 import { getChargerPaymentMethods, getMyPaymentMethods, setMyPaymentMethods } from "@/lib/payment-methods.functions";
-import { settingsFor } from "@/lib/country";
+import { useCountry } from "./CountryProvider";
 
 export function AcceptedPaymentMethods({ chargerId }: { chargerId: string }) {
   const { t } = useTranslation();
@@ -30,6 +30,7 @@ export function AcceptedPaymentMethods({ chargerId }: { chargerId: string }) {
 }
 
 export function PaymentMethodsEditor() {
+  const { settings } = useCountry();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const getFn = useServerFn(getMyPaymentMethods);
@@ -46,7 +47,7 @@ export function PaymentMethodsEditor() {
       <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("pay_methods.edit_title")}</div>
       <p className="mt-1 text-xs text-muted-foreground">{t("pay_methods.edit_hint")}</p>
       <div className="mt-3 flex flex-wrap gap-3">
-        {settingsFor(null).paymentMethods.map((m) => (
+        {(settings?.paymentMethods ?? []).map((m) => (
           <label key={m} className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm">
             <input type="checkbox" checked={selected.includes(m)} disabled={!data || save.isPending} onChange={() => toggle(m)} className="accent-primary" />
             {t(`pay_methods.m_${m}`)}

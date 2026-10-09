@@ -1,4 +1,3 @@
-import { bboxString } from "./country";
 /**
  * Server-only Mapbox access.
  * Token preference: a secret token (sk.) on the Mapbox connection, used through the
@@ -22,7 +21,7 @@ export async function mapboxGet<T>(path: string, params: Record<string, string>)
 
   if (lovableKey && connKey) {
     const res = await fetch(`${GATEWAY_URL}${path}?${qs}`, {
-      headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connKey },
+      headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connKey, Referer: `${APP_ORIGIN}/` },
     });
     if (res.ok) return (await res.json()) as T;
     const body = await res.text();
@@ -46,5 +45,3 @@ export async function mapboxGet<T>(path: string, params: Record<string, string>)
   return (await res.json()) as T;
 }
 
-/** Lebanon bounding box: minLon,minLat,maxLon,maxLat */
-export const LB_BBOX = bboxString("LB");

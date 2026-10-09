@@ -249,6 +249,63 @@ export type Database = {
           },
         ]
       }
+      countries: {
+        Row: {
+          avg_price_per_kwh: number
+          cities: Json
+          code: string
+          currency: string
+          default_language: string
+          is_open: boolean
+          languages: string[]
+          map_center: Json
+          map_zoom: number
+          mapbox_country_filter: string
+          names: Json
+          payment_methods: string[]
+          platform_fee_rate: number
+          search_bbox: Json
+          secondary_currency: Json | null
+          support_whatsapp: string
+        }
+        Insert: {
+          avg_price_per_kwh?: number
+          cities?: Json
+          code: string
+          currency: string
+          default_language: string
+          is_open?: boolean
+          languages: string[]
+          map_center: Json
+          map_zoom?: number
+          mapbox_country_filter: string
+          names: Json
+          payment_methods?: string[]
+          platform_fee_rate?: number
+          search_bbox: Json
+          secondary_currency?: Json | null
+          support_whatsapp?: string
+        }
+        Update: {
+          avg_price_per_kwh?: number
+          cities?: Json
+          code?: string
+          currency?: string
+          default_language?: string
+          is_open?: boolean
+          languages?: string[]
+          map_center?: Json
+          map_zoom?: number
+          mapbox_country_filter?: string
+          names?: Json
+          payment_methods?: string[]
+          platform_fee_rate?: number
+          search_bbox?: Json
+          secondary_currency?: Json | null
+          support_whatsapp?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           charger_id: string
@@ -383,6 +440,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           country: string | null
+          country_confirmed_at: string | null
           created_at: string
           full_name: string | null
           id: string
@@ -398,6 +456,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           country?: string | null
+          country_confirmed_at?: string | null
           created_at?: string
           full_name?: string | null
           id: string
@@ -413,6 +472,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           country?: string | null
+          country_confirmed_at?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
@@ -736,6 +796,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      country_catalog: {
+        Args: never
+        Returns: {
+          avg_price_per_kwh: number
+          cities: Json
+          code: string
+          currency: string
+          default_language: string
+          is_open: boolean
+          languages: string[]
+          map_center: Json
+          map_zoom: number
+          mapbox_country_filter: string
+          names: Json
+          payment_methods: string[]
+          platform_fee_rate: number
+          search_bbox: Json
+          secondary_currency: Json | null
+          support_whatsapp: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "countries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

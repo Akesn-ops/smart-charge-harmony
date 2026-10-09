@@ -22,9 +22,9 @@ const MapboxMap = lazy(() => import("@/components/MapboxMap"));
 export const Route = createFileRoute("/_authenticated/app/trip")({
   head: () => ({
     meta: [
-      { title: "Plan a trip | ChargeLink Lebanon" },
-      { name: "description", content: "Plan your EV trip in Lebanon: AI estimates your range and recommends where to charge along the route." },
-      { property: "og:title", content: "Plan a trip | ChargeLink Lebanon" },
+      { title: "Plan a trip | ChargeLink" },
+      { name: "description", content: "Plan your EV trip in your country: AI estimates your range and recommends where to charge along the route." },
+      { property: "og:title", content: "Plan a trip | ChargeLink" },
       { property: "og:description", content: "Smart charging stops along your Lebanese route, based on battery, price and power." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

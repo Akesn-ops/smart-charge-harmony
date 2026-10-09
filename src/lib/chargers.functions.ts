@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { isCityCentre, isInCountry, settingsFor } from "./country";
+import { withinCountry, type CountrySettings } from "./country";
 
 function publicClient() {
   return createClient<Database>(
@@ -102,9 +102,13 @@ export const createCharger = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { photo_path, ...data } = input;
     if (!photo_path.startsWith(`${userId}/`)) throw new Error("Upload a photo of the charger first.");
-    if (!settingsFor(data.country) || settingsFor(data.country).code !== data.country) throw new Error("Unsupported country");
-    data.currency = settingsFor(data.country).currency;
-    assertRealPosition(data.latitude, data.longitude, data.country);
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(supabase, userId);
+    const { data: host, error: roleError } = await supabase.rpc("has_role", { _user_id: userId, _role: "host" });
+    if (roleError || host !== true) throw new Error("Only hosts can create chargers");
+    data.country = country.code;
+    data.currency = country.currency;
+    assertRealPosition(data.latitude, data.longitude, country);
     const { data: inserted, error } = await supabase
       .from("chargers")
       .insert({ ...data, photo_url: photo_path, host_id: userId })
@@ -126,9 +130,9 @@ async function signPhotos<T extends { photo_url?: string | null }>(rows: T[]): P
   );
 }
 
-function assertRealPosition(lat: number, lng: number, code?: string | null) {
-  if (!isInCountry(lat, lng, code)) throw new Error(`The charger position must be inside ${settingsFor(code).name}.`);
-  if (isCityCentre(lat, lng, code)) throw new Error("This is the plain city centre. Place the pin on the charger's exact spot.");
+function assertRealPosition(lat: number, lng: number, country: CountrySettings) {
+  if (!country.isOpen || !withinCountry(lat, lng, country)) throw new Error(`The charger position must be inside an open country: ${country.name}.`);
+  if (country.cities.some(({ coords: [a, b] }) => Math.abs(a - lat) < 0.0014 && Math.abs(b - lng) < 0.0016)) throw new Error("This is the plain city centre. Place the pin on the charger's exact spot.");
 }
 
 export const getHostChargerLocation = createServerFn({ method: "POST" })
@@ -166,7 +170,8 @@ export const updateChargerLocation = createServerFn({ method: "POST" })
       .maybeSingle();
     if (cErr) throw new Error(cErr.message);
     if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
-    assertRealPosition(data.latitude, data.longitude, c.country);
+    const { loadCountrySettings } = await import("./countries.server");
+    assertRealPosition(data.latitude, data.longitude, await loadCountrySettings(context.supabase, c.country));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("chargers")

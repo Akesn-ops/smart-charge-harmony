@@ -7,9 +7,9 @@ import { supportPhoneDisplay, whatsappUrl } from "@/lib/support";
 export const Route = createFileRoute("/legal")({
   head: () => ({
     meta: [
-      { title: "Terms, payments and privacy | ChargeLink Lebanon" },
+      { title: "Terms, payments and privacy | ChargeLink" },
       { name: "description", content: "How ChargeLink works during the pilot: payments are made directly between driver and host, the host enters the energy reading, and how your data is handled and deleted." },
-      { property: "og:title", content: "Terms, payments and privacy | ChargeLink Lebanon" },
+      { property: "og:title", content: "Terms, payments and privacy | ChargeLink" },
       { property: "og:description", content: "ChargeLink does not process payments. Drivers pay hosts directly. How we handle and delete your data." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

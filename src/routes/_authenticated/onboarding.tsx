@@ -10,10 +10,10 @@ import { HostProposal } from "@/components/HostProposal";
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
-      { title: "Choose your role | ChargeLink Lebanon" },
-      { name: "description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in Lebanon." },
-      { property: "og:title", content: "Choose your role | ChargeLink Lebanon" },
-      { property: "og:description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in Lebanon." },
+      { title: "Choose your role | ChargeLink" },
+      { name: "description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in your country." },
+      { property: "og:title", content: "Choose your role | ChargeLink" },
+      { property: "og:description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
-import { COUNTRY_CODE, COUNTRY_NAME } from "@/lib/country";
+import { useCountry } from "@/components/CountryProvider";
 import type { Database } from "@/integrations/supabase/types";
 import { useThemePreference } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
@@ -17,10 +17,10 @@ type ConnectorType = Database["public"]["Enums"]["connector_type"];
 export const Route = createFileRoute("/_authenticated/app/profile")({
   head: () => ({
     meta: [
-      { title: "My profile and vehicle | ChargeLink Lebanon" },
-      { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations across Lebanon." },
-      { property: "og:title", content: "My profile and vehicle | ChargeLink Lebanon" },
-      { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations across Lebanon." },
+      { title: "My profile and vehicle | ChargeLink" },
+      { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
+      { property: "og:title", content: "My profile and vehicle | ChargeLink" },
+      { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/app/profile")({
 
 function ProfilePage() {
   const { t, i18n } = useTranslation();
+  const { settings } = useCountry();
   const { preference, setPreference } = useThemePreference();
   const appearance = i18n.language.startsWith("ar") ? { title: "المظهر", automatic: "تلقائي", light: "فاتح", dark: "داكن" } : i18n.language.startsWith("fr") ? { title: "Apparence", automatic: "Automatique", light: "Clair", dark: "Sombre" } : { title: "Appearance", automatic: "Automatic", light: "Light", dark: "Dark" };
   const getFn = useServerFn(getProfile);
@@ -37,7 +38,6 @@ function ProfilePage() {
   const { data: profile, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => getFn() });
 
   const [fullName, setFullName] = useState("");
-  const country = COUNTRY_CODE;
   const [lang, setLang] = useState<"en" | "ar" | "fr">("ar");
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
@@ -59,7 +59,6 @@ function ProfilePage() {
       updateFn({
         data: {
           full_name: fullName,
-          country,
           preferred_language: lang,
           vehicle_make: vehicleMake,
           vehicle_model: vehicleModel,
@@ -94,14 +93,12 @@ function ProfilePage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("profile.country")}>
             <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm text-muted-foreground">
-              {COUNTRY_NAME}
+              {settings?.names[i18n.language] ?? settings?.name}
             </div>
           </Field>
           <Field label={t("profile.language")}>
             <select value={lang} onChange={(e) => setLang(e.target.value as "en" | "ar" | "fr")} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-              <option value="fr">Français</option>
+              {settings?.languages.filter(l => l !== "es").map(l => <option key={l} value={l}>{l === "ar" ? "العربية" : l === "fr" ? "Français" : "English"}</option>)}
             </select>
           </Field>
         </div>

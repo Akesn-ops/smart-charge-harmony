@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { openingCopy, type OpeningLanguage } from '@/components/opening/copy';
 import { PhonePreview } from '@/components/opening/PhonePreview';
 import '@/components/opening/opening.css';
+import { useCountry } from '@/components/CountryProvider';
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -32,6 +33,7 @@ function OpeningBrand() {
   return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
 }
 function OpeningPage() {
+  useCountry(); // Refresh the support link when the safe country catalog hydrates.
   // Page-local language never changes the authenticated user's stored preferences.
   const [language, setLanguage] = useState<OpeningLanguage>('en');
   useEffect(() => {

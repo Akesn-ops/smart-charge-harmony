@@ -9,9 +9,9 @@ import solutionsImage from "@/assets/akesn-solutions.jpg";
 
 export const Route = createFileRoute("/solutions")({
   head: () => ({ meta: [
-    { title: "Energy and EV solutions by AKESN | ChargeLink Lebanon" },
-    { name: "description", content: "Ask AKESN about reducing generator costs, backup power and EV charger supply and installation in Lebanon." },
-    { property: "og:title", content: "Energy and EV solutions by AKESN | ChargeLink Lebanon" },
+    { title: "Energy and EV solutions by AKESN | ChargeLink" },
+    { name: "description", content: "Ask AKESN about reducing generator costs, backup power and EV charger supply and installation in your country." },
+    { property: "og:title", content: "Energy and EV solutions by AKESN | ChargeLink" },
     { property: "og:description", content: "Cut your generator bill, keep the power on and be EV-ready. Request a proposal from AKESN." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

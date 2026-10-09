@@ -11,9 +11,9 @@ import { AppHeader } from "@/components/AppHeader";
 export const Route = createFileRoute("/_authenticated/admin/chargers")({
   head: () => ({
     meta: [
-      { title: "Chargers awaiting approval | ChargeLink Lebanon" },
+      { title: "Chargers awaiting approval | ChargeLink" },
       { name: "description", content: "Admin review queue: approve or reject new charger listings before they appear on the map." },
-      { property: "og:title", content: "Chargers awaiting approval | ChargeLink Lebanon" },
+      { property: "og:title", content: "Chargers awaiting approval | ChargeLink" },
       { property: "og:description", content: "Approve or reject new charger listings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

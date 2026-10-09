@@ -1,7 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { applyLanguage } from "@/i18n";
-import { supabase } from "@/integrations/supabase/client";
+import { useCountry } from "./CountryProvider";
+import { useServerFn } from "@tanstack/react-start";
+import { updateProfile } from "@/lib/profiles.functions";
+import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 const LANGS = [
   { code: "ar", label: "AR" },
@@ -11,6 +16,10 @@ const LANGS = [
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const { i18n } = useTranslation();
+  const { settings, userId } = useCountry();
+  const update = useServerFn(updateProfile);
+  const qc = useQueryClient();
+  const offered = userId && settings ? settings.languages.flatMap(code => { const language = LANGS.find(l => l.code === code); return language ? [language] : []; }) : LANGS;
   const [current, setCurrent] = useState(i18n.language);
   const [mounted, setMounted] = useState(false);
 
@@ -22,9 +31,9 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const change = async (code: string) => {
     applyLanguage(code);
     setCurrent(code);
-    const { data } = await supabase.auth.getUser();
-    if (data.user) {
-      await supabase.from("profiles").update({ preferred_language: code }).eq("id", data.user.id);
+    if (userId && (code === "ar" || code === "en" || code === "fr")) {
+      try { await update({ data: { preferred_language: code } }); await qc.invalidateQueries({ queryKey: ["account-country"] }); }
+      catch (error) { toast.error(error instanceof Error ? error.message : "Language could not be saved"); }
     }
   };
 
@@ -33,14 +42,14 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
 
   return (
     <div className={`inline-flex gap-0.5 rounded-2xl border border-primary/30 p-0.5 font-mono text-[11px] font-bold uppercase tracking-tight ${dark ? "text-background" : "text-foreground"}`}>
-      {LANGS.map((l) => (
-        <button
+      {offered.map((l) => (
+        <Button variant="ghost" size="sm"
           key={l.code}
           onClick={() => change(l.code)}
           className={`rounded-xl px-2 py-1 transition-colors ${activeCode.startsWith(l.code) ? "bg-primary text-primary-foreground" : "hover:bg-primary/10"}`}
         >
           {l.label}
-        </button>
+        </Button>
       ))}
     </div>
   );

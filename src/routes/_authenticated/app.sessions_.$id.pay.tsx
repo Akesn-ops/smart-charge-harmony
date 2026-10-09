@@ -12,9 +12,9 @@ import { formatMoney, formatUsd } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
   head: () => ({
     meta: [
-      { title: "Settle your charging session | ChargeLink Lebanon" },
+      { title: "Settle your charging session | ChargeLink" },
       { name: "description", content: "See the host's meter reading and the amount due, then pay the host directly in cash or by transfer." },
-      { property: "og:title", content: "Settle your charging session | ChargeLink Lebanon" },
+      { property: "og:title", content: "Settle your charging session | ChargeLink" },
       { property: "og:description", content: "See the host's meter reading and the amount due, then pay the host directly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

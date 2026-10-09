@@ -9,10 +9,10 @@ import { chatAssistant } from "@/lib/ai.functions";
 export const Route = createFileRoute("/_authenticated/app/ai")({
   head: () => ({
     meta: [
-      { title: "AI charging assistant | ChargeLink Lebanon" },
-      { name: "description", content: "Ask the assistant where and when to charge in Lebanon based on your battery, price, distance and expected demand." },
-      { property: "og:title", content: "AI charging assistant | ChargeLink Lebanon" },
-      { property: "og:description", content: "Ask the assistant where and when to charge in Lebanon based on your battery, price, distance and expected demand." },
+      { title: "AI charging assistant | ChargeLink" },
+      { name: "description", content: "Ask the assistant where and when to charge in your country based on your battery, price, distance and expected demand." },
+      { property: "og:title", content: "AI charging assistant | ChargeLink" },
+      { property: "og:description", content: "Ask the assistant where and when to charge in your country based on your battery, price, distance and expected demand." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

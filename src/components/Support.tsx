@@ -1,10 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { BadgeCheck, MessageCircle } from "lucide-react";
 import { whatsappUrl } from "@/lib/support";
+import { useCountry } from "./CountryProvider";
 
 /** WhatsApp help link. */
 export function WhatsAppHelp({ compact = false, context }: { compact?: boolean; context?: string }) {
   const { t } = useTranslation();
+  const { settings } = useCountry();
+  if (!settings?.supportWhatsapp) return null;
   return (
     <a
       href={whatsappUrl(context)}

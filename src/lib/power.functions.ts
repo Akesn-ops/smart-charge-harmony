@@ -17,7 +17,9 @@ export const setChargerPower = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: charger, error } = await context.supabase.from("chargers").select("id,host_id,country").eq("id", data.charger_id).maybeSingle();
     if (error) throw new Error(error.message);
-    if (!charger || charger.host_id !== context.userId || charger.country !== "LB") throw new Error("Not authorized");
+    if (!charger || charger.host_id !== context.userId) throw new Error("Not authorized");
+    const { loadCountrySettings } = await import("./countries.server");
+    if (!(await loadCountrySettings(context.supabase, charger.country)).isOpen) throw new Error("Country is not open yet");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: writeError } = await supabaseAdmin.rpc("report_charger_power", { _charger_id: charger.id, _host_id: context.userId, _status: data.status });
     if (writeError) throw new Error(writeError.message);

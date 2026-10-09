@@ -23,12 +23,15 @@ export const requestTopUp = createServerFn({ method: "POST" })
           .max(MAX_TOP_UP, `Maximum top-up is $${MAX_TOP_UP}`)
           .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "At most 2 decimal places")
           .transform((n) => roundMoney(n)),
-        currency: z.literal("USD", { message: "Only USD top-ups are accepted" }),
+        currency: z.string().regex(/^[A-Z]{3}$/),
         notes: z.string().max(200).optional(),
       })
       .parse(raw),
   )
   .handler(async ({ data, context }) => {
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
+    if (data.currency !== country.currency) throw new Error("Use your account country's currency");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("top_up_requests").insert({
       user_id: context.userId,
@@ -68,6 +71,14 @@ export const approveTopUp = createServerFn({ method: "POST" })
     if (rErr || !req) throw new Error("Top-up request not found");
     if (req.status !== "pending") throw new Error("Top-up request is not pending");
 
+    const { data: wallet, error: wErr } = await supabaseAdmin
+      .from("wallets")
+      .select("balance,currency")
+      .eq("user_id", req.user_id)
+      .maybeSingle();
+    if (wErr) throw new Error(wErr.message);
+    if (wallet && wallet.currency !== req.currency) throw new Error("Wallet currency differs; no currency conversion is performed");
+
     // Claim the request first so concurrent approvals cannot both credit the wallet.
     const { data: claimed, error: claimErr } = await supabaseAdmin
       .from("top_up_requests")
@@ -77,13 +88,6 @@ export const approveTopUp = createServerFn({ method: "POST" })
       .select("id");
     if (claimErr) throw new Error(claimErr.message);
     if (!claimed || claimed.length === 0) throw new Error("Top-up request is not pending");
-
-    const { data: wallet, error: wErr } = await supabaseAdmin
-      .from("wallets")
-      .select("balance")
-      .eq("user_id", req.user_id)
-      .maybeSingle();
-    if (wErr) throw new Error(wErr.message);
 
     if (wallet) {
       const { error } = await supabaseAdmin

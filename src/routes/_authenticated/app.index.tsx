@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import type { MapCharger } from "@/lib/map-types";
 import { COUNTRY_CODE, MAP_CENTER, formatUsd } from "@/lib/country";
+import { useCountry } from "@/components/CountryProvider";
 
 const ChargerMap = lazy(() => import("@/components/MapboxMap"));
 
@@ -30,16 +31,16 @@ const chargersQuery = () =>
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
-      { title: "Explore chargers | ChargeLink Lebanon" },
-      { name: "description", content: "Live map of EV charging points in Lebanon with price, power and availability, plus an AI pick based on your battery and location." },
-      { property: "og:title", content: "Explore chargers | ChargeLink Lebanon" },
-      { property: "og:description", content: "Find the best EV charger near you in Lebanon and book a slot in seconds." },
+      { title: "Explore chargers | ChargeLink" },
+      { name: "description", content: "Live map of EV charging points in your country with price, power and availability, plus an AI pick based on your battery and location." },
+      { property: "og:title", content: "Explore chargers | ChargeLink" },
+      { property: "og:description", content: "Find the best EV charger near you in your country and book a slot in seconds." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(chargersQuery());
+    return context.queryClient.ensureQueryData(chargersQuery());
   },
   component: DriverExplore,
 });
@@ -58,8 +59,10 @@ function haversine(a: [number, number], b: [number, number]) {
 
 function DriverExplore() {
   const { t, i18n } = useTranslation();
+  const { settings } = useCountry();
   const copy = i18n.language.startsWith("ar") ? { search: "ابحث عن اسم البورن أو المدينة", nearby: "بورنات قريبة", distance: "المسافة الجغرافية", all: "الكل", details: "التفاصيل", expand: "توسيع القائمة", collapse: "تصغير القائمة", noPower: "لا كهرباء" } : i18n.language.startsWith("fr") ? { search: "Nom de la borne ou ville", nearby: "Bornes à proximité", distance: "Distance géographique", all: "Toutes", details: "Détails", expand: "Agrandir la liste", collapse: "Réduire la liste", noPower: "Sans alimentation" } : { search: "Search charger or city", nearby: "Nearby chargers", distance: "Geographic distance", all: "All", details: "Details", expand: "Expand charger list", collapse: "Collapse charger list", noPower: "No power" };
-  const [center, setCenter] = useState<[number, number]>(MAP_CENTER);
+  const [center, setCenter] = useState<[number, number]>(settings?.mapCenter ?? MAP_CENTER);
+  useEffect(() => { if (settings) setCenter(settings.mapCenter); }, [settings?.code]);
   const [expanded, setExpanded] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -86,7 +89,7 @@ function DriverExplore() {
   const seed = useQuery({
     queryKey: ["ensure-demo-network"],
     queryFn: () => seedFn(),
-    enabled: chargers.length === 0,
+    enabled: chargers.length === 0 && settings?.code === "LB",
     staleTime: Infinity,
     retry: false,
   });
@@ -96,12 +99,12 @@ function DriverExplore() {
 
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
-      if (c.country !== COUNTRY_CODE) return false;
+      if (c.country !== settings?.code) return false;
       if (poweredOnly && !isPoweredNow(reports.get(c.id), now)) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
       return true;
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
-  }, [chargers, connectorFilter, center, poweredOnly, reports, now]);
+  }, [chargers, connectorFilter, center, poweredOnly, reports, now, settings?.code]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -126,7 +129,7 @@ function DriverExplore() {
           latitude: center[0],
           longitude: center[1],
           batteryPercent: 25,
-          preferences: `Preferred language: ${t("brand") === "شارج لينك" ? "Arabic" : "English"}. Country: Lebanon.`,
+          preferences: `Preferred language: ${i18n.language}. Country: ${settings?.name ?? ""}.`,
           chargers: mapChargers.slice(0, 12).map((c) => {
             const src = filtered.find((x) => x.id === c.id);
             return {

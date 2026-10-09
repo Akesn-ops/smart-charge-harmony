@@ -13,16 +13,17 @@ import { createCharger } from "@/lib/chargers.functions";
 import type { Database } from "@/integrations/supabase/types";
 import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
+import { useCountry } from "@/components/CountryProvider";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
 export const Route = createFileRoute("/_authenticated/host/new")({
   head: () => ({
     meta: [
-      { title: "List a charger | ChargeLink Lebanon" },
-      { name: "description", content: "Register your charging point in Beirut, Tripoli or Sidon with address, connector and power, and an AI-suggested price per kWh." },
-      { property: "og:title", content: "List a charger | ChargeLink Lebanon" },
-      { property: "og:description", content: "Register your charging point in Lebanon with address, connector, power and an AI-suggested price per kWh." },
+      { title: "List a charger | ChargeLink" },
+      { name: "description", content: "Register your charging point in your country with address, connector and power, and an AI-suggested price per kWh." },
+      { property: "og:title", content: "List a charger | ChargeLink" },
+      { property: "og:description", content: "Register your charging point in your country with address, connector, power and an AI-suggested price per kWh." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -39,17 +40,18 @@ function parsePrice(text: string): number | null {
 
 function NewCharger() {
   const { t } = useTranslation();
+  const { settings } = useCountry();
   const navigate = useNavigate();
   const [name, setName] = useState("");
-  const [city, setCity] = useState(CITIES[0]?.name ?? "Beirut");
+  const [city, setCity] = useState(CITIES[0]?.name ?? "");
   const [loc, setLoc] = useState<PickedLocation>(() => {
-    const [latitude, longitude] = CITIES[0]?.coords ?? [33.8938, 35.5018];
+    const [latitude, longitude] = CITIES[0]?.coords ?? settings?.mapCenter ?? [0, 0];
     return { address: "", latitude, longitude };
   });
   const address = loc.address;
   const [connector, setConnector] = useState<ConnectorType>("type2");
   const [powerKw, setPowerKw] = useState(22);
-  const [price, setPrice] = useState(0.45);
+  const [price, setPrice] = useState(settings?.avgPricePerKwh ?? 0);
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<EditablePhoto[]>([]);
   const [accessNote, setAccessNote] = useState("");
@@ -134,7 +136,7 @@ function NewCharger() {
                 setCity(next);
                 // Only re-centre while the pin has not been placed yet.
                 if (isCityCentre(loc.latitude, loc.longitude)) {
-                  const [latitude, longitude] = CITY_COORDS[next] ?? CITIES[0]?.coords ?? [33.8938, 35.5018];
+                  const [latitude, longitude] = CITY_COORDS[next] ?? CITIES[0]?.coords ?? settings?.mapCenter ?? [0, 0];
                   setLoc((l) => ({ ...l, latitude, longitude }));
                 }
               }} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">

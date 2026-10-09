@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { searchPlaces } from "@/lib/places.functions";
 import { matchSearch, prepareSearch, mapboxSearchText } from "@/lib/search-normalizer";
 import type { Place } from "@/lib/trip";
+import { useCountry } from "./CountryProvider";
 
 type SearchCharger = { id: string; name: string; address: string; city: string | null; country: string; latitude: number; longitude: number; is_available: boolean };
 type Result = { id: string; name: string; detail: string; latitude: number; longitude: number; chargerId?: string; alias?: string; unavailable?: boolean };
 
 export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCharger[]; onSelect: (result: Result) => void; children?: React.ReactNode }) {
   const { t, i18n } = useTranslation();
+  const { settings } = useCountry();
   const lang = i18n.language.startsWith("fr") ? "fr" : i18n.language.startsWith("en") ? "en" : "ar";
   const copy = lang === "ar" ? { search: "ابحث عن مدينة أو شارع أو محطة شحن", matched: "مطابقة", empty: "لا توجد نتائج", loading: "جارٍ البحث…" } : lang === "fr" ? { search: "Ville, rue ou borne de recharge", matched: "Correspondance", empty: "Aucun résultat", loading: "Recherche…" } : { search: "Search towns, streets or chargers", matched: "Matched", empty: "No results", loading: "Searching…" };
   const [text, setText] = useState("");
@@ -25,10 +27,10 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
   const id = useId();
   const prepared = useMemo(() => prepareSearch(text), [text]);
   const providerQuery = mapboxSearchText(text);
-  const local = useMemo(() => chargers.filter((c) => c.country === "LB").flatMap((c) => {
+  const local = useMemo(() => chargers.filter((c) => c.country === settings?.code).flatMap((c) => {
     const match = matchSearch(text, [c.name, c.address, c.city]);
     return match ? [{ ...c, score: match.score, alias: match.alias }] : [];
-  }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 6), [chargers, text]);
+  }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 6), [chargers, text, settings?.code]);
 
   useEffect(() => {
     const current = ++request.current;

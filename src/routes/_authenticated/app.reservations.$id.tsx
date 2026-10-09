@@ -11,9 +11,9 @@ import { formatMoney } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/reservations/$id")({
   head: () => ({
     meta: [
-      { title: "Reservation details | ChargeLink Lebanon" },
+      { title: "Reservation details | ChargeLink" },
       { name: "description", content: "Check your booking status, the slot confirmed by the host and the assigned charger." },
-      { property: "og:title", content: "Reservation details | ChargeLink Lebanon" },
+      { property: "og:title", content: "Reservation details | ChargeLink" },
       { property: "og:description", content: "Check your booking status, the slot confirmed by the host and the assigned charger." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

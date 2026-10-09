@@ -65,7 +65,7 @@
     "how_2": "Reserve",
     "how_2_desc": "Lock your slot and arrive knowing the charger is waiting.",
     "how_3": "Charge and pay",
-    "how_3_desc": "After charging, pay the host directly — cash, Whish, OMT or bank transfer, according to what they accept. The app does not take payment.",
+    "how_3_desc": "After charging, pay the host directly using a method they accept. The app never holds your money.",
     "hosts_title": "Own a charger?",
     "hosts_desc": "Monetize your point. Publish price, availability and start receiving drivers in minutes.",
     "footer_note": "by 4Vision",
@@ -108,7 +108,7 @@
     "host_desc": "List your charger and earn income."
   },
   "driver": {
-    "search_placeholder": "Search in Beirut...",
+    "search_placeholder": "Search towns, streets or chargers…",
     "filter": "Filter",
     "ai_pick": "AI Pick",
     "ai_pick_reason": "The best charger for you right now",
@@ -202,7 +202,7 @@
     "pay_status_failed": "Failed",
     "pay_status_refunded": "Refunded",
     "received_direct": "Received directly from drivers",
-    "received_direct_note": "Paid to you in person (cash, Whish, OMT or transfer). Not held in your wallet balance.",
+    "received_direct_note": "Paid to you directly using a method you accept. Not held in your wallet balance.",
     "received_direct_tag": "Paid directly",
     "wallet_not_holding": "Payments drivers made to you directly are not in this balance.",
     "wallet_payouts_total": "Credited to wallet",
@@ -309,13 +309,13 @@
     "request_top_up": "Request top-up",
     "requesting": "Requesting…",
     "request": "Request",
-    "top_up_note": "Balances are in USD. Top-ups are reviewed and credited manually in this demo.",
+    "top_up_note": "Top-ups use your account currency and are reviewed and credited manually in this demo.",
     "top_up_requested": "Top-up request sent",
     "transactions": "Transactions",
     "no_transactions": "No transactions yet.",
     "top_up_requests": "Top-up requests",
     "no_top_ups": "No top-up requests yet.",
-    "lbp_note": "LBP amounts are indicative only."
+    "lbp_note": "Secondary currency amounts are indicative only."
   },
   "common": {
     "loading": "Loading…",
@@ -375,8 +375,8 @@
     "subtitle": "AI estimates your range and suggests where to charge along the route.",
     "origin": "Origin",
     "destination": "Destination",
-    "origin_ph": "Search a place in Lebanon",
-    "destination_ph": "Search a place in Lebanon",
+    "origin_ph": "Search a place in your country",
+    "destination_ph": "Search a place in your country",
     "battery": "Battery %",
     "consumption": "kWh/100km",
     "plan": "Plan trip",
@@ -394,7 +394,7 @@
     "locating": "Finding your location…",
     "location_help": "We use your phone's location once to set the start point. It is not stored.",
     "location_failed": "Couldn't get your location. Allow location access in your browser, or search for the start point instead.",
-    "no_matches": "No places in Lebanon match that. Check the spelling or try a nearby town.",
+    "no_matches": "No places in your country match that. Check the spelling or try a nearby town.",
     "search_failed": "Place search is unavailable right now.",
     "pick_suggestion": "Pick a place from the list.",
     "error_route": "We couldn't calculate a driving route between these places. No distance is shown because we won't guess.",
@@ -424,7 +424,7 @@
     "ai_direct_note": "Advice for the direct route.",
     "ai_hidden": "You changed the stops, so the AI advice for the direct route is hidden. Plan again for fresh advice.",
     "pick_or_plan": "Choose a suggestion, or just press Plan trip and we will find it.",
-    "place_not_found": "We could not find that place in Lebanon. Try a town or street name, or pick one from the list."
+    "place_not_found": "We could not find that place in your country. Try a town or street name, or pick one from the list."
   },
   "map": {
     "recentre": "Recentre on me",
@@ -463,12 +463,12 @@
     "link": "Terms & privacy",
     "signup_note": "By creating an account you accept how the pilot works:",
     "title": "Terms, payments and privacy",
-    "updated": "Last updated: October 2026 · ChargeLink Lebanon pilot",
-    "summary": "ChargeLink connects EV drivers with people who host chargers in Lebanon. During the pilot, ChargeLink does not process any payment. The driver pays the host directly, and the energy figure used for the price is entered by the host.",
+    "updated": "Last updated: October 2026 · ChargeLink pilot",
+    "summary": "ChargeLink connects EV drivers with people who host chargers in available countries. During the pilot, ChargeLink does not process any payment. The driver pays the host directly, and the energy figure used for the price is entered by the host.",
     "about_title": "1. What ChargeLink does",
-    "about_body": "ChargeLink lets hosts list a charger with its location, connector, power and price per kWh in US dollars, and lets drivers find chargers, plan trips, book a time slot and check in with the charger's QR code. ChargeLink is not connected to any charger and does not control or measure charging.",
+    "about_body": "ChargeLink lets hosts list a charger with its location, connector, power and price per kWh in the charger’s currency, and lets drivers find chargers, plan trips, book a time slot and check in with the charger's QR code. ChargeLink is not connected to any charger and does not control or measure charging.",
     "payments_title": "2. Payments are made directly between driver and host",
-    "payments_body": "ChargeLink does not process, hold, transfer or guarantee payments. When a session ends, the app shows the amount due, and the driver pays the host directly in cash or by bank or mobile transfer. The host then confirms receipt in the app, which records the session as settled for both sides' history. Amounts shown in Lebanese pounds are an indicative conversion only. The in-app wallet balance is not money and cannot be spent or withdrawn.",
+    "payments_body": "ChargeLink does not process, hold, transfer or guarantee payments. When a session ends, the app shows the amount due, and the driver pays the host directly in cash or by bank or mobile transfer. The host then confirms receipt in the app, which records the session as settled for both sides' history. Amounts shown in a secondary currency are an indicative conversion only. The in-app wallet balance is not money and cannot be spent or withdrawn.",
     "energy_title": "3. The energy figure is entered by the host",
     "energy_body": "During a session the app shows a running estimate. It is labelled as an estimate and is never used to calculate what you pay. At the end of the session the host reads the kWh delivered from their own charger's display and enters it, and the amount is that reading multiplied by the charger's listed price. The driver sees the reading and the amount before paying. If you disagree with a reading, settle it with the host before paying.",
     "responsibility_title": "4. ChargeLink is not a party to the payment",
@@ -478,7 +478,7 @@
     "deletion_title": "6. Deleting your data",
     "deletion_body": "You can ask us to delete your account at any time. We then delete your profile, bookings, reviews and listed chargers. Records of settled sessions are kept in anonymised form, without your name or email, so the other side keeps an accurate history.",
     "contact_title": "7. Contact",
-    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team on WhatsApp or by phone at {{phone}}, or through the contact form in the app. We will reply within 30 days.",
+    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team on WhatsApp where available or through the contact form in the app. We will reply within 30 days.",
     "free_verification": "Charger verification is free and never depends on buying anything from AKESN."
   },
   "support": {
@@ -586,11 +586,11 @@
     "ev_title": "Be EV-ready",
     "ev_body": "AKESN supplies and installs EV chargers for homes, businesses and shared parking. Tell us about your parking and electricity supply to discuss the right charger and installation.",
     "no_charger": "No charger yet?",
-    "installation": "AKESN supplies and installs EV chargers in Lebanon. Ask for a proposal before you become a host.",
+    "installation": "AKESN supplies and installs EV chargers. Ask for a proposal before you become a host.",
     "have_charger": "I already have a charger",
     "line": "Solution",
     "choose_line": "Choose a solution",
-    "image_alt": "Illustrative home with solar panels, backup power equipment and an EV charger in Lebanon"
+    "image_alt": "Illustrative home with solar panels, backup power equipment and an EV charger"
   },
   "assistant": {
     "title": "Ask the assistant",

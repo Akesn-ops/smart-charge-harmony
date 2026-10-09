@@ -2,7 +2,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { settingsFor } from "./country";
 
 /** Methods accepted by the host of a charger (any signed-in user, like the price). */
 export const getChargerPaymentMethods = createServerFn({ method: "POST" })
@@ -23,7 +22,9 @@ export const getChargerPaymentMethods = createServerFn({ method: "POST" })
     }
     if (!hostId) return { methods: [] as string[] };
     const { data: row } = await context.supabase.from("host_payment_methods").select("methods").eq("host_id", hostId).maybeSingle();
-    const allowed = settingsFor(country).paymentMethods;
+    if (!country) return { methods: [] as string[] };
+    const { loadCountrySettings } = await import("./countries.server");
+    const allowed = (await loadCountrySettings(context.supabase, country)).paymentMethods;
     return { methods: (row?.methods ?? []).filter((m) => allowed.includes(m)) };
   });
 
@@ -40,7 +41,8 @@ export const setMyPaymentMethods = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: isHost } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "host" });
     if (!isHost) throw new Error("Only hosts can set payment methods");
-    const allowed = settingsFor(null).paymentMethods;
+    const { accountCountry } = await import("./countries.server");
+    const allowed = (await accountCountry(context.supabase, context.userId)).paymentMethods;
     const methods = [...new Set(data.methods)].filter((m) => allowed.includes(m));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
