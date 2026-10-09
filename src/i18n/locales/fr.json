@@ -65,7 +65,7 @@
     "how_2": "Réservez",
     "how_2_desc": "Réservez votre créneau et arrivez en sachant que la borne vous attend.",
     "how_3": "Rechargez et payez",
-    "how_3_desc": "Après la session de recharge, payez directement l’hôte — en espèces, par Whish, OMT ou virement bancaire, selon les moyens acceptés. L’application ne traite aucun paiement.",
+    "how_3_desc": "Après la session de recharge, payez directement l’hôte avec un moyen qu’il accepte. L’application ne détient jamais votre argent.",
     "hosts_title": "Vous possédez une borne ?",
     "hosts_desc": "Monétisez votre borne. Publiez vos prix et disponibilités, et commencez à accueillir des conducteurs en quelques minutes.",
     "footer_note": "par 4Vision",
@@ -108,7 +108,7 @@
     "host_desc": "Ajoutez votre borne de recharge et générez un revenu."
   },
   "driver": {
-    "search_placeholder": "Rechercher à Beyrouth...",
+    "search_placeholder": "Rechercher des villes, rues ou bornes…",
     "filter": "Filtrer",
     "ai_pick": "Choix de l'IA",
     "ai_pick_reason": "La meilleure borne de recharge pour vous en ce moment",
@@ -202,7 +202,7 @@
     "pay_status_failed": "Échoué",
     "pay_status_refunded": "Remboursé",
     "received_direct": "Reçu directement des conducteurs",
-    "received_direct_note": "Payé en main propre (espèces, Whish, OMT ou virement). Non inclus dans le solde de votre portefeuille.",
+    "received_direct_note": "Payé directement avec un moyen que vous acceptez. Non inclus dans le solde du portefeuille.",
     "received_direct_tag": "Payé directement",
     "wallet_not_holding": "Les paiements reçus directement des conducteurs ne figurent pas dans ce solde.",
     "wallet_payouts_total": "Crédité au portefeuille",
@@ -309,13 +309,13 @@
     "request_top_up": "Demander une recharge de solde",
     "requesting": "Demande en cours…",
     "request": "Demander",
-    "top_up_note": "Les soldes sont en USD. Les recharges de solde sont examinées et créditées manuellement dans cette démo.",
+    "top_up_note": "Les recharges de solde utilisent la devise du compte et sont examinées et créditées manuellement dans cette démo.",
     "top_up_requested": "Demande de recharge de solde envoyée",
     "transactions": "Transactions",
     "no_transactions": "Aucune transaction pour le moment.",
     "top_up_requests": "Demandes de recharge de solde",
     "no_top_ups": "Aucune demande de recharge de solde pour le moment.",
-    "lbp_note": "Les montants en LBP sont à titre indicatif uniquement."
+    "lbp_note": "Les montants en devise secondaire sont indicatifs uniquement."
   },
   "common": {
     "loading": "Chargement…",
@@ -375,8 +375,8 @@
     "subtitle": "L'IA estime votre autonomie et suggère où recharger en cours de route.",
     "origin": "Point de départ",
     "destination": "Destination",
-    "origin_ph": "Rechercher un lieu au Liban",
-    "destination_ph": "Rechercher un lieu au Liban",
+    "origin_ph": "Rechercher un lieu dans votre pays",
+    "destination_ph": "Rechercher un lieu dans votre pays",
     "battery": "Batterie %",
     "consumption": "kWh/100km",
     "plan": "Planifier le trajet",
@@ -394,7 +394,7 @@
     "locating": "Recherche de votre position…",
     "location_help": "Nous utilisons la position de votre téléphone une seule fois pour définir le point de départ. Elle n'est pas enregistrée.",
     "location_failed": "Impossible d'obtenir votre position. Autorisez l'accès à la position dans votre navigateur, ou recherchez le point de départ.",
-    "no_matches": "Aucun lieu au Liban ne correspond. Vérifiez l'orthographe ou essayez une ville voisine.",
+    "no_matches": "Aucun lieu dans votre pays ne correspond. Vérifiez l'orthographe ou essayez une ville voisine.",
     "search_failed": "La recherche de lieux est indisponible pour le moment.",
     "pick_suggestion": "Choisissez un lieu dans la liste.",
     "error_route": "Nous n'avons pas pu calculer d'itinéraire entre ces lieux. La distance n'est pas affichée car nous ne pouvons pas la deviner.",
@@ -424,7 +424,7 @@
     "ai_direct_note": "Conseils pour l'itinéraire direct.",
     "ai_hidden": "Vous avez modifié les arrêts, les conseils de l'IA pour l'itinéraire direct sont donc masqués. Planifiez à nouveau pour de nouveaux conseils.",
     "pick_or_plan": "Choisissez une suggestion, ou appuyez simplement sur Planifier le trajet et nous le trouverons.",
-    "place_not_found": "Nous n'avons pas pu trouver ce lieu au Liban. Essayez un nom de ville ou de rue, ou choisissez-en un dans la liste."
+    "place_not_found": "Nous n'avons pas pu trouver ce lieu dans votre pays. Essayez un nom de ville ou de rue, ou choisissez-en un dans la liste."
   },
   "map": {
     "recentre": "Recentrer",
@@ -463,12 +463,12 @@
     "link": "Conditions et confidentialité",
     "signup_note": "En créant un compte, vous acceptez le fonctionnement du projet pilote :",
     "title": "Conditions, paiements et confidentialité",
-    "updated": "Dernière mise à jour : octobre 2026 · Projet pilote ChargeLink Liban",
-    "summary": "ChargeLink met en relation les conducteurs de véhicules électriques avec des personnes qui hébergent des bornes de recharge au Liban. Pendant la phase pilote, ChargeLink ne traite aucun paiement. Le conducteur paie l'hôte directement, et la valeur énergétique utilisée pour le calcul du prix est saisie par l'hôte.",
+    "updated": "Dernière mise à jour : octobre 2026 · Projet pilote ChargeLink",
+    "summary": "ChargeLink met en relation les conducteurs de véhicules électriques avec des personnes qui hébergent des bornes de recharge dans les pays ouverts. Pendant la phase pilote, ChargeLink ne traite aucun paiement. Le conducteur paie l'hôte directement, et la valeur énergétique utilisée pour le calcul du prix est saisie par l'hôte.",
     "about_title": "1. Ce que fait ChargeLink",
-    "about_body": "ChargeLink permet aux hôtes de publier une borne de recharge avec son emplacement, son connecteur, sa puissance et son prix par kWh en USD, et permet aux conducteurs de trouver des bornes de recharge, de planifier des trajets, de réserver un créneau horaire et de s'enregistrer avec le code QR de la borne. ChargeLink n'est connecté à aucune borne de recharge et ne contrôle ni ne mesure la recharge.",
+    "about_body": "ChargeLink permet aux hôtes de publier une borne de recharge avec son emplacement, son connecteur, sa puissance et son prix par kWh dans la devise de la borne, et permet aux conducteurs de trouver des bornes de recharge, de planifier des trajets, de réserver un créneau horaire et de s'enregistrer avec le code QR de la borne. ChargeLink n'est connecté à aucune borne de recharge et ne contrôle ni ne mesure la recharge.",
     "payments_title": "2. Les paiements se font directement entre le conducteur et l'hôte",
-    "payments_body": "ChargeLink ne traite, ne détient, ne transfère ni ne garantit les paiements. À la fin d'une session de recharge, l'application affiche le montant dû, et le conducteur paie l'hôte directement en espèces, par virement bancaire ou mobile. L'hôte confirme ensuite la réception du paiement dans l'application, qui enregistre la session comme réglée dans l'historique des deux parties. Les montants affichés en LBP sont une conversion indicative uniquement. Le solde du portefeuille dans l'application n'est pas de l'argent réel et ne peut être ni dépensé ni retiré.",
+    "payments_body": "ChargeLink ne traite, ne détient, ne transfère ni ne garantit les paiements. À la fin d'une session de recharge, l'application affiche le montant dû, et le conducteur paie l'hôte directement en espèces, par virement bancaire ou mobile. L'hôte confirme ensuite la réception du paiement dans l'application, qui enregistre la session comme réglée dans l'historique des deux parties. Les montants affichés dans une devise secondaire sont une conversion indicative uniquement. Le solde du portefeuille dans l'application n'est pas de l'argent réel et ne peut être ni dépensé ni retiré.",
     "energy_title": "3. La valeur énergétique est saisie par l'hôte",
     "energy_body": "Pendant une session de recharge, l'application affiche une estimation en temps réel. Celle-ci est indiquée comme une estimation et n'est jamais utilisée pour calculer le montant que vous payez. À la fin de la session, l'hôte lit les kWh fournis sur l'écran de sa propre borne de recharge et les saisit. Le montant à payer correspond à cette lecture multipliée par le prix affiché pour la borne. Le conducteur voit la lecture et le montant avant de payer. Si vous n'êtes pas d'accord avec une lecture, réglez le différend avec l'hôte avant de payer.",
     "responsibility_title": "4. ChargeLink n'est pas partie au paiement",
@@ -478,7 +478,7 @@
     "deletion_title": "6. Suppression de vos données",
     "deletion_body": "Vous pouvez nous demander de supprimer votre compte à tout moment. Nous supprimons alors votre profil, vos réservations, vos avis et les bornes de recharge que vous avez publiées. Les enregistrements des sessions réglées sont conservés sous forme anonymisée, sans votre nom ni votre e-mail, afin que l'autre partie conserve un historique précis.",
     "contact_title": "7. Contact",
-    "contact_body": "Pour toute question, tout litige concernant une session ou toute demande de suppression, contactez l'équipe ChargeLink sur WhatsApp ou par téléphone au {{phone}}, ou via le formulaire de contact de l'application. Nous vous répondrons dans un délai de 30 jours.",
+    "contact_body": "Pour toute question, tout litige ou toute demande de suppression, contactez ChargeLink sur WhatsApp si disponible ou via le formulaire de contact dans l’application. Nous répondrons sous 30 jours.",
     "free_verification": "La vérification d’une borne de recharge est gratuite et ne dépend jamais d’un achat auprès d’AKESN."
   },
   "support": {
@@ -586,11 +586,11 @@
     "ev_title": "Préparez-vous à la mobilité électrique",
     "ev_body": "AKESN fournit et installe des bornes de recharge pour les logements, les entreprises et les parkings partagés. Décrivez votre stationnement et votre alimentation électrique pour discuter de la borne et de l’installation adaptées.",
     "no_charger": "Pas encore de borne de recharge ?",
-    "installation": "AKESN fournit et installe des bornes de recharge au Liban. Demandez une proposition avant de devenir hôte.",
+    "installation": "AKESN fournit et installe des bornes de recharge. Demandez une proposition avant de devenir hôte.",
     "have_charger": "Je possède déjà une borne de recharge",
     "line": "Solution",
     "choose_line": "Choisir une solution",
-    "image_alt": "Illustration d’un logement au Liban avec panneaux solaires, alimentation de secours et borne de recharge"
+    "image_alt": "Illustration d’un logement avec panneaux solaires, alimentation de secours et borne de recharge"
   },
   "assistant": {
     "title": "Demander à l'assistant",
