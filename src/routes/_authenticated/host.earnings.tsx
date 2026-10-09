@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { listHostEarnings, getWallet } from "@/lib/sessions.functions";
 import { TrendingUp } from "lucide-react";
 import { formatUsd } from "@/lib/country";
+import { useCountry } from "@/components/CountryProvider";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_authenticated/host/earnings")({
 });
 
 function HostEarnings() {
+  const { settings } = useCountry();
   const { t } = useTranslation();
   const eFn = useServerFn(listHostEarnings);
   const wFn = useServerFn(getWallet);
@@ -43,7 +45,7 @@ function HostEarnings() {
           <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
             {formatUsd(wallet?.balance ?? 0)}
           </div>
-          <div className="mt-1 text-[11px] text-primary-foreground/80">{t("host.wallet_not_holding")}</div>
+          <div className="mt-1 text-[11px] text-primary-foreground/80">{settings?.walletEnabled ? t("host.wallet_not_holding") : t("wallet.coming_soon")}</div>
           {walletTotal > 0 && <div className="mt-1 font-mono text-[10px] uppercase text-primary-foreground/70">{t("host.wallet_payouts_total")}: {formatUsd(walletTotal)}</div>}
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">

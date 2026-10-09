@@ -67,7 +67,7 @@ function SessionPay() {
           <>
             <div className="mt-4 space-y-2 font-mono text-sm">
               <Row label={t("pilot.meter_reading")} value={`${metered.toFixed(2)} kWh`} />
-              <Row label={t("session.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
+              <Row label={t("session.price")} value={`${formatUsd(c.price_per_kwh, c.currency)}/kWh`} />
               <Row label={t("session.total")} value={formatMoney(amount, c.currency, c.country)} bold />
             </div>
             <p className="mt-2 text-[11px] text-muted-foreground">{t("pilot.reading_by_host")}</p>
@@ -78,16 +78,16 @@ function SessionPay() {
               <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-success p-4 font-display text-lg font-extrabold uppercase text-primary-foreground">
                 <CheckCircle2 className="size-5" /> {t("pilot.settled")}
               </div>
-            ) : (
+            ) : methods.data?.methods.some(m => m !== "wallet") ? (
               <div className="mt-5 flex items-start gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
                 <Banknote className="mt-0.5 size-5 shrink-0 text-primary" />
                 <div>
-                  <p className="font-semibold">{t("pilot.pay_host_title", { amount: formatUsd(amount) })}</p>
+                  <p className="font-semibold">{t("pilot.pay_host_title", { amount: formatUsd(amount, c.currency) })}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{t("pilot.pay_host_body")}</p>
                   <p className="mt-2 font-mono text-[10px] uppercase text-primary">{t("pilot.awaiting_payment")}</p>
                 </div>
               </div>
-            )}
+            ) : null}
           </>
         )}
         <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
@@ -98,7 +98,7 @@ function SessionPay() {
           </div>
         </div>
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          {t("pilot.no_processing")} <Link to="/legal" className="underline">{t("legal.link")}</Link>
+          {!methods.data?.methods.includes("wallet") && t("pilot.no_processing")} <Link to="/legal" className="underline">{t("legal.link")}</Link>
         </p>
       </div>
 

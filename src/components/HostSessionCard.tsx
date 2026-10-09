@@ -113,9 +113,9 @@ export function HostSessionCard({ s, refetch }: { s: S; refetch: () => void }) {
             {t("pilot.collect")}: <span dir="ltr" className="font-extrabold">{formatMoney(s.final_cost)}</span>
           </p>
           <label className="text-sm">{t("pay_methods.used")}<select aria-label={t("pay_methods.used")} className="ms-2 rounded-md border border-border bg-background p-2" value={method} onChange={e => setMethod(e.target.value)}><option value="">—</option>{methods.data?.methods.filter(m => m !== "wallet").map(m => <option key={m} value={m}>{t(`pay_methods.m_${m}`, { defaultValue: m })}</option>)}</select></label>
-          <button onClick={() => paid.mutate()} disabled={paid.isPending || !method || !methods.data?.methods.includes(method)} className="rounded-xl bg-success px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">
+          <Button onClick={() => paid.mutate()} disabled={paid.isPending || !method || !methods.data?.methods.includes(method)} className="rounded-xl bg-success px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">
             {t("pilot.confirm_received")}
-          </button>
+          </Button>
         </div>
       )}
     </div>
