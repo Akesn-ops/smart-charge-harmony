@@ -1,4 +1,5 @@
 # Visual update
+- [ ] Extend existing power_notifications to a single private translated bell and event notifications — blocked: legacy required charger/reservation fields need optionality; migration permissions must allow relaxing these constraints
 - [x] Per-charger payment choices with host-choice backfill and ownership-checked writes
 - [x] Admin country wallet switch, disabled top-ups and optional atomic wallet settlement
 - [x] Record session payment method and display direct/wallet classification in earnings and admin
