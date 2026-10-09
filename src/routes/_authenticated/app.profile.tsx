@@ -17,10 +17,10 @@ type ConnectorType = Database["public"]["Enums"]["connector_type"];
 export const Route = createFileRoute("/_authenticated/app/profile")({
   head: () => ({
     meta: [
-      { title: "My profile and vehicle | ChargeLink Lebanon" },
-      { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations across Lebanon." },
-      { property: "og:title", content: "My profile and vehicle | ChargeLink Lebanon" },
-      { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations across Lebanon." },
+      { title: "My profile and vehicle | ChargeLink" },
+      { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
+      { property: "og:title", content: "My profile and vehicle | ChargeLink" },
+      { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

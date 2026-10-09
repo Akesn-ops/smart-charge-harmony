@@ -20,10 +20,10 @@ type ConnectorType = Database["public"]["Enums"]["connector_type"];
 export const Route = createFileRoute("/_authenticated/host/new")({
   head: () => ({
     meta: [
-      { title: "List a charger | ChargeLink Lebanon" },
-      { name: "description", content: "Register your charging point in Beirut, Tripoli or Sidon with address, connector and power, and an AI-suggested price per kWh." },
-      { property: "og:title", content: "List a charger | ChargeLink Lebanon" },
-      { property: "og:description", content: "Register your charging point in Lebanon with address, connector, power and an AI-suggested price per kWh." },
+      { title: "List a charger | ChargeLink" },
+      { name: "description", content: "Register your charging point in your country with address, connector and power, and an AI-suggested price per kWh." },
+      { property: "og:title", content: "List a charger | ChargeLink" },
+      { property: "og:description", content: "Register your charging point in your country with address, connector, power and an AI-suggested price per kWh." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -11,10 +11,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in | ChargeLink Lebanon" },
-      { name: "description", content: "Sign in to ChargeLink Lebanon to book EV chargers and manage your own charging points." },
-      { property: "og:title", content: "Sign in | ChargeLink Lebanon" },
-      { property: "og:description", content: "Sign in to ChargeLink Lebanon to book EV chargers and manage your own charging points." },
+      { title: "Sign in | ChargeLink" },
+      { name: "description", content: "Sign in to ChargeLink to book EV chargers and manage your own charging points." },
+      { property: "og:title", content: "Sign in | ChargeLink" },
+      { property: "og:description", content: "Sign in to ChargeLink to book EV chargers and manage your own charging points." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://smart-charge-harmony.lovable.app/auth" },
       { name: "twitter:card", content: "summary_large_image" },

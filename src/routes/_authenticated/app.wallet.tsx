@@ -14,10 +14,10 @@ import { CURRENCY, DEFAULT_TOP_UP, MIN_TOP_UP, formatLbp, formatUsd } from "@/li
 export const Route = createFileRoute("/_authenticated/app/wallet")({
   head: () => ({
     meta: [
-      { title: "My wallet | ChargeLink Lebanon" },
-      { name: "description", content: "Check your balance in USD, review movements and request top-ups to pay for charging sessions in Lebanon." },
-      { property: "og:title", content: "My wallet | ChargeLink Lebanon" },
-      { property: "og:description", content: "Check your balance in USD, review movements and request top-ups to pay for charging sessions in Lebanon." },
+      { title: "My wallet | ChargeLink" },
+      { name: "description", content: "Check your balance and currency, review movements and request top-ups to pay for charging sessions in your country." },
+      { property: "og:title", content: "My wallet | ChargeLink" },
+      { property: "og:description", content: "Check your balance and currency, review movements and request top-ups to pay for charging sessions in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

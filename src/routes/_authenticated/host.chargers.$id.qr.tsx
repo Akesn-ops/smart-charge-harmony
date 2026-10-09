@@ -8,9 +8,9 @@ import { QrCode } from "@/components/QrCode";
 export const Route = createFileRoute("/_authenticated/host/chargers/$id/qr")({
   head: () => ({
     meta: [
-      { title: "Charger QR code | ChargeLink Lebanon" },
+      { title: "Charger QR code | ChargeLink" },
       { name: "description", content: "Print your charger QR code so drivers can check in and start their charging session." },
-      { property: "og:title", content: "Charger QR code | ChargeLink Lebanon" },
+      { property: "og:title", content: "Charger QR code | ChargeLink" },
       { property: "og:description", content: "Print your charger QR code so drivers can check in and start their charging session." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -14,9 +14,9 @@ import LocationPicker, { type PickedLocation } from "@/components/LocationPicker
 export const Route = createFileRoute("/_authenticated/host/chargers/$id/edit")({
   head: () => ({
     meta: [
-      { title: "Edit charger photos and access | ChargeLink Lebanon" },
-      { name: "description", content: "Update private charger photos, access directions and the exact map position of your charger in Lebanon." },
-      { property: "og:title", content: "Edit charger photos and access | ChargeLink Lebanon" },
+      { title: "Edit charger photos and access | ChargeLink" },
+      { name: "description", content: "Update private charger photos, access directions and the exact map position of your charger in your country." },
+      { property: "og:title", content: "Edit charger photos and access | ChargeLink" },
       { property: "og:description", content: "Manage your charger gallery, access note and map position." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

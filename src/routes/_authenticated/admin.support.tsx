@@ -12,9 +12,9 @@ import { formatMoney } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/admin/support")({
   head: () => ({
     meta: [
-      { title: "Support inbox | ChargeLink Lebanon" },
+      { title: "Support inbox | ChargeLink" },
       { name: "description", content: "Admin inbox: read and answer messages sent to the ChargeLink team." },
-      { property: "og:title", content: "Support inbox | ChargeLink Lebanon" },
+      { property: "og:title", content: "Support inbox | ChargeLink" },
       { property: "og:description", content: "Answer support requests from drivers and hosts." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

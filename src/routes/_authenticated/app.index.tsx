@@ -31,10 +31,10 @@ const chargersQuery = () =>
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
-      { title: "Explore chargers | ChargeLink Lebanon" },
-      { name: "description", content: "Live map of EV charging points in Lebanon with price, power and availability, plus an AI pick based on your battery and location." },
-      { property: "og:title", content: "Explore chargers | ChargeLink Lebanon" },
-      { property: "og:description", content: "Find the best EV charger near you in Lebanon and book a slot in seconds." },
+      { title: "Explore chargers | ChargeLink" },
+      { name: "description", content: "Live map of EV charging points in your country with price, power and availability, plus an AI pick based on your battery and location." },
+      { property: "og:title", content: "Explore chargers | ChargeLink" },
+      { property: "og:description", content: "Find the best EV charger near you in your country and book a slot in seconds." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

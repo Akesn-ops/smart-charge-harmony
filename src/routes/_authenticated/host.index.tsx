@@ -22,10 +22,10 @@ type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" |
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({
     meta: [
-      { title: "Host dashboard | ChargeLink Lebanon" },
-      { name: "description", content: "Manage your chargers, availability, monthly earnings and ratings in Lebanon from one dashboard." },
-      { property: "og:title", content: "Host dashboard | ChargeLink Lebanon" },
-      { property: "og:description", content: "Manage your chargers, availability, monthly earnings and ratings in Lebanon from one dashboard." },
+      { title: "Host dashboard | ChargeLink" },
+      { name: "description", content: "Manage your chargers, availability, monthly earnings and ratings in your country from one dashboard." },
+      { property: "og:title", content: "Host dashboard | ChargeLink" },
+      { property: "og:description", content: "Manage your chargers, availability, monthly earnings and ratings in your country from one dashboard." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

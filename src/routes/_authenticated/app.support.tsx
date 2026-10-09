@@ -9,9 +9,9 @@ import { listMySupportRequests, replyMySupportRequest } from "@/lib/support.func
 export const Route = createFileRoute("/_authenticated/app/support")({
   head: () => ({
     meta: [
-      { title: "My support requests | ChargeLink Lebanon" },
+      { title: "My support requests | ChargeLink" },
       { name: "description", content: "See the messages you sent to the ChargeLink team, their status and the replies." },
-      { property: "og:title", content: "My support requests | ChargeLink Lebanon" },
+      { property: "og:title", content: "My support requests | ChargeLink" },
       { property: "og:description", content: "Your messages to ChargeLink and the team's replies." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

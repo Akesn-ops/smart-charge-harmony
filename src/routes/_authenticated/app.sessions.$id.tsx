@@ -10,9 +10,9 @@ import { formatUsd, roundMoney } from "@/lib/country";
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
   head: () => ({
     meta: [
-      { title: "Live charging session | ChargeLink Lebanon" },
+      { title: "Live charging session | ChargeLink" },
       { name: "description", content: "Follow energy delivered, elapsed time and estimated cost of your charging session in real time." },
-      { property: "og:title", content: "Live charging session | ChargeLink Lebanon" },
+      { property: "og:title", content: "Live charging session | ChargeLink" },
       { property: "og:description", content: "Follow energy delivered, elapsed time and estimated cost of your charging session in real time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

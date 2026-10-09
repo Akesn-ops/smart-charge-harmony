@@ -25,9 +25,9 @@ export const Route = createFileRoute("/support")({
   }),
   head: () => ({
     meta: [
-      { title: "Contact ChargeLink support | ChargeLink Lebanon" },
+      { title: "Contact ChargeLink support | ChargeLink" },
       { name: "description", content: "Send the ChargeLink team a message about a charging session, a payment, becoming a host or your account." },
-      { property: "og:title", content: "Contact ChargeLink support | ChargeLink Lebanon" },
+      { property: "og:title", content: "Contact ChargeLink support | ChargeLink" },
       { property: "og:description", content: "Reach the ChargeLink team from inside the app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
