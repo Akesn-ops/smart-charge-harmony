@@ -1,7 +1,8 @@
 # Visual update
-- [ ] Add SELECT-only recipient-scoped notifications with one-time legacy unread power-alert copy; preserve legacy columns and rows
-- [ ] Header bell, translated event messages, server-only mark-read and realtime updates
-- [ ] Booking, cancellation, approval, reading and support event notifications; verify app build and access rules
+- [x] Add SELECT-only recipient-scoped notifications with one-time legacy unread power-alert copy; preserve legacy columns and rows
+- [x] Header bell, translated event messages, server-only mark-read and realtime updates
+- [x] Booking, cancellation, approval, reading and support event notifications; rollback-only event and recipient-isolation tests passed, seven translation/link tests passed, current app build OK
+- [ ] Signed-in bell, both themes and phone interaction checks — blocked: requesting user has no available app session; sign in to preview
 - [x] Per-charger payment choices with host-choice backfill and ownership-checked writes
 - [x] Admin country wallet switch, disabled top-ups and optional atomic wallet settlement
 - [x] Record session payment method and display direct/wallet classification in earnings and admin
