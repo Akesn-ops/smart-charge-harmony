@@ -24,3 +24,7 @@
 - Country configuration comes from public.countries; browser settingsFor uses its hydrated catalog, while server handlers load per-request rows and profile country so no user-country state is shared across server requests.
 - CountryProvider blocks operational screens until country confirmation and availability; coordinates are matched locally against country outlines and never sent or stored, while only an attempted-location marker is kept per tab.
 - Country catalog has authenticated SELECT-only table access; anonymous signup reads expose choices and availability with operational values redacted, and authenticated catalog caches are keyed by identity to prevent anonymous settings replacing account settings. Configuration writes verify has_role(admin), and profile country confirmation is ownership-checked server-only.
+
+- Charger payment choices live in SELECT-only charger_payment_methods with ownership-checked server writes; legacy host defaults are backfilled once and retained but no longer written.
+- Session payment_method and transaction session_id link new settlements; missing historical methods are direct payments without rewriting ledger rows. Wallet authorization belongs to the driver, direct receipt confirmation to the charger owner, and service-only SQL locks session, charger, country and wallets for atomic idempotent settlement.
+- Country wallet_enabled gates top-ups and wallet method availability server-side; admin switches verify has_role before privileged updates, preserving stored balances when disabled.

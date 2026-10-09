@@ -141,7 +141,7 @@ function HostDashboard() {
         <MoneyList
           title={t("host.dash_payments")}
           empty={t("host.dash_no_payments")}
-          rows={(money?.payments ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: p.charger, tag: t(`host.pay_status_${p.status}`) }))}
+          rows={(money?.payments ?? []).map((p) => ({ id: p.id, amount: p.amount, date: p.created_at, label: `${p.charger} · ${p.payment_method ? t(`pay_methods.m_${p.payment_method}`, { defaultValue: p.payment_method }) : t("pay_methods.direct")}`, tag: t(`host.pay_status_${p.status}`) }))}
         />
         <MoneyList
           title={t("host.received_direct")}
