@@ -21,6 +21,8 @@ import { OG_IMAGE, THEME_COLOR } from "@/lib/share-meta";
 import { registerServiceWorker } from "@/lib/service-worker";
 import { useTranslation } from "react-i18next";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { captureAttribution, clearAttribution, readAttribution } from "@/lib/attribution";
+import { recordSignupAttribution } from "@/lib/referrals.functions";
 
 function NotFoundComponent() {
   const { t } = useTranslation();
@@ -132,6 +134,7 @@ function RootComponent() {
       applyLanguage(detectStoredLanguage());
     });
     registerServiceWorker();
+    captureAttribution();
 
     void supabase.auth.getSession().then(({ data }) => { setUserId(data.session?.user.id ?? null); setIdentityReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
@@ -146,6 +149,16 @@ function RootComponent() {
     });
     return () => sub.subscription.unsubscribe();
   }, [queryClient, router]);
+
+  // After sign-up / sign-in, hand the stored first campaign touch to the server once, then forget it.
+  useEffect(() => {
+    if (!userId) return;
+    const touch = readAttribution();
+    if (!touch) return;
+    recordSignupAttribution({ data: touch })
+      .then(() => clearAttribution())
+      .catch((err) => console.error("signup attribution not recorded:", err));
+  }, [userId]);
 
   return (
     <QueryClientProvider client={queryClient}>

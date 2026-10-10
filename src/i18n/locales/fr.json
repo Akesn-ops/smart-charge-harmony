@@ -755,5 +755,42 @@
     "need_level": "Indiquez votre niveau de charge actuel pour obtenir une suggestion.",
     "busy": "L'assistant est occupé. Réessayez dans quelques secondes.",
     "unavailable": "Impossible d'obtenir une recommandation pour l'instant. Réessayez."
+  },
+  "referral": {
+    "link": "Lien de partage",
+    "copy": "Copier le lien",
+    "whatsapp": "Partager sur WhatsApp",
+    "charger_link": "Partager cette borne",
+    "charger_message": "Rechargez votre VE à {{name}} sur {{app}} :",
+    "invite_title": "Inviter des amis",
+    "invite_body": "Partagez votre lien personnel pour inviter conducteurs et hôtes sur {{app}}.",
+    "invite_message": "Rejoignez-moi sur {{app}} pour trouver et partager des recharges de VE :"
+  },
+  "growth": {
+    "nav": "Croissance",
+    "title": "Croissance",
+    "subtitle": "Inscriptions des 30 derniers jours UTC et bornes par source de campagne. Comptages uniquement",
+    "users": "Inscriptions",
+    "drivers": "Conducteurs",
+    "hosts": "Hôtes",
+    "daily_title": "Inscriptions par jour",
+    "by_source": "Inscriptions par source et campagne",
+    "by_ref": "Inscriptions par code de partage",
+    "source": "Source",
+    "medium": "Support",
+    "campaign": "Campagne",
+    "ref_code": "Code",
+    "ref_owner": "Type de code",
+    "invited_by_user": "Invité par un utilisateur",
+    "unknown_code": "Code inconnu",
+    "chargers_title": "Bornes par source de l'hôte",
+    "listed": "Publiées",
+    "approved": "Approuvées",
+    "listed_30d": "Publiées (30 jours)",
+    "approved_30d": "Approuvées (30 jours)",
+    "direct": "Direct / inconnu",
+    "referral": "Lien de partage",
+    "empty": "Pas encore de données.",
+    "note": "Chaque rôle conducteur ou hôte ajouté sur la période compte comme une inscription ; un utilisateur avec les deux rôles compte une fois dans Inscriptions par source. Les bornes de démonstration sont exclues."
   }
 }

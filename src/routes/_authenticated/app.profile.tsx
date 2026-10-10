@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Monitor, Sun, Moon } from "lucide-react";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
+import { ShareLink, inviteUrl, useMyReferralCode } from "@/components/ShareLink";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
@@ -38,6 +39,7 @@ function ProfilePage() {
   const getFn = useServerFn(getProfile);
   const updateFn = useServerFn(updateProfile);
   const { data: profile, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => getFn() });
+  const shareCode = useMyReferralCode();
 
   const [fullName, setFullName] = useState("");
   const [lang, setLang] = useState<"en" | "ar" | "fr">("ar");
@@ -142,6 +144,18 @@ function ProfilePage() {
           {save.isPending ? t("profile.saving") : t("profile.save")}
         </Button>
       </div>
+
+      <section className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-3">
+        <h2 className="font-display text-lg font-extrabold uppercase">{t("referral.invite_title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("referral.invite_body", { app: APP_NAME })}</p>
+        {shareCode.data ? (
+          <ShareLink url={inviteUrl(shareCode.data)} message={t("referral.invite_message", { app: APP_NAME })} />
+        ) : shareCode.isError ? (
+          <p role="alert" className="text-sm text-destructive">{friendlyError(shareCode.error, t)}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        )}
+      </section>
     </main>
   );
 }

@@ -7,8 +7,10 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { HostProposal } from "@/components/HostProposal";
 import { APP_NAME } from "@/lib/brand";
+import { redirectSearch } from "@/lib/auth-redirect";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
+  validateSearch: redirectSearch,
   head: () => ({
     meta: [
       { title: `Choose your role | ${APP_NAME}` },
@@ -26,10 +28,14 @@ function Onboarding() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const chooseRoleFn = useServerFn(chooseRole);
+  const { redirect } = Route.useSearch();
 
   const choose = async (role: "driver" | "host") => {
     await chooseRoleFn({ data: { role } });
-    void navigate({ to: role === "driver" ? "/app" : "/host" });
+    // Return to the page that asked for sign-in (e.g. a shared charger) when it fits the chosen role.
+    const home = role === "driver" ? "/app" : "/host";
+    if (redirect && (redirect.startsWith(home) || redirect.startsWith("/admin"))) void navigate({ href: redirect });
+    else void navigate({ to: home });
   };
 
   return (

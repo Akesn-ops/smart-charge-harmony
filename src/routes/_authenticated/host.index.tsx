@@ -20,6 +20,7 @@ import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { ListSkeleton } from "@/components/ListSkeleton";
 import { LoadError } from "@/components/LoadError";
+import { ShareLink, chargerShareUrl, useMyReferralCode } from "@/components/ShareLink";
 
 type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by" | "is_demo" | "needs_rereview_at">;
 
@@ -45,6 +46,7 @@ function HostDashboard() {
     queryFn: () => listFn(),
   });
   const { data: chargers = [], refetch } = chargersQuery;
+  const { data: shareCode } = useMyReferralCode();
 
   const toggleFn = useServerFn(toggleChargerAvailability);
   const toggle = useMutation({
@@ -117,7 +119,7 @@ function HostDashboard() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {chargers.map((c) => (
-              <ChargerCard key={c.id} charger={c} onToggle={() => toggle.mutate({ id: c.id, is_available: !c.is_available })} isPending={toggle.isPending} />
+              <ChargerCard key={c.id} charger={c} shareCode={shareCode} onToggle={() => toggle.mutate({ id: c.id, is_available: !c.is_available })} isPending={toggle.isPending} />
             ))}
           </div>
         )}
@@ -176,7 +178,7 @@ function HostDashboard() {
   );
 }
 
-function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; onToggle: () => void; isPending: boolean }) {
+function ChargerCard({ charger: c, shareCode, onToggle, isPending }: { charger: Charger; shareCode?: string; onToggle: () => void; isPending: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
@@ -213,6 +215,15 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
       </div>
       <PowerStatusEditor chargerId={c.id} />
       <PaymentMethodsEditor chargerId={c.id} />
+      {c.approval_status === "approved" && shareCode && (
+        <div className="mt-3 rounded-xl border border-border bg-background p-3">
+          <ShareLink
+            label={t("referral.charger_link")}
+            url={chargerShareUrl(c.id, shareCode)}
+            message={t("referral.charger_message", { name: c.name, app: APP_NAME })}
+          />
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           to="/host/chargers/$id/qr"

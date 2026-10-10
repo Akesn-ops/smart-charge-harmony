@@ -755,5 +755,42 @@
     "need_level": "Enter your current charge level to get a pick.",
     "busy": "The assistant is busy. Try again in a few seconds.",
     "unavailable": "Could not get a recommendation right now. Try again."
+  },
+  "referral": {
+    "link": "Share link",
+    "copy": "Copy link",
+    "whatsapp": "Share on WhatsApp",
+    "charger_link": "Share this charger",
+    "charger_message": "Charge your EV at {{name}} on {{app}}:",
+    "invite_title": "Invite friends",
+    "invite_body": "Share your personal link to invite drivers and hosts to {{app}}.",
+    "invite_message": "Join me on {{app}} to find and share EV charging:"
+  },
+  "growth": {
+    "nav": "Growth",
+    "title": "Growth",
+    "subtitle": "Sign-ups in the last 30 UTC days and chargers by campaign source. Counts only",
+    "users": "Sign-ups",
+    "drivers": "Drivers",
+    "hosts": "Hosts",
+    "daily_title": "Sign-ups per day",
+    "by_source": "Sign-ups by source and campaign",
+    "by_ref": "Sign-ups by share code",
+    "source": "Source",
+    "medium": "Medium",
+    "campaign": "Campaign",
+    "ref_code": "Code",
+    "ref_owner": "Code type",
+    "invited_by_user": "Invited by a user",
+    "unknown_code": "Unknown code",
+    "chargers_title": "Chargers by host source",
+    "listed": "Listed",
+    "approved": "Approved",
+    "listed_30d": "Listed (30 days)",
+    "approved_30d": "Approved (30 days)",
+    "direct": "Direct / unknown",
+    "referral": "Share link",
+    "empty": "No data yet.",
+    "note": "Sign-ups count each driver or host role added in the window; a user with both roles counts once in Sign-ups by source. Demo chargers are excluded."
   }
 }

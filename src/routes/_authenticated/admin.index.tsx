@@ -196,11 +196,16 @@ function AdminOverview() {
               )}
             </p>
           </div>
-          {q.data && (
-            <Button variant="outline" onClick={() => downloadCsv(q.data)}>
-              {t("admin_overview.download_csv")}
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link to="/admin/growth">{t("growth.nav")}</Link>
             </Button>
-          )}
+            {q.data && (
+              <Button variant="outline" onClick={() => downloadCsv(q.data)}>
+                {t("admin_overview.download_csv")}
+              </Button>
+            )}
+          </div>
         </div>
 
         {q.isError && (

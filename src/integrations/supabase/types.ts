@@ -591,6 +591,24 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       reservations: {
         Row: {
           cancelled_by: string | null
@@ -697,6 +715,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      signup_attribution: {
+        Row: {
+          created_at: string
+          first_seen_at: string | null
+          landing_path: string | null
+          ref_code: string | null
+          user_id: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          created_at?: string
+          first_seen_at?: string | null
+          landing_path?: string | null
+          ref_code?: string | null
+          user_id: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          created_at?: string
+          first_seen_at?: string | null
+          landing_path?: string | null
+          ref_code?: string | null
+          user_id?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
       }
       support_replies: {
         Row: {

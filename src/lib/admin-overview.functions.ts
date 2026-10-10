@@ -45,7 +45,7 @@ const MAX_PAGES = 50;
 type Query = any;
 
 /** Fetches every page of a query; returns null when the table or column is unavailable so the metric is skipped. */
-async function fetchAll<T>(build: () => Query): Promise<T[] | null> {
+export async function fetchAll<T>(build: () => Query): Promise<T[] | null> {
   const out: T[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
     const { data, error } = await build().range(page * PAGE, page * PAGE + PAGE - 1);
@@ -72,7 +72,7 @@ async function fetchByIds<T>(build: (ids: string[]) => Query, ids: string[]): Pr
   return out;
 }
 
-function utcDay(ms: number) {
+export function utcDay(ms: number) {
   return new Date(ms).toISOString().slice(0, 10);
 }
 

@@ -67,7 +67,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           { to: "/support", label: t("nav.contact") },
         ];
 
-  if (isAdmin) links.push({ to: "/admin", label: t("admin_overview.nav") }, { to: "/admin/payments", label: t("host.dash_payments") }, { to: "/admin/settings", label: t("admin_settings.nav") });
+  if (isAdmin) links.push({ to: "/admin", label: t("admin_overview.nav") }, { to: "/admin/growth", label: t("growth.nav") }, { to: "/admin/payments", label: t("host.dash_payments") }, { to: "/admin/settings", label: t("admin_settings.nav") });
 
   if (!chargingFlow) links.push({ to: "/solutions", label: t("solutions.nav") });
 

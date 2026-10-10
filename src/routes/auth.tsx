@@ -9,8 +9,10 @@ import { useCountry } from "@/components/CountryProvider";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
+import { redirectSearch } from "@/lib/auth-redirect";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: redirectSearch,
   head: () => ({
     meta: [
       { title: `Sign in | ${APP_NAME}` },
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,11 +56,11 @@ function AuthPage() {
           },
         });
         if (err) throw err;
-        void navigate({ to: "/onboarding" });
+        void navigate({ to: "/onboarding", search });
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        void navigate({ to: "/onboarding" });
+        void navigate({ to: "/onboarding", search });
       }
     } catch (err) {
       setError(friendlyError(err, t));
