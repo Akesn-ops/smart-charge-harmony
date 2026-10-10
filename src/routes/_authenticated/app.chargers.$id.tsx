@@ -3,7 +3,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
 import { Zap, MapPin, Star, ArrowLeft, Calendar as CalIcon, Heart, Navigation, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { getPublicCharger, toggleFavorite, listFavorites } from "@/lib/chargers.functions";
@@ -20,13 +19,18 @@ import { VerifiedBadge, WhatsAppHelp } from "@/components/Support";
 import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
 import { formatUsd, formatMoney, roundMoney } from "@/lib/country";
 import { DemoTag } from "@/components/DemoTag";
+import { formatDate } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
+import { DetailSkeleton } from "@/components/ListSkeleton";
+import { LoadError } from "@/components/LoadError";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
   head: () => ({
     meta: [
-      { title: "Charger details | ChargeLink" },
+      { title: `Charger details | ${APP_NAME}` },
       { name: "description", content: "Price per kWh, power, connector, ratings and slot booking for this charging point in your country." },
-      { property: "og:title", content: "Charger details | ChargeLink" },
+      { property: "og:title", content: `Charger details | ${APP_NAME}` },
       { property: "og:description", content: "Price per kWh, power, connector, ratings and slot booking for this charging point in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -46,7 +50,7 @@ function ChargerDetail() {
   const [isFavorite, setIsFavorite] = useState(false);
 
   const getCharger = useServerFn(getPublicCharger);
-  const { data: c, isLoading } = useQuery({
+  const { data: c, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["charger", id],
     queryFn: () => getCharger({ data: { id } }),
   });
@@ -121,9 +125,9 @@ function ChargerDetail() {
     }
   };
 
-  if (isLoading || !c) {
-    return <div className="p-10 text-center font-mono text-xs uppercase text-muted-foreground">{t("common.loading")}</div>;
-  }
+  if (isLoading) return <DetailSkeleton label={t("common.loading")} />;
+  if (isError) return <main className="mx-auto w-full max-w-3xl px-4 py-6"><LoadError error={error} onRetry={() => void refetch()} /></main>;
+  if (!c) return <main className="mx-auto w-full max-w-3xl px-4 py-6"><LoadError error={new Error("Charger not found")} onRetry={() => void refetch()} /></main>;
 
   return (
     <main className="mx-auto w-full max-w-3xl pb-36">
@@ -161,14 +165,14 @@ function ChargerDetail() {
         <section className="mt-5 border-t border-border pt-5">
           <h2 className="text-sm font-semibold">{t("charger_page.latest_review")}</h2>
           {details.data?.review ? <div className="mt-2 space-y-2 text-sm">
-            <p className="flex items-center gap-1"><Star className="size-4 text-primary" />{details.data.review.rating}/5 · {new Date(details.data.review.created_at).toLocaleDateString()}</p>
+            <p className="flex items-center gap-1"><Star className="size-4 text-primary" />{details.data.review.rating}/5 · {formatDate(details.data.review.created_at)}</p>
             {details.data.review.comment && <p className="whitespace-pre-wrap break-words text-muted-foreground">{details.data.review.comment}</p>}
           </div> : <p className="mt-2 text-sm text-muted-foreground">{t("charger_page.no_reviews")}</p>}
         </section>
         {c.description && <p className="mt-5 text-sm text-muted-foreground">{c.description}</p>}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button asChild variant="outline"><a href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`} target="_blank" rel="noopener noreferrer"><Navigation className="size-4" />{t("charger_detail.open_in_maps")}</a></Button>
-          <WhatsAppHelp compact context={`ChargeLink: ${c.name}`} />
+          <WhatsAppHelp compact context={`${APP_NAME}: ${c.name}`} />
           <Button asChild variant="outline"><Link to="/support" search={{ charger: id, category: "charging" }}>{t("contact.write_us")}</Link></Button>
         </div>
         {bookingOpen && !c.is_demo && <div id="charger-booking" className="mt-6 border-t border-border pt-5">
@@ -181,9 +185,9 @@ function ChargerDetail() {
               <label className="mb-1 block font-mono text-[10px] uppercase text-muted-foreground">{t("charger_detail.date")}</label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start rounded-xl border-border bg-background text-left font-normal">
-                    <CalIcon className="mr-2 size-4" />
-                    {date ? format(date, "PPP") : <span>{t("charger_detail.pick_date")}</span>}
+                  <Button variant="outline" className="w-full justify-start rounded-xl border-border bg-background text-start font-normal">
+                    <CalIcon className="me-2 size-4" />
+                    {date ? formatDate(date) : <span>{t("charger_detail.pick_date")}</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -194,11 +198,11 @@ function ChargerDetail() {
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block font-mono text-[10px] uppercase text-muted-foreground">{t("charger_detail.start")}</label>
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+                <input type="time" aria-label={t("charger_detail.start")} value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
               </div>
               <div>
                 <label className="mb-1 block font-mono text-[10px] uppercase text-muted-foreground">{t("charger_detail.end")}</label>
-                <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+                <input type="time" aria-label={t("charger_detail.end")} value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
               </div>
             </div>
           </div>
@@ -206,6 +210,7 @@ function ChargerDetail() {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <label className="font-mono text-xs text-muted-foreground">{t("charger_detail.estimated_kwh")}</label>
             <input
+              aria-label={t("charger_detail.estimated_kwh")}
               type="number"
               min={5}
               max={200}
@@ -218,7 +223,7 @@ function ChargerDetail() {
           <Button onClick={() => book.mutate()} disabled={!c.is_available || noPower || book.isPending} className="mt-4 w-full">
             <Zap className="size-4" />{book.isPending ? t("charger_detail.reserving") : t("charger_detail.reserve_and_pay_later")}
           </Button>
-          {book.error && <p className="mt-2 font-mono text-xs text-destructive">{(book.error as Error).message.includes("charger_no_power") ? t("power.booking_blocked") : /charger_is_demo|example charger/.test((book.error as Error).message) ? t("demo_charger.cannot_book") : (book.error as Error).message}</p>}
+          {book.error && <p className="mt-2 font-mono text-xs text-destructive">{friendlyError(book.error, t)}</p>}
         </div>}
       </div>
       <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">

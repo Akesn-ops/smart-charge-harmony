@@ -7,13 +7,15 @@ import { listMyReservations } from "@/lib/reservations.functions";
 import { EmptyState } from "@/components/EmptyState";
 import { Zap, CalendarClock } from "lucide-react";
 import { formatUsd } from "@/lib/country";
+import { formatDateTime } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/app/history")({
   head: () => ({
     meta: [
-      { title: "Charging history | ChargeLink" },
+      { title: `Charging history | ${APP_NAME}` },
       { name: "description", content: "Review your past charging sessions in your country: energy delivered, cost and previous bookings." },
-      { property: "og:title", content: "Charging history | ChargeLink" },
+      { property: "og:title", content: `Charging history | ${APP_NAME}` },
       { property: "og:description", content: "Review your past charging sessions in your country: energy delivered, cost and previous bookings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -52,7 +54,7 @@ function HistoryPage() {
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 <div className="font-display font-extrabold uppercase">{(s as any).chargers?.name}</div>
                 <div className="font-mono text-[10px] uppercase text-muted-foreground">
-                  {new Date(s.created_at).toLocaleString()} · {Number(s.live_kwh ?? 0).toFixed(1)} kWh · {s.status}
+                  {formatDateTime(s.created_at)} · {Number(s.live_kwh ?? 0).toFixed(1)} kWh · {t(`pilot.status_${s.status}`, { defaultValue: s.status })}
                 </div>
               </div>
               <div className="font-display text-lg font-extrabold text-primary">
@@ -86,7 +88,7 @@ function HistoryPage() {
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 <div className="font-display font-extrabold uppercase">{(r as any).chargers?.name}</div>
                 <div className="font-mono text-[10px] uppercase text-muted-foreground">
-                  {new Date(r.start_at).toLocaleString()} · {r.status}
+                  {formatDateTime(r.start_at)} · {t(`reservation.status_${r.status}`, { defaultValue: r.status })}
                 </div>
               </div>
               <span className="font-display text-sm font-extrabold text-primary">→</span>

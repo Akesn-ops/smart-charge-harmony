@@ -182,7 +182,7 @@ const PlaceSearch = forwardRef<
           {text && (
             <button
               type="button"
-              aria-label="clear"
+              aria-label={t("common.clear")}
               onClick={() => {
                 setText("");
                 onChange(null);
@@ -212,7 +212,7 @@ const PlaceSearch = forwardRef<
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{p.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">{p.detail}</span>
-                  {prepareSearch(text).alias && <span className="block text-xs text-muted-foreground">{lang === "ar" ? "مطابقة" : lang === "fr" ? "Correspondance" : "Matched"} “{prepareSearch(text).alias}”</span>}
+                  {prepareSearch(text).alias && <span className="block text-xs text-muted-foreground">{t("map_search.matched")} “{prepareSearch(text).alias}”</span>}
                 </span>
               </button>
             </li>

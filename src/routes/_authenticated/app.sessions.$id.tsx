@@ -6,13 +6,14 @@ import { useTranslation } from "react-i18next";
 import { Zap, Square } from "lucide-react";
 import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
 import { formatUsd, roundMoney } from "@/lib/country";
+import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
   head: () => ({
     meta: [
-      { title: "Live charging session | ChargeLink" },
+      { title: `Live charging session | ${APP_NAME}` },
       { name: "description", content: "Follow energy delivered, elapsed time and estimated cost of your charging session in real time." },
-      { property: "og:title", content: "Live charging session | ChargeLink" },
+      { property: "og:title", content: `Live charging session | ${APP_NAME}` },
       { property: "og:description", content: "Follow energy delivered, elapsed time and estimated cost of your charging session in real time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

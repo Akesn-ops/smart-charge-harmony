@@ -30,7 +30,7 @@ export function DemoBanner() {
             setHidden(true);
           }}
           aria-label={t("demo.dismiss")}
-          className="shrink-0 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+          className="-my-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
         >
           <X className="size-3.5" strokeWidth={3} />
         </button>

@@ -1,11 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
 import { Check, X, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { confirmReservation, rejectReservation, markNoShow } from "@/lib/reservations.functions";
 import { formatUsd } from "@/lib/country";
+import { formatDateTime } from "@/lib/format-date";
+import { friendlyError } from "@/lib/errors";
 
 export function ReservationCard({
   r,
@@ -22,9 +23,9 @@ export function ReservationCard({
   const rejectFn = useServerFn(rejectReservation);
   const noShowFn = useServerFn(markNoShow);
 
-  const confirm = useMutation({ mutationFn: () => confirmFn({ data: { id: r.id } }), onSuccess: () => refetch(), onError: (e) => toast.error((e as Error).message) });
-  const reject = useMutation({ mutationFn: () => rejectFn({ data: { id: r.id } }), onSuccess: () => refetch(), onError: (e) => toast.error((e as Error).message) });
-  const noShow = useMutation({ mutationFn: () => noShowFn({ data: { id: r.id } }), onSuccess: () => refetch(), onError: (e) => toast.error((e as Error).message) });
+  const confirm = useMutation({ mutationFn: () => confirmFn({ data: { id: r.id } }), onSuccess: () => refetch(), onError: (e) => toast.error(friendlyError(e, t)) });
+  const reject = useMutation({ mutationFn: () => rejectFn({ data: { id: r.id } }), onSuccess: () => refetch(), onError: (e) => toast.error(friendlyError(e, t)) });
+  const noShow = useMutation({ mutationFn: () => noShowFn({ data: { id: r.id } }), onSuccess: () => refetch(), onError: (e) => toast.error(friendlyError(e, t)) });
 
   const statusI18n = t(`reservation.status_${r.status}`) ?? r.status;
 
@@ -33,7 +34,7 @@ export function ReservationCard({
       <div>
         <div className="font-display font-extrabold uppercase">{chargerName ?? t("host.charger")}</div>
         <div className="font-mono text-[10px] uppercase text-muted-foreground">
-          <span dir="auto">{r.driver_name ?? t("host.driver_name_unavailable")}</span> · {format(new Date(r.start_at), "PPp")}
+          <span dir="auto">{r.driver_name ?? t("host.driver_name_unavailable")}</span> · {formatDateTime(r.start_at)}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">

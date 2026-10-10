@@ -1,4 +1,5 @@
 import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -253,7 +254,7 @@ export default function MapboxMap({
 
   return (
     <div className="relative h-full w-full">
-      <div ref={box} className="cl-mapbox h-full w-full" />
+      <div ref={box} role="region" aria-label={t("map_search.map_label")} className="cl-mapbox h-full w-full" />
       <Button
         type="button"
         onClick={() => geoRef.current?.trigger()}

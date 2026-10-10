@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 
 const LANGS = [
   { code: "ar", label: "AR" },
@@ -15,7 +16,7 @@ const LANGS = [
 ] as const;
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { settings, userId } = useCountry();
   const update = useServerFn(updateProfile);
   const qc = useQueryClient();
@@ -33,7 +34,7 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
     setCurrent(code);
     if (userId && (code === "ar" || code === "en" || code === "fr")) {
       try { await update({ data: { preferred_language: code } }); await qc.invalidateQueries({ queryKey: ["account-country"] }); }
-      catch (error) { toast.error(error instanceof Error ? error.message : "Language could not be saved"); }
+      catch (error) { toast.error(error instanceof Error && !/failed to fetch/i.test(error.message) ? t("errors.language_save") : friendlyError(error, t)); }
     }
   };
 
@@ -46,7 +47,7 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
         <Button variant="ghost" size="sm"
           key={l.code}
           onClick={() => change(l.code)}
-          className={`rounded-xl px-2 py-1 transition-colors ${activeCode.startsWith(l.code) ? "bg-primary text-primary-foreground" : "hover:bg-primary/10"}`}
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl px-2 py-1 transition-colors ${activeCode.startsWith(l.code) ? "bg-primary text-primary-foreground" : "hover:bg-primary/10"}`}
         >
           {l.label}
         </Button>

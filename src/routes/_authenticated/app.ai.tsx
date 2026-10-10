@@ -5,13 +5,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { chatAssistant } from "@/lib/ai.functions";
+import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/app/ai")({
   head: () => ({
     meta: [
-      { title: "AI charging assistant | ChargeLink" },
+      { title: `AI charging assistant | ${APP_NAME}` },
       { name: "description", content: "Ask the assistant where and when to charge in your country based on your battery, price, distance and expected demand." },
-      { property: "og:title", content: "AI charging assistant | ChargeLink" },
+      { property: "og:title", content: `AI charging assistant | ${APP_NAME}` },
       { property: "og:description", content: "Ask the assistant where and when to charge in your country based on your battery, price, distance and expected demand." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -87,11 +88,12 @@ function AIChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t("driver.ai_placeholder")}
+          aria-label={t("driver.ai_placeholder")}
           className="flex-1 rounded-2xl border border-border bg-background px-3 py-3 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
         />
         <button
           type="submit"
-          aria-label={t("driver.send", "Send message")}
+          aria-label={t("driver.send")}
           disabled={mutation.isPending || !input.trim()}
           className="rounded-2xl bg-primary px-5 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
         >

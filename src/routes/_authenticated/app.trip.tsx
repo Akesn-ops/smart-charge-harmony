@@ -12,6 +12,7 @@ import type { Place, TripPlan } from "@/lib/trip";
 import PlaceSearch, { type PlaceSearchHandle } from "@/components/PlaceSearch";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
+import { APP_NAME } from "@/lib/brand";
 
 const CHARGE_TO = 80;
 
@@ -22,9 +23,9 @@ const MapboxMap = lazy(() => import("@/components/MapboxMap"));
 export const Route = createFileRoute("/_authenticated/app/trip")({
   head: () => ({
     meta: [
-      { title: "Plan a trip | ChargeLink" },
+      { title: `Plan a trip | ${APP_NAME}` },
       { name: "description", content: "Plan your EV trip in your country: AI estimates your range and recommends where to charge along the route." },
-      { property: "og:title", content: "Plan a trip | ChargeLink" },
+      { property: "og:title", content: `Plan a trip | ${APP_NAME}` },
       { property: "og:description", content: "Smart charging stops along your Lebanese route, based on battery, price and power." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -462,7 +463,7 @@ function fmtDelta(n: number, unit: string) {
 
 function IconBtn({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="grid size-8 place-items-center rounded-lg border border-border hover:bg-muted disabled:opacity-30">
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="grid size-11 place-items-center rounded-lg border border-border hover:bg-muted disabled:opacity-30">
       {children}
     </button>
   );

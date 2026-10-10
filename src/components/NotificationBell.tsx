@@ -10,6 +10,7 @@ import { useCountry } from "@/components/CountryProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { listNotifications, markNotificationsRead } from "@/lib/notifications.functions";
 import { notificationLink, notificationMessage, notificationsText } from "@/lib/notification-copy";
+import { formatDateTime } from "@/lib/format-date";
 
 export function NotificationBell() {
   const { i18n } = useTranslation();
@@ -54,7 +55,7 @@ export function NotificationBell() {
           if (link) { setOpen(false); void navigate({ to: link }); }
         }}>
           <span className={`mt-1 size-2 shrink-0 self-start rounded-full ${row.read_at ? "bg-muted" : "bg-primary"}`} />
-          <span className="min-w-0"><span className="block break-words text-sm leading-relaxed">{notificationMessage(i18n.language, row.text_key, row.parameters)}</span><time dateTime={row.created_at} className="mt-1 block text-xs font-normal text-muted-foreground">{new Date(row.created_at).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" })}</time></span>
+          <span className="min-w-0"><span className="block break-words text-sm leading-relaxed">{notificationMessage(i18n.language, row.text_key, row.parameters)}</span><time dateTime={row.created_at} className="mt-1 block text-xs font-normal text-muted-foreground">{formatDateTime(row.created_at, i18n.language)}</time></span>
         </Button>)}
         {query.hasNextPage && <Button variant="ghost" className="w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}><ChevronDown className="size-4" />{copy.more}</Button>}
       </div>

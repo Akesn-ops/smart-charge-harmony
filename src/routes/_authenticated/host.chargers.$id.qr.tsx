@@ -4,13 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { getHostChargerQr } from "@/lib/chargers.functions";
 import { QrCode } from "@/components/QrCode";
+import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/host/chargers/$id/qr")({
   head: () => ({
     meta: [
-      { title: "Charger QR code | ChargeLink" },
+      { title: `Charger QR code | ${APP_NAME}` },
       { name: "description", content: "Print your charger QR code so drivers can check in and start their charging session." },
-      { property: "og:title", content: "Charger QR code | ChargeLink" },
+      { property: "og:title", content: `Charger QR code | ${APP_NAME}` },
       { property: "og:description", content: "Print your charger QR code so drivers can check in and start their charging session." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

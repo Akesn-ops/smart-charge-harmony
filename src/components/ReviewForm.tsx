@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { Star } from "lucide-react";
 import { submitReview } from "@/lib/reviews.functions";
+import { friendlyError } from "@/lib/errors";
 
 export function ReviewForm({
   sessionId,
@@ -33,7 +34,7 @@ export function ReviewForm({
           <button
             key={n}
             onClick={() => setRating(n)}
-            className={`grid size-9 place-items-center rounded-xl border transition-colors ${n <= rating ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}
+            className={`grid size-11 place-items-center rounded-xl border transition-colors ${n <= rating ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}
             aria-label={t("review.stars_label", { n })}
           >
             <Star className="size-4" fill={n <= rating ? "currentColor" : "none"} strokeWidth={2.5} />
@@ -44,6 +45,7 @@ export function ReviewForm({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder={t("review.comment_placeholder")}
+        aria-label={t("review.comment_placeholder")}
         className="mt-3 block w-full rounded-2xl border border-border bg-background p-3 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
         rows={3}
       />
@@ -54,7 +56,7 @@ export function ReviewForm({
       >
         {m.isSuccess ? t("review.sent") : m.isPending ? t("review.sending") : t("review.submit")}
       </button>
-      {m.error && <p className="mt-2 font-mono text-xs text-destructive">{(m.error as Error).message}</p>}
+      {m.error && <p className="mt-2 font-mono text-xs text-destructive">{friendlyError(m.error, t)}</p>}
     </div>
   );
 }

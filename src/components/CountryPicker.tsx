@@ -7,9 +7,9 @@ import type { CountryRecord } from "@/lib/country-schema";
 import { countryAtLocation } from "@/lib/location-country";
 
 export function CountryPicker({ countries, value, onChange, locationKey }: { countries: CountryRecord[]; value: string; onChange: (code: string) => void; locationKey: string }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith("ar") ? "ar" : i18n.language.startsWith("fr") ? "fr" : "en";
-  const copy = lang === "ar" ? { title: "اختر بلدك", location: "اقتراح بلد باستخدام موقعي", privacy: "نستخدم موقعك مرة واحدة لاقتراح البلد فقط، ولا نحفظه.", closed: "هذا البلد غير متاح بعد.", notify: "أخبرني عند الإطلاق", unavailable: "تعذّر تحديد البلد. اختره من القائمة." } : lang === "fr" ? { title: "Choisissez votre pays", location: "Suggérer un pays avec ma position", privacy: "Votre position sert une seule fois à suggérer le pays. Elle n’est pas enregistrée.", closed: "Ce pays n’est pas encore ouvert.", notify: "Me prévenir à l’ouverture", unavailable: "Pays non déterminé. Choisissez dans la liste." } : { title: "Choose your country", location: "Suggest a country using my location", privacy: "Your location is used once to suggest a country. It is never saved.", closed: "This country is not open yet.", notify: "Tell me when it opens", unavailable: "Country not determined. Please choose from the list." };
+  const copy = { title: t("country_gate.title"), location: t("country_gate.location"), privacy: t("country_gate.privacy"), closed: t("country_gate.closed"), notify: t("country_gate.notify"), unavailable: t("country_gate.unavailable") };
   const attempted = useRef(false);
   const [used, setUsed] = useState(false);
   const [failed, setFailed] = useState(false);

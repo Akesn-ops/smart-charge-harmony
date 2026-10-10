@@ -31,3 +31,39 @@ export function PanelSkeleton() {
     </div>
   );
 }
+
+/** Placeholder shown while the map bundle and tiles load. */
+export function MapSkeleton({ label }: { label: string }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-surface" role="status">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="absolute inset-0 rounded-none opacity-60" />
+      <div className="absolute inset-x-6 top-1/3 flex justify-center gap-6" aria-hidden>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-7 w-16 rounded-full" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Charger page layout placeholder: gallery, title, facts and actions. */
+export function DetailSkeleton({ label }: { label: string }) {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 py-6" role="status">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden>
+        <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
+        <Skeleton className="mt-5 h-7 w-3/5" />
+        <Skeleton className="mt-2 h-4 w-2/5" />
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="mt-5 h-24 w-full rounded-2xl" />
+        <Skeleton className="mt-5 h-11 w-full rounded-xl" />
+      </div>
+    </main>
+  );
+}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { useTranslation } from "react-i18next";
 
 export function QrCode({ value, size = 220 }: { value: string; size?: number }) {
+  const { t } = useTranslation();
   const [url, setUrl] = useState<string>("");
   useEffect(() => {
     let alive = true;
@@ -21,10 +23,11 @@ export function QrCode({ value, size = 220 }: { value: string; size?: number }) 
       <div
         className="grid place-items-center rounded-xl border border-border bg-muted font-mono text-[10px] uppercase text-muted-foreground"
         style={{ width: size, height: size }}
+        role="status"
       >
-        Generando…
+        {t("common.generating")}
       </div>
     );
   }
-  return <img src={url} alt="QR" width={size} height={size} className="rounded-xl bg-white p-2" />;
+  return <img src={url} alt={t("common.qr_alt")} width={size} height={size} className="rounded-xl bg-white p-2" />;
 }

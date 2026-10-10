@@ -7,14 +7,16 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { CountryPicker } from "@/components/CountryPicker";
 import { useCountry } from "@/components/CountryProvider";
 import { Button } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in | ChargeLink" },
-      { name: "description", content: "Sign in to ChargeLink to book EV chargers and manage your own charging points." },
-      { property: "og:title", content: "Sign in | ChargeLink" },
-      { property: "og:description", content: "Sign in to ChargeLink to book EV chargers and manage your own charging points." },
+      { title: `Sign in | ${APP_NAME}` },
+      { name: "description", content: `Sign in to ${APP_NAME} to book EV chargers and manage your own charging points.` },
+      { property: "og:title", content: `Sign in | ${APP_NAME}` },
+      { property: "og:description", content: `Sign in to ${APP_NAME} to book EV chargers and manage your own charging points.` },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://smart-charge-harmony.lovable.app/auth" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -58,7 +60,7 @@ function AuthPage() {
         void navigate({ to: "/onboarding" });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
+      setError(friendlyError(err, t));
     } finally {
       setLoading(false);
     }

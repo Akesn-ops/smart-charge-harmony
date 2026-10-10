@@ -13,6 +13,7 @@ import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 import { shareMeta } from "@/lib/share-meta";
+import { friendlyError } from "@/lib/errors";
 
 type Search = { session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
@@ -45,7 +46,7 @@ function SupportPage() {
     : search.session ? "payment" : search.charger ? "charging" : "other";
   const [category, setCategory] = useState<(typeof SUPPORT_CATEGORIES)[number]>(initialCat);
   const [solution, setSolution] = useState<SolutionLine | "">(search.solution ?? "");
-  const [message, setMessage] = useState(search.country ? `Please tell me when ChargeLink opens in ${search.country}.` : "");
+  const [message, setMessage] = useState(search.country ? t("contact.notify_prefill", { country: search.country }) : "");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const authFn = useServerFn(createSupportRequest);
@@ -60,7 +61,7 @@ function SupportPage() {
     },
   });
   const errKey = (send.error as Error | null)?.message;
-  const errText = errKey?.startsWith("rate_limited") ? t(`contact.${errKey}`) : errKey;
+  const errText = errKey?.startsWith("rate_limited") ? t(`contact.${errKey}`) : send.error ? friendlyError(send.error, t) : undefined;
 
   return (
     <div className="min-h-screen bg-background">

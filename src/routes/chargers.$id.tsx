@@ -8,6 +8,7 @@ import { APP_NAME } from "@/lib/brand";
 import { getChargerPreview } from "@/lib/chargers.functions";
 import { formatUsd } from "@/lib/country";
 import { shareMeta } from "@/lib/share-meta";
+import { DetailSkeleton } from "@/components/ListSkeleton";
 
 // Public share target for a charger link. Shows only name, area, power and price;
 // everything else (host, address, photos, booking) stays behind sign-in at /app/chargers/$id.
@@ -35,8 +36,14 @@ export const Route = createFileRoute("/chargers/$id")({
         });
     return { ...meta, meta: [...meta.meta, { name: "robots", content: "noindex" }] };
   },
+  pendingComponent: ChargerPreviewPending,
   component: ChargerPreviewPage,
 });
+
+function ChargerPreviewPending() {
+  const { t } = useTranslation();
+  return <DetailSkeleton label={t("common.loading")} />;
+}
 
 function ChargerPreviewPage() {
   const { t } = useTranslation();

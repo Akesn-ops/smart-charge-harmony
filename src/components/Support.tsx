@@ -15,8 +15,8 @@ export function WhatsAppHelp({ compact = false, context }: { compact?: boolean; 
       rel="noopener noreferrer"
       className={
         compact
-          ? "inline-flex items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground transition-colors hover:border-primary hover:text-primary"
-          : "inline-flex items-center gap-2 rounded-2xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+          ? "inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground transition-colors hover:border-primary hover:text-primary"
+          : "inline-flex min-h-11 items-center gap-2 rounded-2xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
       }
     >
       <MessageCircle className="size-4" /> {t("support.whatsapp")}

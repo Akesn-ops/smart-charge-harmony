@@ -3,17 +3,19 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
 import { Navigation, QrCode as QrIcon, X, Clock } from "lucide-react";
 import { getReservation, cancelReservation, checkInWithQr } from "@/lib/reservations.functions";
 import { formatMoney } from "@/lib/country";
+import { formatDateTime } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/app/reservations/$id")({
   head: () => ({
     meta: [
-      { title: "Reservation details | ChargeLink" },
+      { title: `Reservation details | ${APP_NAME}` },
       { name: "description", content: "Check your booking status, the slot confirmed by the host and the assigned charger." },
-      { property: "og:title", content: "Reservation details | ChargeLink" },
+      { property: "og:title", content: `Reservation details | ${APP_NAME}` },
       { property: "og:description", content: "Check your booking status, the slot confirmed by the host and the assigned charger." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -68,7 +70,7 @@ function ReservationView() {
         <p className="mt-1 font-mono text-xs text-muted-foreground">{charger.address}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1">
-            <Clock className="size-3" /> {format(new Date(r.start_at), "PPp")} → {format(new Date(r.end_at), "PPp")}
+            <Clock className="size-3" /> {formatDateTime(r.start_at)} → {formatDateTime(r.end_at)}
           </span>
         </div>
         <p className="mt-2 font-mono text-sm">{t("reservation.estimated_cost")}: <b className="text-primary">{formatMoney(r.estimated_cost)}</b></p>
@@ -109,6 +111,7 @@ function ReservationView() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={t("reservation.code_placeholder")}
+              aria-label={t("reservation.checkin_title")}
               className="mt-3 block w-full rounded-2xl border border-border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
             <button
@@ -118,7 +121,7 @@ function ReservationView() {
             >
               {check.isPending ? t("reservation.validating") : t("reservation.start_charging")}
             </button>
-            {check.error && <p className="mt-2 font-mono text-xs text-destructive">{(check.error as Error).message}</p>}
+            {check.error && <p className="mt-2 font-mono text-xs text-destructive">{friendlyError(check.error, t)}</p>}
           </div>
         )}
       </div>

@@ -14,13 +14,15 @@ import type { Database } from "@/integrations/supabase/types";
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 import { isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/host/chargers/$id/edit")({
   head: () => ({
     meta: [
-      { title: "Edit charger photos and access | ChargeLink" },
+      { title: `Edit charger photos and access | ${APP_NAME}` },
       { name: "description", content: "Update private charger photos, access directions and the exact map position of your charger in your country." },
-      { property: "og:title", content: "Edit charger photos and access | ChargeLink" },
+      { property: "og:title", content: `Edit charger photos and access | ${APP_NAME}` },
       { property: "og:description", content: "Manage your charger gallery, access note and map position." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -83,14 +85,14 @@ function EditChargerLocation() {
       void qc.invalidateQueries();
       void navigate({ to: "/host" });
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => toast.error(friendlyError(e, t)),
   });
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
       <h1 className="font-display text-3xl font-extrabold uppercase tracking-tighter">{t("host.form.edit_location")}</h1>
       {q.data && <p className="mt-1 text-sm text-muted-foreground">{q.data.name} · {q.data.city}</p>}
-      {q.isError && <p className="mt-6 font-mono text-xs text-destructive">{(q.error as Error).message}</p>}
+      {q.isError && <p className="mt-6 font-mono text-xs text-destructive">{friendlyError(q.error, t)}</p>}
       {loc && (
         <form
           onSubmit={(e) => {

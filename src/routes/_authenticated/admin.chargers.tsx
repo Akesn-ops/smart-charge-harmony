@@ -8,13 +8,15 @@ import { listPendingChargers, reviewCharger } from "@/lib/chargers.functions";
 import { formatUsd } from "@/lib/country";
 import { AppHeader } from "@/components/AppHeader";
 import { useNotificationTarget } from "@/hooks/useNotificationTarget";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/chargers")({
   head: () => ({
     meta: [
-      { title: "Chargers awaiting approval | ChargeLink" },
+      { title: `Chargers awaiting approval | ${APP_NAME}` },
       { name: "description", content: "Admin review queue: approve or reject new charger listings before they appear on the map." },
-      { property: "og:title", content: "Chargers awaiting approval | ChargeLink" },
+      { property: "og:title", content: `Chargers awaiting approval | ${APP_NAME}` },
       { property: "og:description", content: "Approve or reject new charger listings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -55,18 +57,18 @@ function Row({ c, onDone }: { c: any; onDone: () => void }) {
       toast.success(d === "approved" ? t("admin.approved") : t("admin.rejected"));
       onDone();
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => toast.error(friendlyError(e, t)),
   });
   return (
     <div data-notification-id={c.id} className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[160px_1fr]">
-      {c.photo ? <img src={c.photo} alt={c.name} className="h-40 w-full rounded-xl object-cover" /> : <div className="grid h-40 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">{t("admin.no_photo")}</div>}
+      {c.photo ? <img src={c.photo} alt={c.name} loading="lazy" decoding="async" width={640} height={320} className="h-40 w-full rounded-xl object-cover" /> : <div className="grid h-40 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">{t("admin.no_photo")}</div>}
       <div>
         <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
         <div className="text-xs text-muted-foreground">{c.address} · {c.city}</div>
         <div className="mt-1 font-mono text-xs" dir="ltr">{c.power_kw} kW · {c.connector.toUpperCase()} · {formatUsd(c.price_per_kwh)}/kWh · {c.latitude.toFixed(5)}, {c.longitude.toFixed(5)}</div>
         {c.description && <p className="mt-2 text-sm">{c.description}</p>}
         <a className="mt-1 inline-block text-xs text-primary underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${c.latitude},${c.longitude}`}>{t("admin.open_map")}</a>
-        <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("admin.reason_ph")} rows={2} className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+        <textarea aria-label={t("admin.reason_ph")} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("admin.reason_ph")} rows={2} className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none" />
         <div className="mt-2 flex gap-2">
           <button onClick={() => m.mutate("approved")} disabled={m.isPending} className="rounded-xl bg-success px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("admin.approve")}</button>
           <button onClick={() => m.mutate("rejected")} disabled={m.isPending || reason.trim().length < 3} className="rounded-xl bg-destructive px-4 py-2 font-mono text-[10px] font-bold uppercase text-destructive-foreground disabled:opacity-50">{t("admin.reject")}</button>

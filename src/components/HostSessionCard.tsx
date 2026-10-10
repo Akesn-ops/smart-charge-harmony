@@ -7,6 +7,7 @@ import { confirmOfflinePayment, stopSession, submitMeterReading } from "@/lib/se
 import { getChargerPaymentMethods } from "@/lib/payment-methods.functions";
 import { Button } from "@/components/ui/button";
 import { formatMoney, formatUsd, METER_KWH_MAX, METER_KWH_MIN, roundMoney } from "@/lib/country";
+import { friendlyError } from "@/lib/errors";
 
 type S = {
   id: string;
@@ -30,7 +31,7 @@ export function HostSessionCard({ s, refetch }: { s: S; refetch: () => void }) {
   const n = Number(kwh);
   const valid = kwh !== "" && Number.isFinite(n) && n >= METER_KWH_MIN && n <= METER_KWH_MAX && /^\d+(\.\d{1,2})?$/.test(kwh);
   const preview = valid ? roundMoney(n * price) : null;
-  const onErr = (e: unknown) => toast.error((e as Error).message);
+  const onErr = (e: unknown) => toast.error(friendlyError(e, t));
 
   const stopFn = useServerFn(stopSession);
   const readFn = useServerFn(submitMeterReading);

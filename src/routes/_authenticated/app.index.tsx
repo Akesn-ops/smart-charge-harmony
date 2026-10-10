@@ -19,6 +19,8 @@ import type { MapCharger } from "@/lib/map-types";
 import { MAP_CENTER, formatUsd } from "@/lib/country";
 import { DemoTag } from "@/components/DemoTag";
 import { useCountry } from "@/components/CountryProvider";
+import { APP_NAME } from "@/lib/brand";
+import { MapSkeleton } from "@/components/ListSkeleton";
 
 const ChargerMap = lazy(() => import("@/components/MapboxMap"));
 
@@ -32,9 +34,9 @@ const chargersQuery = () =>
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
-      { title: "Explore chargers | ChargeLink" },
+      { title: `Explore chargers | ${APP_NAME}` },
       { name: "description", content: "Live map of EV charging points in your country with price, power and availability, plus an AI pick based on your battery and location." },
-      { property: "og:title", content: "Explore chargers | ChargeLink" },
+      { property: "og:title", content: `Explore chargers | ${APP_NAME}` },
       { property: "og:description", content: "Find the best EV charger near you in your country and book a slot in seconds." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -43,8 +45,14 @@ export const Route = createFileRoute("/_authenticated/app/")({
   loader: ({ context }) => {
     return context.queryClient.ensureQueryData(chargersQuery());
   },
+  pendingComponent: ExplorePending,
   component: DriverExplore,
 });
+
+function ExplorePending() {
+  const { t } = useTranslation();
+  return <div className="explore-screen relative w-full"><MapSkeleton label={t("driver.loading_map")} /></div>;
+}
 
 
 const CONNECTORS = ["all", "type2", "ccs", "chademo", "nacs"] as const;
@@ -61,7 +69,7 @@ function haversine(a: [number, number], b: [number, number]) {
 function DriverExplore() {
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
-  const copy = i18n.language.startsWith("ar") ? { search: "ابحث عن اسم البورن أو المدينة", nearby: "بورنات قريبة", distance: "المسافة الجغرافية", all: "الكل", details: "التفاصيل", expand: "توسيع القائمة", collapse: "تصغير القائمة", noPower: "لا كهرباء" } : i18n.language.startsWith("fr") ? { search: "Nom de la borne ou ville", nearby: "Bornes à proximité", distance: "Distance géographique", all: "Toutes", details: "Détails", expand: "Agrandir la liste", collapse: "Réduire la liste", noPower: "Sans alimentation" } : { search: "Search charger or city", nearby: "Nearby chargers", distance: "Geographic distance", all: "All", details: "Details", expand: "Expand charger list", collapse: "Collapse charger list", noPower: "No power" };
+  const copy = { nearby: t("explore.nearby"), distance: t("explore.distance"), all: t("explore.all"), details: t("explore.details"), expand: t("explore.expand"), collapse: t("explore.collapse") };
   const [center, setCenter] = useState<[number, number]>(settings?.mapCenter ?? MAP_CENTER);
   useEffect(() => { if (settings) setCenter(settings.mapCenter); }, [settings?.code]);
   const [expanded, setExpanded] = useState(false);
@@ -154,7 +162,7 @@ function DriverExplore() {
     <div ref={screenRef} className="explore-screen explore-map relative isolate w-full overflow-hidden">
       <h1 className="sr-only">{t("driver.explore_title")}</h1>
       <div className="absolute inset-0">
-        <Suspense fallback={<div className="grid h-full place-items-center bg-surface text-sm text-muted-foreground">{t("driver.loading_map")}</div>}>
+        <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
           <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={setSelectedId} bottomPadding={expanded ? 370 : 245} />
         </Suspense>
       </div>
@@ -176,7 +184,7 @@ function DriverExplore() {
           {filtered.length === 0 && <div className="p-4 text-sm text-muted-foreground">{seed.isFetching ? <Skeleton className="h-12 w-full" /> : t("driver.no_results")}</div>}
           {filtered.map((c) => (
             <Button key={c.id} variant="ghost" onClick={() => setSelectedId(c.id)} aria-pressed={selected?.id === c.id} className={`h-auto min-h-24 w-full justify-start gap-3 whitespace-normal rounded-none border-b border-border px-4 py-3 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
-              {c.photo_url ? <img src={c.photo_url} alt={c.name} loading="lazy" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
+              {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
               <span className="min-w-0 flex-1">
                 <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}{c.is_demo && <DemoTag className="ms-2" />}</span>
                 <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} /></span>
@@ -191,7 +199,7 @@ function DriverExplore() {
         <div className="shrink-0 px-4 py-3">
           {selected?.is_demo ? <div className="space-y-2"><p className="text-sm text-muted-foreground"><DemoTag className="me-2" />{t("demo_charger.note")}</p><Button variant="outline" onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="min-h-11 w-full whitespace-normal">{copy.details}<span className="truncate">· {selected.name}</span></Button></div> : <Button disabled={!selected?.is_available || reports.get(selected?.id ?? "")?.status === "no_power"} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{reports.get(selected?.id ?? "")?.status === "no_power" ? t("power.no_power") : t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>}
           <details className="mt-2 text-xs text-muted-foreground">
-            <summary className="cursor-pointer py-1">{t("driver.ai_pick")} · {copy.details}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center py-1">{t("driver.ai_pick")} · {copy.details}</summary>
             <div className="py-2"><Button variant="outline" size="sm" disabled={rec.isPending || filtered.length === 0} onClick={() => rec.mutate()}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button><p className="mt-2">{rec.data?.text ?? t("driver.ai_pick_reason")}</p><HowItWorks role="driver" /></div>
           </details>
         </div>

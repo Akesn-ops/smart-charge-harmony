@@ -3,17 +3,21 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
 import { listMySupportRequests, replyMySupportRequest } from "@/lib/support.functions";
 import { useNotificationTarget } from "@/hooks/useNotificationTarget";
+import { formatDateTime } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
+import { ListSkeleton } from "@/components/ListSkeleton";
+import { LoadError } from "@/components/LoadError";
 
 export const Route = createFileRoute("/_authenticated/app/support")({
   head: () => ({
     meta: [
-      { title: "My support requests | ChargeLink" },
-      { name: "description", content: "See the messages you sent to the ChargeLink team, their status and the replies." },
-      { property: "og:title", content: "My support requests | ChargeLink" },
-      { property: "og:description", content: "Your messages to ChargeLink and the team's replies." },
+      { title: `My support requests | ${APP_NAME}` },
+      { name: "description", content: `See the messages you sent to the ${APP_NAME} team, their status and the replies.` },
+      { property: "og:title", content: `My support requests | ${APP_NAME}` },
+      { property: "og:description", content: `Your messages to ${APP_NAME} and the team's replies.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,8 +34,10 @@ function MyRequests() {
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-extrabold uppercase">{t("contact.my_requests")}</h1>
-        <Link to="/support" className="rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
+        <Link to="/support" className="inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
       </div>
+      {q.isPending && <div className="mt-6"><ListSkeleton rows={2} /></div>}
+      {q.isError && <LoadError className="mt-6" error={q.error} onRetry={() => void q.refetch()} />}
       {q.data?.length === 0 && <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">{t("contact.none_yet")}</p>}
       <div className="mt-6 space-y-4">
         {q.data?.map((r) => <RequestCard key={r.id} r={r} onDone={() => void q.refetch()} />)}
@@ -55,22 +61,22 @@ function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
         <span className="font-display font-extrabold">{t(`contact.cat_${r.category}`)}</span>
         <StatusPill status={r.status} />
       </div>
-      <div className="mt-1 font-mono text-[10px] text-muted-foreground" dir="ltr">{format(new Date(r.created_at), "PPp")}{chargerName ? ` · ${chargerName}` : ""}{r.session_id ? ` · #${r.session_id.slice(0, 8)}` : ""}</div>
+      <div className="mt-1 font-mono text-[10px] text-muted-foreground" dir="auto">{formatDateTime(r.created_at)}{chargerName ? ` · ${chargerName}` : ""}{r.session_id ? ` · #${r.session_id.slice(0, 8)}` : ""}</div>
       {r.solution_line && <p className="mt-3 text-sm font-semibold text-primary">{t(`solutions.${r.solution_line}_title`)}</p>}
       <p className="mt-3 whitespace-pre-line text-sm">{r.message}</p>
       {r.support_replies.map((x) => (
         <div key={x.id} className={`mt-3 rounded-xl p-3 text-sm ${x.is_admin ? "border border-primary/40 bg-primary/10" : "bg-surface"}`}>
-          <div className="font-mono text-[10px] uppercase text-muted-foreground">{x.is_admin ? t("contact.team") : t("contact.you")} · <span dir="ltr">{format(new Date(x.created_at), "PPp")}</span></div>
+          <div className="font-mono text-[10px] uppercase text-muted-foreground">{x.is_admin ? t("contact.team") : t("contact.you")} · <bdi>{formatDateTime(x.created_at)}</bdi></div>
           <p className="mt-1 whitespace-pre-line">{x.body}</p>
         </div>
       ))}
       {r.status !== "closed" && (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (body.trim()) reply.mutate(); }}>
-          <input value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-          <button disabled={reply.isPending || !body.trim()} className="shrink-0 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
+          <input aria-label={t("contact.reply_placeholder")} value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+          <button disabled={reply.isPending || !body.trim()} className="min-h-11 shrink-0 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
         </form>
       )}
-      {reply.error && <p className="mt-2 text-xs text-destructive">{(reply.error as Error).message.startsWith("rate_limited") ? t("contact.rate_limited_day") : (reply.error as Error).message}</p>}
+      {reply.error && <p role="alert" className="mt-2 text-xs text-destructive">{(reply.error as Error).message.startsWith("rate_limited") ? t("contact.rate_limited_day") : friendlyError(reply.error, t)}</p>}
     </div>
   );
 }

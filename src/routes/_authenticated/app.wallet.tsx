@@ -3,7 +3,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
 import { toast } from "sonner";
 import { getWallet, listWalletTransactions } from "@/lib/sessions.functions";
 import { requestTopUp, listMyTopUps } from "@/lib/topups.functions";
@@ -11,13 +10,16 @@ import { EmptyState } from "@/components/EmptyState";
 import { Wallet, ArrowLeftRight } from "lucide-react";
 import { useCountry } from "@/components/CountryProvider";
 import { CURRENCY, DEFAULT_TOP_UP, MIN_TOP_UP, formatLbp, formatUsd } from "@/lib/country";
+import { formatDateTime } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/app/wallet")({
   head: () => ({
     meta: [
-      { title: "My wallet | ChargeLink" },
+      { title: `My wallet | ${APP_NAME}` },
       { name: "description", content: "Check your balance and currency, review movements and request top-ups to pay for charging sessions in your country." },
-      { property: "og:title", content: "My wallet | ChargeLink" },
+      { property: "og:title", content: `My wallet | ${APP_NAME}` },
       { property: "og:description", content: "Check your balance and currency, review movements and request top-ups to pay for charging sessions in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -47,7 +49,7 @@ function WalletPage() {
       void refetchTopUps();
       setAmount(DEFAULT_TOP_UP);
     },
-    onError: (err) => toast.error((err as Error).message),
+    onError: (err) => toast.error(friendlyError(err, t)),
   });
 
   return (
@@ -67,6 +69,7 @@ function WalletPage() {
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.request_top_up")}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
+            aria-label={t("wallet.request_top_up")}
             type="number"
             min={MIN_TOP_UP}
             max={5000}
@@ -100,7 +103,7 @@ function WalletPage() {
           <div key={tx.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
               <div className="font-mono text-xs">{tx.description}</div>
-              <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(tx.created_at), "PPp")}</div>
+              <div className="font-mono text-[10px] uppercase text-muted-foreground">{formatDateTime(tx.created_at)}</div>
             </div>
             <div className={`font-display text-lg font-extrabold ${tx.amount > 0 ? "text-success" : "text-destructive"}`}>
               {tx.amount > 0 ? "+" : ""}{formatUsd(tx.amount, tx.currency)}
@@ -122,7 +125,7 @@ function WalletPage() {
           <div key={r.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
               <div className="font-mono text-xs">{formatUsd(r.amount, r.currency)}</div>
-              <div className="font-mono text-[10px] uppercase text-muted-foreground">{format(new Date(r.created_at), "PPp")}</div>
+              <div className="font-mono text-[10px] uppercase text-muted-foreground">{formatDateTime(r.created_at)}</div>
             </div>
             <span className={`rounded-lg border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${r.status === "approved" ? "border-success/50 bg-success/15 text-success" : "border-warning/50 bg-warning/15 text-warning"}`}>
               {r.status}

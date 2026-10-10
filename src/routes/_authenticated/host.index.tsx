@@ -10,21 +10,25 @@ import { ReservationCard } from "@/components/HostReservationCard";
 import { HostSessionCard } from "@/components/HostSessionCard";
 import { VerifiedBadge } from "@/components/Support";
 import { listHostOpenSessions } from "@/lib/sessions.functions";
-import { format } from "date-fns";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { PowerStatusEditor } from "@/components/PowerStatus";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatLbp, formatUsd, settingsFor } from "@/lib/country";
+import { formatDateTime } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
+import { ListSkeleton } from "@/components/ListSkeleton";
+import { LoadError } from "@/components/LoadError";
 
 type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by" | "is_demo">;
 
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({
     meta: [
-      { title: "Host dashboard | ChargeLink" },
+      { title: `Host dashboard | ${APP_NAME}` },
       { name: "description", content: "Manage your chargers, availability, monthly earnings and ratings in your country from one dashboard." },
-      { property: "og:title", content: "Host dashboard | ChargeLink" },
+      { property: "og:title", content: `Host dashboard | ${APP_NAME}` },
       { property: "og:description", content: "Manage your chargers, availability, monthly earnings and ratings in your country from one dashboard." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,10 +40,11 @@ export const Route = createFileRoute("/_authenticated/host/")({
 function HostDashboard() {
   const { t } = useTranslation();
   const listFn = useServerFn(getHostChargers);
-  const { data: chargers = [], refetch } = useQuery({
+  const chargersQuery = useQuery({
     queryKey: ["host-chargers"],
     queryFn: () => listFn(),
   });
+  const { data: chargers = [], refetch } = chargersQuery;
 
   const toggleFn = useServerFn(toggleChargerAvailability);
   const toggle = useMutation({
@@ -48,7 +53,7 @@ function HostDashboard() {
       toast.success(vars.is_available ? t("host.charger_enabled") : t("host.charger_disabled"));
       void refetch();
     },
-    onError: (err) => toast.error((err as Error).message),
+    onError: (err) => toast.error(friendlyError(err, t)),
   });
 
   const statsFn = useServerFn(getHostStats);
@@ -56,9 +61,11 @@ function HostDashboard() {
   const noData = t("host.no_data_yet");
 
   const resFn = useServerFn(listHostReservations);
-  const { data: bookings = [], refetch: refetchBookings } = useQuery({ queryKey: ["host-reservations"], queryFn: () => resFn() });
+  const bookingsQuery = useQuery({ queryKey: ["host-reservations"], queryFn: () => resFn() });
+  const { data: bookings = [], refetch: refetchBookings } = bookingsQuery;
   const openFn = useServerFn(listHostOpenSessions);
-  const { data: openSessions = [], refetch: refetchOpen } = useQuery({ queryKey: ["host-open-sessions"], queryFn: () => openFn(), refetchInterval: 10_000 });
+  const openQuery = useQuery({ queryKey: ["host-open-sessions"], queryFn: () => openFn(), refetchInterval: 10_000 });
+  const { data: openSessions = [], refetch: refetchOpen } = openQuery;
   const moneyFn = useServerFn(getHostMoney);
   const { data: money } = useQuery({ queryKey: ["host-money"], queryFn: () => moneyFn() });
 
@@ -67,13 +74,13 @@ function HostDashboard() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-            HOST
+            {t("host.badge")}
           </span>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-tighter">{t("host.dashboard_title")}</h1>
         </div>
         <Link
           to="/host/new"
-          className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-3 font-display font-extrabold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-4 py-3 font-display font-extrabold uppercase text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
         >
           <Plus className="size-4" strokeWidth={3} /> {t("host.add_charger")}
         </Link>
@@ -96,7 +103,11 @@ function HostDashboard() {
 
       <div className="mt-8">
         <h2 className="mb-4 font-display text-xl font-extrabold uppercase">{t("host.my_chargers")}</h2>
-        {chargers.length === 0 ? (
+        {chargersQuery.isPending ? (
+          <ListSkeleton rows={2} />
+        ) : chargersQuery.isError ? (
+          <LoadError error={chargersQuery.error} onRetry={() => void refetch()} />
+        ) : chargers.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="font-mono text-sm text-muted-foreground">{t("host.no_chargers")}</p>
             <Link to="/host/new" className="mt-4 inline-flex rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors">
@@ -115,7 +126,9 @@ function HostDashboard() {
         <h2 className="font-display text-2xl font-extrabold uppercase">{t("pilot.host_sessions")}</h2>
         <p className="mt-1 text-xs text-muted-foreground">{t("pilot.host_sessions_help")}</p>
         <div className="mt-4 space-y-2">
-          {openSessions.length === 0 && <EmptyBox text={t("pilot.no_open_sessions")} />}
+          {openQuery.isPending && <ListSkeleton rows={1} />}
+          {openQuery.isError && <LoadError error={openQuery.error} onRetry={() => void refetchOpen()} />}
+          {openQuery.isSuccess && openSessions.length === 0 && <EmptyBox text={t("pilot.no_open_sessions")} />}
           {openSessions.map((x) => (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             <HostSessionCard key={x.id} s={x as any} refetch={() => void refetchOpen()} />
@@ -126,14 +139,16 @@ function HostDashboard() {
       <section className="mt-10">
         <h2 className="font-display text-2xl font-extrabold uppercase">{t("host.dash_bookings")}</h2>
         <div className="mt-4 space-y-2">
-          {bookings.length === 0 && <EmptyBox text={t("host.no_reservations")} />}
+          {bookingsQuery.isPending && <ListSkeleton rows={2} />}
+          {bookingsQuery.isError && <LoadError error={bookingsQuery.error} onRetry={() => void refetchBookings()} />}
+          {bookingsQuery.isSuccess && bookings.length === 0 && <EmptyBox text={t("host.no_reservations")} />}
           {bookings.slice(0, 20).map((r) => (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             <ReservationCard key={r.id} r={r} refetch={() => void refetchBookings()} chargerName={(r as any).chargers?.name} />
           ))}
         </div>
         {bookings.length > 20 && (
-          <Link to="/host/reservations" className="mt-3 inline-block font-mono text-xs font-bold uppercase text-primary">{t("host.dash_see_all")} →</Link>
+          <Link to="/host/reservations" className="mt-3 inline-block font-mono text-xs font-bold uppercase text-primary">{t("host.dash_see_all")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link>
         )}
       </section>
 
@@ -165,7 +180,7 @@ function ChargerCard({ charger: c, onToggle, isPending }: { charger: Charger; on
   const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-      {c.photo_url && <img src={c.photo_url} alt={c.name} loading="lazy" className="mb-3 h-32 w-full rounded-xl object-cover" />}
+      {c.photo_url && <img src={c.photo_url} alt={c.name} loading="lazy" decoding="async" width={640} height={256} className="mb-3 h-32 w-full rounded-xl object-cover" />}
       <div className="flex justify-between">
         <div>
           <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
@@ -259,7 +274,7 @@ function MoneyList({ title, empty, rows, note }: { title: string; empty: string;
           <div key={r.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3">
             <div className="min-w-0">
               <div className="truncate font-display text-sm font-extrabold">{r.label}</div>
-              <div className="font-mono text-[10px] text-muted-foreground" dir="ltr">{format(new Date(r.date), "PPp")}</div>
+              <div className="font-mono text-[10px] text-muted-foreground" dir="ltr">{formatDateTime(r.date)}</div>
             </div>
             <div className="text-end">
               <div className="font-display font-extrabold" dir="ltr">{formatUsd(r.amount)}</div>

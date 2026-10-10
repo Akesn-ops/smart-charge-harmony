@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
 import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
@@ -29,6 +28,7 @@ import {
 import { getAccountCountries } from "@/lib/countries.functions";
 import { formatUsd } from "@/lib/country";
 import { APP_NAME } from "@/lib/brand";
+import { formatDateTime } from "@/lib/format-date";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
@@ -191,7 +191,7 @@ function AdminOverview() {
               {q.data && (
                 <>
                   {" "}
-                  · <span dir="ltr">{format(new Date(q.data.generatedAt), "PPp")}</span>
+                  · <bdi>{formatDateTime(q.data.generatedAt)}</bdi>
                 </>
               )}
             </p>

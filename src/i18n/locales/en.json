@@ -34,7 +34,7 @@
     "no_reviews": "No reviews yet.",
     "typical_charge": "Typical charge · 30 kWh"
   },
-  "brand": "ChargeLink",
+  "brand": "{{app}}",
   "tagline": "Power that flows with precision.",
   "nav": {
     "explore": "Explore",
@@ -55,8 +55,8 @@
     "contact": "Contact"
   },
   "landing": {
-    "hero_title": "Lebanon's marketplace for charging.",
-    "hero_subtitle": "Find and reserve charging points across Lebanon. After charging, pay the host directly using a method they accept. ChargeLink does not take payment.",
+    "hero_title": "The marketplace for EV charging.",
+    "hero_subtitle": "Find and reserve charging points near you. After charging, pay the host directly using a method they accept. {{app}} does not take payment.",
     "cta_driver": "I'm a driver",
     "cta_host": "I own a charger",
     "how_title": "How it works",
@@ -96,7 +96,7 @@
     "have_account": "Already have an account?",
     "no_account": "No account yet?",
     "sign_out": "Sign out",
-    "welcome": "Welcome to ChargeLink",
+    "welcome": "Welcome to {{app}}",
     "welcome_sub": "Sign in to reserve chargers, monitor sessions and manage your charging points."
   },
   "role": {
@@ -127,7 +127,9 @@
     "ai_placeholder": "I need to charge on the way to Tripoli with 30% battery...",
     "asking": "Thinking...",
     "ai_intro": "Tell me what you need and I'll find the best option.",
-    "loading_map": "Loading map..."
+    "loading_map": "Loading map...",
+    "explore_title": "Explore chargers",
+    "send": "Send message"
   },
   "host": {
     "dashboard_title": "Host dashboard",
@@ -207,7 +209,8 @@
     "wallet_not_holding": "Payments drivers made to you directly are not in this balance.",
     "wallet_payouts_total": "Credited to wallet",
     "wallet_payout": "Wallet payout",
-    "driver_name_unavailable": "Driver name not provided"
+    "driver_name_unavailable": "Driver name not provided",
+    "badge": "Host"
   },
   "reservation": {
     "back_to_map": "← Map",
@@ -332,7 +335,17 @@
     "error_generic": "Something went wrong",
     "retry": "Retry",
     "home": "Home",
-    "not_found": "Page not found"
+    "not_found": "Page not found",
+    "generating": "Generating…",
+    "clear": "Clear",
+    "qr_alt": "Charger QR code",
+    "not_found_body": "The page may have moved, or the link is wrong.",
+    "error_title": "Something went wrong",
+    "error_body": "This screen could not load. Try again, or contact support if it keeps happening.",
+    "contact_support": "Contact support",
+    "offline": "You are offline. Changes will not be saved until the connection returns.",
+    "back_online": "Back online",
+    "onboarding": "Getting started"
   },
   "realtime": {
     "reservation_new": "New reservation request received",
@@ -348,7 +361,7 @@
   },
   "demo": {
     "label": "Pilot",
-    "notice": "Charging is metered by the host and paid directly to the host. ChargeLink does not process payments yet.",
+    "notice": "Charging is metered by the host and paid directly to the host. {{app}} does not process payments yet.",
     "dismiss": "Dismiss"
   },
   "how": {
@@ -450,7 +463,7 @@
     "pay_host_body": "Pay in cash or by transfer. The session closes when the host confirms they received it.",
     "awaiting_payment": "Awaiting payment to host",
     "settled": "Payment confirmed by host",
-    "no_processing": "ChargeLink does not process payments.",
+    "no_processing": "{{app}} does not process payments.",
     "host_sessions": "Sessions to settle",
     "host_sessions_help": "Stop the session, enter the kWh shown on your charger, then confirm once the driver has paid you.",
     "no_open_sessions": "No sessions waiting for you.",
@@ -465,22 +478,22 @@
     "link": "Terms & privacy",
     "signup_note": "By creating an account you accept how the pilot works:",
     "title": "Terms, payments and privacy",
-    "updated": "Last updated: October 2026 · ChargeLink pilot",
-    "summary": "ChargeLink connects EV drivers with people who host chargers in available countries. During the pilot, ChargeLink does not process any payment. The driver pays the host directly, and the energy figure used for the price is entered by the host.",
-    "about_title": "1. What ChargeLink does",
-    "about_body": "ChargeLink lets hosts list a charger with its location, connector, power and price per kWh in the charger’s currency, and lets drivers find chargers, plan trips, book a time slot and check in with the charger's QR code. ChargeLink is not connected to any charger and does not control or measure charging.",
+    "updated": "Last updated: October 2026 · {{app}} pilot",
+    "summary": "{{app}} connects EV drivers with people who host chargers in available countries. During the pilot, {{app}} does not process any payment. The driver pays the host directly, and the energy figure used for the price is entered by the host.",
+    "about_title": "1. What {{app}} does",
+    "about_body": "{{app}} lets hosts list a charger with its location, connector, power and price per kWh in the charger’s currency, and lets drivers find chargers, plan trips, book a time slot and check in with the charger's QR code. {{app}} is not connected to any charger and does not control or measure charging.",
     "payments_title": "2. Payments are made directly between driver and host",
-    "payments_body": "ChargeLink does not process, hold, transfer or guarantee payments. When a session ends, the app shows the amount due, and the driver pays the host directly in cash or by bank or mobile transfer. The host then confirms receipt in the app, which records the session as settled for both sides' history. Amounts shown in a secondary currency are an indicative conversion only. The in-app wallet balance is not money and cannot be spent or withdrawn.",
+    "payments_body": "{{app}} does not process, hold, transfer or guarantee payments. When a session ends, the app shows the amount due, and the driver pays the host directly in cash or by bank or mobile transfer. The host then confirms receipt in the app, which records the session as settled for both sides' history. Amounts shown in a secondary currency are an indicative conversion only. The in-app wallet balance is not money and cannot be spent or withdrawn.",
     "energy_title": "3. The energy figure is entered by the host",
     "energy_body": "During a session the app shows a running estimate. It is labelled as an estimate and is never used to calculate what you pay. At the end of the session the host reads the kWh delivered from their own charger's display and enters it, and the amount is that reading multiplied by the charger's listed price. The driver sees the reading and the amount before paying. If you disagree with a reading, settle it with the host before paying.",
-    "responsibility_title": "4. ChargeLink is not a party to the payment",
-    "responsibility_body": "The agreement to charge and to pay is between the driver and the host. ChargeLink is not a party to it, does not act as an agent for either side, and is not responsible for a charger's condition, safety, availability or accuracy, or for a payment that is not made. Hosts are responsible for their equipment and for any taxes on what they earn. ChargeLink takes no commission during the pilot.",
+    "responsibility_title": "4. {{app}} is not a party to the payment",
+    "responsibility_body": "The agreement to charge and to pay is between the driver and the host. {{app}} is not a party to it, does not act as an agent for either side, and is not responsible for a charger's condition, safety, availability or accuracy, or for a payment that is not made. Hosts are responsible for their equipment and for any taxes on what they earn. {{app}} takes no commission during the pilot.",
     "data_title": "5. Your data",
     "data_body": "We store your name, email address, language, your vehicle details if you add them, your bookings, charging sessions, reviews and the chargers you list, including their exact location. We use this only to run the service: showing chargers on the map, handling bookings and sessions, and showing you your history. Hosts see your bookings and sessions at their chargers, identified by your first name and last initial, without your email or other profile details. Trip searches are sent to our map provider to find places and routes. We do not sell your data or use it for advertising.",
     "deletion_title": "6. Deleting your data",
     "deletion_body": "You can ask us to delete your account at any time. We then delete your profile, bookings, reviews and listed chargers. Records of settled sessions are kept in anonymised form, without your name or email, so the other side keeps an accurate history.",
     "contact_title": "7. Contact",
-    "contact_body": "For questions, disputes about a session or a deletion request, contact the ChargeLink team on WhatsApp where available or through the contact form in the app. We will reply within 30 days.",
+    "contact_body": "For questions, disputes about a session or a deletion request, contact the {{app}} team on WhatsApp where available or through the contact form in the app. We will reply within 30 days.",
     "free_verification": "Charger verification is free and never depends on buying anything from AKESN."
   },
   "support": {
@@ -529,7 +542,7 @@
     "direct": "Direct payment"
   },
   "contact": {
-    "title": "Contact the ChargeLink team",
+    "title": "Contact the {{app}} team",
     "subtitle": "Send us a message and we will reply here. For something urgent, WhatsApp is fastest.",
     "category": "Subject",
     "cat_charging": "Charging problem",
@@ -551,7 +564,7 @@
     "my_requests": "My requests",
     "new_request": "New request",
     "none_yet": "You have not sent any requests yet.",
-    "team": "ChargeLink team",
+    "team": "{{app}} team",
     "you": "You",
     "sender": "Sender",
     "reply": "Reply",
@@ -578,7 +591,8 @@
     "anon_note": "This sender is not signed in and cannot see replies in the app. Email is not sent yet; reply via WhatsApp or later by email.",
     "reply_answered": "Reply and mark answered",
     "mark": "Mark",
-    "cat_solutions": "AKESN solutions"
+    "cat_solutions": "AKESN solutions",
+    "notify_prefill": "Please tell me when {{app}} opens in {{country}}."
   },
   "solutions": {
     "nav": "Solutions",
@@ -599,7 +613,7 @@
   },
   "assistant": {
     "title": "Ask the assistant",
-    "intro": "Questions about how ChargeLink works: booking, arriving, the reading, paying the host, power status, hosting, languages. For a specific charge, money, safety or your account, the assistant passes your conversation to Ahmad.",
+    "intro": "Questions about how {{app}} works: booking, arriving, the reading, paying the host, power status, hosting, languages. For a specific charge, money, safety or your account, the assistant passes your conversation to Ahmad.",
     "placeholder": "Type your question…",
     "send": "Send",
     "thinking": "Thinking…",
@@ -662,5 +676,50 @@
     "unavailable": "This charger is not listed right now.",
     "sign_in_note": "Sign in to see availability, directions and booking.",
     "browse": "Find chargers"
+  },
+  "errors": {
+    "network": "Connection problem. Check your internet and try again.",
+    "not_authorized": "You do not have permission to do this.",
+    "not_found": "This item no longer exists or is no longer available.",
+    "conflict": "This time slot overlaps with another booking. Choose a different time.",
+    "rate_limited": "Too many requests. Wait a moment and try again.",
+    "route_failed": "The route could not be calculated. Try again.",
+    "photo_required": "Upload a photo of the charger first.",
+    "outside_country": "This location is outside a country we cover.",
+    "state_changed": "This was already updated. Refresh to see the latest status.",
+    "qr_mismatch": "This QR code does not match this charger.",
+    "generic": "Something went wrong on our side. Try again, or contact support if it keeps happening.",
+    "load_failed": "This could not be loaded.",
+    "invalid_credentials": "Email or password is incorrect.",
+    "already_registered": "An account with this email already exists. Sign in instead.",
+    "weak_password": "Choose a longer password (at least 6 characters).",
+    "email_unconfirmed": "Confirm your email first, using the link we sent you.",
+    "language_save": "Your language could not be saved to your account."
+  },
+  "country_gate": {
+    "title": "Choose your country",
+    "location": "Suggest a country using my location",
+    "privacy": "Your location is used once to suggest a country. It is never saved.",
+    "closed": "This country is not open yet.",
+    "notify": "Tell me when it opens",
+    "unavailable": "Country not determined. Please choose from the list.",
+    "load_failed": "Country settings unavailable",
+    "confirm": "Confirm country"
+  },
+  "map_search": {
+    "placeholder": "Search towns, streets or chargers",
+    "matched": "Matched",
+    "empty": "No results",
+    "loading": "Searching…",
+    "everywhere": "Search all countries we cover",
+    "map_label": "Charger map"
+  },
+  "explore": {
+    "nearby": "Nearby chargers",
+    "distance": "Straight-line distance",
+    "all": "All",
+    "details": "Details",
+    "expand": "Expand charger list",
+    "collapse": "Collapse charger list"
   }
 }

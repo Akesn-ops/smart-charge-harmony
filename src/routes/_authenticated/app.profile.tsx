@@ -11,15 +11,17 @@ import type { Database } from "@/integrations/supabase/types";
 import { useThemePreference } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
 import { Monitor, Sun, Moon } from "lucide-react";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
 export const Route = createFileRoute("/_authenticated/app/profile")({
   head: () => ({
     meta: [
-      { title: "My profile and vehicle | ChargeLink" },
+      { title: `My profile and vehicle | ${APP_NAME}` },
       { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
-      { property: "og:title", content: "My profile and vehicle | ChargeLink" },
+      { property: "og:title", content: `My profile and vehicle | ${APP_NAME}` },
       { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -71,7 +73,7 @@ function ProfilePage() {
       void refetch();
       void i18n.changeLanguage(lang);
     },
-    onError: (err) => toast.error((err as Error).message),
+    onError: (err) => toast.error(friendlyError(err, t)),
   });
 
   return (

@@ -19,50 +19,55 @@ import { CountryProvider } from "@/components/CountryProvider";
 import { APP_NAME } from "@/lib/brand";
 import { OG_IMAGE, THEME_COLOR } from "@/lib/share-meta";
 import { registerServiceWorker } from "@/lib/service-worker";
+import { useTranslation } from "react-i18next";
+import { OfflineBanner } from "@/components/OfflineBanner";
 
 function NotFoundComponent() {
-  const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
-  const notFound = label === "en" ? "Page not found" : label === "fr" ? "Page introuvable" : label === "ar" ? "الصفحة غير موجودة" : "Page not found";
-  const back = label === "en" ? "Back" : label === "fr" ? "Retour" : label === "ar" ? "رجوع" : "Back";
+  const { t } = useTranslation();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-display font-extrabold text-foreground">404</h1>
-        <p className="mt-4 text-sm text-muted-foreground uppercase tracking-widest">{notFound}</p>
-        <a href="/" className="mt-6 inline-block rounded-xl bg-primary px-4 py-2 font-bold uppercase text-sm text-primary-foreground hover:bg-primary/90 transition-colors">
-          {back}
-        </a>
+        <p className="text-7xl font-display font-extrabold text-foreground" aria-hidden>404</p>
+        <h1 className="mt-4 font-display text-xl font-bold text-foreground">{t("common.not_found")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("common.not_found_body")}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <a href="/" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">
+            {t("common.home")}
+          </a>
+          <a href="/support" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted">
+            {t("common.contact_support")}
+          </a>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const { t } = useTranslation();
   useEffect(() => {
     console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
-  const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
-  const title = label === "en" ? "Something went wrong" : label === "fr" ? "Une erreur s'est produite" : label === "ar" ? "حدث خطأ ما" : "Something went wrong";
-  const sub = label === "en" ? "Retry or go home." : label === "fr" ? "Réessayez ou revenez à l'accueil." : label === "ar" ? "أعد المحاولة أو عد للرئيسية." : "Retry or go home.";
-  const retry = label === "en" ? "Retry" : label === "fr" ? "Réessayer" : label === "ar" ? "إعادة المحاولة" : "Retry";
-  const home = label === "en" ? "Home" : label === "fr" ? "Accueil" : label === "ar" ? "الرئيسية" : "Home";
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-display font-bold uppercase text-foreground">{title}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{sub}</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="rounded-xl bg-primary px-4 py-2 font-bold uppercase text-sm text-primary-foreground hover:bg-primary/90 transition-colors">
-            {retry}
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div role="alert" className="max-w-md text-center">
+        <h1 className="font-display text-xl font-bold text-foreground">{t("common.error_title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("common.error_body")}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => { void router.invalidate(); reset(); }} className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">
+            {t("common.retry")}
           </button>
-          <a href="/" className="rounded-xl border border-border bg-card px-4 py-2 font-bold uppercase text-sm text-foreground hover:bg-muted transition-colors">
-            {home}
+          <a href="/support" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted">
+            {t("common.contact_support")}
+          </a>
+          <a href="/" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted">
+            {t("common.home")}
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -148,6 +153,7 @@ function RootComponent() {
       <CountryProvider userId={userId} identityReady={identityReady}>
       <Outlet />
       </CountryProvider>
+      <OfflineBanner />
       <Toaster position="top-center" richColors />
       </ThemeProvider>
     </QueryClientProvider>

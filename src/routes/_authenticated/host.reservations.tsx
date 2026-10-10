@@ -7,13 +7,14 @@ import { listHostReservations } from "@/lib/reservations.functions";
 import { ReservationCard } from "@/components/HostReservationCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useNotificationTarget } from "@/hooks/useNotificationTarget";
+import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/host/reservations")({
   head: () => ({
     meta: [
-      { title: "Incoming reservations | ChargeLink" },
+      { title: `Incoming reservations | ${APP_NAME}` },
       { name: "description", content: "Approve, decline or mark no-shows for the bookings drivers request at your chargers in your country." },
-      { property: "og:title", content: "Incoming reservations | ChargeLink" },
+      { property: "og:title", content: `Incoming reservations | ${APP_NAME}` },
       { property: "og:description", content: "Approve, decline or mark no-shows for the bookings drivers request at your chargers in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

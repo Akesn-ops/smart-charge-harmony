@@ -11,13 +11,15 @@ import { getChargerPaymentMethods } from "@/lib/payment-methods.functions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { formatMoney, formatUsd } from "@/lib/country";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
   head: () => ({
     meta: [
-      { title: "Settle your charging session | ChargeLink" },
+      { title: `Settle your charging session | ${APP_NAME}` },
       { name: "description", content: "See the host's meter reading and the amount due, then pay the host directly in cash or by transfer." },
-      { property: "og:title", content: "Settle your charging session | ChargeLink" },
+      { property: "og:title", content: `Settle your charging session | ${APP_NAME}` },
       { property: "og:description", content: "See the host's meter reading and the amount due, then pay the host directly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +34,7 @@ function SessionPay() {
   const qc = useQueryClient();
   const walletFn = useServerFn(paySessionWithWallet);
   const methodsFn = useServerFn(getChargerPaymentMethods);
-  const walletPay = useMutation({ mutationFn: () => walletFn({ data: { id } }), onSuccess: () => { void qc.invalidateQueries(); }, onError: e => toast.error(e.message) });
+  const walletPay = useMutation({ mutationFn: () => walletFn({ data: { id } }), onSuccess: () => { void qc.invalidateQueries(); }, onError: e => toast.error(friendlyError(e, t)) });
   const getFn = useServerFn(getSession);
   const { data: s } = useQuery({
     queryKey: ["session", id, "pay"],
@@ -93,7 +95,7 @@ function SessionPay() {
         <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
           <p className="text-sm">{t("support.dispute")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <WhatsAppHelp context={`ChargeLink session ${id}`} />
+            <WhatsAppHelp context={`${APP_NAME} session ${id}`} />
             <Link to="/support" search={{ session: id, category: "payment" }} className="inline-flex items-center rounded-2xl border border-border px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary">{t("contact.write_us")}</Link>
           </div>
         </div>

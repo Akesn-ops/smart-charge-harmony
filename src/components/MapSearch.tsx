@@ -15,7 +15,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
   const lang = i18n.language.startsWith("fr") ? "fr" : i18n.language.startsWith("en") ? "en" : "ar";
-  const copy = lang === "ar" ? { search: "ابحث عن مدينة أو شارع أو محطة شحن", matched: "مطابقة", empty: "لا توجد نتائج", loading: "جارٍ البحث…", everywhere: "ابحث في كل البلدان التي نغطيها" } : lang === "fr" ? { search: "Ville, rue ou borne de recharge", matched: "Correspondance", empty: "Aucun résultat", loading: "Recherche…", everywhere: "Rechercher dans tous les pays couverts" } : { search: "Search towns, streets or chargers", matched: "Matched", empty: "No results", loading: "Searching…", everywhere: "Search all countries we cover" };
+  const copy = { search: t("map_search.placeholder"), matched: t("map_search.matched"), empty: t("map_search.empty"), loading: t("map_search.loading"), everywhere: t("map_search.everywhere") };
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);

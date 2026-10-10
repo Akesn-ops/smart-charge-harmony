@@ -177,3 +177,13 @@
 [class*="text-primary/"] { color: var(--primary); }
 [class*="text-foreground/"] { color: var(--foreground); }
 [class*="text-primary-foreground/"] { color: var(--primary-foreground); }
+
+/* Keyboard focus is always visible, even where a utility removed the default outline. Unlayered so it wins over Tailwind utilities. */
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+/* Touch screens: form controls, buttons and button-like links get at least a 44px target. */
+@media (pointer: coarse) {
+  :is(button, select, summary, [role="button"], [role="option"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button, .rdp-day_button, [data-slot="calendar"] button) { min-height: 44px; }
+  :is(button, [role="button"]):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button) { min-width: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+}

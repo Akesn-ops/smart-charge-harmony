@@ -86,7 +86,7 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           {roles?.includes("admin") && (
-            <Link to="/admin/chargers" className="hidden rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-block">
+            <Link to="/admin/chargers" className="hidden min-h-11 items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-flex">
               {t("admin.nav")}
             </Link>
           )}
@@ -105,14 +105,14 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
               type="button"
               onClick={() => setHostingOpen(true)}
               disabled={!roles || becomeHost.isPending}
-              className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
+              className="min-h-11 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
             >
               {t("nav.become_host")}
             </Button>
           ) : (
           <Link
             to={role === "driver" ? "/host" : "/app"}
-            className="rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors"
+            className="inline-flex min-h-11 items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors"
           >
             {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
           </Link>
@@ -156,7 +156,7 @@ function NavLink({ to, active, children }: { to: string; active: boolean; childr
   return (
     <Link
       to={to}
-      className={`shrink-0 whitespace-nowrap rounded-md px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-tight transition-colors ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:text-primary"}`}
+      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-tight transition-colors ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:text-primary"}`}
     >
       {children}
     </Link>

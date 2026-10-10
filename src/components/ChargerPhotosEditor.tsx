@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { friendlyError } from "@/lib/errors";
 
 export type EditablePhoto = { path: string; url: string | null };
 export function ChargerPhotosEditor({ photos, onChange, disabled }: { photos: EditablePhoto[]; onChange: (photos: EditablePhoto[]) => void; disabled?: boolean }) {
@@ -21,10 +22,10 @@ export function ChargerPhotosEditor({ photos, onChange, disabled }: { photos: Ed
     <p className="text-xs text-muted-foreground">{t("charger_page.photo_help")}</p>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {photos.map((photo, index) => <div key={photo.path} className="min-w-0 overflow-hidden rounded-lg border border-border">
-        {photo.url && <img src={photo.url} alt={`${t("charger_page.photos")} ${index + 1}`} className="aspect-square w-full object-cover" />}
+        {photo.url && <img src={photo.url} loading="lazy" decoding="async" width={240} height={240} alt={`${t("charger_page.photos")} ${index + 1}`} className="aspect-square w-full object-cover" />}
         <div className="flex justify-center gap-1 p-1">
-          <Button type="button" variant="ghost" size="icon" disabled={disabled || uploading || index === 0} onClick={() => move(index, -1)} aria-label={t("charger_page.previous_photo")} title={t("charger_page.previous_photo")}><ArrowLeft /></Button>
-          <Button type="button" variant="ghost" size="icon" disabled={disabled || uploading || index === photos.length - 1} onClick={() => move(index, 1)} aria-label={t("charger_page.next_photo")} title={t("charger_page.next_photo")}><ArrowRight /></Button>
+          <Button type="button" variant="ghost" size="icon" disabled={disabled || uploading || index === 0} onClick={() => move(index, -1)} aria-label={t("charger_page.previous_photo")} title={t("charger_page.previous_photo")}><ArrowLeft className="rtl:rotate-180" /></Button>
+          <Button type="button" variant="ghost" size="icon" disabled={disabled || uploading || index === photos.length - 1} onClick={() => move(index, 1)} aria-label={t("charger_page.next_photo")} title={t("charger_page.next_photo")}><ArrowRight className="rtl:rotate-180" /></Button>
           <Button type="button" variant="ghost" size="icon" disabled={disabled || uploading || photos.length === 1} onClick={() => onChange(photos.filter((_, i) => i !== index))} aria-label={t("charger_page.remove_photo")} title={t("charger_page.remove_photo")}><Trash2 /></Button>
         </div>
       </div>)}
@@ -47,7 +48,7 @@ export function ChargerPhotosEditor({ photos, onChange, disabled }: { photos: Ed
           if (uploadError) throw new Error(uploadError.message);
           added.push({ path, url: URL.createObjectURL(file) });
         }
-      } catch (e) { setError(e instanceof Error ? e.message : t("common.error_generic")); }
+      } catch (e) { setError(friendlyError(e, t)); }
       finally { if (added.length) onChange([...photos, ...added]); setUploading(false); }
     }} />
     <Button type="button" variant="outline" disabled={disabled || uploading || photos.length === 4} onClick={() => input.current?.click()}><Plus />{uploading ? t("common.loading") : t("charger_page.add_photos")}</Button>

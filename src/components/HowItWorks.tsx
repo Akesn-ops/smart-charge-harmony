@@ -27,11 +27,11 @@ export function HowItWorks({ role }: { role: "driver" | "host" }) {
           setHidden(true);
         }}
         aria-label={t("how.dismiss")}
-        className="absolute end-2 top-2 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+        className="absolute end-1 top-1 grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
       >
         <X className="size-3.5" strokeWidth={3} />
       </button>
-      <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("how.title")}</div>
+      <div className="pe-10 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("how.title")}</div>
       <ol className="mt-3 grid gap-2 sm:grid-cols-3">
         {steps.map((s, i) => (
           <li key={i} className="flex items-start gap-2 rounded-xl border border-border bg-background p-3">

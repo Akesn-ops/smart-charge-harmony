@@ -6,13 +6,15 @@ import { listHostEarnings, getWallet } from "@/lib/sessions.functions";
 import { TrendingUp } from "lucide-react";
 import { formatUsd } from "@/lib/country";
 import { useCountry } from "@/components/CountryProvider";
+import { formatDateTime } from "@/lib/format-date";
+import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
     meta: [
-      { title: "Host earnings | ChargeLink" },
+      { title: `Host earnings | ${APP_NAME}` },
       { name: "description", content: "Track your earnings in USD per charger, paid sessions and month-by-month performance." },
-      { property: "og:title", content: "Host earnings | ChargeLink" },
+      { property: "og:title", content: `Host earnings | ${APP_NAME}` },
       { property: "og:description", content: "Track your earnings in USD per charger, paid sessions and month-by-month performance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +72,7 @@ function HostEarnings() {
               <div className="font-mono text-xs">{e.description}</div>
               <div className="text-xs text-muted-foreground">{e.payment_method ? t(`pay_methods.m_${e.payment_method}`, { defaultValue: e.payment_method }) : t("pay_methods.direct")}</div>
               <div className="font-mono text-[10px] uppercase text-muted-foreground">
-                {new Date(e.created_at).toLocaleString()}
+                {formatDateTime(e.created_at)}
               </div>
             </div>
             {isOffline(e) && <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">{t("host.received_direct_tag")}</span>}

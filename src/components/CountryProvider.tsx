@@ -11,6 +11,7 @@ import { SUPPORTED_LANGS, applyLanguage } from "@/i18n";
 import { CountryPicker } from "./CountryPicker";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
+import { friendlyError } from "@/lib/errors";
 
 const CountryContext = createContext<{ countries: CountryRecord[]; settings?: CountrySettings; userId: string | null }>({ countries: [], userId: null });
 export const useCountry = () => useContext(CountryContext);
@@ -21,7 +22,7 @@ export function CountryProvider({ children, userId, identityReady }: { children:
   const profileFn = useServerFn(getProfile);
   const confirmFn = useServerFn(confirmCountry);
   const qc = useQueryClient();
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const path = useRouterState({ select: state => state.location.pathname });
   const protectedPage = path === "/onboarding" || /^\/(app|host|admin)(\/|$)/.test(path);
   const catalog = useQuery({ queryKey: ["countries", userId], queryFn: () => userId ? accountCatalogFn() : catalogFn(), enabled: identityReady, staleTime: 60000, refetchInterval: userId ? 60000 : false });
@@ -41,13 +42,12 @@ export function CountryProvider({ children, userId, identityReady }: { children:
     applyLanguage(language);
   }, [catalog.data, code, row, userId, profile.data, path]);
   const confirm = useMutation({ mutationFn: () => confirmFn({ data: { country: selected } }), onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["account-country"] }); await qc.invalidateQueries({ queryKey: ["profile"] }); } });
-  const ar = i18n.language.startsWith("ar"), fr = i18n.language.startsWith("fr");
   const loading = !identityReady || !catalog.data || !profile.data || readyCode !== `${userId}:${code}`;
   let content = children;
   if (protectedPage && userId) {
-    if (catalog.error || profile.error) content = <main className="mx-auto max-w-md space-y-4 p-6"><p role="alert">{ar ? "تعذّر تحميل إعدادات البلد" : fr ? "Paramètres du pays indisponibles" : "Country settings unavailable"}</p><Button onClick={() => { void catalog.refetch(); void profile.refetch(); }}>{ar ? "إعادة المحاولة" : fr ? "Réessayer" : "Retry"}</Button></main>;
-    else if (loading) content = <main className="p-8 text-center text-muted-foreground" role="status">{ar ? "جارٍ التحميل…" : fr ? "Chargement…" : "Loading…"}</main>;
-    else if (!profile.data?.country_confirmed_at || !settings?.isOpen) content = <main className="mx-auto min-h-screen max-w-md space-y-6 px-4 py-10"><Logo /><CountryPicker countries={catalog.data ?? []} value={selected} onChange={setSelected} locationKey={userId} /><Button className="min-h-11 w-full" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{ar ? "تأكيد البلد" : fr ? "Confirmer le pays" : "Confirm country"}</Button>{confirm.error && <p role="alert" className="text-sm text-destructive">{confirm.error.message}</p>}</main>;
+    if (catalog.error || profile.error) content = <main className="mx-auto max-w-md space-y-4 p-6"><p role="alert">{t("country_gate.load_failed")}</p><Button onClick={() => { void catalog.refetch(); void profile.refetch(); }}>{t("common.retry")}</Button></main>;
+    else if (loading) content = <main className="p-8 text-center text-muted-foreground" role="status">{t("common.loading")}</main>;
+    else if (!profile.data?.country_confirmed_at || !settings?.isOpen) content = <main className="mx-auto min-h-screen max-w-md space-y-6 px-4 py-10"><Logo /><CountryPicker countries={catalog.data ?? []} value={selected} onChange={setSelected} locationKey={userId} /><Button className="min-h-11 w-full" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{t("country_gate.confirm")}</Button>{confirm.error && <p role="alert" className="text-sm text-destructive">{friendlyError(confirm.error, t)}</p>}</main>;
   }
   return <CountryContext.Provider value={{ countries: catalog.data ?? [], settings, userId }}>{content}</CountryContext.Provider>;
 }

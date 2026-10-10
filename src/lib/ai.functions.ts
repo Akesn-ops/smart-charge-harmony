@@ -3,6 +3,7 @@ import { generateText, streamText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
+import { APP_NAME } from "@/lib/brand";
 
 const RecommendInput = z.object({
   latitude: z.number(),
@@ -43,7 +44,7 @@ export const recommendCharger = createServerFn({ method: "POST" })
       )
       .join("\n");
 
-    const prompt = `You are ChargeLink's assistant, an EV charging marketplace in ${country.name}. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "none"}.
+    const prompt = `You are ${APP_NAME}'s assistant, an EV charging marketplace in ${country.name}. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "none"}.
 
 Nearby chargers:
 ${list}
@@ -89,7 +90,7 @@ export const chatAssistant = createServerFn({ method: "POST" })
     try {
       const { text } = await generateText({
         model: gateway("openai/gpt-5.5"),
-        prompt: `You are ChargeLink's EV charging assistant for drivers in ${country.name} (prices in ${country.currency}). Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
+        prompt: `You are ${APP_NAME}'s EV charging assistant for drivers in ${country.name} (prices in ${country.currency}). Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
 
 User: ${data.message}`,
       });
@@ -189,7 +190,7 @@ export const supportAssistant = createServerFn({ method: "POST" })
       if (!key) throw new Error("LOVABLE_API_KEY missing");
       const gateway = createLovableAiGatewayProvider(key);
       const langName = data.lang === "ar" ? "Arabic" : data.lang === "fr" ? "French" : "English";
-      const system = `You are the ChargeLink support assistant (EV charging, Lebanon only). Answer ONLY from the facts below, in ${langName}, in at most 4 short sentences. If the facts do not cover it, say so briefly and suggest the contact form.
+      const system = `You are the ${APP_NAME} support assistant (EV charging in the countries it covers). Answer ONLY from the facts below, in ${langName}, in at most 4 short sentences. If the facts do not cover it, say so briefly and suggest the contact form.
 HARD RULES — never break them:
 - Never promise or suggest a refund, compensation or credit.
 - Never decide or take sides in a disagreement between a driver and a host.

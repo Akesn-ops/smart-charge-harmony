@@ -15,15 +15,17 @@ import type { Database } from "@/integrations/supabase/types";
 import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
 import { useCountry } from "@/components/CountryProvider";
+import { APP_NAME } from "@/lib/brand";
+import { friendlyError } from "@/lib/errors";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
 export const Route = createFileRoute("/_authenticated/host/new")({
   head: () => ({
     meta: [
-      { title: "List a charger | ChargeLink" },
+      { title: `List a charger | ${APP_NAME}` },
       { name: "description", content: "Register your charging point in your country with address, connector and power, and an AI-suggested price per kWh." },
-      { property: "og:title", content: "List a charger | ChargeLink" },
+      { property: "og:title", content: `List a charger | ${APP_NAME}` },
       { property: "og:description", content: "Register your charging point in your country with address, connector, power and an AI-suggested price per kWh." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -103,7 +105,7 @@ function NewCharger() {
       toast.success(t("verify.submitted"));
       void navigate({ to: "/host" });
     },
-    onError: (err) => toast.error((err as Error).message),
+    onError: (err) => toast.error(friendlyError(err, t)),
   });
 
   return (
@@ -197,7 +199,7 @@ function NewCharger() {
         >
           {create.isPending ? t("host.form.saving") : t("host.form.save")}
         </button>
-        {create.error && <p className="font-mono text-xs text-destructive">{(create.error as Error).message}</p>}
+        {create.error && <p className="font-mono text-xs text-destructive">{friendlyError(create.error, t)}</p>}
       </form>
     </main>
   );
