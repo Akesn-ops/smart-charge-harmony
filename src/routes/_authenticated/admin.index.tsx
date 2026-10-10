@@ -28,7 +28,8 @@ import {
 import { getAccountCountries } from "@/lib/countries.functions";
 import { formatUsd } from "@/lib/country";
 import { APP_NAME } from "@/lib/brand";
-import { formatDateTime } from "@/lib/format-date";
+import { formatDate, formatDateTime } from "@/lib/format-date";
+import { getAccountDeletionLog } from "@/lib/account-data.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
@@ -298,8 +299,42 @@ function AdminOverview() {
             )}
           </>
         )}
+        {q.isSuccess && <DeletionLog />}
       </main>
     </div>
+  );
+}
+
+/** Account deletions per day: dates and counts only, no identities are stored. */
+function DeletionLog() {
+  const { t } = useTranslation();
+  const fn = useServerFn(getAccountDeletionLog);
+  const q = useQuery({ queryKey: ["admin-account-deletions"], queryFn: () => fn(), retry: false });
+  if (!q.data) return null;
+  return (
+    <section className="mt-8 rounded-2xl border border-border bg-card p-4">
+      <h2 className="font-display text-xl font-extrabold uppercase">
+        {t("admin_overview.deletions_title")}
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("admin_overview.deletions_note")}</p>
+      {q.data.total === 0 ? (
+        <p className="mt-3 text-sm">{t("admin_overview.deletions_empty")}</p>
+      ) : (
+        <>
+          <p className="mt-3 text-sm font-semibold">
+            {t("admin_overview.deletions_total", { count: q.data.total })}
+          </p>
+          <ul className="mt-2 grid gap-1 font-mono text-sm sm:grid-cols-2">
+            {q.data.byDay.slice(0, 30).map((d) => (
+              <li key={d.date} className="flex justify-between gap-4 border-b border-border py-1">
+                <bdi>{formatDate(`${d.date}T12:00:00Z`)}</bdi>
+                <span>{d.count}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 

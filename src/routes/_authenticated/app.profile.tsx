@@ -14,6 +14,7 @@ import { Monitor, Sun, Moon } from "lucide-react";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { ShareLink, inviteUrl, useMyReferralCode } from "@/components/ShareLink";
+import { YourDataSection } from "@/components/YourDataSection";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 
@@ -156,6 +157,7 @@ function ProfilePage() {
           <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         )}
       </section>
+      <YourDataSection />
     </main>
   );
 }

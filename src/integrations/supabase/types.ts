@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletions: {
+        Row: {
+          deleted_on: string
+          id: string
+        }
+        Insert: {
+          deleted_on?: string
+          id?: string
+        }
+        Update: {
+          deleted_on?: string
+          id?: string
+        }
+        Relationships: []
+      }
       assistant_usage: {
         Row: {
           created_at: string

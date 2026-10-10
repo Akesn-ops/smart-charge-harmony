@@ -490,11 +490,13 @@
     "responsibility_body": "L'accord de recharge et de paiement est conclu entre le conducteur et l'hôte. {{app}} n'y est pas partie, n'agit pas en tant qu'agent pour l'une ou l'autre des parties, et n'est pas responsable de l'état, de la sécurité, de la disponibilité ou de la précision d'une borne de recharge, ni d'un paiement non effectué. Les hôtes sont responsables de leur équipement et de toutes les taxes sur leurs revenus. {{app}} ne prend aucune commission pendant la phase pilote.",
     "data_title": "5. Vos données",
     "data_body": "Nous stockons votre nom, votre adresse e-mail, votre langue, les détails de votre véhicule si vous les ajoutez, vos réservations, vos sessions de recharge, vos avis et les bornes de recharge que vous publiez, y compris leur emplacement exact. Nous utilisons ces données uniquement pour faire fonctionner le service : afficher les bornes de recharge sur la carte, gérer les réservations et les sessions, et vous montrer votre historique. Les hôtes voient vos réservations et vos sessions à leurs bornes de recharge, identifiées par votre prénom et l’initiale de votre nom, sans votre e-mail ni d’autres informations de profil. Les recherches de trajet sont envoyées à notre fournisseur de cartes pour trouver des lieux et des itinéraires. Nous ne vendons pas vos données et ne les utilisons pas à des fins publicitaires.",
-    "deletion_title": "6. Suppression de vos données",
-    "deletion_body": "Vous pouvez nous demander de supprimer votre compte à tout moment. Nous supprimons alors votre profil, vos réservations, vos avis et les bornes de recharge que vous avez publiées. Les enregistrements des sessions réglées sont conservés sous forme anonymisée, sans votre nom ni votre e-mail, afin que l'autre partie conserve un historique précis.",
-    "contact_title": "7. Contact",
+    "deletion_title": "7. Suppression de votre compte",
+    "deletion_body": "Vous pouvez supprimer votre compte vous-même dans Profil → Vos données, en saisissant le mot de confirmation. Nous effaçons alors votre nom, vos photos et les détails de votre véhicule, supprimons vos favoris et vos échanges avec le support, retirons le texte de vos avis (la note reste), annulons vos réservations en attente et retirons vos bornes de la publication. Les enregistrements des sessions réglées, des paiements et des mouvements de portefeuille sont conservés sans votre nom, comme expliqué ci-dessus. La suppression n'est pas possible tant qu'une réservation ou une session de recharge est en cours ou attend un paiement.",
+    "contact_title": "8. Contact",
     "contact_body": "Pour toute question, tout litige ou toute demande de suppression, contactez {{app}} sur WhatsApp si disponible ou via le formulaire de contact dans l’application. Nous répondrons sous 30 jours.",
-    "free_verification": "La vérification d’une borne de recharge est gratuite et ne dépend jamais d’un achat auprès d’AKESN."
+    "free_verification": "La vérification d’une borne de recharge est gratuite et ne dépend jamais d’un achat auprès d’AKESN.",
+    "privacy_title": "6. Ce que nous conservons, pourquoi et combien de temps",
+    "privacy_body": "Ce que nous conservons : votre profil, les bornes que vous publiez, vos réservations, sessions de recharge, paiements, mouvements de portefeuille, avis, demandes de support et notifications.\nPourquoi : uniquement pour faire fonctionner le service et garder un historique exact pour le conducteur et l'hôte.\nCombien de temps : tant que votre compte est ouvert. Les enregistrements financiers (sessions réglées, paiements et mouvements de portefeuille) sont conservés après la suppression aussi longtemps que la loi comptable l'exige, sans votre nom.\nTélécharger : Profil → Vos données → Télécharger mes données vous donne un fichier avec tous vos propres enregistrements.\nSupprimer : Profil → Vos données → Supprimer mon compte.\nNous ne vendons jamais vos données. Pour toute question sur la confidentialité, utilisez le formulaire de contact dans l'application."
   },
   "support": {
     "whatsapp": "Assistance sur WhatsApp",
@@ -673,7 +675,11 @@
     "escalations": "Escalades de l’assistant",
     "pending_approvals": "Approbations en attente",
     "open_requests": "Demandes d’assistance ouvertes",
-    "stale_power": "Bornes dont l’état d’alimentation date de plus de 6 heures"
+    "stale_power": "Bornes dont l’état d’alimentation date de plus de 6 heures",
+    "deletions_title": "Suppressions de compte",
+    "deletions_total": "{{count}} comptes supprimés au total",
+    "deletions_empty": "Aucun compte n'a été supprimé.",
+    "deletions_note": "Seule la date est enregistrée, jamais l'identité de la personne."
   },
   "share": {
     "share_charger": "Partager la borne",
@@ -701,7 +707,8 @@
     "already_registered": "Un compte existe déjà avec cet e-mail. Connectez-vous.",
     "weak_password": "Choisissez un mot de passe plus long (au moins 6 caractères).",
     "email_unconfirmed": "Confirmez d’abord votre e-mail avec le lien envoyé.",
-    "language_save": "Votre langue n’a pas pu être enregistrée dans votre compte."
+    "language_save": "Votre langue n’a pas pu être enregistrée dans votre compte.",
+    "account_busy": "Vous avez une réservation ou une session de recharge en cours ou en attente de paiement. Terminez-la d'abord, puis réessayez."
   },
   "country_gate": {
     "title": "Choisissez votre pays",
@@ -830,5 +837,20 @@
     "closure_removed": "Date de fermeture supprimée",
     "remove_closure": "Supprimer la fermeture du {{date}}",
     "closed_on": "Fermé le : {{dates}}"
+  },
+  "your_data": {
+    "title": "Vos données",
+    "download_body": "Téléchargez un fichier avec tout ce que nous détenons sur vous : profil, bornes, réservations, sessions, paiements, portefeuille, demandes de support, avis et notifications.",
+    "download": "Télécharger mes données",
+    "downloading": "Préparation…",
+    "downloaded": "Votre fichier de données est prêt.",
+    "delete_title": "Supprimer mon compte",
+    "delete_warning": "Cette action est irréversible. Votre nom, vos photos, votre véhicule, vos favoris, vos échanges avec le support et le texte de vos avis sont supprimés, les réservations en attente sont annulées et vos bornes sont masquées aux conducteurs. Les sessions réglées, paiements et mouvements de portefeuille sont conservés sans votre nom, comme l'exige la comptabilité.",
+    "confirm_word": "SUPPRIMER",
+    "confirm_label": "Saisissez {{word}} pour confirmer",
+    "delete": "Supprimer mon compte",
+    "deleting": "Suppression…",
+    "deleted": "Votre compte a été supprimé.",
+    "privacy_link": "Comment nous traitons vos données"
   }
 }

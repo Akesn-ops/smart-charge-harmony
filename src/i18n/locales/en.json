@@ -490,11 +490,13 @@
     "responsibility_body": "The agreement to charge and to pay is between the driver and the host. {{app}} is not a party to it, does not act as an agent for either side, and is not responsible for a charger's condition, safety, availability or accuracy, or for a payment that is not made. Hosts are responsible for their equipment and for any taxes on what they earn. {{app}} takes no commission during the pilot.",
     "data_title": "5. Your data",
     "data_body": "We store your name, email address, language, your vehicle details if you add them, your bookings, charging sessions, reviews and the chargers you list, including their exact location. We use this only to run the service: showing chargers on the map, handling bookings and sessions, and showing you your history. Hosts see your bookings and sessions at their chargers, identified by your first name and last initial, without your email or other profile details. Trip searches are sent to our map provider to find places and routes. We do not sell your data or use it for advertising.",
-    "deletion_title": "6. Deleting your data",
-    "deletion_body": "You can ask us to delete your account at any time. We then delete your profile, bookings, reviews and listed chargers. Records of settled sessions are kept in anonymised form, without your name or email, so the other side keeps an accurate history.",
-    "contact_title": "7. Contact",
+    "deletion_title": "7. Deleting your account",
+    "deletion_body": "You can delete your account yourself under Profile → Your data, by typing the confirmation word. We then clear your name, photos and vehicle details, remove your favourites and support conversations, remove the text of your reviews (the star rating stays), cancel your pending bookings and unpublish your chargers. Records of settled sessions, payments and wallet movements are kept without your name, as explained above. Deletion is not possible while a booking or a charging session is in progress or still waiting for payment.",
+    "contact_title": "8. Contact",
     "contact_body": "For questions, disputes about a session or a deletion request, contact the {{app}} team on WhatsApp where available or through the contact form in the app. We will reply within 30 days.",
-    "free_verification": "Charger verification is free and never depends on buying anything from AKESN."
+    "free_verification": "Charger verification is free and never depends on buying anything from AKESN.",
+    "privacy_title": "6. What we keep, why and for how long",
+    "privacy_body": "What we keep: your profile, the chargers you list, your bookings, charging sessions, payments, wallet movements, reviews, support requests and notifications.\nWhy: only to run the service and to keep an accurate history for both driver and host.\nHow long: while your account is open. Money records (settled sessions, payments and wallet movements) are kept after deletion for as long as accounting law requires, without your name.\nDownload: Profile → Your data → Download my data gives you a file with all of your own records.\nDelete: Profile → Your data → Delete my account.\nWe never sell your data. For any privacy question, use the contact form in the app."
   },
   "support": {
     "whatsapp": "Help on WhatsApp",
@@ -673,7 +675,11 @@
     "escalations": "Assistant escalations",
     "pending_approvals": "Pending approvals",
     "open_requests": "Open support requests",
-    "stale_power": "Chargers with power status older than 6 hours"
+    "stale_power": "Chargers with power status older than 6 hours",
+    "deletions_title": "Account deletions",
+    "deletions_total": "{{count}} accounts deleted in total",
+    "deletions_empty": "No accounts have been deleted.",
+    "deletions_note": "Only the date is recorded, never who deleted their account."
   },
   "share": {
     "share_charger": "Share charger",
@@ -701,7 +707,8 @@
     "already_registered": "An account with this email already exists. Sign in instead.",
     "weak_password": "Choose a longer password (at least 6 characters).",
     "email_unconfirmed": "Confirm your email first, using the link we sent you.",
-    "language_save": "Your language could not be saved to your account."
+    "language_save": "Your language could not be saved to your account.",
+    "account_busy": "You have a booking or charging session in progress or waiting for payment. Finish it first, then try again."
   },
   "country_gate": {
     "title": "Choose your country",
@@ -830,5 +837,20 @@
     "closure_removed": "Closed date removed",
     "remove_closure": "Remove closed date {{date}}",
     "closed_on": "Closed on: {{dates}}"
+  },
+  "your_data": {
+    "title": "Your data",
+    "download_body": "Download a file with everything we hold about you: profile, chargers, bookings, sessions, payments, wallet, support requests, reviews and notifications.",
+    "download": "Download my data",
+    "downloading": "Preparing…",
+    "downloaded": "Your data file is ready.",
+    "delete_title": "Delete my account",
+    "delete_warning": "This cannot be undone. Your name, photos, vehicle, favourites, support conversations and review text are removed, pending bookings are cancelled and your chargers are hidden from drivers. Settled sessions, payments and wallet records are kept without your name, as required for accounting.",
+    "confirm_word": "DELETE",
+    "confirm_label": "Type {{word}} to confirm",
+    "delete": "Delete my account",
+    "deleting": "Deleting…",
+    "deleted": "Your account has been deleted.",
+    "privacy_link": "How we handle your data"
   }
 }
