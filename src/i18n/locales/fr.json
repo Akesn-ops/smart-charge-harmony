@@ -530,9 +530,9 @@
     "approved": "Borne de recharge approuvée",
     "rejected": "Borne de recharge rejetée",
     "rereview_title": "Modifiés après approbation",
-    "rereview_subtitle": "Ces bornes publiées ont changé leurs photos ou leur note d'accès après approbation. Elles restent sur la carte ; vérifiez-les puis marquez-les comme revues.",
+    "rereview_subtitle": "Ces bornes publiées ont changé leur nom, connecteur, puissance, prix, photos ou note d'accès après approbation. Elles restent sur la carte ; vérifiez-les puis marquez-les comme revues.",
     "rereview_empty": "Aucune borne approuvée n'a changé depuis sa revue.",
-    "rereview_changed": "Modifiée après approbation : photos ou note d'accès",
+    "rereview_changed": "Modifiée après approbation",
     "rereview_open": "Ouvrir la page de la borne",
     "rereview_mark": "Marquer comme revue",
     "rereview_done": "Marquée comme revue"

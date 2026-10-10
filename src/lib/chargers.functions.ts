@@ -525,7 +525,7 @@ export const reviewCharger = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Approved chargers whose photos or access note changed after approval, for an admin second look. */
+/** Approved chargers whose name, connector, power, price, photos or access note changed after approval, for an admin second look. */
 export const listRereviewChargers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -533,7 +533,7 @@ export const listRereviewChargers = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("chargers")
-      .select("id,name,address,city,country,photo_url,needs_rereview_at")
+      .select("id,name,address,city,country,photo_url,connector,power_kw,price_per_kwh,needs_rereview_at")
       .eq("approval_status", "approved")
       .not("needs_rereview_at", "is", null)
       .order("needs_rereview_at", { ascending: true })
@@ -558,7 +558,7 @@ export const listRereviewChargers = createServerFn({ method: "GET" })
           const url = /^https?:\/\//.test(p) ? p : signed.get(p);
           return url ? [url] : [];
         });
-        return { id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, needs_rereview_at: c.needs_rereview_at!, access_note: d?.access_note ?? "", photos };
+        return { id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, connector: c.connector, power_kw: c.power_kw, price_per_kwh: c.price_per_kwh, needs_rereview_at: c.needs_rereview_at!, access_note: d?.access_note ?? "", photos };
       }),
     );
   });

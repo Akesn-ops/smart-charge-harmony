@@ -114,6 +114,7 @@ function RereviewRow({ c, onDone }: { c: RereviewCharger; onDone: () => void }) 
     <div className="rounded-2xl border border-border bg-card p-4">
       <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
       <div className="text-xs text-muted-foreground">{c.address} · {c.city}</div>
+      <div className="mt-1 font-mono text-xs" dir="ltr">{c.power_kw} kW · {c.connector.toUpperCase()} · {formatUsd(c.price_per_kwh)}/kWh</div>
       <p className="mt-2 text-sm font-semibold">{t("admin.rereview_changed")}</p>
       <p className="text-xs text-muted-foreground">{formatDateTime(c.needs_rereview_at)}</p>
       {c.photos.length > 0 ? (

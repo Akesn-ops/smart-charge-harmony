@@ -530,9 +530,9 @@
     "approved": "Charger approved",
     "rejected": "Charger rejected",
     "rereview_title": "Changed after approval",
-    "rereview_subtitle": "These published chargers changed their photos or access note after approval. They stay on the map; take a look and mark them as reviewed.",
+    "rereview_subtitle": "These published chargers changed their name, connector, power, price, photos or access note after approval. They stay on the map; take a look and mark them as reviewed.",
     "rereview_empty": "No approved charger has changed since its review.",
-    "rereview_changed": "Changed after approval: photos or access note",
+    "rereview_changed": "Changed after approval",
     "rereview_open": "Open the charger page",
     "rereview_mark": "Mark as reviewed",
     "rereview_done": "Marked as reviewed"
