@@ -74,7 +74,7 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   });
 }
 
-function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
+function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "") {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
@@ -90,6 +90,12 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";
   dot.setAttribute("aria-hidden", "true");
   el.prepend(dot);
+  if (c.is_demo && demoLabel) {
+    const tag = document.createElement("span");
+    tag.className = "map-demo-tag";
+    tag.textContent = demoLabel;
+    el.append(tag);
+  }
   return el;
 }
 
@@ -202,8 +208,8 @@ export default function MapboxMap({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
     for (const c of chargers) {
-      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
-      el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}`);
+      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1, t("demo_charger.tag"));
+      el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelect?.(c.id);

@@ -129,6 +129,7 @@ export type Database = {
           host_id: string | null
           id: string
           is_available: boolean
+          is_demo: boolean
           latitude: number
           longitude: number
           name: string
@@ -156,6 +157,7 @@ export type Database = {
           host_id?: string | null
           id?: string
           is_available?: boolean
+          is_demo?: boolean
           latitude: number
           longitude: number
           name: string
@@ -183,6 +185,7 @@ export type Database = {
           host_id?: string | null
           id?: string
           is_available?: boolean
+          is_demo?: boolean
           latitude?: number
           longitude?: number
           name?: string
@@ -285,6 +288,8 @@ export type Database = {
           code: string
           currency: string
           default_language: string
+          demo_hidden: boolean
+          demo_hide_threshold: number
           is_open: boolean
           languages: string[]
           map_center: Json
@@ -304,6 +309,8 @@ export type Database = {
           code: string
           currency: string
           default_language: string
+          demo_hidden?: boolean
+          demo_hide_threshold?: number
           is_open?: boolean
           languages: string[]
           map_center: Json
@@ -323,6 +330,8 @@ export type Database = {
           code?: string
           currency?: string
           default_language?: string
+          demo_hidden?: boolean
+          demo_hide_threshold?: number
           is_open?: boolean
           languages?: string[]
           map_center?: Json
@@ -916,6 +925,8 @@ export type Database = {
           secondary_currency: Json | null
           support_whatsapp: string
           wallet_enabled: boolean
+          demo_hide_threshold: number
+          demo_hidden: boolean
         }[]
         SetofOptions: {
           from: "*"

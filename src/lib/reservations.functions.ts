@@ -17,15 +17,21 @@ export const createReservation = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) => CreateInput.parse(raw))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { accountCountry } = await import("./countries.server");
-    const country = await accountCountry(supabase, userId);
+    const { accountCountry, loadCountrySettings } = await import("./countries.server");
+    await accountCountry(supabase, userId);
     const { data: charger, error: cErr } = await supabase
       .from("chargers")
       .select("price_per_kwh,currency,is_available,country")
       .eq("id", data.charger_id)
       .single();
     if (cErr || !charger) throw new Error("Charger not found");
-    if (charger.country !== country.code) throw new Error("Choose a charger in your account country");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // is_demo has no browser grant; read it server-side for the charger the driver can already see.
+    const { data: demo, error: dErr } = await supabaseAdmin.from("chargers").select("is_demo").eq("id", data.charger_id).single();
+    if (dErr) throw new Error(dErr.message);
+    if (demo.is_demo) throw new Error("This is an example charger and cannot be booked.");
+    // Drivers may book in any open country, not only their account country.
+    if (!(await loadCountrySettings(supabase, charger.country)).isOpen) throw new Error("This charger is in a country we do not cover yet");
     if (!charger.is_available) throw new Error("Charger is not available for new reservations");
 
     const { data: overlapping, error: oErr } = await supabase
@@ -39,7 +45,6 @@ export const createReservation = createServerFn({ method: "POST" })
     if ((overlapping ?? []).length > 0) throw new Error("Selected time slot overlaps with an existing reservation");
 
     const estimated_cost = roundMoney(Number(charger.price_per_kwh) * data.estimated_kwh);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: res, error } = await supabaseAdmin
       .from("reservations")
       .insert({

@@ -55,3 +55,14 @@ export const setCountryWallet = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+export const setCountryDemo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ code: z.string().regex(/^[A-Z]{2}$/), hidden: z.boolean(), threshold: z.number().int().min(0).max(10000) }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || admin !== true) throw new Error("Not authorized");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("countries").update({ demo_hidden: data.hidden, demo_hide_threshold: data.threshold }).eq("code", data.code);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

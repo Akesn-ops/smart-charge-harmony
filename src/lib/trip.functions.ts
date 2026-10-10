@@ -89,12 +89,19 @@ export const planTrip = createServerFn({ method: "POST" })
     const route = await fetchRoute(a, b);
 
     // Chargers near the route corridor (20 km).
-    const { data: chargersRaw, error } = await context.supabase
+    const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+    const scope = await publicChargerScope();
+    // is_demo has no browser grant, so this public read runs server-side with explicit public filters.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let chargersQuery = supabaseAdmin
       .from("chargers")
       .select("id,name,city,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating")
       .eq("visibility", "public")
       .eq("approval_status", "approved")
       .eq("country", country.code);
+    const hideDemo = demoFilter(scope);
+    if (hideDemo) chargersQuery = chargersQuery.or(hideDemo);
+    const { data: chargersRaw, error } = await chargersQuery;
     if (error) throw new Error(error.message);
 
     const corridor: TripCorridorCharger[] = [];

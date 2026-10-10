@@ -26,6 +26,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
         q: z.string().trim().min(2).max(120),
         lang: z.enum(["en", "ar", "fr"]).default("ar"),
         near: z.tuple([z.number(), z.number()]).optional(),
+        scope: z.enum(["home", "all"]).default("home"),
       })
       .parse(raw),
   )
@@ -41,6 +42,14 @@ export const searchPlaces = createServerFn({ method: "POST" })
       limit: "6",
       language: country.languages.includes(data.lang) ? data.lang : country.defaultLanguage,
     };
+    if (data.scope === "all") {
+      // Every covered country: combine the open countries' Mapbox filters server-side.
+      const { data: open, error } = await context.supabase.from("countries").select("mapbox_country_filter").eq("is_open", true);
+      if (error) throw new Error(error.message);
+      params.country = [...new Set((open ?? []).flatMap((c) => c.mapbox_country_filter.split(",")).filter((c) => /^[a-z]{2}$/.test(c)))].join(",") || country.mapboxCountryFilter;
+      params.language = data.lang;
+      delete params.bbox;
+    }
     if (data.near) params.proximity = `${data.near[1]},${data.near[0]}`;
     const res = await mapboxGet<{ features: V6Feature[] }>("/search/geocode/v6/forward", params);
     return (res.features ?? []).map(toPlace);

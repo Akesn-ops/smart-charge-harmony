@@ -611,5 +611,16 @@
     "sign_in": "Connectez-vous pour utiliser l'assistant.",
     "via_badge": "Via l'assistant",
     "restart": "Nouvelle conversation"
+  },
+  "demo_charger": {
+    "tag": "Démo",
+    "note": "Cette borne est un exemple. Elle ne peut pas être réservée.",
+    "cannot_book": "Cette borne est un exemple et ne peut pas être réservée."
+  },
+  "admin_demo": {
+    "title": "Bornes de démonstration",
+    "hide_now": "Masquer les bornes de démo maintenant",
+    "threshold": "Masquer automatiquement dès que ce nombre de vraies bornes est approuvé",
+    "saved": "Réglages de démo enregistrés"
   }
 }

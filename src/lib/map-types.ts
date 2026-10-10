@@ -8,6 +8,7 @@ export type MapCharger = {
   power_kw: number;
   is_available: boolean;
   city?: string | null;
+  is_demo?: boolean;
   powerReport?: import("./power-status").PowerReport;
 };
 

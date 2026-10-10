@@ -24,7 +24,7 @@ export const ensureDemoNetwork = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Demo chargers always belong to the dedicated demo host account, never to the caller,
     // so payouts from demo sessions go to that account.
-    const rows = DEMO_CHARGERS.map((c) => ({ ...c, host_id: DEMO_HOST_ID }));
+    const rows = DEMO_CHARGERS.map((c) => ({ ...c, host_id: DEMO_HOST_ID, is_demo: true }));
     const { data, error } = await supabaseAdmin.from("chargers").insert(rows).select("id");
     if (error) throw new Error(error.message);
     return { seeded: (data ?? []).length };

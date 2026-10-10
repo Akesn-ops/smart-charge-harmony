@@ -16,7 +16,8 @@ import { HowItWorks } from "@/components/HowItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import type { MapCharger } from "@/lib/map-types";
-import { COUNTRY_CODE, MAP_CENTER, formatUsd } from "@/lib/country";
+import { MAP_CENTER, formatUsd } from "@/lib/country";
+import { DemoTag } from "@/components/DemoTag";
 import { useCountry } from "@/components/CountryProvider";
 
 const ChargerMap = lazy(() => import("@/components/MapboxMap"));
@@ -99,12 +100,11 @@ function DriverExplore() {
 
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
-      if (c.country !== settings?.code) return false;
       if (poweredOnly && !isPoweredNow(reports.get(c.id), now)) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
       return true;
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
-  }, [chargers, connectorFilter, center, poweredOnly, reports, now, settings?.code]);
+  }, [chargers, connectorFilter, center, poweredOnly, reports, now]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -116,6 +116,7 @@ function DriverExplore() {
     power_kw: Number(c.power_kw),
     is_available: c.is_available,
     city: c.city,
+    is_demo: c.is_demo,
     powerReport: reports.get(c.id),
   }));
 
@@ -177,18 +178,18 @@ function DriverExplore() {
             <Button key={c.id} variant="ghost" onClick={() => setSelectedId(c.id)} aria-pressed={selected?.id === c.id} className={`h-auto min-h-24 w-full justify-start gap-3 whitespace-normal rounded-none border-b border-border px-4 py-3 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
               {c.photo_url ? <img src={c.photo_url} alt={c.name} loading="lazy" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
               <span className="min-w-0 flex-1">
-                <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
+                <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}{c.is_demo && <DemoTag className="ms-2" />}</span>
                 <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} /></span>
                 <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
                 {selected?.id === c.id && <VerifiedBadge status={c.approval_status} className="mt-1" />}
               </span>
-              <span className={`shrink-0 text-end text-sm font-bold text-primary ${c.is_available ? "" : "line-through"}`}>{formatUsd(c.price_per_kwh)}<span className="block text-[10px] font-normal text-muted-foreground">/kWh</span></span>
+              <span className={`shrink-0 text-end text-sm font-bold text-primary ${c.is_available ? "" : "line-through"}`}>{formatUsd(c.price_per_kwh, c.currency)}<span className="block text-[10px] font-normal text-muted-foreground">/kWh</span></span>
             </Button>
           ))}
         </div>
         <div className="shrink-0 px-4 py-3">
-          <Button disabled={!selected?.is_available || reports.get(selected?.id ?? "")?.status === "no_power"} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{reports.get(selected?.id ?? "")?.status === "no_power" ? t("power.no_power") : t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>
+          {selected?.is_demo ? <div className="space-y-2"><p className="text-sm text-muted-foreground"><DemoTag className="me-2" />{t("demo_charger.note")}</p><Button variant="outline" onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="min-h-11 w-full whitespace-normal">{copy.details}<span className="truncate">· {selected.name}</span></Button></div> : <Button disabled={!selected?.is_available || reports.get(selected?.id ?? "")?.status === "no_power"} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{reports.get(selected?.id ?? "")?.status === "no_power" ? t("power.no_power") : t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>}
           <details className="mt-2 text-xs text-muted-foreground">
             <summary className="cursor-pointer py-1">{t("driver.ai_pick")} · {copy.details}</summary>
             <div className="py-2"><Button variant="outline" size="sm" disabled={rec.isPending || filtered.length === 0} onClick={() => rec.mutate()}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button><p className="mt-2">{rec.data?.text ?? t("driver.ai_pick_reason")}</p><HowItWorks role="driver" /></div>

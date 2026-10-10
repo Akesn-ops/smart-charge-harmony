@@ -15,22 +15,24 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
   const lang = i18n.language.startsWith("fr") ? "fr" : i18n.language.startsWith("en") ? "en" : "ar";
-  const copy = lang === "ar" ? { search: "ابحث عن مدينة أو شارع أو محطة شحن", matched: "مطابقة", empty: "لا توجد نتائج", loading: "جارٍ البحث…" } : lang === "fr" ? { search: "Ville, rue ou borne de recharge", matched: "Correspondance", empty: "Aucun résultat", loading: "Recherche…" } : { search: "Search towns, streets or chargers", matched: "Matched", empty: "No results", loading: "Searching…" };
+  const copy = lang === "ar" ? { search: "ابحث عن مدينة أو شارع أو محطة شحن", matched: "مطابقة", empty: "لا توجد نتائج", loading: "جارٍ البحث…", everywhere: "ابحث في كل البلدان التي نغطيها" } : lang === "fr" ? { search: "Ville, rue ou borne de recharge", matched: "Correspondance", empty: "Aucun résultat", loading: "Recherche…", everywhere: "Rechercher dans tous les pays couverts" } : { search: "Search towns, streets or chargers", matched: "Matched", empty: "No results", loading: "Searching…", everywhere: "Search all countries we cover" };
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [places, setPlaces] = useState<Place[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [retry, setRetry] = useState(0);
+  // The user's country comes first; they can widen the search to every covered country.
+  const [everywhere, setEverywhere] = useState(false);
   const search = useServerFn(searchPlaces);
   const request = useRef(0);
   const id = useId();
   const prepared = useMemo(() => prepareSearch(text), [text]);
   const providerQuery = mapboxSearchText(text);
-  const local = useMemo(() => chargers.filter((c) => c.country === settings?.code).flatMap((c) => {
+  const local = useMemo(() => chargers.filter((c) => everywhere || c.country === settings?.code).flatMap((c) => {
     const match = matchSearch(text, [c.name, c.address, c.city]);
     return match ? [{ ...c, score: match.score, alias: match.alias }] : [];
-  }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 6), [chargers, text, settings?.code]);
+  }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 6), [chargers, text, settings?.code, everywhere]);
 
   useEffect(() => {
     const current = ++request.current;
@@ -40,7 +42,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
     setStatus("loading");
     const timer = setTimeout(async () => {
       try {
-        const result = await search({ data: { q: providerQuery, lang } });
+        const result = await search({ data: { q: providerQuery, lang, scope: everywhere ? "all" : "home" } });
         if (request.current !== current) return;
         setPlaces(result);
         setStatus("idle");
@@ -49,7 +51,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
       }
     }, 300);
     return () => { clearTimeout(timer); request.current++; };
-  }, [providerQuery, lang, search, retry]);
+  }, [providerQuery, lang, search, retry, everywhere]);
 
   const results: Result[] = [
     ...local.map((c) => ({ id: `charger-${c.id}`, chargerId: c.id, name: c.name, detail: c.address || c.city || "", latitude: Number(c.latitude), longitude: Number(c.longitude), alias: c.alias, unavailable: !c.is_available })),
@@ -61,7 +63,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
     <div className="explore-floating flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-3">
       <Search className="size-5 shrink-0 text-muted-foreground" />
       <input type="search" role="combobox" aria-label={copy.search} aria-autocomplete="list" aria-expanded={visible} aria-controls={`${id}-list`} aria-activedescendant={visible && active >= 0 ? `${id}-${active}` : undefined} placeholder={copy.search} value={text}
-        onChange={(e) => { setText(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
+        onChange={(e) => { setText(e.target.value); setOpen(true); setEverywhere(false); }} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
         onKeyDown={(e) => {
           if ((e.key === "ArrowDown" || e.key === "ArrowUp") && results.length) { e.preventDefault(); setOpen(true); setActive((a) => e.key === "ArrowDown" ? (a + 1) % results.length : (a <= 0 ? results.length - 1 : a - 1)); }
           else if (e.key === "Enter" && visible) { e.preventDefault(); const result = results[active >= 0 ? active : 0]; if (result) pick(result); }
@@ -77,6 +79,7 @@ export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCh
       {status === "loading" && <li className="p-3 text-sm text-muted-foreground" role="status">{copy.loading}</li>}
       {status === "error" && <li className="p-3 text-sm text-destructive" role="alert">{t("trip.search_failed")} <Button variant="ghost" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => setRetry((value) => value + 1)}>{t("common.retry")}</Button></li>}
       {!results.length && status === "idle" && <li className="p-3 text-sm text-muted-foreground">{copy.empty}</li>}
+      {!everywhere && status !== "loading" && <li><Button variant="ghost" onMouseDown={(e) => e.preventDefault()} onClick={() => setEverywhere(true)} className="h-auto min-h-11 w-full justify-start whitespace-normal text-start text-sm text-primary"><Search className="size-4 shrink-0" />{copy.everywhere}</Button></li>}
     </ul>}
   </div>;
 }

@@ -611,5 +611,16 @@
     "sign_in": "Sign in to use the assistant.",
     "via_badge": "Via assistant",
     "restart": "New conversation"
+  },
+  "demo_charger": {
+    "tag": "Demo",
+    "note": "This is an example charger. It cannot be booked.",
+    "cannot_book": "This is an example charger and cannot be booked."
+  },
+  "admin_demo": {
+    "title": "Demo chargers",
+    "hide_now": "Hide demo chargers now",
+    "threshold": "Hide automatically once this many real chargers are approved",
+    "saved": "Demo settings saved"
   }
 }

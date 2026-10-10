@@ -1,27 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
 import { withinCountry, type CountrySettings } from "./country";
 
-function publicClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
-}
-
 export const listPublicChargers = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = publicClient();
-  const { data, error } = await supabase
+  const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+  const scope = await publicChargerScope();
+  // is_demo has no browser grant, so public reads run server-side with explicit public filters.
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+  let query = supabase
     .from("chargers")
-    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url")
+    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url,is_demo")
     .eq("visibility", "public")
     .eq("approval_status", "approved")
-    .order("rating", { ascending: false })
-    .limit(200);
+    .in("country", scope.openCountries);
+  const hideDemo = demoFilter(scope);
+  if (hideDemo) query = query.or(hideDemo);
+  const { data, error } = await query.order("rating", { ascending: false }).limit(500);
   if (error) throw new Error(error.message);
   return signPhotos(data ?? []);
 });
@@ -29,14 +24,20 @@ export const listPublicChargers = createServerFn({ method: "GET" }).handler(asyn
 export const getPublicCharger = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data }) => {
-    const supabase = publicClient();
-    const { data: c, error } = await supabase
+    const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+    const scope = await publicChargerScope();
+    // is_demo has no browser grant, so public reads run server-side with explicit public filters.
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+    let query = supabase
       .from("chargers")
-      .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url,approval_status")
+      .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url,approval_status,is_demo")
       .eq("id", data.id)
       .eq("visibility", "public")
       .eq("approval_status", "approved")
-      .single();
+      .in("country", scope.openCountries);
+    const hideDemo = demoFilter(scope);
+    if (hideDemo) query = query.or(hideDemo);
+    const { data: c, error } = await query.single();
     if (error) throw new Error(error.message);
     return (await signPhotos([c]))[0]!;
   });
@@ -328,24 +329,31 @@ export const getHostStats = createServerFn({ method: "GET" })
     };
   });
 
-/** Public network summary for the landing page. */
+/** Public network summary for the landing page. The count only includes real (non-demo) chargers. */
 export const getNetworkSummary = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = publicClient();
+  const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+  const scope = await publicChargerScope();
+  // is_demo has no browser grant, so public reads run server-side with explicit public filters.
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const { count, error } = await supabase
     .from("chargers")
     .select("id", { count: "exact", head: true })
     .eq("visibility", "public")
     .eq("approval_status", "approved")
-    .eq("is_available", true);
+    .eq("is_available", true)
+    .eq("is_demo", false)
+    .in("country", scope.openCountries);
   if (error) throw new Error(error.message);
-  const { data: examples, error: e2 } = await supabase
+  let examplesQuery = supabase
     .from("chargers")
     .select("id,name,city,power_kw,price_per_kwh")
     .eq("visibility", "public")
     .eq("approval_status", "approved")
     .eq("is_available", true)
-    .order("rating", { ascending: false })
-    .limit(2);
+    .in("country", scope.openCountries);
+  const hideDemo = demoFilter(scope);
+  if (hideDemo) examplesQuery = examplesQuery.or(hideDemo);
+  const { data: examples, error: e2 } = await examplesQuery.order("rating", { ascending: false }).limit(2);
   if (e2) throw new Error(e2.message);
   return { count: count ?? 0, examples: examples ?? [] };
 });

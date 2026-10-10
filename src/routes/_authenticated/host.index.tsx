@@ -17,7 +17,7 @@ import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
 import { formatLbp, formatUsd, settingsFor } from "@/lib/country";
 
-type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by">;
+type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by" | "is_demo">;
 
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({

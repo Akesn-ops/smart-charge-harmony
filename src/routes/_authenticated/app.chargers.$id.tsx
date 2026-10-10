@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { VerifiedBadge, WhatsAppHelp } from "@/components/Support";
 import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
 import { formatUsd, formatMoney, roundMoney } from "@/lib/country";
+import { DemoTag } from "@/components/DemoTag";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
   head: () => ({
@@ -116,13 +117,14 @@ function ChargerDetail() {
           <p className="text-sm text-muted-foreground">{c.city}, {c.country}</p>
           <Button variant="outline" size="icon" onClick={() => toggle.mutate()} disabled={toggle.isPending} aria-label={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} title={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} className={isFavorite ? "border-destructive text-destructive" : ""}><Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} /></Button>
         </div>
-        <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}</h1>
+        <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}{c.is_demo && <DemoTag className="ms-2" />}</h1>
+        {c.is_demo && <p className="mt-2 text-sm text-muted-foreground">{t("demo_charger.note")}</p>}
         <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" />{c.address}</p>
         <div className="mt-3"><VerifiedBadge status={c.approval_status} /></div>
         <div className="mt-3"><PowerStatusLine report={reports.get(id)} now={now} /></div>
         {noPower && <p className="mt-2 text-sm text-muted-foreground">{t("power.booking_blocked")}</p>}
         <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-          <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
+          <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh, c.currency)}/kWh`} />
           <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
           <Cell label={t("driver.connector")} value={c.connector.toUpperCase()} />
         </div>
@@ -150,7 +152,7 @@ function ChargerDetail() {
           <WhatsAppHelp compact context={`ChargeLink: ${c.name}`} />
           <Button asChild variant="outline"><Link to="/support" search={{ charger: id, category: "charging" }}>{t("contact.write_us")}</Link></Button>
         </div>
-        {bookingOpen && <div id="charger-booking" className="mt-6 border-t border-border pt-5">
+        {bookingOpen && !c.is_demo && <div id="charger-booking" className="mt-6 border-t border-border pt-5">
           <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             {t("charger_detail.book_slot")}
           </div>
@@ -192,18 +194,18 @@ function ChargerDetail() {
               onChange={(e) => setKwh(Number(e.target.value) || 20)}
               className="w-24 rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
-            <span className="font-display text-lg font-extrabold text-primary">= {formatMoney(estCost)}</span>
+            <span className="font-display text-lg font-extrabold text-primary">= {formatMoney(estCost, c.currency, c.country)}</span>
           </div>
           <Button onClick={() => book.mutate()} disabled={!c.is_available || noPower || book.isPending} className="mt-4 w-full">
             <Zap className="size-4" />{book.isPending ? t("charger_detail.reserving") : t("charger_detail.reserve_and_pay_later")}
           </Button>
-          {book.error && <p className="mt-2 font-mono text-xs text-destructive">{(book.error as Error).message.includes("charger_no_power") ? t("power.booking_blocked") : (book.error as Error).message}</p>}
+          {book.error && <p className="mt-2 font-mono text-xs text-destructive">{(book.error as Error).message.includes("charger_no_power") ? t("power.booking_blocked") : /charger_is_demo|example charger/.test((book.error as Error).message) ? t("demo_charger.cannot_book") : (book.error as Error).message}</p>}
         </div>}
       </div>
       <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <div className="min-w-0"><p className="text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="mt-0.5 font-display text-lg font-bold text-primary">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30))}</p></div>
-          <Button disabled={!c.is_available || noPower || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="max-w-[55%] whitespace-normal py-3 h-auto text-center"><Zap className="size-4 shrink-0" />{noPower ? t("power.no_power") : c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>
+          <div className="min-w-0"><p className="text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="mt-0.5 font-display text-lg font-bold text-primary">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30), c.currency)}</p></div>
+          {c.is_demo ? <DemoTag /> : <Button disabled={!c.is_available || noPower || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="max-w-[55%] whitespace-normal py-3 h-auto text-center"><Zap className="size-4 shrink-0" />{noPower ? t("power.no_power") : c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>}
         </div>
       </div>
     </main>
