@@ -124,7 +124,7 @@
     "sessions": "Sessions de recharge",
     "no_results": "Aucune borne de recharge ne correspond à vos filtres.",
     "ask_ai": "Demander à l'IA",
-    "ai_placeholder": "Je dois recharger sur la route de Tripoli avec 30% de batterie...",
+    "ai_placeholder": "Je dois recharger sur ma route avec 30% de batterie...",
     "asking": "Réflexion en cours...",
     "ai_intro": "Dites-moi ce dont vous avez besoin et je trouverai la meilleure option.",
     "loading_map": "Chargement de la carte...",
@@ -526,7 +526,14 @@
     "approve": "Approuver",
     "reject": "Rejeter",
     "approved": "Borne de recharge approuvée",
-    "rejected": "Borne de recharge rejetée"
+    "rejected": "Borne de recharge rejetée",
+    "rereview_title": "Modifiés après approbation",
+    "rereview_subtitle": "Ces bornes publiées ont changé leurs photos ou leur note d'accès après approbation. Elles restent sur la carte ; vérifiez-les puis marquez-les comme revues.",
+    "rereview_empty": "Aucune borne approuvée n'a changé depuis sa revue.",
+    "rereview_changed": "Modifiée après approbation : photos ou note d'accès",
+    "rereview_open": "Ouvrir la page de la borne",
+    "rereview_mark": "Marquer comme revue",
+    "rereview_done": "Marquée comme revue"
   },
   "pay_methods": {
     "accepts_title": "Cet hôte accepte",
@@ -721,5 +728,32 @@
     "details": "Détails",
     "expand": "Agrandir la liste",
     "collapse": "Réduire la liste"
+  },
+  "admin_settings": {
+    "nav": "Paramètres",
+    "title": "Paramètres administrateur",
+    "rate_title": "Taux de change",
+    "rate_hint": "Utilisé partout où l'application affiche un montant en monnaie locale. Indiquez combien d'unités locales valent une unité de la devise principale.",
+    "rate_none": "Aucun pays n'utilise de seconde devise.",
+    "rate_last": "Dernière modification {{when}} par {{name}}",
+    "rate_never": "Pas encore modifié dans l'application.",
+    "rate_unknown_admin": "un administrateur",
+    "rate_saved": "Taux de change enregistré"
+  },
+  "ai_pick": {
+    "location": "Où êtes-vous ?",
+    "use_map": "Utiliser le centre de la carte",
+    "use_device": "Utiliser ma position",
+    "locating": "Localisation…",
+    "charge_level": "Niveau de charge actuel (%)",
+    "battery_from_profile": "Capacité de batterie de votre profil : {{kwh}} kWh",
+    "missing_battery": "Ajoutez la capacité de batterie (kWh) de votre véhicule dans votre profil pour que la suggestion l'utilise.",
+    "missing_map": "Déplacez la carte ou cherchez un lieu d'abord, pour savoir quelle zone utiliser.",
+    "missing_device": "Votre position n'est pas disponible. Autorisez la localisation ou utilisez le centre de la carte.",
+    "missing_location": "Choisissez un lieu : le centre de la carte ou votre position actuelle.",
+    "open_profile": "Ouvrir mon profil",
+    "need_level": "Indiquez votre niveau de charge actuel pour obtenir une suggestion.",
+    "busy": "L'assistant est occupé. Réessayez dans quelques secondes.",
+    "unavailable": "Impossible d'obtenir une recommandation pour l'instant. Réessayez."
   }
 }

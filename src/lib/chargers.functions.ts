@@ -457,7 +457,15 @@ export const adminPendingChargerCount = createServerFn({ method: "GET" })
       .select("id", { count: "exact", head: true })
       .eq("approval_status", "pending");
     if (error) throw new Error(error.message);
-    return { pending: count ?? 0 };
+    // needs_rereview_at has no browser grant, so it is counted with the service client after the admin check.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { count: changed, error: changedError } = await supabaseAdmin
+      .from("chargers")
+      .select("id", { count: "exact", head: true })
+      .eq("approval_status", "approved")
+      .not("needs_rereview_at", "is", null);
+    if (changedError) throw new Error(changedError.message);
+    return { pending: (count ?? 0) + (changed ?? 0) };
   });
 
 /** Admin queue: chargers waiting for approval, with a short-lived link to each photo. */
@@ -514,6 +522,56 @@ export const reviewCharger = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!row) throw new Error("This charger is no longer waiting for review");
+    return { ok: true };
+  });
+
+/** Approved chargers whose photos or access note changed after approval, for an admin second look. */
+export const listRereviewChargers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("chargers")
+      .select("id,name,address,city,country,photo_url,needs_rereview_at")
+      .eq("approval_status", "approved")
+      .not("needs_rereview_at", "is", null)
+      .order("needs_rereview_at", { ascending: true })
+      .limit(100);
+    if (error) throw new Error(error.message);
+    const rows = data ?? [];
+    const { data: details, error: dErr } = rows.length
+      ? await supabaseAdmin.from("charger_details").select("charger_id,photo_paths,access_note").in("charger_id", rows.map((r) => r.id))
+      : { data: [], error: null };
+    if (dErr) throw new Error(dErr.message);
+    const byId = new Map((details ?? []).map((d) => [d.charger_id, d]));
+    return Promise.all(
+      rows.map(async (c) => {
+        const d = byId.get(c.id);
+        const paths = (d?.photo_paths?.length ? d.photo_paths : c.photo_url ? [c.photo_url] : []).slice(0, 6);
+        const privatePaths = paths.filter((p) => !/^https?:\/\//.test(p));
+        const { data: urls } = privatePaths.length
+          ? await supabaseAdmin.storage.from("charger-photos").createSignedUrls(privatePaths, 3600)
+          : { data: [] };
+        const signed = new Map((urls ?? []).map((u) => [u.path, u.signedUrl]));
+        const photos = paths.flatMap((p) => {
+          const url = /^https?:\/\//.test(p) ? p : signed.get(p);
+          return url ? [url] : [];
+        });
+        return { id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, needs_rereview_at: c.needs_rereview_at!, access_note: d?.access_note ?? "", photos };
+      }),
+    );
+  });
+
+/** Clears the re-review flag; the charger stays published either way. */
+export const markChargerReviewed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("chargers").update({ needs_rereview_at: null }).eq("id", data.id);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 

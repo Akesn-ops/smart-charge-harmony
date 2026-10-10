@@ -30,7 +30,6 @@ export let MAP_ZOOM = 1;
 export let CITIES: CountrySettings["cities"] = [];
 export let CITY_COORDS: Record<string, [number, number]> = {};
 export let CURRENCY = "USD";
-export let LBP_PER_USD = 0;
 export let PLATFORM_FEE_RATE = 0;
 export let AVG_LOCAL_PRICE_PER_KWH = 0;
 export function installCountryCatalog(rows: CountryRecord[], code = DEFAULT_COUNTRY) {
@@ -41,7 +40,7 @@ export function installCountryCatalog(rows: CountryRecord[], code = DEFAULT_COUN
   COUNTRY_CODE = home.code; COUNTRY_NAME = home.name; MAP_CENTER = home.mapCenter;
   MAP_ZOOM = home.mapZoom; CITIES = home.cities;
   CITY_COORDS = Object.fromEntries(CITIES.map(c => [c.name, c.coords]));
-  CURRENCY = home.currency; LBP_PER_USD = home.secondaryCurrency?.ratePerPrimary ?? 0;
+  CURRENCY = home.currency;
   PLATFORM_FEE_RATE = home.platformFeeRate; AVG_LOCAL_PRICE_PER_KWH = home.avgPricePerKwh;
 }
 export function settingsFor(code?: string | null): CountrySettings {

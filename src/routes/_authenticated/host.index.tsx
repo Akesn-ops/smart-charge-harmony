@@ -21,7 +21,7 @@ import { friendlyError } from "@/lib/errors";
 import { ListSkeleton } from "@/components/ListSkeleton";
 import { LoadError } from "@/components/LoadError";
 
-type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by" | "is_demo">;
+type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by" | "is_demo" | "needs_rereview_at">;
 
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({

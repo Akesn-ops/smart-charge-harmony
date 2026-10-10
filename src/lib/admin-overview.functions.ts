@@ -111,10 +111,11 @@ export const getAdminOverview = createServerFn({ method: "GET" })
           created_at: string;
           reviewed_at: string | null;
           is_demo: boolean;
+          needs_rereview_at: string | null;
         }>(() =>
           supabaseAdmin
             .from("chargers")
-            .select("id,country,approval_status,created_at,reviewed_at,is_demo")
+            .select("id,country,approval_status,created_at,reviewed_at,is_demo,needs_rereview_at")
             .order("id"),
         ),
         fetchAll<{ user_id: string; role: string; created_at: string }>(() =>
@@ -262,6 +263,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         bump(c.country, "pending_approvals");
       } else if (c.approval_status === "approved") {
         add(c.country, c.reviewed_at, "chargers_approved");
+        // Changed after approval: waits in the same approvals queue.
+        if (c.needs_rereview_at) bump(c.country, "pending_approvals");
         const at = lastReport.get(c.id);
         if (power && (at == null || !Number.isFinite(at) || nowMs - at > POWER_FRESHNESS_MS))
           bump(c.country, "stale_power");

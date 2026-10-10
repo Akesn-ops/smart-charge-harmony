@@ -6,32 +6,48 @@ import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { APP_NAME } from "@/lib/brand";
 
 const RecommendInput = z.object({
-  latitude: z.number(),
-  longitude: z.number(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  locationSource: z.enum(["map", "device"]),
   batteryPercent: z.number().min(0).max(100),
-  preferences: z.string().optional(),
-  chargers: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      city: z.string().nullable(),
-      distanceKm: z.number(),
-      power_kw: z.number(),
-      price_per_kwh: z.number(),
-      currency: z.string(),
-      connector: z.string(),
-      is_available: z.boolean(),
-      rating: z.number(),
-    }),
-  ),
+  preferences: z.string().max(300).optional(),
+  chargers: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        city: z.string().nullable(),
+        distanceKm: z.number(),
+        power_kw: z.number(),
+        price_per_kwh: z.number(),
+        currency: z.string(),
+        connector: z.string(),
+        is_available: z.boolean(),
+        rating: z.number(),
+      }),
+    )
+    .max(50),
 });
 
+/**
+ * Picks a charger from the driver's real situation: a location they chose for this request
+ * (never stored), the battery size from their profile and the charge level they just entered.
+ */
 export const recommendCharger = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => RecommendInput.parse(raw))
   .handler(async ({ data, context }) => {
     const { accountCountry } = await import("./countries.server");
     const country = await accountCountry(context.supabase, context.userId);
+    const { data: profile, error: profileError } = await context.supabase
+      .from("profiles")
+      .select("vehicle_battery_kwh, vehicle_connector")
+      .eq("id", context.userId)
+      .single();
+    if (profileError) throw new Error(profileError.message);
+    const batteryKwh = Number(profile?.vehicle_battery_kwh ?? 0);
+    if (!(batteryKwh > 0)) return { kind: "missing_battery" as const, text: "" };
+    if (data.chargers.length === 0) return { kind: "no_chargers" as const, text: "" };
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("LOVABLE_API_KEY missing");
 
@@ -43,25 +59,27 @@ export const recommendCharger = createServerFn({ method: "POST" })
           `#${i + 1} id=${c.id} name="${c.name}" city=${c.city ?? "?"} ${c.power_kw}kW ${c.price_per_kwh} ${c.currency}/kWh ${c.connector} ${c.distanceKm.toFixed(1)}km avail=${c.is_available} rating=${c.rating}`,
       )
       .join("\n");
+    const remainingKwh = Math.round(batteryKwh * data.batteryPercent) / 100;
+    const where = data.locationSource === "device" ? "the driver's current position" : "the map area the driver chose";
+    const connector = profile?.vehicle_connector ? ` Vehicle connector: ${profile.vehicle_connector}.` : "";
 
-    const prompt = `You are ${APP_NAME}'s assistant, an EV charging marketplace in ${country.name}. The driver is at (${data.latitude}, ${data.longitude}) with battery at ${data.batteryPercent}%. Preferences: ${data.preferences ?? "none"}.
+    const prompt = `You are ${APP_NAME}'s assistant, an EV charging marketplace in ${country.name}. Distances are measured from ${where}. The vehicle battery is ${batteryKwh} kWh, currently at ${data.batteryPercent}% (about ${remainingKwh} kWh left).${connector} Preferences: ${data.preferences ?? "none"}.
 
 Nearby chargers:
 ${list}
 
-Pick the BEST charger considering availability, power matched to urgency (low battery = more power), price in ${country.currency} and distance. Answer in 2-3 clear sentences in the driver's language. Start with the charger name in brackets.`;
+Pick the BEST charger considering availability, connector compatibility, power matched to urgency (low battery = more power), price in ${country.currency} and distance. Answer in 2-3 clear sentences in the driver's language. Start with the charger name in brackets.`;
 
     try {
       const { text } = await generateText({
         model: gateway("openai/gpt-5.5"),
         prompt,
       });
-      return { text };
+      return { kind: "answer" as const, text };
     } catch (err) {
       const msg = err instanceof Error ? err.message : "AI unavailable";
-      if (msg.includes("429")) return { text: "AI service is busy. Try again in a few seconds." };
-      if (msg.includes("402")) return { text: "AI credits exhausted. Contact the administrator." };
-      return { text: "Could not generate a recommendation right now. Try again." };
+      if (msg.includes("429")) return { kind: "busy" as const, text: "" };
+      return { kind: "unavailable" as const, text: "" };
     }
   });
 

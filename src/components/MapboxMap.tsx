@@ -117,6 +117,7 @@ export default function MapboxMap({
   end,
   bottomPadding = 0,
   stopIds = [],
+  onViewChange,
 }: {
   chargers: MapCharger[];
   center?: [number, number];
@@ -127,6 +128,8 @@ export default function MapboxMap({
   end?: MapPoint | null;
   bottomPadding?: number;
   stopIds?: string[];
+  /** Called with [lat, lng] after the driver pans or zooms the map themselves. */
+  onViewChange?: (center: [number, number]) => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
@@ -137,6 +140,8 @@ export default function MapboxMap({
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const routeRef = useRef(routeLine);
   routeRef.current = routeLine;
+  const viewRef = useRef(onViewChange);
+  viewRef.current = onViewChange;
   const [ready, setReady] = useState(0);
   const [geoError, setGeoError] = useState(false);
   const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as string | undefined;
@@ -167,6 +172,11 @@ export default function MapboxMap({
     geo.on("geolocate", () => setGeoError(false));
     map.addControl(geo, side);
     geoRef.current = geo;
+    map.on("moveend", (e) => {
+      if (!("originalEvent" in e) || !e.originalEvent) return;
+      const c = map.getCenter();
+      viewRef.current?.([c.lat, c.lng]);
+    });
 
     const onStyle = () => {
       calmStyle(map, lang);

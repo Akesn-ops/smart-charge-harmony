@@ -133,6 +133,7 @@ export type Database = {
           latitude: number
           longitude: number
           name: string
+          needs_rereview_at: string | null
           photo_url: string | null
           power_kw: number
           price_per_kwh: number
@@ -161,6 +162,7 @@ export type Database = {
           latitude: number
           longitude: number
           name: string
+          needs_rereview_at?: string | null
           photo_url?: string | null
           power_kw: number
           price_per_kwh: number
@@ -189,6 +191,7 @@ export type Database = {
           latitude?: number
           longitude?: number
           name?: string
+          needs_rereview_at?: string | null
           photo_url?: string | null
           power_kw?: number
           price_per_kwh?: number
@@ -300,6 +303,8 @@ export type Database = {
           platform_fee_rate: number
           search_bbox: Json
           secondary_currency: Json | null
+          secondary_rate_updated_at: string | null
+          secondary_rate_updated_by: string | null
           support_whatsapp: string
           wallet_enabled: boolean
         }
@@ -321,6 +326,8 @@ export type Database = {
           platform_fee_rate?: number
           search_bbox: Json
           secondary_currency?: Json | null
+          secondary_rate_updated_at?: string | null
+          secondary_rate_updated_by?: string | null
           support_whatsapp?: string
           wallet_enabled?: boolean
         }
@@ -342,6 +349,8 @@ export type Database = {
           platform_fee_rate?: number
           search_bbox?: Json
           secondary_currency?: Json | null
+          secondary_rate_updated_at?: string | null
+          secondary_rate_updated_by?: string | null
           support_whatsapp?: string
           wallet_enabled?: boolean
         }

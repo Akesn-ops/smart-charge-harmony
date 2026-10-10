@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, ChevronUp, ChevronDown, Route as RouteIcon } from "lucide-react";
+import { Sparkles, Zap, ChevronUp, ChevronDown, Route as RouteIcon, LocateFixed, MapPin } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
@@ -11,6 +11,8 @@ import { isPoweredNow } from "@/lib/power-status";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
+import { getProfile } from "@/lib/profiles.functions";
+import { Input } from "@/components/ui/input";
 import { ensureDemoNetwork } from "@/lib/demo.functions";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,11 +69,13 @@ function haversine(a: [number, number], b: [number, number]) {
 }
 
 function DriverExplore() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { settings } = useCountry();
   const copy = { nearby: t("explore.nearby"), distance: t("explore.distance"), all: t("explore.all"), details: t("explore.details"), expand: t("explore.expand"), collapse: t("explore.collapse") };
   const [center, setCenter] = useState<[number, number]>(settings?.mapCenter ?? MAP_CENTER);
-  useEffect(() => { if (settings) setCenter(settings.mapCenter); }, [settings?.code]);
+  // Map centre the driver chose (search or pan); null until they do, so the AI never uses a country default.
+  const [viewCenter, setViewCenter] = useState<[number, number] | null>(null);
+  useEffect(() => { if (settings) { setCenter(settings.mapCenter); setViewCenter(null); } }, [settings?.code]);
   const [expanded, setExpanded] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -130,44 +134,16 @@ function DriverExplore() {
 
   const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0];
 
-  const recommendFn = useServerFn(recommendCharger);
-  const rec = useMutation({
-    mutationFn: () =>
-      recommendFn({
-        data: {
-          latitude: center[0],
-          longitude: center[1],
-          batteryPercent: 25,
-          preferences: `Preferred language: ${i18n.language}. Country: ${settings?.name ?? ""}.`,
-          chargers: mapChargers.slice(0, 12).map((c) => {
-            const src = filtered.find((x) => x.id === c.id);
-            return {
-              id: c.id,
-              name: c.name,
-              city: src?.city ?? "",
-              distanceKm: haversine(center, [c.latitude, c.longitude]),
-              power_kw: c.power_kw,
-              price_per_kwh: c.price_per_kwh,
-              currency: c.currency,
-              connector: src?.connector ?? "type2",
-              is_available: c.is_available,
-              rating: Number(src?.rating ?? 0),
-            };
-          }),
-        },
-      }),
-  });
-
   return (
     <div ref={screenRef} className="explore-screen explore-map relative isolate w-full overflow-hidden">
       <h1 className="sr-only">{t("driver.explore_title")}</h1>
       <div className="absolute inset-0">
         <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={setSelectedId} bottomPadding={expanded ? 370 : 245} />
+          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={setSelectedId} bottomPadding={expanded ? 370 : 245} onViewChange={setViewCenter} />
         </Suspense>
       </div>
       <div className="absolute inset-x-3 top-3 z-10 mx-auto max-w-2xl space-y-2 sm:inset-x-5">
-        <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setSelectedId(result.chargerId); }}>
+        <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); setSelectedId(result.chargerId); }}>
           <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
         </MapSearch>
         <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t("driver.filter")}>
@@ -200,10 +176,111 @@ function DriverExplore() {
           {selected?.is_demo ? <div className="space-y-2"><p className="text-sm text-muted-foreground"><DemoTag className="me-2" />{t("demo_charger.note")}</p><Button variant="outline" onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="min-h-11 w-full whitespace-normal">{copy.details}<span className="truncate">· {selected.name}</span></Button></div> : <Button disabled={!selected?.is_available || reports.get(selected?.id ?? "")?.status === "no_power"} onClick={() => { if (selected) void navigate({ to: "/app/chargers/$id", params: { id: selected.id } }); }} className="min-h-11 w-full whitespace-normal"><Zap />{reports.get(selected?.id ?? "")?.status === "no_power" ? t("power.no_power") : t("driver.book")}{selected && <span className="truncate">· {selected.name}</span>}</Button>}
           <details className="mt-2 text-xs text-muted-foreground">
             <summary className="flex min-h-11 cursor-pointer items-center py-1">{t("driver.ai_pick")} · {copy.details}</summary>
-            <div className="py-2"><Button variant="outline" size="sm" disabled={rec.isPending || filtered.length === 0} onClick={() => rec.mutate()}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button><p className="mt-2">{rec.data?.text ?? t("driver.ai_pick_reason")}</p><HowItWorks role="driver" /></div>
+            <div className="py-2"><AiPick chargers={filtered} viewCenter={viewCenter} /><HowItWorks role="driver" /></div>
           </details>
         </div>
       </section>
+    </div>
+  );
+}
+
+type PublicCharger = Awaited<ReturnType<typeof listPublicChargers>>[number];
+type DeviceLocation = { status: "idle" | "asking" | "denied" } | { status: "ready"; point: [number, number] };
+
+/** AI pick from the driver's real situation; the location lives only in this component's state. */
+function AiPick({ chargers, viewCenter }: { chargers: PublicCharger[]; viewCenter: [number, number] | null }) {
+  const { t, i18n } = useTranslation();
+  const { settings } = useCountry();
+  const profileFn = useServerFn(getProfile);
+  const { data: profile, isLoading: profileLoading } = useQuery({ queryKey: ["profile"], queryFn: () => profileFn() });
+  const batteryKwh = Number(profile?.vehicle_battery_kwh ?? 0);
+  const [source, setSource] = useState<"map" | "device" | null>(null);
+  const [device, setDevice] = useState<DeviceLocation>({ status: "idle" });
+  const [percent, setPercent] = useState("");
+
+  const askDevice = () => {
+    setSource("device");
+    if (device.status !== "idle") return; // ask the browser once per visit
+    if (!("geolocation" in navigator)) { setDevice({ status: "denied" }); return; }
+    setDevice({ status: "asking" });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setDevice({ status: "ready", point: [pos.coords.latitude, pos.coords.longitude] }),
+      () => setDevice({ status: "denied" }),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  };
+
+  const point = source === "map" ? viewCenter : source === "device" && device.status === "ready" ? device.point : null;
+  const level = Number(percent);
+  const levelOk = percent.trim() !== "" && Number.isFinite(level) && level >= 0 && level <= 100;
+
+  const recommendFn = useServerFn(recommendCharger);
+  const rec = useMutation({
+    mutationFn: (from: [number, number]) =>
+      recommendFn({
+        data: {
+          latitude: from[0],
+          longitude: from[1],
+          locationSource: source === "device" ? "device" : "map",
+          batteryPercent: level,
+          preferences: `Preferred language: ${i18n.language}. Country: ${settings?.name ?? ""}.`,
+          chargers: [...chargers]
+            .map((c) => ({ c, d: haversine(from, [Number(c.latitude), Number(c.longitude)]) }))
+            .sort((a, b) => a.d - b.d)
+            .slice(0, 12)
+            .map(({ c, d }) => ({
+              id: c.id,
+              name: c.name,
+              city: c.city ?? "",
+              distanceKm: d,
+              power_kw: Number(c.power_kw),
+              price_per_kwh: Number(c.price_per_kwh),
+              currency: c.currency,
+              connector: c.connector,
+              is_available: c.is_available,
+              rating: Number(c.rating ?? 0),
+            })),
+        },
+      }),
+  });
+
+  const missing: string[] = [];
+  if (!profileLoading && !(batteryKwh > 0)) missing.push(t("ai_pick.missing_battery"));
+  if (source === "map" && !viewCenter) missing.push(t("ai_pick.missing_map"));
+  if (source === "device" && device.status === "denied") missing.push(t("ai_pick.missing_device"));
+  if (!source) missing.push(t("ai_pick.missing_location"));
+
+  const result = rec.data;
+  const answer =
+    result?.kind === "answer" ? result.text
+    : result?.kind === "missing_battery" ? t("ai_pick.missing_battery")
+    : result?.kind === "no_chargers" ? t("driver.no_results")
+    : result?.kind === "busy" ? t("ai_pick.busy")
+    : result ? t("ai_pick.unavailable")
+    : null;
+
+  return (
+    <div className="space-y-3">
+      <p>{t("driver.ai_pick_reason")}</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("ai_pick.location")}>
+        <Button type="button" size="sm" variant={source === "map" ? "default" : "outline"} aria-pressed={source === "map"} onClick={() => setSource("map")} className="min-h-11"><MapPin />{t("ai_pick.use_map")}</Button>
+        <Button type="button" size="sm" variant={source === "device" ? "default" : "outline"} aria-pressed={source === "device"} onClick={askDevice} className="min-h-11"><LocateFixed />{device.status === "asking" ? t("ai_pick.locating") : t("ai_pick.use_device")}</Button>
+      </div>
+      <label className="block">
+        <span className="text-xs text-muted-foreground">{t("ai_pick.charge_level")}</span>
+        <Input type="number" inputMode="numeric" min={0} max={100} step={1} value={percent} onChange={(e) => setPercent(e.target.value)} placeholder="%" className="mt-1 w-28" dir="ltr" />
+      </label>
+      {batteryKwh > 0 && <p>{t("ai_pick.battery_from_profile", { kwh: batteryKwh })}</p>}
+      {missing.length > 0 && (
+        <ul role="status" className="space-y-1 text-muted-foreground">
+          {missing.map((m) => <li key={m}>{m}</li>)}
+        </ul>
+      )}
+      {!(batteryKwh > 0) && !profileLoading && <Link to="/app/profile" className="inline-block text-primary underline">{t("ai_pick.open_profile")}</Link>}
+      <Button variant="outline" size="sm" disabled={rec.isPending || chargers.length === 0 || !point || !levelOk || !(batteryKwh > 0)} onClick={() => { if (point) rec.mutate(point); }}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button>
+      {source && point && !levelOk && <p className="text-muted-foreground">{t("ai_pick.need_level")}</p>}
+      {answer && <p role="status" className="text-foreground">{answer}</p>}
+      {rec.error && <p role="alert" className="text-destructive">{t("ai_pick.unavailable")}</p>}
     </div>
   );
 }

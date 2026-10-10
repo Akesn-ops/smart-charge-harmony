@@ -124,7 +124,7 @@
     "sessions": "Sessions",
     "no_results": "No chargers match your filters.",
     "ask_ai": "Ask the AI",
-    "ai_placeholder": "I need to charge on the way to Tripoli with 30% battery...",
+    "ai_placeholder": "I need to charge on my way with 30% battery...",
     "asking": "Thinking...",
     "ai_intro": "Tell me what you need and I'll find the best option.",
     "loading_map": "Loading map...",
@@ -526,7 +526,14 @@
     "approve": "Approve",
     "reject": "Reject",
     "approved": "Charger approved",
-    "rejected": "Charger rejected"
+    "rejected": "Charger rejected",
+    "rereview_title": "Changed after approval",
+    "rereview_subtitle": "These published chargers changed their photos or access note after approval. They stay on the map; take a look and mark them as reviewed.",
+    "rereview_empty": "No approved charger has changed since its review.",
+    "rereview_changed": "Changed after approval: photos or access note",
+    "rereview_open": "Open the charger page",
+    "rereview_mark": "Mark as reviewed",
+    "rereview_done": "Marked as reviewed"
   },
   "pay_methods": {
     "accepts_title": "This host accepts",
@@ -721,5 +728,32 @@
     "details": "Details",
     "expand": "Expand charger list",
     "collapse": "Collapse charger list"
+  },
+  "admin_settings": {
+    "nav": "Settings",
+    "title": "Admin settings",
+    "rate_title": "Exchange rate",
+    "rate_hint": "Used everywhere the app shows an amount in the local currency. Enter how many local units equal one unit of the main currency.",
+    "rate_none": "No country uses a second currency.",
+    "rate_last": "Last changed {{when}} by {{name}}",
+    "rate_never": "Not changed in the app yet.",
+    "rate_unknown_admin": "an administrator",
+    "rate_saved": "Exchange rate saved"
+  },
+  "ai_pick": {
+    "location": "Where are you?",
+    "use_map": "Use the map centre",
+    "use_device": "Use my location",
+    "locating": "Locating…",
+    "charge_level": "Current charge level (%)",
+    "battery_from_profile": "Battery size from your profile: {{kwh}} kWh",
+    "missing_battery": "Add your vehicle's battery size (kWh) in your profile so the pick can use it.",
+    "missing_map": "Move the map or search a place first, so we know which area to use.",
+    "missing_device": "Your location is not available. Allow location access or use the map centre.",
+    "missing_location": "Choose a location: the map centre or your current location.",
+    "open_profile": "Open my profile",
+    "need_level": "Enter your current charge level to get a pick.",
+    "busy": "The assistant is busy. Try again in a few seconds.",
+    "unavailable": "Could not get a recommendation right now. Try again."
   }
 }

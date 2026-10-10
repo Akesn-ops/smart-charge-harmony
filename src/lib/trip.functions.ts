@@ -3,6 +3,7 @@ import { generateText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
+import { APP_NAME } from "@/lib/brand";
 import {
   distanceToRouteKm,
   haversineKm,
@@ -203,7 +204,7 @@ export const planTrip = createServerFn({ method: "POST" })
         const langName = data.lang === "ar" ? "Arabic" : data.lang === "fr" ? "French" : "English";
         const { text } = await generateText({
           model: gateway("openai/gpt-5.5"),
-          prompt: `You are Chargelink's EV trip-planning assistant. A driver plans a trip from ${origin.name} to ${destination.name}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
+          prompt: `You are ${APP_NAME}'s EV trip-planning assistant. A driver plans a trip from ${origin.name} to ${destination.name}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
 
 Planned charging stops:
 ${stopList}
