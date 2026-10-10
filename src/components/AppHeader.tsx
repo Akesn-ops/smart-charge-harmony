@@ -86,12 +86,12 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           {roles?.includes("admin") && (
-            <Link to="/admin/chargers" className="hidden min-h-11 items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-flex">
+            <Link to="/admin/chargers" className="hidden min-h-11 items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary xl:inline-flex">
               {t("admin.nav")}
             </Link>
           )}
           {isAdmin && (
-            <Link to="/admin/support" className="hidden items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary md:inline-flex">
+            <Link to="/admin/support" className="hidden items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary xl:inline-flex">
               {t("contact.inbox")}
               {(inbox?.open ?? 0) > 0 && <span className="rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
             </Link>
