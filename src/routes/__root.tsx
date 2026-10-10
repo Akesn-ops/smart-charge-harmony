@@ -16,6 +16,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { CountryProvider } from "@/components/CountryProvider";
+import { APP_NAME } from "@/lib/brand";
+import { OG_IMAGE, THEME_COLOR } from "@/lib/share-meta";
+import { registerServiceWorker } from "@/lib/service-worker";
 
 function NotFoundComponent() {
   const label = typeof document !== "undefined" ? document.documentElement.lang : "ar";
@@ -68,18 +71,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ChargeLink — EV charging marketplace" },
-      { name: "description", content: "Find and book EV charging in your country. Drivers pay hosts directly after charging; ChargeLink does not process payments during the pilot." },
-      { name: "author", content: "ChargeLink" },
-      { property: "og:title", content: "ChargeLink — EV charging marketplace" },
+      { title: `${APP_NAME} — EV charging marketplace` },
+      { name: "description", content: `Find and book EV charging in your country. Drivers pay hosts directly after charging; ${APP_NAME} does not process payments during the pilot.` },
+      { name: "author", content: APP_NAME },
+      { name: "theme-color", content: THEME_COLOR },
+      { name: "application-name", content: APP_NAME },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: APP_NAME },
+      { property: "og:site_name", content: APP_NAME },
+      { property: "og:title", content: `${APP_NAME} — EV charging marketplace` },
       { property: "og:description", content: "Shared EV charging: book and pay the host directly." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: OG_IMAGE },
       { name: "google-site-verification", content: "41KUMWoLnpViDG7WG0XmJsRI_AhLd3Ecx0T11iNAkEw" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -113,6 +126,7 @@ function RootComponent() {
     void import("@/lib/client-boot").then(() => {
       applyLanguage(detectStoredLanguage());
     });
+    registerServiceWorker();
 
     void supabase.auth.getSession().then(({ data }) => { setUserId(data.session?.user.id ?? null); setIdentityReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {

@@ -3,17 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { supportPhoneDisplay, whatsappUrl } from "@/lib/support";
+import { APP_NAME } from "@/lib/brand";
+import { shareMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/legal")({
-  head: () => ({
-    meta: [
-      { title: "Terms, payments and privacy | ChargeLink" },
-      { name: "description", content: "How ChargeLink works during the pilot: payments are made directly between driver and host, the host enters the energy reading, and how your data is handled and deleted." },
-      { property: "og:title", content: "Terms, payments and privacy | ChargeLink" },
-      { property: "og:description", content: "ChargeLink does not process payments. Drivers pay hosts directly. How we handle and delete your data." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-    ],
+  head: () => shareMeta({
+    title: `Terms, payments and privacy | ${APP_NAME}`,
+    description: `How ${APP_NAME} works during the pilot: drivers pay hosts directly, the host enters the energy reading, and how your data is handled and deleted.`,
+    path: "/legal",
+    type: "article",
   }),
   component: LegalPage,
 });

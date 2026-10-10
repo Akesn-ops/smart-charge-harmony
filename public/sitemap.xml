@@ -5,7 +5,15 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://smart-charge-harmony.lovable.app/auth</loc>
+    <loc>https://smart-charge-harmony.lovable.app/solutions</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/support</loc>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/legal</loc>
+    <priority>0.3</priority>
   </url>
 </urlset>

@@ -5,17 +5,16 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { SOLUTION_LINES } from "@/lib/solutions";
+import { APP_NAME } from "@/lib/brand";
+import { shareMeta } from "@/lib/share-meta";
 import solutionsImage from "@/assets/akesn-solutions.jpg";
 
 export const Route = createFileRoute("/solutions")({
-  head: () => ({ meta: [
-    { title: "Energy and EV solutions by AKESN | ChargeLink" },
-    { name: "description", content: "Ask AKESN about reducing generator costs, backup power and EV charger supply and installation in your country." },
-    { property: "og:title", content: "Energy and EV solutions by AKESN | ChargeLink" },
-    { property: "og:description", content: "Cut your generator bill, keep the power on and be EV-ready. Request a proposal from AKESN." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => shareMeta({
+    title: `Energy and EV solutions by AKESN | ${APP_NAME}`,
+    description: "Cut your generator bill, keep the power on and be EV-ready. Request a proposal from AKESN.",
+    path: "/solutions",
+  }),
   component: SolutionsPage,
 });
 

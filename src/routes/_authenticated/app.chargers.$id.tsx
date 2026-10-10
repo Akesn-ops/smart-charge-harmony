@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
-import { Zap, MapPin, Star, ArrowLeft, Calendar as CalIcon, Heart, Navigation } from "lucide-react";
+import { Zap, MapPin, Star, ArrowLeft, Calendar as CalIcon, Heart, Navigation, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { getPublicCharger, toggleFavorite, listFavorites } from "@/lib/chargers.functions";
 import { createReservation } from "@/lib/reservations.functions";
 import { getChargerDetails } from "@/lib/charger-details.functions";
@@ -105,6 +106,21 @@ function ChargerDetail() {
 
   const estCost = useMemo(() => roundMoney(Number(c?.price_per_kwh ?? 0) * kwh), [c, kwh]);
 
+  const share = async () => {
+    // Shares the public preview page, which only exposes name, area, power and price.
+    const url = `${window.location.origin}/chargers/${id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: c?.name, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success(t("share.link_copied"));
+    } catch (error) {
+      if ((error as Error)?.name !== "AbortError") toast.error(t("share.share_failed"));
+    }
+  };
+
   if (isLoading || !c) {
     return <div className="p-10 text-center font-mono text-xs uppercase text-muted-foreground">{t("common.loading")}</div>;
   }
@@ -115,7 +131,10 @@ function ChargerDetail() {
       <div className="px-4 py-6 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm text-muted-foreground">{c.city}, {c.country}</p>
+          <div className="flex shrink-0 gap-2">
+          <Button variant="outline" size="icon" onClick={() => void share()} aria-label={t("share.share_charger")} title={t("share.share_charger")}><Share2 className="size-4" /></Button>
           <Button variant="outline" size="icon" onClick={() => toggle.mutate()} disabled={toggle.isPending} aria-label={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} title={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} className={isFavorite ? "border-destructive text-destructive" : ""}><Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} /></Button>
+          </div>
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}{c.is_demo && <DemoTag className="ms-2" />}</h1>
         {c.is_demo && <p className="mt-2 text-sm text-muted-foreground">{t("demo_charger.note")}</p>}

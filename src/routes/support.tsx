@@ -11,6 +11,8 @@ import { SupportAssistant } from "@/components/SupportAssistant";
 import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } from "@/lib/support.functions";
 import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
 import { Button } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
+import { shareMeta } from "@/lib/share-meta";
 
 type Search = { session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
@@ -23,15 +25,10 @@ export const Route = createFileRoute("/support")({
     solution: SOLUTION_LINES.find(line => line === s.solution),
     country: typeof s.country === "string" && /^[A-Z]{2}$/.test(s.country) ? s.country : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Contact ChargeLink support | ChargeLink" },
-      { name: "description", content: "Send the ChargeLink team a message about a charging session, a payment, becoming a host or your account." },
-      { property: "og:title", content: "Contact ChargeLink support | ChargeLink" },
-      { property: "og:description", content: "Reach the ChargeLink team from inside the app." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
+  head: () => shareMeta({
+    title: `Contact ${APP_NAME} support | ${APP_NAME}`,
+    description: `Send the ${APP_NAME} team a message about a charging session, a payment, becoming a host or your account.`,
+    path: "/support",
   }),
   component: SupportPage,
 });

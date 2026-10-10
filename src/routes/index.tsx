@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
 import { getNetworkSummary } from '@/lib/chargers.functions';
 import { APP_NAME } from '@/lib/brand';
+import { shareMeta } from '@/lib/share-meta';
 import { SUPPORTED_LANGS } from '@/i18n';
 import { whatsappUrl } from '@/lib/support';
 import { Button } from '@/components/ui/button';
@@ -13,17 +14,10 @@ import '@/components/opening/opening.css';
 import { useCountry } from '@/components/CountryProvider';
 
 export const Route = createFileRoute('/')({
-  head: () => ({
-    meta: [
-      { title: `${APP_NAME} by AKESN | Charge wherever you are` },
-      { name: 'description', content: 'Find a charger, check the latest power report, book and pay the host directly. Free charger verification by AKESN.' },
-      { property: 'og:title', content: `${APP_NAME} by AKESN | Charge wherever you are` },
-      { property: 'og:description', content: 'A charger nearby. Book, charge and pay the host directly. The app never holds your money.' },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:url', content: 'https://smart-charge-harmony.lovable.app/' },
-      { name: 'twitter:card', content: 'summary_large_image' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://smart-charge-harmony.lovable.app/' }],
+  head: () => shareMeta({
+    title: `${APP_NAME} by AKESN | Charge wherever you are`,
+    description: 'Find a charger, check the latest power report, book and pay the host directly. The app never holds your money.',
+    path: '/',
   }),
   component: OpeningPage,
 });

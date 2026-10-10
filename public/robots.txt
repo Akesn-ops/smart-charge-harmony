@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /app
+Disallow: /host
+Disallow: /admin
+Disallow: /onboarding
+Disallow: /auth
+Disallow: /_serverFn/
 
 Sitemap: https://smart-charge-harmony.lovable.app/sitemap.xml

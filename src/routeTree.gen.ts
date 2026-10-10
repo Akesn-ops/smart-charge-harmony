@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LegalRouteImport } from './routes/legal'
+import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as ChargersIdRouteImport } from './routes/chargers.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminChargersRouteImport } from './routes/_authenticated/admin.chargers'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
@@ -59,6 +61,11 @@ const LegalRoute = LegalRouteImport.update({
   path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
+  id: '/manifest.webmanifest',
+  path: '/manifest.webmanifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsRoute = SolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
@@ -83,6 +90,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ChargersIdRoute = ChargersIdRouteImport.update({
+  id: '/chargers/$id',
+  path: '/chargers/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
@@ -205,11 +217,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/host': typeof AuthenticatedHostRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/chargers/$id': typeof ChargersIdRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -236,9 +250,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/chargers/$id': typeof ChargersIdRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -267,11 +283,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/legal': typeof LegalRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/chargers/$id': typeof ChargersIdRoute
   '/_authenticated/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -300,11 +318,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/legal'
+    | '/manifest.webmanifest'
     | '/solutions'
     | '/support'
     | '/app'
     | '/host'
     | '/onboarding'
+    | '/chargers/$id'
     | '/admin/chargers'
     | '/admin/payments'
     | '/admin/support'
@@ -331,9 +351,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/legal'
+    | '/manifest.webmanifest'
     | '/solutions'
     | '/support'
     | '/onboarding'
+    | '/chargers/$id'
     | '/admin/chargers'
     | '/admin/payments'
     | '/admin/support'
@@ -361,11 +383,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/legal'
+    | '/manifest.webmanifest'
     | '/solutions'
     | '/support'
     | '/_authenticated/app'
     | '/_authenticated/host'
     | '/_authenticated/onboarding'
+    | '/chargers/$id'
     | '/_authenticated/admin/chargers'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/support'
@@ -394,8 +418,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   LegalRoute: typeof LegalRoute
+  ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   SolutionsRoute: typeof SolutionsRoute
   SupportRoute: typeof SupportRoute
+  ChargersIdRoute: typeof ChargersIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -426,6 +452,13 @@ declare module '@tanstack/react-router' {
       path: '/legal'
       fullPath: '/legal'
       preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manifest.webmanifest': {
+      id: '/manifest.webmanifest'
+      path: '/manifest.webmanifest'
+      fullPath: '/manifest.webmanifest'
+      preLoaderRoute: typeof ManifestDotwebmanifestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/solutions': {
@@ -462,6 +495,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/chargers/$id': {
+      id: '/chargers/$id'
+      path: '/chargers/$id'
+      fullPath: '/chargers/$id'
+      preLoaderRoute: typeof ChargersIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -693,8 +733,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   LegalRoute: LegalRoute,
+  ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   SolutionsRoute: SolutionsRoute,
   SupportRoute: SupportRoute,
+  ChargersIdRoute: ChargersIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

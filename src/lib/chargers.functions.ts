@@ -42,6 +42,28 @@ export const getPublicCharger = createServerFn({ method: "POST" })
     return (await signPhotos([c]))[0]!;
   });
 
+/** Link-preview projection: only name, area, power and price; no host, address, photos or QR data. */
+export const getChargerPreview = createServerFn({ method: "GET" })
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data }) => {
+    const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+    const scope = await publicChargerScope();
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+    let query = supabase
+      .from("chargers")
+      .select("id,name,city,power_kw,price_per_kwh,currency")
+      .eq("id", data.id)
+      .eq("visibility", "public")
+      .eq("approval_status", "approved")
+      .in("country", scope.openCountries);
+    const hideDemo = demoFilter(scope);
+    if (hideDemo) query = query.or(hideDemo);
+    const { data: c, error } = await query.maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!c) return null;
+    return { id: c.id, name: c.name, area: c.city, power_kw: Number(c.power_kw), price_per_kwh: Number(c.price_per_kwh), currency: c.currency };
+  });
+
 export const toggleFavorite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ charger_id: z.string().uuid() }).parse(raw))

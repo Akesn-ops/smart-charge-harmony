@@ -653,5 +653,14 @@
     "pending_approvals": "Approbations en attente",
     "open_requests": "Demandes d’assistance ouvertes",
     "stale_power": "Bornes dont l’état d’alimentation date de plus de 6 heures"
+  },
+  "share": {
+    "share_charger": "Partager la borne",
+    "link_copied": "Lien copié",
+    "share_failed": "Impossible de partager ce lien. Réessayez.",
+    "open_charger": "Ouvrir la borne",
+    "unavailable": "Cette borne n'est pas référencée pour le moment.",
+    "sign_in_note": "Connectez-vous pour voir la disponibilité, l'itinéraire et réserver.",
+    "browse": "Trouver des bornes"
   }
 }

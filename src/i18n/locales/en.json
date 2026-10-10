@@ -653,5 +653,14 @@
     "pending_approvals": "Pending approvals",
     "open_requests": "Open support requests",
     "stale_power": "Chargers with power status older than 6 hours"
+  },
+  "share": {
+    "share_charger": "Share charger",
+    "link_copied": "Link copied",
+    "share_failed": "Could not share this link. Try again.",
+    "open_charger": "Open charger",
+    "unavailable": "This charger is not listed right now.",
+    "sign_in_note": "Sign in to see availability, directions and booking.",
+    "browse": "Find chargers"
   }
 }
