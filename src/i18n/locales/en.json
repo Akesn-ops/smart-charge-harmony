@@ -498,7 +498,7 @@
     "photo_required": "Add a photo of the charger before submitting.",
     "submitted": "Charger submitted. It will appear on the map once approved.",
     "fix_resubmit": "Fix and resubmit",
-    "fix_hint": "Correct the position or photo, then resubmit for review.",
+    "fix_hint": "Correct the details below (name, power, price, photos, location or access note), then resubmit for review.",
     "resubmitted": "Resubmitted for review"
   },
   "admin": {

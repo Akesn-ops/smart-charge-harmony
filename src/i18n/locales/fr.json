@@ -498,7 +498,7 @@
     "photo_required": "Ajoutez une photo de la borne de recharge avant de soumettre.",
     "submitted": "Borne de recharge soumise. Elle apparaîtra sur la carte une fois approuvée.",
     "fix_resubmit": "Corriger et resoumettre",
-    "fix_hint": "Corrigez la position ou la photo, puis resoumettez pour vérification.",
+    "fix_hint": "Corrigez les informations ci-dessous (nom, puissance, prix, photos, emplacement ou note d’accès), puis resoumettez pour vérification.",
     "resubmitted": "Resoumis pour vérification"
   },
   "admin": {
