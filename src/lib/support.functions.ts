@@ -67,6 +67,24 @@ export const createSupportRequest = createServerFn({ method: "POST" })
     return row;
   });
 
+/** Attach earlier signed-out requests to the caller, only when their email is confirmed. Never touches requests that already have an owner. */
+export const claimMySupportRequests = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const user = data?.user;
+    if (error || !user?.email || !user.email_confirmed_at) return { claimed: 0 };
+    const { data: rows, error: upErr } = await supabaseAdmin
+      .from("support_requests")
+      .update({ user_id: context.userId })
+      .is("user_id", null)
+      .ilike("contact_email", user.email.replace(/[\\%_]/g, "\\$&"))
+      .select("id");
+    if (upErr) throw new Error(upErr.message);
+    return { claimed: rows?.length ?? 0 };
+  });
+
 /** Logged-out sender: must give an email; no session context; charger only if publicly approved. */
 export const createPublicSupportRequest = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) =>

@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { listMySupportRequests, replyMySupportRequest } from "@/lib/support.functions";
+import { claimMySupportRequests, listMySupportRequests, replyMySupportRequest } from "@/lib/support.functions";
 import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 import { formatDateTime } from "@/lib/format-date";
 import { APP_NAME } from "@/lib/brand";
@@ -28,7 +28,15 @@ export const Route = createFileRoute("/_authenticated/app/support")({
 function MyRequests() {
   const { t } = useTranslation();
   const fn = useServerFn(listMySupportRequests);
-  const q = useQuery({ queryKey: ["my-support"], queryFn: () => fn() });
+  const claim = useServerFn(claimMySupportRequests);
+  const q = useQuery({
+    queryKey: ["my-support"],
+    queryFn: async () => {
+      // Signed-out requests sent with this confirmed email join the account first; failures are ignored.
+      await claim().catch(() => null);
+      return fn();
+    },
+  });
   useNotificationTarget(q.data);
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">

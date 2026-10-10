@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { captureAttribution, clearAttribution, readAttribution } from "@/lib/attribution";
 import { recordSignupAttribution } from "@/lib/referrals.functions";
+import { claimMySupportRequests } from "@/lib/support.functions";
 
 function NotFoundComponent() {
   const { t } = useTranslation();
@@ -153,6 +154,7 @@ function RootComponent() {
   // After sign-up / sign-in, hand the stored first campaign touch to the server once, then forget it.
   useEffect(() => {
     if (!userId) return;
+    claimMySupportRequests().catch(() => undefined);
     const touch = readAttribution();
     if (!touch) return;
     recordSignupAttribution({ data: touch })
