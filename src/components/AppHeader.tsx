@@ -13,6 +13,7 @@ import { WhatsAppHelp } from "@/components/Support";
 import { chooseRole } from "@/lib/roles.functions";
 import { useQuery } from "@tanstack/react-query";
 import { adminSupportCounts } from "@/lib/support.functions";
+import { adminPendingChargerCount } from "@/lib/chargers.functions";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -32,6 +33,8 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
   const isAdmin = roles?.includes("admin") ?? false;
   const countFn = useServerFn(adminSupportCounts);
   const { data: inbox } = useQuery({ queryKey: ["admin-support-count"], queryFn: () => countFn(), enabled: isAdmin, refetchInterval: 60_000 });
+  const pendingFn = useServerFn(adminPendingChargerCount);
+  const { data: pending } = useQuery({ queryKey: ["admin-pending-count"], queryFn: () => pendingFn(), enabled: isAdmin, refetchInterval: 60_000 });
   const becomeHost = useMutation({
     mutationFn: () => chooseFn({ data: { role: "host" } }),
     onSuccess: async () => {
