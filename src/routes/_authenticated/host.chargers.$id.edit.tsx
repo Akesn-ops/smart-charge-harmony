@@ -8,7 +8,10 @@ import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPho
 import { getChargerDetails, saveChargerDetails } from "@/lib/charger-details.functions";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { Button } from "@/components/ui/button";
-import { getHostChargerLocation, updateChargerLocation, resubmitCharger } from "@/lib/chargers.functions";
+import { getHostChargerLocation, updateChargerLocation, updateChargerBasics, resubmitCharger } from "@/lib/chargers.functions";
+import type { Database } from "@/integrations/supabase/types";
+
+type ConnectorType = Database["public"]["Enums"]["connector_type"];
 import { isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
 
@@ -47,15 +50,29 @@ function EditChargerLocation() {
     }
   }, [details.data, photos]);
   const resubmitFn = useServerFn(resubmitCharger);
+  const basicsFn = useServerFn(updateChargerBasics);
   const rejected = q.data?.approval_status === "rejected";
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [connector, setConnector] = useState<ConnectorType>("type2");
+  const [powerKw, setPowerKw] = useState(1);
+  const [price, setPrice] = useState(0.01);
   useEffect(() => {
-    if (q.data && !loc) setLoc({ address: q.data.address, latitude: q.data.latitude, longitude: q.data.longitude });
+    if (q.data && !loc) {
+      setLoc({ address: q.data.address, latitude: q.data.latitude, longitude: q.data.longitude });
+      setName(q.data.name);
+      setDescription(q.data.description ?? "");
+      setConnector(q.data.connector);
+      setPowerKw(q.data.power_kw);
+      setPrice(q.data.price_per_kwh);
+    }
   }, [q.data, loc]);
 
   const save = useMutation({
     mutationFn: async () => {
       if (!loc) throw new Error("not_ready");
       if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
+      await basicsFn({ data: { id, name, description, connector, power_kw: powerKw, price_per_kwh: price } });
       await saveFn({ data: { id, ...loc } });
       if (!photos?.length) throw new Error(t("verify.photo_required"));
       await saveDetailsFn({ data: { id, photoPaths: photos.map((p) => p.path), accessNote } });
@@ -89,6 +106,32 @@ function EditChargerLocation() {
               <p className="mt-1 text-xs text-muted-foreground">{t("verify.fix_hint")}</p>
             </div>
           )}
+          <label className="block space-y-1">
+            <span className="text-sm font-semibold">{t("host.form.name")}</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-sm font-semibold">{t("host.form.description")}</span>
+            <input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block space-y-1">
+              <span className="text-sm font-semibold">{t("host.form.connector")}</span>
+              <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
+                {(["type2", "ccs", "chademo", "nacs", "tesla", "schuko"] as ConnectorType[]).map((c) => (
+                  <option key={c} value={c}>{c.toUpperCase()}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1">
+              <span className="text-sm font-semibold">{t("host.form.power")}</span>
+              <input type="number" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-sm font-semibold">{t("host.form.price")}</span>
+              <input type="number" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+            </label>
+          </div>
           <PaymentMethodsEditor chargerId={id} />
           <LocationPicker value={loc} onChange={setLoc} />
           {details.isError && <p role="alert" className="text-sm text-destructive">{t("common.error_generic")}</p>}

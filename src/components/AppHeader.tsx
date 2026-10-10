@@ -13,6 +13,7 @@ import { WhatsAppHelp } from "@/components/Support";
 import { chooseRole } from "@/lib/roles.functions";
 import { useQuery } from "@tanstack/react-query";
 import { adminSupportCounts } from "@/lib/support.functions";
+import { adminPendingChargerCount } from "@/lib/chargers.functions";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -32,6 +33,8 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
   const isAdmin = roles?.includes("admin") ?? false;
   const countFn = useServerFn(adminSupportCounts);
   const { data: inbox } = useQuery({ queryKey: ["admin-support-count"], queryFn: () => countFn(), enabled: isAdmin, refetchInterval: 60_000 });
+  const pendingFn = useServerFn(adminPendingChargerCount);
+  const { data: pending } = useQuery({ queryKey: ["admin-pending-count"], queryFn: () => pendingFn(), enabled: isAdmin, refetchInterval: 60_000 });
   const becomeHost = useMutation({
     mutationFn: () => chooseFn({ data: { role: "host" } }),
     onSuccess: async () => {
@@ -125,6 +128,18 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
       </div>
       <nav aria-label={t("nav.explore")} className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1 xl:hidden">
         {links.map((l) => <NavLink key={l.to} to={l.to} active={pathname === l.to || (l.to === "/app" && pathname === "/app/")}>{l.label}</NavLink>)}
+        {isAdmin && (
+          <>
+            <NavLink to="/admin/chargers" active={pathname === "/admin/chargers"}>
+              {t("admin.nav")}
+              {(pending?.pending ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{pending?.pending}</span>}
+            </NavLink>
+            <NavLink to="/admin/support" active={pathname === "/admin/support"}>
+              {t("contact.inbox")}
+              {(inbox?.open ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
+            </NavLink>
+          </>
+        )}
       </nav>
       <Dialog open={hostingOpen} onOpenChange={setHostingOpen}>
         <DialogContent>
