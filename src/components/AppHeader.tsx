@@ -128,6 +128,18 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
       </div>
       <nav aria-label={t("nav.explore")} className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1 xl:hidden">
         {links.map((l) => <NavLink key={l.to} to={l.to} active={pathname === l.to || (l.to === "/app" && pathname === "/app/")}>{l.label}</NavLink>)}
+        {isAdmin && (
+          <>
+            <NavLink to="/admin/chargers" active={pathname === "/admin/chargers"}>
+              {t("admin.nav")}
+              {(pending?.pending ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{pending?.pending}</span>}
+            </NavLink>
+            <NavLink to="/admin/support" active={pathname === "/admin/support"}>
+              {t("contact.inbox")}
+              {(inbox?.open ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
+            </NavLink>
+          </>
+        )}
       </nav>
       <Dialog open={hostingOpen} onOpenChange={setHostingOpen}>
         <DialogContent>
