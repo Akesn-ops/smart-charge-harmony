@@ -50,15 +50,29 @@ function EditChargerLocation() {
     }
   }, [details.data, photos]);
   const resubmitFn = useServerFn(resubmitCharger);
+  const basicsFn = useServerFn(updateChargerBasics);
   const rejected = q.data?.approval_status === "rejected";
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [connector, setConnector] = useState<ConnectorType>("type2");
+  const [powerKw, setPowerKw] = useState(1);
+  const [price, setPrice] = useState(0.01);
   useEffect(() => {
-    if (q.data && !loc) setLoc({ address: q.data.address, latitude: q.data.latitude, longitude: q.data.longitude });
+    if (q.data && !loc) {
+      setLoc({ address: q.data.address, latitude: q.data.latitude, longitude: q.data.longitude });
+      setName(q.data.name);
+      setDescription(q.data.description ?? "");
+      setConnector(q.data.connector);
+      setPowerKw(q.data.power_kw);
+      setPrice(q.data.price_per_kwh);
+    }
   }, [q.data, loc]);
 
   const save = useMutation({
     mutationFn: async () => {
       if (!loc) throw new Error("not_ready");
       if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
+      await basicsFn({ data: { id, name, description, connector, power_kw: powerKw, price_per_kwh: price } });
       await saveFn({ data: { id, ...loc } });
       if (!photos?.length) throw new Error(t("verify.photo_required"));
       await saveDetailsFn({ data: { id, photoPaths: photos.map((p) => p.path), accessNote } });
