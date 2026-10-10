@@ -6,6 +6,9 @@ import i18n from "@/i18n";
 const KNOWN: [RegExp, string][] = [
   [/failed to fetch|networkerror|network request failed|load failed|err_internet|offline/i, "errors.network"],
   [/charger_no_power/i, "power.booking_blocked"],
+  [/charger_closed/i, "hours.booking_closed"],
+  [/invalid_hours/i, "hours.invalid"],
+  [/end time must be after start time/i, "reservation.end_after_start"],
   [/charger_is_demo|example charger/i, "demo_charger.cannot_book"],
   [/rate_limited|rate limit|too many requests/i, "errors.rate_limited"],
   [/invalid login credentials/i, "errors.invalid_credentials"],

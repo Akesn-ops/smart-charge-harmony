@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
 import { getChargerDetails, saveChargerDetails } from "@/lib/charger-details.functions";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
+import { ChargerHoursEditor } from "@/components/OpeningHours";
 import { Button } from "@/components/ui/button";
 import { getHostChargerLocation, updateChargerLocation, updateChargerBasics, resubmitCharger } from "@/lib/chargers.functions";
 import type { Database } from "@/integrations/supabase/types";
@@ -152,6 +153,7 @@ function EditChargerLocation() {
           </Button>
         </form>
       )}
+      {q.data && <ChargerHoursEditor chargerId={id} />}
     </main>
   );
 }

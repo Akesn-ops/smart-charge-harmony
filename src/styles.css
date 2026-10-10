@@ -163,6 +163,8 @@
 .map-price-pin[data-unavailable="true"] { text-decoration: line-through; }
 .map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.map-closed-tag { margin-inline-start: 6px; padding: 0 5px; border-radius: 999px; background: var(--no-power); color: var(--background); font-size: 10px; text-transform: uppercase; }
+.map-price-pin[data-closed="true"][data-selected="false"][data-stop="false"] { opacity: 0.85; }
 .map-demo-tag { margin-inline-start: 6px; padding: 0 5px; border: 1px dashed currentColor; border-radius: 999px; font-size: 10px; text-transform: uppercase; }
 .map-power-dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--no-power); }
 .map-power-dot[data-status="mains"] { background: var(--mains); }

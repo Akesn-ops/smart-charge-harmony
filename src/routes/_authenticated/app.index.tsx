@@ -3,11 +3,13 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, ChevronUp, ChevronDown, Route as RouteIcon, LocateFixed, MapPin } from "lucide-react";
+import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { isPoweredNow } from "@/lib/power-status";
+import { isOpenNow } from "@/lib/opening-hours";
+import { OpenStatusLine } from "@/components/OpeningHours";
 import { listPublicChargers } from "@/lib/chargers.functions";
 import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
@@ -94,7 +96,9 @@ function DriverExplore() {
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [poweredOnly, setPoweredOnly] = useState(false);
+  const [openOnly, setOpenOnly] = useState(false);
   const { reports, now } = usePowerStatuses();
+  const openIds = useMemo(() => new Set(chargers.filter((c) => isOpenNow(c.opening, new Date(now))).map((c) => c.id)), [chargers, now]);
   
 
   // Never show an empty map on a fresh deployment: seed the demo network once.
@@ -113,10 +117,11 @@ function DriverExplore() {
   const filtered = useMemo(() => {
     return chargers.filter((c) => {
       if (poweredOnly && !isPoweredNow(reports.get(c.id), now)) return false;
+      if (openOnly && !openIds.has(c.id)) return false;
       if (connectorFilter !== "all" && c.connector !== connectorFilter) return false;
       return true;
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
-  }, [chargers, connectorFilter, center, poweredOnly, reports, now]);
+  }, [chargers, connectorFilter, center, poweredOnly, openOnly, openIds, reports, now]);
 
   const mapChargers: MapCharger[] = filtered.map((c) => ({
     id: c.id,
@@ -130,6 +135,7 @@ function DriverExplore() {
     city: c.city,
     is_demo: c.is_demo,
     powerReport: reports.get(c.id),
+    closed: !openIds.has(c.id),
   }));
 
   const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0];
@@ -148,6 +154,7 @@ function DriverExplore() {
         </MapSearch>
         <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t("driver.filter")}>
           <Button size="sm" variant={poweredOnly ? "default" : "outline"} aria-pressed={poweredOnly} onClick={() => setPoweredOnly((value) => !value)} className="explore-floating min-h-11 shrink-0 rounded-full px-4"><Zap className="size-4" />{t("power.powered_filter")}</Button>
+          <Button size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)} className="explore-floating min-h-11 shrink-0 rounded-full px-4"><Clock className="size-4" />{t("hours.open_filter")}</Button>
           {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="explore-floating min-h-11 shrink-0 rounded-full px-4">{c === "all" ? copy.all : c.toUpperCase()}</Button>)}
         </div>
       </div>
@@ -163,7 +170,8 @@ function DriverExplore() {
               {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
               <span className="min-w-0 flex-1">
                 <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}{c.is_demo && <DemoTag className="ms-2" />}</span>
-                <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} /></span>
+                <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>
+                {!openIds.has(c.id) && <span className="mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
                 <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
                 {selected?.id === c.id && <VerifiedBadge status={c.approval_status} className="mt-1" />}

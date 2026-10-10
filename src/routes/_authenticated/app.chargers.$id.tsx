@@ -10,6 +10,7 @@ import { createReservation } from "@/lib/reservations.functions";
 import { getChargerDetails } from "@/lib/charger-details.functions";
 import { ChargerGallery } from "@/components/ChargerGallery";
 import { PowerStatusLine } from "@/components/PowerStatus";
+import { OpenStatusLine, WeeklyHours } from "@/components/OpeningHours";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
@@ -144,7 +145,8 @@ function ChargerDetail() {
         {c.is_demo && <p className="mt-2 text-sm text-muted-foreground">{t("demo_charger.note")}</p>}
         <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" />{c.address}</p>
         <div className="mt-3"><VerifiedBadge status={c.approval_status} /></div>
-        <div className="mt-3"><PowerStatusLine report={reports.get(id)} now={now} /></div>
+        <div className="mt-3"><OpenStatusLine opening={c.opening} now={now} className="text-sm" /></div>
+        <div className="mt-1"><PowerStatusLine report={reports.get(id)} now={now} timeZone={c.opening.time_zone} /></div>
         {noPower && <p className="mt-2 text-sm text-muted-foreground">{t("power.booking_blocked")}</p>}
         <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
           <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh, c.currency)}/kWh`} />
@@ -157,6 +159,7 @@ function ChargerDetail() {
           <h2 className="text-sm font-semibold">{t("charger_page.access_note")}</h2>
           <p className="mt-2 whitespace-pre-wrap break-words text-sm">{details.data.accessNote}</p>
         </section>}
+        <WeeklyHours opening={c.opening} />
         <div className="mt-6"><AcceptedPaymentMethods chargerId={id} /></div>
         <section className="mt-6 border-t border-border pt-5">
           <h2 className="text-xs font-semibold text-muted-foreground">{t("charger_page.your_host")}</h2>

@@ -75,7 +75,7 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   });
 }
 
-function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "") {
+function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "", closedLabel = "") {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
@@ -83,6 +83,7 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "") {
   el.className = "map-price-pin";
   el.dataset.selected = String(selected);
   el.dataset.unavailable = String(!c.is_available);
+  el.dataset.closed = String(!!c.closed);
   el.dataset.stop = String(stopNo > 0);
   el.setAttribute("aria-pressed", String(selected || stopNo > 0));
   el.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
@@ -91,6 +92,12 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "") {
   dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";
   dot.setAttribute("aria-hidden", "true");
   el.prepend(dot);
+  if (c.closed && closedLabel) {
+    const tag = document.createElement("span");
+    tag.className = "map-closed-tag";
+    tag.textContent = closedLabel;
+    el.append(tag);
+  }
   if (c.is_demo && demoLabel) {
     const tag = document.createElement("span");
     tag.className = "map-demo-tag";
@@ -219,8 +226,8 @@ export default function MapboxMap({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
     for (const c of chargers) {
-      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1, t("demo_charger.tag"));
-      el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
+      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1, t("demo_charger.tag"), t("hours.closed"));
+      el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.closed ? ` · ${t("hours.closed")}` : ""}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelect?.(c.id);

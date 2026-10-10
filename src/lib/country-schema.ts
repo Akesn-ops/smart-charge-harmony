@@ -20,6 +20,8 @@ export const CountrySchema = z.object({
   avg_price_per_kwh: z.number().min(0),
   demo_hide_threshold: z.number().int().min(0).max(10000).optional(),
   demo_hidden: z.boolean().optional(),
+  // IANA zone for opening hours and report times; anonymous catalog rows may omit it.
+  time_zone: z.string().min(1).max(64).optional(),
 }).refine(c => c.languages.includes(c.default_language), "Default language must be offered")
   .refine(c => c.search_bbox[0] < c.search_bbox[2] && c.search_bbox[1] < c.search_bbox[3], "Invalid search bounding box");
 export type CountryRecord = z.infer<typeof CountrySchema>;

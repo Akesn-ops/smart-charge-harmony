@@ -33,6 +33,13 @@ export const createReservation = createServerFn({ method: "POST" })
     // Drivers may book in any open country, not only their account country.
     if (!(await loadCountrySettings(supabase, charger.country)).isOpen) throw new Error("This charger is in a country we do not cover yet");
     if (!charger.is_available) throw new Error("Charger is not available for new reservations");
+    // Same rule as the database guard: the booking must fit one opening range on one local day.
+    const { loadChargerHours } = await import("./charger-hours.server");
+    const { fitsHours } = await import("./opening-hours");
+    const start = new Date(data.start_at);
+    const end = new Date(data.end_at);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) throw new Error("End time must be after start time");
+    if (!fitsHours(await loadChargerHours(data.charger_id, charger.country), start, end)) throw new Error("charger_closed");
 
     const { data: overlapping, error: oErr } = await supabase
       .from("reservations")

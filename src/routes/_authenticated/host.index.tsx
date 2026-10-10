@@ -14,7 +14,7 @@ import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { PowerStatusEditor } from "@/components/PowerStatus";
 import { HowItWorks } from "@/components/HowItWorks";
 import type { Database } from "@/integrations/supabase/types";
-import { formatLbp, formatUsd, settingsFor } from "@/lib/country";
+import { COUNTRIES, formatLbp, formatUsd, settingsFor } from "@/lib/country";
 import { formatDateTime } from "@/lib/format-date";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
@@ -213,7 +213,7 @@ function ChargerCard({ charger: c, shareCode, onToggle, isPending }: { charger: 
         <span>{formatUsd(c.price_per_kwh)}/kWh</span>
         <span>{c.connector.toUpperCase()}</span>
       </div>
-      <PowerStatusEditor chargerId={c.id} />
+      <PowerStatusEditor chargerId={c.id} timeZone={COUNTRIES[c.country]?.timeZone} />
       <PaymentMethodsEditor chargerId={c.id} />
       {c.approval_status === "approved" && shareCode && (
         <div className="mt-3 rounded-xl border border-border bg-background p-3">
@@ -238,6 +238,14 @@ function ChargerCard({ charger: c, shareCode, onToggle, isPending }: { charger: 
           className="inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
         >
           {t("host.form.edit_location")}
+        </Link>
+        <Link
+          to="/host/chargers/$id/edit"
+          params={{ id: c.id }}
+          hash="hours-title"
+          className="inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
+        >
+          {t("hours.title")}
         </Link>
         {c.approval_status === "rejected" && (
           <Link

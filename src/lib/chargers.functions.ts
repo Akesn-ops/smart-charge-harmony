@@ -4,13 +4,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { withinCountry, type CountrySettings } from "./country";
 
 export const listPublicChargers = createServerFn({ method: "GET" }).handler(async () => {
-  const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+  const { publicChargerScope, demoFilter, withHours } = await import("./public-chargers.server");
   const scope = await publicChargerScope();
   // is_demo has no browser grant, so public reads run server-side with explicit public filters.
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   let query = supabase
     .from("chargers")
-    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url,is_demo")
+    .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,visibility,is_available,rating,total_sessions,approval_status,photo_url,is_demo,charger_hours(weekday,opens,closes),charger_closures(closed_on)")
     .eq("visibility", "public")
     .eq("approval_status", "approved")
     .in("country", scope.openCountries);
@@ -18,19 +18,19 @@ export const listPublicChargers = createServerFn({ method: "GET" }).handler(asyn
   if (hideDemo) query = query.or(hideDemo);
   const { data, error } = await query.order("rating", { ascending: false }).limit(500);
   if (error) throw new Error(error.message);
-  return signPhotos(data ?? []);
+  return signPhotos(withHours(data ?? [], scope));
 });
 
 export const getPublicCharger = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data }) => {
-    const { publicChargerScope, demoFilter } = await import("./public-chargers.server");
+    const { publicChargerScope, demoFilter, withHours } = await import("./public-chargers.server");
     const scope = await publicChargerScope();
     // is_demo has no browser grant, so public reads run server-side with explicit public filters.
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
     let query = supabase
       .from("chargers")
-      .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url,approval_status,is_demo")
+      .select("id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,is_available,rating,total_sessions,photo_url,approval_status,is_demo,charger_hours(weekday,opens,closes),charger_closures(closed_on)")
       .eq("id", data.id)
       .eq("visibility", "public")
       .eq("approval_status", "approved")
@@ -39,7 +39,7 @@ export const getPublicCharger = createServerFn({ method: "POST" })
     if (hideDemo) query = query.or(hideDemo);
     const { data: c, error } = await query.single();
     if (error) throw new Error(error.message);
-    return (await signPhotos([c]))[0]!;
+    return (await signPhotos(withHours([c], scope)))[0]!;
   });
 
 /** Link-preview projection: only name, area, power and price; no host, address, photos or QR data. */

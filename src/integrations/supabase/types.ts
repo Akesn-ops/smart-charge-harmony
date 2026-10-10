@@ -32,6 +32,29 @@ export type Database = {
         }
         Relationships: []
       }
+      charger_closures: {
+        Row: {
+          charger_id: string
+          closed_on: string
+        }
+        Insert: {
+          charger_id: string
+          closed_on: string
+        }
+        Update: {
+          charger_id?: string
+          closed_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_closures_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       charger_details: {
         Row: {
           access_note: string
@@ -56,6 +79,38 @@ export type Database = {
             foreignKeyName: "charger_details_charger_id_fkey"
             columns: ["charger_id"]
             isOneToOne: true
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      charger_hours: {
+        Row: {
+          charger_id: string
+          closes: string
+          id: string
+          opens: string
+          weekday: number
+        }
+        Insert: {
+          charger_id: string
+          closes: string
+          id?: string
+          opens: string
+          weekday: number
+        }
+        Update: {
+          charger_id?: string
+          closes?: string
+          id?: string
+          opens?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_hours_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
             referencedRelation: "chargers"
             referencedColumns: ["id"]
           },
@@ -306,6 +361,7 @@ export type Database = {
           secondary_rate_updated_at: string | null
           secondary_rate_updated_by: string | null
           support_whatsapp: string
+          time_zone: string
           wallet_enabled: boolean
         }
         Insert: {
@@ -329,6 +385,7 @@ export type Database = {
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
           support_whatsapp?: string
+          time_zone?: string
           wallet_enabled?: boolean
         }
         Update: {
@@ -352,6 +409,7 @@ export type Database = {
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
           support_whatsapp?: string
+          time_zone?: string
           wallet_enabled?: boolean
         }
         Relationships: []
@@ -965,6 +1023,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      charger_open_between: {
+        Args: { charger: string; end: string; start: string }
+        Returns: boolean
+      }
       country_catalog: {
         Args: never
         Returns: {

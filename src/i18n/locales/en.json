@@ -792,5 +792,43 @@
     "referral": "Share link",
     "empty": "No data yet.",
     "note": "Sign-ups count each driver or host role added in the window; a user with both roles counts once in Sign-ups by source. Demo chargers are excluded."
+  },
+  "hours": {
+    "title": "Opening hours",
+    "open_24": "Open 24 hours",
+    "open_closes": "Open now · closes {{time}}",
+    "closed": "Closed",
+    "closed_opens": "Closed · opens {{time}}",
+    "closed_opens_day": "Closed · opens {{day}} {{time}}",
+    "open_filter": "Open now",
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "booking_closed": "This charger is closed at that time. Pick a slot inside its opening hours on a single day, and not on a closed date.",
+    "invalid": "Check the opening hours: each range must end after it starts.",
+    "error_overlap": "Two ranges on the same day overlap. Adjust them so they do not overlap.",
+    "local_time": "Times are in the charger's local time ({{zone}}).",
+    "set_hours": "Set opening hours",
+    "add_range": "Add hours",
+    "remove_range": "Remove these hours",
+    "opens": "opens",
+    "closes": "closes",
+    "midnight_hint": "Use 00:00 as the closing time for midnight. A day with no hours is closed.",
+    "save": "Save opening hours",
+    "saved": "Opening hours saved",
+    "closures_title": "Closed dates",
+    "closure_date": "Closed date",
+    "add_closure": "Add closed date",
+    "no_closures": "No closed dates planned.",
+    "closure_added": "Closed date added",
+    "closure_removed": "Closed date removed",
+    "remove_closure": "Remove closed date {{date}}",
+    "closed_on": "Closed on: {{dates}}"
   }
 }

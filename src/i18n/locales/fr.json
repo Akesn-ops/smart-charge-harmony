@@ -792,5 +792,43 @@
     "referral": "Lien de partage",
     "empty": "Pas encore de données.",
     "note": "Chaque rôle conducteur ou hôte ajouté sur la période compte comme une inscription ; un utilisateur avec les deux rôles compte une fois dans Inscriptions par source. Les bornes de démonstration sont exclues."
+  },
+  "hours": {
+    "title": "Horaires d'ouverture",
+    "open_24": "Ouvert 24 h/24",
+    "open_closes": "Ouvert · ferme à {{time}}",
+    "closed": "Fermé",
+    "closed_opens": "Fermé · ouvre à {{time}}",
+    "closed_opens_day": "Fermé · ouvre {{day}} à {{time}}",
+    "open_filter": "Ouvert maintenant",
+    "days": {
+      "0": "Dimanche",
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi"
+    },
+    "booking_closed": "Cette borne est fermée à ce moment-là. Choisissez un créneau dans ses horaires d'ouverture, sur une seule journée et hors des dates de fermeture.",
+    "invalid": "Vérifiez les horaires : chaque plage doit se terminer après son début.",
+    "error_overlap": "Deux plages du même jour se chevauchent. Ajustez-les pour qu'elles ne se chevauchent pas.",
+    "local_time": "Les heures sont à l'heure locale de la borne ({{zone}}).",
+    "set_hours": "Définir les horaires",
+    "add_range": "Ajouter une plage",
+    "remove_range": "Supprimer cette plage",
+    "opens": "ouverture",
+    "closes": "fermeture",
+    "midnight_hint": "Indiquez 00:00 comme heure de fermeture pour minuit. Un jour sans plage est fermé.",
+    "save": "Enregistrer les horaires",
+    "saved": "Horaires enregistrés",
+    "closures_title": "Dates de fermeture",
+    "closure_date": "Date de fermeture",
+    "add_closure": "Ajouter une date de fermeture",
+    "no_closures": "Aucune fermeture prévue.",
+    "closure_added": "Date de fermeture ajoutée",
+    "closure_removed": "Date de fermeture supprimée",
+    "remove_closure": "Supprimer la fermeture du {{date}}",
+    "closed_on": "Fermé le : {{dates}}"
   }
 }
