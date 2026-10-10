@@ -141,13 +141,13 @@ export const getHostChargerLocation = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: c, error } = await context.supabase
       .from("chargers")
-      .select("id,host_id,name,address,city,country,latitude,longitude,approval_status,rejection_reason,photo_url")
+      .select("id,host_id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,approval_status,rejection_reason,photo_url")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
     const [signed] = await signPhotos([c]);
-    return { approval_status: c.approval_status, rejection_reason: c.rejection_reason, photo_url: signed!.photo_url, id: c.id, name: c.name, address: c.address, city: c.city, country: c.country, latitude: Number(c.latitude), longitude: Number(c.longitude) };
+    return { approval_status: c.approval_status, rejection_reason: c.rejection_reason, photo_url: signed!.photo_url, id: c.id, name: c.name, description: c.description, address: c.address, city: c.city, country: c.country, latitude: Number(c.latitude), longitude: Number(c.longitude), connector: c.connector, power_kw: Number(c.power_kw), price_per_kwh: Number(c.price_per_kwh), currency: c.currency };
   });
 
 export const updateChargerLocation = createServerFn({ method: "POST" })
@@ -176,6 +176,39 @@ export const updateChargerLocation = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin
       .from("chargers")
       .update({ address: data.address, latitude: data.latitude, longitude: data.longitude })
+      .eq("id", data.id)
+      .eq("host_id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Owner edits a charger's basic fields (same limits as the new-charger form). */
+export const updateChargerBasics = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        name: z.string().min(1).max(120),
+        description: z.string().max(500),
+        connector: z.enum(["type2", "ccs", "chademo", "nacs", "tesla", "schuko"]),
+        power_kw: z.number().positive(),
+        price_per_kwh: z.number().positive(),
+      })
+      .parse(raw),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: c, error: cErr } = await context.supabase
+      .from("chargers")
+      .select("id,host_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (cErr) throw new Error(cErr.message);
+    if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("chargers")
+      .update({ name: data.name, description: data.description, connector: data.connector, power_kw: data.power_kw, price_per_kwh: data.price_per_kwh })
       .eq("id", data.id)
       .eq("host_id", context.userId);
     if (error) throw new Error(error.message);
@@ -302,12 +335,14 @@ export const getNetworkSummary = createServerFn({ method: "GET" }).handler(async
     .from("chargers")
     .select("id", { count: "exact", head: true })
     .eq("visibility", "public")
+    .eq("approval_status", "approved")
     .eq("is_available", true);
   if (error) throw new Error(error.message);
   const { data: examples, error: e2 } = await supabase
     .from("chargers")
     .select("id,name,city,power_kw,price_per_kwh")
     .eq("visibility", "public")
+    .eq("approval_status", "approved")
     .eq("is_available", true)
     .order("rating", { ascending: false })
     .limit(2);
@@ -381,6 +416,19 @@ async function assertAdmin(
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error || data !== true) throw new Error("Not authorized");
 }
+
+/** Admin badge count: chargers waiting for approval. */
+export const adminPendingChargerCount = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { count, error } = await context.supabase
+      .from("chargers")
+      .select("id", { count: "exact", head: true })
+      .eq("approval_status", "pending");
+    if (error) throw new Error(error.message);
+    return { pending: count ?? 0 };
+  });
 
 /** Admin queue: chargers waiting for approval, with a short-lived link to each photo. */
 export const listPendingChargers = createServerFn({ method: "GET" })
