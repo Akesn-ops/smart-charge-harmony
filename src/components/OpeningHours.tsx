@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Clock, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { markHoursConfirmed } from "@/lib/host-kit";
 import { addChargerClosure, getChargerHours, removeChargerClosure, setChargerHours } from "@/lib/charger-hours.functions";
 import { WEEKDAYS, hoursProblem, localParts, openState, type ChargerHours, type HoursRange } from "@/lib/opening-hours";
 import { formatDate } from "@/lib/format-date";
@@ -77,7 +78,7 @@ export function ChargerHoursEditor({ chargerId }: { chargerId: string }) {
       if (problem) throw new Error("invalid_hours");
       return setFn({ data: { id: chargerId, hours: ranges } });
     },
-    onSuccess: () => { toast.success(t("hours.saved")); refresh(); },
+    onSuccess: () => { toast.success(t("hours.saved")); markHoursConfirmed(chargerId); void qc.invalidateQueries({ queryKey: ["host-setup"] }); refresh(); },
     onError: (e) => toast.error(friendlyError(e, t)),
   });
   const add = useMutation({ mutationFn: (date: string) => addFn({ data: { id: chargerId, date } }), onSuccess: () => { setClosure(""); toast.success(t("hours.closure_added")); refresh(); }, onError: (e) => toast.error(friendlyError(e, t)) });

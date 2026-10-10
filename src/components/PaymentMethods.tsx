@@ -41,6 +41,6 @@ export function PaymentMethodsEditor({ chargerId }: { chargerId: string }) {
   const getFn = useServerFn(getChargerPaymentMethods);
   const setFn = useServerFn(setChargerPaymentMethods);
   const { data, error } = useQuery({ queryKey: ["pay-methods", chargerId], queryFn: () => getFn({ data: { chargerId } }) });
-  const save = useMutation({ mutationFn: (methods: string[]) => setFn({ data: { chargerId, methods } }), onSuccess: r => qc.setQueryData(["pay-methods", chargerId], r) });
+  const save = useMutation({ mutationFn: (methods: string[]) => setFn({ data: { chargerId, methods } }), onSuccess: r => { qc.setQueryData(["pay-methods", chargerId], r); void qc.invalidateQueries({ queryKey: ["host-setup"] }); } });
   return <div><PaymentMethodsChoices methods={data?.methods ?? []} allowed={data?.allowed ?? []} onChange={methods => save.mutate(methods)} disabled={!data || save.isPending} />{(save.error || error) && <p role="alert" className="text-sm text-destructive">{friendlyError(save.error || error, t)}</p>}</div>;
 }

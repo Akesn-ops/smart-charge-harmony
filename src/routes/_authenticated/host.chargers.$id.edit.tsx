@@ -52,6 +52,12 @@ function EditChargerLocation() {
       setAccessNote(details.data.accessNote);
     }
   }, [details.data, photos]);
+  const formReady = !!loc && photos !== null;
+  useEffect(() => {
+    // Checklist links point at sections that render after loading; scroll once they exist.
+    const target = formReady ? window.location.hash.slice(1) : "";
+    if (target) document.getElementById(target)?.scrollIntoView({ block: "start" });
+  }, [formReady]);
   const resubmitFn = useServerFn(resubmitCharger);
   const basicsFn = useServerFn(updateChargerBasics);
   const rejected = q.data?.approval_status === "rejected";
@@ -138,8 +144,8 @@ function EditChargerLocation() {
           <PaymentMethodsEditor chargerId={id} />
           <LocationPicker value={loc} onChange={setLoc} />
           {details.isError && <p role="alert" className="text-sm text-destructive">{t("common.error_generic")}</p>}
-          {photos && <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={save.isPending || !photos?.length} />}
-          <label className="block space-y-1">
+          <div id="charger-photos" className="scroll-mt-24">{photos && <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={save.isPending || !photos?.length} />}</div>
+          <label id="access-note" className="block scroll-mt-24 space-y-1">
             <span className="text-sm font-semibold">{t("charger_page.access_note")}</span>
             <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
             <span className="block text-xs text-muted-foreground">{t("charger_page.access_help")}</span>

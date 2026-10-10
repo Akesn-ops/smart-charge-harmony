@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { useTranslation } from "react-i18next";
 
-export function QrCode({ value, size = 220 }: { value: string; size?: number }) {
+export function QrCode({ value, size = 220, className = "" }: { value: string; size?: number; className?: string }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState<string>("");
   useEffect(() => {
@@ -29,5 +29,5 @@ export function QrCode({ value, size = 220 }: { value: string; size?: number }) 
       </div>
     );
   }
-  return <img src={url} alt={t("common.qr_alt")} width={size} height={size} className="rounded-xl bg-white p-2" />;
+  return <img src={url} alt={t("common.qr_alt")} width={size} height={size} className={`rounded-xl bg-white p-2 ${className}`} />;
 }

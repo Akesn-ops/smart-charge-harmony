@@ -20,7 +20,11 @@ import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { ListSkeleton } from "@/components/ListSkeleton";
 import { LoadError } from "@/components/LoadError";
-import { ShareLink, chargerShareUrl, useMyReferralCode } from "@/components/ShareLink";
+import { useMyReferralCode } from "@/components/ShareLink";
+import { SetupChecklist, ShareChargerCard, type HostSetupFacts } from "@/components/HostKit";
+import { getHostSetup } from "@/lib/host-kit.functions";
+import { usePowerStatuses } from "@/hooks/usePowerStatuses";
+import type { PowerReport } from "@/lib/power-status";
 
 type Charger = Omit<Database["public"]["Tables"]["chargers"]["Row"], "qr_code" | "reviewed_at" | "reviewed_by" | "is_demo" | "needs_rereview_at">;
 
@@ -47,6 +51,10 @@ function HostDashboard() {
   });
   const { data: chargers = [], refetch } = chargersQuery;
   const { data: shareCode } = useMyReferralCode();
+  const setupFn = useServerFn(getHostSetup);
+  const { data: setup = [] } = useQuery({ queryKey: ["host-setup"], queryFn: () => setupFn() });
+  const setupBy = new Map(setup.map((f) => [f.id, f]));
+  const { reports: powerReports, now } = usePowerStatuses();
 
   const toggleFn = useServerFn(toggleChargerAvailability);
   const toggle = useMutation({
@@ -119,7 +127,7 @@ function HostDashboard() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {chargers.map((c) => (
-              <ChargerCard key={c.id} charger={c} shareCode={shareCode} onToggle={() => toggle.mutate({ id: c.id, is_available: !c.is_available })} isPending={toggle.isPending} />
+              <ChargerCard key={c.id} charger={c} shareCode={shareCode} setup={setupBy.get(c.id)} power={powerReports.get(c.id)} now={now} onToggle={() => toggle.mutate({ id: c.id, is_available: !c.is_available })} isPending={toggle.isPending} />
             ))}
           </div>
         )}
@@ -178,7 +186,7 @@ function HostDashboard() {
   );
 }
 
-function ChargerCard({ charger: c, shareCode, onToggle, isPending }: { charger: Charger; shareCode?: string; onToggle: () => void; isPending: boolean }) {
+function ChargerCard({ charger: c, shareCode, setup, power, now, onToggle, isPending }: { charger: Charger; shareCode?: string; setup?: HostSetupFacts; power?: PowerReport; now: number; onToggle: () => void; isPending: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
@@ -213,17 +221,14 @@ function ChargerCard({ charger: c, shareCode, onToggle, isPending }: { charger: 
         <span>{formatUsd(c.price_per_kwh)}/kWh</span>
         <span>{c.connector.toUpperCase()}</span>
       </div>
-      <PowerStatusEditor chargerId={c.id} timeZone={COUNTRIES[c.country]?.timeZone} />
-      <PaymentMethodsEditor chargerId={c.id} />
-      {c.approval_status === "approved" && shareCode && (
-        <div className="mt-3 rounded-xl border border-border bg-background p-3">
-          <ShareLink
-            label={t("referral.charger_link")}
-            url={chargerShareUrl(c.id, shareCode)}
-            message={t("referral.charger_message", { name: c.name, app: APP_NAME })}
-          />
-        </div>
-      )}
+      <SetupChecklist chargerId={c.id} approvalStatus={c.approval_status} facts={setup} power={power} timeZone={COUNTRIES[c.country]?.timeZone} now={now} />
+      <div id={`power-${c.id}`} className="scroll-mt-24">
+        <PowerStatusEditor chargerId={c.id} timeZone={COUNTRIES[c.country]?.timeZone} />
+      </div>
+      <div id={`payments-${c.id}`} className="scroll-mt-24">
+        <PaymentMethodsEditor chargerId={c.id} />
+      </div>
+      {c.approval_status === "approved" && shareCode && <ShareChargerCard chargerId={c.id} name={c.name} shareCode={shareCode} />}
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           to="/host/chargers/$id/qr"
@@ -231,6 +236,13 @@ function ChargerCard({ charger: c, shareCode, onToggle, isPending }: { charger: 
           className="inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
         >
           {t("host.view_qr")} →
+        </Link>
+        <Link
+          to="/host/chargers/$id/sticker"
+          params={{ id: c.id }}
+          className="inline-block rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary transition-colors"
+        >
+          {t("host_kit.print_sticker")}
         </Link>
         <Link
           to="/host/chargers/$id/edit"
