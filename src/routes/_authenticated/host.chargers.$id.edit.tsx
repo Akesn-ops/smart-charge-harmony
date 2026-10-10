@@ -8,7 +8,10 @@ import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPho
 import { getChargerDetails, saveChargerDetails } from "@/lib/charger-details.functions";
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { Button } from "@/components/ui/button";
-import { getHostChargerLocation, updateChargerLocation, resubmitCharger } from "@/lib/chargers.functions";
+import { getHostChargerLocation, updateChargerLocation, updateChargerBasics, resubmitCharger } from "@/lib/chargers.functions";
+import type { Database } from "@/integrations/supabase/types";
+
+type ConnectorType = Database["public"]["Enums"]["connector_type"];
 import { isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
 
