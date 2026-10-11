@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { AppHeader } from "@/components/AppHeader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { listCurrencyRates, setCurrencyRate } from "@/lib/countries.functions";
+import { CountrySettingsEditor } from "@/components/CountrySettingsEditor";
+import { getAccountCountries, listCurrencyRates, setCurrencyRate } from "@/lib/countries.functions";
 import { useMyRoles } from "@/hooks/useMyRoles";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
@@ -34,6 +35,8 @@ function AdminSettings() {
   const admin = roles?.includes("admin") ?? false;
   const listFn = useServerFn(listCurrencyRates);
   const rates = useQuery({ queryKey: ["admin-currency-rates"], queryFn: () => listFn(), enabled: admin });
+  const countriesFn = useServerFn(getAccountCountries);
+  const countries = useQuery({ queryKey: ["admin-countries"], queryFn: () => countriesFn(), enabled: admin });
   const withRate = rates.data?.filter((r) => r.secondary) ?? [];
   return (
     <>
@@ -49,6 +52,14 @@ function AdminSettings() {
             {rates.error && <p role="alert" className="text-destructive">{friendlyError(rates.error, t)}</p>}
             {rates.data && withRate.length === 0 && <p className="text-sm text-muted-foreground">{t("admin_settings.rate_none")}</p>}
             {withRate.map((r) => <RateRowEditor key={r.code} row={r} />)}
+          </section>
+        )}
+        {admin && (
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold">{t("admin_country.title")}</h2>
+            <p className="text-sm text-muted-foreground">{t("admin_country.hint")}</p>
+            {countries.error && <p role="alert" className="text-destructive">{friendlyError(countries.error, t)}</p>}
+            {countries.data?.map((c) => <CountrySettingsEditor key={c.code} country={c} />)}
           </section>
         )}
       </main>
