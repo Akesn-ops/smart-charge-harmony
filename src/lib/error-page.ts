@@ -14,7 +14,8 @@ function pickLanguage(acceptLanguage?: string | null): keyof typeof COPY {
   return "en";
 }
 
-/** Static fallback for server crashes; it cannot rely on the app bundle or locale files. */
+/* Brand palette mirrors the opening page: brand cyan on light, deep charcoal
+   with cyan accents in dark mode. Buttons stack full width on phones. */
 export function renderErrorPage(acceptLanguage?: string | null): string {
   const lang = pickLanguage(acceptLanguage);
   const c = COPY[lang];
@@ -26,21 +27,26 @@ export function renderErrorPage(acceptLanguage?: string | null): string {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
-      .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
-      .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      a:focus-visible, button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #6BFFFF; color: #262626; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
+      .card { max-width: 26rem; width: 100%; text-align: center; padding: 1rem 0; }
+      h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.75rem; }
+      p { color: rgba(38, 38, 38, 0.78); margin: 0 0 2rem; }
+      .actions { display: flex; flex-direction: column; gap: 0.75rem; }
+      a, button { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0.75rem 1rem; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid transparent; box-sizing: border-box; }
+      a:focus-visible, button:focus-visible { outline: 3px solid #262626; outline-offset: 2px; }
+      .primary { background: #262626; color: #FFFFFF; }
+      .secondary { background: rgba(255, 255, 255, 0.6); color: #262626; border-color: rgba(38, 38, 38, 0.35); }
+      @media (min-width: 480px) {
+        .actions { flex-direction: row; justify-content: center; }
+        a, button { width: auto; }
+      }
       @media (prefers-color-scheme: dark) {
-        body { background: #0b0f14; color: #f3f4f6; }
-        p { color: #c4c9d1; }
-        .primary { background: #f3f4f6; color: #0b0f14; }
-        .secondary { background: #111827; color: #f3f4f6; border-color: #4b5563; }
-        a:focus-visible, button:focus-visible { outline-color: #93c5fd; }
+        body { background: #1C1C1C; color: #FFFFFF; }
+        h1 { color: #6BFFFF; }
+        p { color: rgba(255, 255, 255, 0.72); }
+        a:focus-visible, button:focus-visible { outline-color: #6BFFFF; }
+        .primary { background: #6BFFFF; color: #262626; }
+        .secondary { background: #303030; color: #FFFFFF; border-color: #737373; }
       }
     </style>
   </head>

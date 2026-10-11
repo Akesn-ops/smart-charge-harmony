@@ -25,23 +25,53 @@ import { captureAttribution, clearAttribution, readAttribution } from "@/lib/att
 import { recordSignupAttribution } from "@/lib/referrals.functions";
 import { claimMySupportRequests } from "@/lib/support.functions";
 
+/* 404 and error pages share the opening page's visual language: cyan hero
+   surface, charcoal text, one column with full-width stacked buttons on phones. */
+function PageActions({ primary, secondary }: { primary: ReactNode[]; secondary: ReactNode[] }) {
+  return (
+    <div className="mt-10 flex w-full max-w-sm flex-col gap-3">{[...primary, ...secondary]}</div>
+  );
+}
+
+const actionLink =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-bold transition-opacity hover:opacity-90";
+
 function NotFoundComponent() {
   const { t } = useTranslation();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <p className="text-7xl font-display font-extrabold text-foreground" aria-hidden>404</p>
-        <h1 className="mt-4 font-display text-xl font-bold text-foreground">{t("common.not_found")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("common.not_found_body")}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <a href="/" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--opening-hero-bg)] px-6 py-16 text-center">
+      <p
+        className="font-display text-8xl font-extrabold leading-none text-[var(--opening-hero-heading)]"
+        aria-hidden
+      >
+        404
+      </p>
+      <h1 className="mt-8 font-display text-2xl font-bold text-[var(--opening-hero-text)]">
+        {t("common.not_found")}
+      </h1>
+      <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--opening-secondary-text)]">
+        {t("common.not_found_body")}
+      </p>
+      <PageActions
+        primary={[
+          <a
+            key="home"
+            href="/"
+            className={`${actionLink} bg-[var(--opening-primary-bg)] text-[var(--opening-primary-text)]`}
+          >
             {t("common.home")}
-          </a>
-          <a href="/support" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted">
+          </a>,
+        ]}
+        secondary={[
+          <a
+            key="support"
+            href="/support"
+            className={`${actionLink} border border-[var(--opening-section-border)] bg-[var(--opening-section-bg)] text-[var(--opening-page-text)]`}
+          >
             {t("common.contact_support")}
-          </a>
-        </div>
-      </div>
+          </a>,
+        ]}
+      />
     </main>
   );
 }
@@ -54,22 +84,44 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div role="alert" className="max-w-md text-center">
-        <h1 className="font-display text-xl font-bold text-foreground">{t("common.error_title")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("common.error_body")}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => { void router.invalidate(); reset(); }} className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--opening-hero-bg)] px-6 py-16 text-center">
+      <h1 className="font-display text-2xl font-bold text-[var(--opening-hero-text)]">
+        {t("common.error_title")}
+      </h1>
+      <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--opening-secondary-text)]">
+        {t("common.error_body")}
+      </p>
+      <PageActions
+        primary={[
+          <button
+            key="retry"
+            type="button"
+            onClick={() => {
+              void router.invalidate();
+              reset();
+            }}
+            className={`${actionLink} bg-[var(--opening-primary-bg)] text-[var(--opening-primary-text)]`}
+          >
             {t("common.retry")}
-          </button>
-          <a href="/support" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted">
+          </button>,
+        ]}
+        secondary={[
+          <a
+            key="support"
+            href="/support"
+            className={`${actionLink} border border-[var(--opening-section-border)] bg-[var(--opening-section-bg)] text-[var(--opening-page-text)]`}
+          >
             {t("common.contact_support")}
-          </a>
-          <a href="/" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted">
+          </a>,
+          <a
+            key="home"
+            href="/"
+            className={`${actionLink} border border-[var(--opening-section-border)] bg-[var(--opening-section-bg)] text-[var(--opening-page-text)]`}
+          >
             {t("common.home")}
-          </a>
-        </div>
-      </div>
+          </a>,
+        ]}
+      />
     </main>
   );
 }
