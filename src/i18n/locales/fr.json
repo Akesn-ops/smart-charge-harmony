@@ -881,5 +881,28 @@
     "sticker_book": "Réservez ou enregistrez-vous",
     "sticker_pay": "Payez l'hôte",
     "sticker_help": "Aide WhatsApp"
+  },
+  "admin_country": {
+    "title": "Paramètres des pays",
+    "hint": "Préparez un pays et ouvrez-le quand il est prêt. Le portefeuille, le masquage des démos et les villes sont gérés ailleurs.",
+    "name": "Nom",
+    "names": "Noms du pays",
+    "languages": "Langues",
+    "default_language": "Langue par défaut",
+    "currency": "Devise (3 lettres)",
+    "secondary_currency": "Seconde devise (3 lettres, facultatif)",
+    "secondary_rate": "Unités de la seconde devise par unité principale",
+    "time_zone": "Fuseau horaire (ex. Europe/Paris)",
+    "whatsapp": "WhatsApp du support (chiffres uniquement)",
+    "payment_methods": "Modes de paiement proposés (séparés par des virgules)",
+    "map_center": "Centre de la carte (latitude, longitude)",
+    "map_zoom": "Zoom de la carte",
+    "search_box": "Zone de recherche (ouest, sud, est, nord)",
+    "fee_percent": "Frais de plateforme (%)",
+    "demo_threshold": "Seuil de masquage des démos (bornes)",
+    "is_open": "Ouvert au public",
+    "confirm_open": "Ouvrir ce pays au public maintenant ?",
+    "saved": "Paramètres du pays enregistrés",
+    "invalid": "Vérifiez ce champ : {{field}}"
   }
 }

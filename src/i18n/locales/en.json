@@ -881,5 +881,28 @@
     "sticker_book": "Book or check in",
     "sticker_pay": "Pay the host",
     "sticker_help": "WhatsApp help"
+  },
+  "admin_country": {
+    "title": "Country settings",
+    "hint": "Prepare a country and open it when ready. Wallet, demo hiding and cities are managed elsewhere.",
+    "name": "Name",
+    "names": "Country names",
+    "languages": "Languages",
+    "default_language": "Default language",
+    "currency": "Currency (3 letters)",
+    "secondary_currency": "Second currency (3 letters, optional)",
+    "secondary_rate": "Units of second currency per main unit",
+    "time_zone": "Time zone (e.g. Europe/Paris)",
+    "whatsapp": "Support WhatsApp (digits only)",
+    "payment_methods": "Payment methods offered (comma separated)",
+    "map_center": "Map centre (latitude, longitude)",
+    "map_zoom": "Map zoom",
+    "search_box": "Search box (west, south, east, north)",
+    "fee_percent": "Platform fee (%)",
+    "demo_threshold": "Demo hide threshold (chargers)",
+    "is_open": "Open to the public",
+    "confirm_open": "Open this country to the public now?",
+    "saved": "Country settings saved",
+    "invalid": "Check this field: {{field}}"
   }
 }
