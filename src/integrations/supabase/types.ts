@@ -1039,7 +1039,7 @@ export type Database = {
     }
     Functions: {
       charger_open_between: {
-        Args: { charger: string; end: string; start: string }
+        Args: { p_charger: string; p_end: string; p_start: string }
         Returns: boolean
       }
       country_catalog: {
@@ -1050,6 +1050,8 @@ export type Database = {
           code: string
           currency: string
           default_language: string
+          demo_hidden: boolean
+          demo_hide_threshold: number
           is_open: boolean
           languages: string[]
           map_center: Json
@@ -1060,10 +1062,11 @@ export type Database = {
           platform_fee_rate: number
           search_bbox: Json
           secondary_currency: Json | null
+          secondary_rate_updated_at: string | null
+          secondary_rate_updated_by: string | null
           support_whatsapp: string
+          time_zone: string
           wallet_enabled: boolean
-          demo_hide_threshold: number
-          demo_hidden: boolean
         }[]
         SetofOptions: {
           from: "*"

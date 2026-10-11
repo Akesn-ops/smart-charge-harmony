@@ -1,4 +1,5 @@
 # Visual update
+- [x] Opening-only 375px polish verified in English/French/Arabic, light/dark: no overflow or browser errors, reduced motion disables animations, wording/operational flows unchanged; build OK
 - [x] Add SELECT-only recipient-scoped notifications with one-time legacy unread power-alert copy; preserve legacy columns and rows
 - [x] Header bell, translated event messages, server-only mark-read and realtime updates
 - [x] Booking, cancellation, approval, reading and support event notifications; rollback-only event and recipient-isolation tests passed, seven translation/link tests passed, current app build OK

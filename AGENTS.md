@@ -8,14 +8,14 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
-- Maps/routing use Mapbox: browser renders with the public token (VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN); server calls go through src/lib/mapbox.server.ts, which prefers the gateway secret token and falls back to the public token — so adding an sk. token needs no code change.
+- Mapbox browser uses VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN; mapbox.server.ts prefers gateway secret, falling back to public token, so sk. tokens need no code change.
 - Trip distances come only from Mapbox Directions; never show straight-line estimates — fail with an error + retry instead.
 - Appearance preferences are stored per authenticated user in browser storage through ThemeProvider, not profile writes, to keep visual settings independent of business data and server flows.
 - Product name is defined in src/lib/brand.ts as APP_NAME; shared branding uses this value so renaming does not require editing the logo.
-- Proposal context uses the existing support request category and one nullable solution-line field with shared validated choices, so enquiries reuse the secure inbox rather than a separate sales workflow.
-- Host-facing driver names are projected server-side only after charger ownership scoping; return abbreviated names without driver profile fields or identifiers to minimise exposure.
+- Proposals reuse secure support inbox/category with one nullable, shared-validated solution line; no separate sales workflow.
+- Host driver names are abbreviated server-side after charger ownership scoping; omit driver profile fields/IDs to minimise exposure.
 - Initialise translated UI in the server's default language and restore stored language after hydration, so public pages do not mismatch server-rendered text.
-- The opening page uses isolated copy, styles and browser-language state after hydration; it never writes authenticated language or appearance preferences, so the redesign cannot affect signed-in screens.
+- Opening copy/styles/language are isolated after hydration; global opening-only theme tokens and reduced-motion queries preserve signed-in screens and never write preferences.
 - Map marker colours come from global semantic CSS tokens so Mapbox DOM markers and app controls follow the same theme.
 - Driver map and trip place search share local matching normalisation; Mapbox queries use mapboxSearchText to preserve user spelling and street numbers while canonicalising known aliases.
 - Charger galleries and access notes live in charger_details with ownership-checked server writes and signed private-bucket URLs; photo_url remains the first photo for existing listings and approval checks.
