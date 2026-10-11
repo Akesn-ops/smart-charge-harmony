@@ -1,4 +1,5 @@
 # Visual update
+- [ ] Polish only the opening page at 375px in light/dark and Arabic RTL; preserve wording and all operational flows, verify reduced motion and app build
 - [x] Add SELECT-only recipient-scoped notifications with one-time legacy unread power-alert copy; preserve legacy columns and rows
 - [x] Header bell, translated event messages, server-only mark-read and realtime updates
 - [x] Booking, cancellation, approval, reading and support event notifications; rollback-only event and recipient-isolation tests passed, seven translation/link tests passed, current app build OK
