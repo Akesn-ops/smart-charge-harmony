@@ -30,6 +30,8 @@
 .opening-page .opening-button { border-radius: 8px; min-height: 52px; height: auto; white-space: normal; font-weight: 600; padding: 13px 21px; box-shadow: none; line-height: 1.5; }
 .opening-page .opening-button-dark { background: var(--opening-dark); color: var(--opening-white); }
 .opening-button-dark svg { color: var(--opening-cyan); }
+.opening-page .opening-hero-buttons .opening-button-dark { background: var(--opening-primary-bg); color: var(--opening-primary-text); }
+.opening-hero-buttons .opening-button-dark svg { color: var(--opening-primary-icon); }
 .opening-page .opening-button-white { background: var(--opening-white); color: var(--opening-dark); }
 .opening-page .opening-button-cyan { background: var(--opening-cyan); color: var(--opening-dark); }
 .opening-page .opening-button { transition: transform .2s ease, opacity .2s ease; }
@@ -73,7 +75,7 @@
 .opening-phone-home { position: absolute; bottom: 8px; inset-inline-start: calc(50% - 40px); height: 4px; width: 80px; border-radius: 3px; background: var(--opening-dark); }
 .opening-floating-bolt,.opening-floating-pin { position: absolute; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 18px; box-shadow: var(--opening-shadow); }
 .opening-floating-bolt { top: 65px; inset-inline-start: 0; background: var(--opening-dark); color: var(--opening-cyan); transform: rotate(-12deg); }
-.opening-floating-pin { bottom: 65px; inset-inline-end: 0; background: var(--opening-white); transform: rotate(12deg); }
+.opening-floating-pin { bottom: 65px; inset-inline-end: 0; background: var(--opening-white); color: var(--opening-dark); transform: rotate(12deg); }
 .opening-floating-bolt svg,.opening-floating-pin svg { width: 30px; height: 30px; }
 .opening-section { padding-block: 66px; }
 .opening-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 28px; }
@@ -133,9 +135,9 @@
  .opening-hero-buttons .opening-button { width: 100%; min-height: 52px; padding-inline: 14px; font-size: 14px; }
  .opening-hero-buttons .opening-button svg { flex-shrink: 0; }
  .opening-live { font-size: 11px; padding: 8px 12px; max-width: 100%; }
- .opening-phone-scene { height: 294px; margin-top: 12px; }
- .opening-phone { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(7deg) scale(.54); }
- .opening-page[dir=rtl] .opening-phone { transform: translate(-50%,-50%) rotate(-7deg) scale(.54); }
+ .opening-phone-scene { height: 240px; margin-top: 12px; }
+ .opening-phone { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(7deg) scale(.46); }
+ .opening-page[dir=rtl] .opening-phone { transform: translate(-50%,-50%) rotate(-7deg) scale(.46); }
  .opening-coral-circle { width: 300px; height: 300px; top: auto; bottom: -24px; inset-inline-end: -118px; }
  .opening-flow { width: 370px; height: 340px; top: auto; bottom: -10px; inset-inline-end: -75px; opacity: .5; }
  .opening-edge { height: 30px; }

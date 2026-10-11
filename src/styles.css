@@ -125,6 +125,9 @@
   --opening-hero-bg: var(--opening-cyan);
   --opening-hero-text: var(--opening-dark);
   --opening-hero-heading: var(--opening-dark);
+  --opening-primary-bg: var(--opening-dark);
+  --opening-primary-text: var(--opening-white);
+  --opening-primary-icon: var(--opening-cyan);
 }
 .dark {
   color-scheme: dark;
@@ -136,6 +139,9 @@
   --opening-hero-bg: var(--opening-dark);
   --opening-hero-text: var(--opening-white);
   --opening-hero-heading: var(--opening-cyan);
+  --opening-primary-bg: var(--opening-cyan);
+  --opening-primary-text: var(--opening-dark);
+  --opening-primary-icon: var(--opening-dark);
   --background: var(--brand-charcoal);
   --foreground: var(--brand-white);
   --card: oklch(0.22 0 0);
@@ -172,6 +178,9 @@
     --opening-hero-bg: var(--opening-dark);
     --opening-hero-text: var(--opening-white);
     --opening-hero-heading: var(--opening-cyan);
+    --opening-primary-bg: var(--opening-cyan);
+    --opening-primary-text: var(--opening-dark);
+    --opening-primary-icon: var(--opening-dark);
     --background: var(--brand-charcoal);
     --foreground: var(--brand-white);
     --card: oklch(0.22 0 0);
