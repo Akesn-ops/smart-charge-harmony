@@ -1,4 +1,6 @@
 # Visual update
+- [x] Map-only 375px polish: readable prices/Demo/Closed, one-row filters, handle drag/tap and measured sheet clearance; English/French/Arabic light/dark presentation samples and real pin renderer checked without overflow/errors; build OK
+- [ ] Signed-in map drag/tap end-to-end check — blocked: own-account session unavailable; sign in to preview
 - [x] Opening-only 375px polish verified in English/French/Arabic, light/dark: no overflow or browser errors, reduced motion disables animations, wording/operational flows unchanged; build OK
 - [x] Add SELECT-only recipient-scoped notifications with one-time legacy unread power-alert copy; preserve legacy columns and rows
 - [x] Header bell, translated event messages, server-only mark-read and realtime updates
