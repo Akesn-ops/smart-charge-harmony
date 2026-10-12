@@ -79,31 +79,38 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "", cl
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
-  el.dir = "ltr";
+  el.dir = /[\u0600-\u06ff]/.test(demoLabel + closedLabel) ? "rtl" : "ltr";
   el.className = "map-price-pin";
   el.dataset.selected = String(selected);
   el.dataset.unavailable = String(!c.is_available);
   el.dataset.closed = String(!!c.closed);
   el.dataset.stop = String(stopNo > 0);
   el.setAttribute("aria-pressed", String(selected || stopNo > 0));
-  el.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
+  const price = document.createElement("bdi");
+  price.className = "map-pin-price";
+  price.dir = "ltr";
+  price.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
+  el.append(price);
   const dot = document.createElement("span");
   dot.className = "map-power-dot";
   dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";
   dot.setAttribute("aria-hidden", "true");
   el.prepend(dot);
+  const tags = document.createElement("span");
+  tags.className = "map-pin-tags";
   if (c.closed && closedLabel) {
     const tag = document.createElement("span");
     tag.className = "map-closed-tag";
     tag.textContent = closedLabel;
-    el.append(tag);
+    tags.append(tag);
   }
   if (c.is_demo && demoLabel) {
     const tag = document.createElement("span");
     tag.className = "map-demo-tag";
     tag.textContent = demoLabel;
-    el.append(tag);
+    tags.append(tag);
   }
+  if (tags.childElementCount) el.append(tags);
   return el;
 }
 

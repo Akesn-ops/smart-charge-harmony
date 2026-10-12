@@ -80,6 +80,16 @@ function DriverExplore() {
   useEffect(() => { if (settings) { setCenter(settings.mapCenter); setViewCenter(null); } }, [settings?.code]);
   const [expanded, setExpanded] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const [sheetPadding, setSheetPadding] = useState(300);
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const observer = new ResizeObserver(() => setSheetPadding(sheet.getBoundingClientRect().height + 20));
+    observer.observe(sheet);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
@@ -145,38 +155,44 @@ function DriverExplore() {
       <h1 className="sr-only">{t("driver.explore_title")}</h1>
       <div className="absolute inset-0">
         <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={setSelectedId} bottomPadding={expanded ? 370 : 245} onViewChange={setViewCenter} />
+          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={setSelectedId} bottomPadding={sheetPadding} onViewChange={setViewCenter} />
         </Suspense>
       </div>
-      <div className="absolute inset-x-3 top-3 z-10 mx-auto max-w-2xl space-y-2 sm:inset-x-5">
+      <div className="explore-search absolute inset-x-3 top-3 z-30 mx-auto max-w-2xl space-y-2 sm:inset-x-5">
         <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); setSelectedId(result.chargerId); }}>
           <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
         </MapSearch>
-        <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t("driver.filter")}>
+        <div className="explore-filters flex flex-nowrap gap-2 overflow-x-auto pb-1" role="group" aria-label={t("driver.filter")}>
           <Button size="sm" variant={poweredOnly ? "default" : "outline"} aria-pressed={poweredOnly} onClick={() => setPoweredOnly((value) => !value)} className="explore-floating min-h-11 shrink-0 rounded-full px-4"><Zap className="size-4" />{t("power.powered_filter")}</Button>
           <Button size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)} className="explore-floating min-h-11 shrink-0 rounded-full px-4"><Clock className="size-4" />{t("hours.open_filter")}</Button>
           {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="explore-floating min-h-11 shrink-0 rounded-full px-4">{c === "all" ? copy.all : c.toUpperCase()}</Button>)}
         </div>
       </div>
-      <section aria-label={copy.nearby} className="explore-floating absolute inset-x-0 bottom-0 z-20 flex max-h-[66%] flex-col rounded-t-lg border border-border bg-card sm:inset-x-5 sm:bottom-5 sm:mx-auto sm:max-w-2xl sm:rounded-lg">
-        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
-          <div><h2 className="text-base font-semibold">{copy.nearby}</h2><p className="text-xs text-muted-foreground">{filtered.length} · {copy.distance}</p></div>
+      <section ref={sheetRef} aria-label={copy.nearby} className="explore-sheet explore-floating absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-lg border border-border bg-card sm:inset-x-5 sm:bottom-5 sm:mx-auto sm:max-w-2xl sm:rounded-lg">
+        <Button variant="ghost" className="explore-sheet-handle w-full shrink-0 rounded-none" aria-label={expanded ? copy.collapse : copy.expand} aria-expanded={expanded}
+          onPointerDown={(event) => { dragStart.current = event.clientY; event.currentTarget.setPointerCapture(event.pointerId); }}
+          onPointerUp={(event) => { const start = dragStart.current; dragStart.current = null; if (start !== null && Math.abs(event.clientY - start) > 24) { setExpanded(event.clientY < start); event.preventDefault(); } else setExpanded((value) => !value); }}
+          onPointerCancel={() => { dragStart.current = null; }}
+          onClick={(event) => { if (event.detail === 0) setExpanded((value) => !value); }}><span aria-hidden="true" className="h-1 w-10 rounded-full bg-border" /></Button>
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 pb-2">
+          <div className="min-w-0"><h2 className="text-base font-semibold">{copy.nearby}</h2><p className="text-xs text-muted-foreground">{filtered.length} · {copy.distance}</p></div>
           <Button variant="ghost" size="icon" className="min-h-11 min-w-11" onClick={() => setExpanded((v) => !v)} aria-label={expanded ? copy.collapse : copy.expand} aria-expanded={expanded}>{expanded ? <ChevronDown /> : <ChevronUp />}</Button>
         </div>
-        <div className={`min-h-0 overflow-y-auto overscroll-contain ${expanded ? "max-h-80" : "max-h-32"}`}>
+        <div className={`explore-sheet-list min-h-0 overflow-y-auto overscroll-contain ${expanded ? "max-h-80" : "max-h-40"}`}>
           {filtered.length === 0 && <div className="p-4 text-sm text-muted-foreground">{seed.isFetching ? <Skeleton className="h-12 w-full" /> : t("driver.no_results")}</div>}
           {filtered.map((c) => (
-            <Button key={c.id} variant="ghost" onClick={() => setSelectedId(c.id)} aria-pressed={selected?.id === c.id} className={`h-auto min-h-24 w-full justify-start gap-3 whitespace-normal rounded-none border-b border-border px-4 py-3 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
+            <Button key={c.id} variant="ghost" onClick={() => setSelectedId(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
               {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
               <span className="min-w-0 flex-1">
-                <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}{c.is_demo && <DemoTag className="ms-2" />}</span>
+                <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
+                {c.is_demo && <DemoTag className="explore-demo mt-1" />}
                 <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>
-                {!openIds.has(c.id) && <span className="mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
+                {!openIds.has(c.id) && <span className="explore-closed mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
                 <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
                 {selected?.id === c.id && <VerifiedBadge status={c.approval_status} className="mt-1" />}
               </span>
-              <span className={`shrink-0 text-end text-sm font-bold text-primary ${c.is_available ? "" : "line-through"}`}>{formatUsd(c.price_per_kwh, c.currency)}<span className="block text-[10px] font-normal text-muted-foreground">/kWh</span></span>
+              <span className="explore-price min-w-0 self-start text-end text-base font-bold text-primary"><bdi dir="ltr" className={c.is_available ? "" : "line-through"}>{formatUsd(c.price_per_kwh, c.currency)}</bdi><span className="block text-xs font-normal text-muted-foreground">/kWh</span></span>
             </Button>
           ))}
         </div>
