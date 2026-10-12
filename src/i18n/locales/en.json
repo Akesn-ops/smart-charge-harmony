@@ -628,6 +628,7 @@
     "thinking": "Thinking…",
     "escalated": "This needs a person. Your conversation has been sent to the inbox and Ahmad will answer you in My requests.",
     "escalate_failed": "I could not create the request. Please use the form below or WhatsApp.",
+    "escalation_limit": "You have already sent several conversations to a person today. Please wait for the reply in My requests, or use WhatsApp.",
     "rate_limited": "You have reached the assistant limit for now. Try again later or use the form below.",
     "busy": "The assistant is busy. Try again in a moment.",
     "unavailable": "The assistant is unavailable right now. Use the form below.",

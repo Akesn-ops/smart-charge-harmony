@@ -628,6 +628,7 @@
     "thinking": "Réflexion…",
     "escalated": "Cela demande une personne. Votre conversation a été envoyée et Ahmad vous répondra dans Mes demandes.",
     "escalate_failed": "Impossible de créer la demande. Utilisez le formulaire ci-dessous ou WhatsApp.",
+    "escalation_limit": "Vous avez déjà transmis plusieurs conversations à une personne aujourd'hui. Attendez la réponse dans Mes demandes, ou utilisez WhatsApp.",
     "rate_limited": "Vous avez atteint la limite de l'assistant pour le moment. Réessayez plus tard ou utilisez le formulaire.",
     "busy": "L'assistant est occupé. Réessayez dans un instant.",
     "unavailable": "L'assistant est indisponible. Utilisez le formulaire ci-dessous.",
