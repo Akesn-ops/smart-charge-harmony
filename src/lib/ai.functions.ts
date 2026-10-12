@@ -155,6 +155,7 @@ Suggest an optimal price per kWh in ${country.currency} that maximises revenue w
 
 const ASSISTANT_PER_HOUR = 20;
 const ASSISTANT_PER_DAY = 60;
+const ASSISTANT_ESCALATIONS_PER_DAY = 3;
 
 const AssistantInput = z.object({
   lang: z.enum(["en", "ar", "fr"]).default("ar"),
@@ -179,7 +180,9 @@ export const supportAssistant = createServerFn({ method: "POST" })
   .inputValidator((raw: unknown) => AssistantInput.parse(raw))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { ASSISTANT_KNOWLEDGE } = await import("./assistant-knowledge");
+    const { buildAssistantKnowledge } = await import("./assistant-knowledge");
+    const { accountCountry } = await import("./countries.server");
+    const country = await accountCountry(context.supabase, context.userId);
 
     // Per-user rate limit (ad-hoc, counted from assistant_usage).
     const now = Date.now();
@@ -217,7 +220,15 @@ HARD RULES — never break them:
 If the user's question is about a specific charge/session/booking, money owed or paid, a dispute, safety, or their account, output exactly [[ESCALATE:payment]], [[ESCALATE:charging]], [[ESCALATE:account]] or [[ESCALATE:other]] and nothing else.
 
 FACTS:
-${ASSISTANT_KNOWLEDGE[data.lang]}`;
+${buildAssistantKnowledge(data.lang, {
+  app: APP_NAME,
+  country: country.names[data.lang] ?? country.name,
+  currency: country.currency,
+  paymentMethods: country.paymentMethods,
+  walletEnabled: country.walletEnabled,
+  whatsapp: country.supportWhatsapp,
+  languages: country.languages,
+})}`;
       try {
         const result = streamText({
           model: gateway("openai/gpt-6-astra"),
@@ -239,7 +250,18 @@ ${ASSISTANT_KNOWLEDGE[data.lang]}`;
 
     if (!category) return { kind: "answer" as const, text: answer };
 
-    // Escalate: create an inbox request with the conversation attached.
+    // Escalate: create an inbox request with the conversation attached (capped per user per day).
+    const { count, error: cErr } = await supabaseAdmin
+      .from("support_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId)
+      .eq("via_assistant", true)
+      .gte("created_at", new Date(now - 86_400_000).toISOString());
+    if (cErr) {
+      console.error("supportAssistant escalation count", cErr.message);
+      return { kind: "escalate_failed" as const, text: "" };
+    }
+    if ((count ?? 0) >= ASSISTANT_ESCALATIONS_PER_DAY) return { kind: "escalation_limit" as const, text: "" };
     const transcript = data.messages
       .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.text}`)
       .join("\n")
