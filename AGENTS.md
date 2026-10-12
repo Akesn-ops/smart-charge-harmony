@@ -8,15 +8,15 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
-- Mapbox browser uses VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN; mapbox.server.ts prefers gateway secret, falling back to public token, so sk. tokens need no code change.
+- Mapbox browser uses VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN; server prefers gateway secret then public token, supporting sk. tokens unchanged.
 - Trip distances come only from Mapbox Directions; never show straight-line estimates — fail with an error + retry instead.
 - Appearance preferences are stored per authenticated user in browser storage through ThemeProvider, not profile writes, to keep visual settings independent of business data and server flows.
-- Product name is defined in src/lib/brand.ts as APP_NAME; shared branding uses this value so renaming does not require editing the logo.
+- Shared branding uses APP_NAME from src/lib/brand.ts so renaming leaves the logo unchanged.
 - Proposals reuse secure support inbox/category with one nullable, shared-validated solution line; no separate sales workflow.
 - Host driver names are abbreviated server-side after charger ownership scoping; omit driver profile fields/IDs to minimise exposure.
 - Initialise translated UI in the server's default language and restore stored language after hydration, so public pages do not mismatch server-rendered text.
 - Opening copy/styles/language are isolated after hydration; global opening-only theme tokens and reduced-motion queries preserve signed-in screens and never write preferences.
-- Map marker colours come from global semantic CSS tokens so Mapbox DOM markers and app controls follow the same theme.
+- Map markers use global semantic tokens for consistent themes; measure sheet height for control clearance and restrict dragging to its handle to preserve scrolling/search.
 - Driver map and trip place search share local matching normalisation; Mapbox queries use mapboxSearchText to preserve user spelling and street numbers while canonicalising known aliases.
 - Charger galleries and access notes live in charger_details with ownership-checked server writes and signed private-bucket URLs; photo_url remains the first photo for existing listings and approval checks.
 - Live power reports and driver alerts use authenticated SELECT-only tables with ownership-checked server writes; power updates and new-booking guards lock the charger row so outages cannot race past booking protection.
