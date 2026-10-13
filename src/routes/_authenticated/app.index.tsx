@@ -3,8 +3,9 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin } from "lucide-react";
+import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin, SearchX } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
+import { EmptyState } from "@/components/EmptyState";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { isPoweredNow } from "@/lib/power-status";
@@ -178,8 +179,17 @@ function DriverExplore() {
           <div className="min-w-0"><h2 className="text-base font-semibold">{copy.nearby}</h2><p className="text-xs text-muted-foreground">{filtered.length} · {copy.distance}</p></div>
           <Button variant="ghost" size="icon" className="min-h-11 min-w-11" onClick={() => setExpanded((v) => !v)} aria-label={expanded ? copy.collapse : copy.expand} aria-expanded={expanded}>{expanded ? <ChevronDown /> : <ChevronUp />}</Button>
         </div>
-        <div className={`explore-sheet-list min-h-0 overflow-y-auto overscroll-contain ${expanded ? "max-h-80" : "max-h-40"}`}>
-          {filtered.length === 0 && <div className="p-4 text-sm text-muted-foreground">{seed.isFetching ? <Skeleton className="h-12 w-full" /> : t("driver.no_results")}</div>}
+        <div className={`explore-sheet-list min-h-0 overflow-y-auto overscroll-contain ${filtered.length === 0 ? "max-h-80" : expanded ? "max-h-80" : "max-h-40"}`}>
+          {filtered.length === 0 && (seed.isFetching ? <div className="p-4"><Skeleton className="h-12 w-full" /></div> : (
+            <EmptyState
+              compact
+              className="m-3"
+              icon={<SearchX className="size-5" strokeWidth={2.2} />}
+              title={t("driver.no_results")}
+              actionLabel={t("common.clear")}
+              onAction={() => { setPoweredOnly(false); setOpenOnly(false); setConnectorFilter("all"); }}
+            />
+          ))}
           {filtered.map((c) => (
             <Button key={c.id} variant="ghost" onClick={() => setSelectedId(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
               {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
