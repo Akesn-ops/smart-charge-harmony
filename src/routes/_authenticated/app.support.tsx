@@ -10,6 +10,8 @@ import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { ListSkeleton } from "@/components/ListSkeleton";
 import { LoadError } from "@/components/LoadError";
+import { EmptyState } from "@/components/EmptyState";
+import { Inbox } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/app/support")({
   head: () => ({
@@ -46,7 +48,15 @@ function MyRequests() {
       </div>
       {q.isPending && <div className="mt-6"><ListSkeleton rows={2} /></div>}
       {q.isError && <LoadError className="mt-6" error={q.error} onRetry={() => void q.refetch()} />}
-      {q.data?.length === 0 && <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">{t("contact.none_yet")}</p>}
+      {q.data?.length === 0 && (
+        <EmptyState
+          className="mt-6"
+          icon={<Inbox className="size-6" strokeWidth={2.2} />}
+          title={t("contact.none_yet")}
+          actionLabel={t("contact.new_request")}
+          actionTo="/support"
+        />
+      )}
       <div className="mt-6 space-y-4">
         {q.data?.map((r) => <RequestCard key={r.id} r={r} onDone={() => void q.refetch()} />)}
       </div>
