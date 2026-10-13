@@ -131,36 +131,39 @@ function ChargerDetail() {
   if (!c) return <main className="mx-auto w-full max-w-3xl px-4 py-6"><LoadError error={new Error("Charger not found")} onRetry={() => void refetch()} /></main>;
 
   return (
-    <main className="mx-auto w-full max-w-3xl pb-36">
+    <main className={`mx-auto w-full max-w-3xl ${c.is_demo ? "pb-8" : "pb-40"}`}>
       <ChargerGallery photos={(details.data?.photos.map((p) => p.url).filter((url): url is string => Boolean(url)) ?? (c.photo_url ? [c.photo_url] : []))} name={c.name} available={c.is_available} />
       <div className="px-4 py-6 sm:px-6">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{c.city}, {c.country}</p>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <p className="min-w-0 break-words text-sm text-muted-foreground">{c.city}, {c.country}</p>
           <div className="flex shrink-0 gap-2">
           <Button variant="outline" size="icon" onClick={() => void share()} aria-label={t("share.share_charger")} title={t("share.share_charger")}><Share2 className="size-4" /></Button>
           <Button variant="outline" size="icon" onClick={() => toggle.mutate()} disabled={toggle.isPending} aria-label={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} title={isFavorite ? t("charger_detail.remove_favorite") : t("charger_detail.add_favorite")} className={isFavorite ? "border-destructive text-destructive" : ""}><Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} /></Button>
           </div>
         </div>
-        <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight">{c.name}{c.is_demo && <DemoTag className="ms-2" />}</h1>
+        <h1 className="mt-4 break-words font-display text-2xl font-bold leading-snug sm:text-3xl">{c.name}</h1>
+        {c.is_demo && <DemoTag className="mt-2 text-xs" />}
         {c.is_demo && <p className="mt-2 text-sm text-muted-foreground">{t("demo_charger.note")}</p>}
         <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" />{c.address}</p>
         <div className="mt-3"><VerifiedBadge status={c.approval_status} /></div>
-        <div className="mt-3"><OpenStatusLine opening={c.opening} now={now} className="text-sm" /></div>
-        <div className="mt-1"><PowerStatusLine report={reports.get(id)} now={now} timeZone={c.opening.time_zone} /></div>
-        {noPower && <p className="mt-2 text-sm text-muted-foreground">{t("power.booking_blocked")}</p>}
-        <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-          <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh, c.currency)}/kWh`} />
+        <div className="mt-5 flex flex-wrap gap-2">
           <Cell label={t("driver.power")} value={`${c.power_kw} kW`} />
+          <Cell label={t("driver.price")} value={`${formatUsd(c.price_per_kwh, c.currency)}/kWh`} />
           <Cell label={t("driver.connector")} value={c.connector.toUpperCase()} />
         </div>
+        <div className="mt-3 flex flex-wrap items-start gap-2">
+          <div className="max-w-full rounded-md border border-border bg-secondary px-3 py-2"><OpenStatusLine opening={c.opening} now={now} className="text-sm" /></div>
+          <div className="max-w-full rounded-md border border-border bg-secondary px-3 py-2"><PowerStatusLine report={reports.get(id)} now={now} timeZone={c.opening.time_zone} /></div>
+        </div>
+        {noPower && <p className="mt-2 text-sm text-muted-foreground">{t("power.booking_blocked")}</p>}
+        <div className="mt-5"><AcceptedPaymentMethods chargerId={id} compact /></div>
         <p className="mt-3 flex items-center gap-1.5 text-sm"><Star className="size-4 text-primary" />{t("driver.rating")} · {Number(c.rating ?? 0).toFixed(1)}</p>
         {details.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t("common.error_generic")}</p>}
-        {details.data?.accessNote && <section className="mt-6 rounded-lg border-s-4 border-primary bg-primary/10 p-4">
+        {details.data?.accessNote && <section className="mt-6 rounded-lg border border-border bg-muted p-5">
           <h2 className="text-sm font-semibold">{t("charger_page.access_note")}</h2>
           <p className="mt-2 whitespace-pre-wrap break-words text-sm">{details.data.accessNote}</p>
         </section>}
         <WeeklyHours opening={c.opening} />
-        <div className="mt-6"><AcceptedPaymentMethods chargerId={id} /></div>
         <section className="mt-6 border-t border-border pt-5">
           <h2 className="text-xs font-semibold text-muted-foreground">{t("charger_page.your_host")}</h2>
           <p className="mt-1 font-display text-lg font-semibold">{details.data?.hostFirstName || t("charger_page.host_unavailable")}</p>
@@ -229,12 +232,12 @@ function ChargerDetail() {
           {book.error && <p className="mt-2 font-mono text-xs text-destructive">{friendlyError(book.error, t)}</p>}
         </div>}
       </div>
-      <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <div className="min-w-0"><p className="text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="mt-0.5 font-display text-lg font-bold text-primary">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30), c.currency)}</p></div>
-          {c.is_demo ? <DemoTag /> : <Button disabled={!c.is_available || noPower || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="max-w-[55%] whitespace-normal py-3 h-auto text-center"><Zap className="size-4 shrink-0" />{noPower ? t("power.no_power") : c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>}
+      {!c.is_demo && <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-3xl space-y-2">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><p className="min-w-0 text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="font-display text-base font-bold text-primary"><bdi dir="ltr">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30), c.currency)}</bdi></p></div>
+          <Button disabled={!c.is_available || noPower || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="h-auto min-h-12 w-full whitespace-normal py-3 text-center"><Zap className="size-4 shrink-0" />{noPower ? t("power.no_power") : c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>
         </div>
-      </div>
+      </div>}
     </main>
   );
 }
@@ -248,9 +251,9 @@ function combineDateTime(d: Date, time: string) {
 
 function Cell({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-lg border border-border bg-surface p-3">
+    <div className="min-w-0 max-w-full rounded-md border border-border bg-secondary px-3 py-2">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 inline-flex max-w-full flex-wrap items-center gap-1 break-words font-display text-sm font-bold">{icon}{value}</div>
+      <div dir="ltr" className="mt-1 flex max-w-full flex-wrap items-center gap-1 break-all font-display text-base font-bold text-secondary-foreground">{icon}{value}</div>
     </div>
   );
 }

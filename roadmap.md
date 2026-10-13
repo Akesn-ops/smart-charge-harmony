@@ -1,4 +1,5 @@
 # Visual update
+- [ ] Charger-page visual polish: clean gallery, readable chips, calm access note, full-width sticky Book hidden for demos; verify 375px light/dark and RTL
 - [x] Map-only 375px polish: readable prices/Demo/Closed, one-row filters, handle drag/tap and measured sheet clearance; English/French/Arabic light/dark presentation samples and real pin renderer checked without overflow/errors; build OK
 - [ ] Signed-in map drag/tap end-to-end check — blocked: own-account session unavailable; sign in to preview
 - [x] Opening-only 375px polish verified in English/French/Arabic, light/dark: no overflow or browser errors, reduced motion disables animations, wording/operational flows unchanged; build OK
