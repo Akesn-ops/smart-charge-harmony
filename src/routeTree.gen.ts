@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as EmptyPreviewRouteImport } from './routes/empty-preview'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as SolutionsRouteImport } from './routes/solutions'
@@ -57,6 +58,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmptyPreviewRoute = EmptyPreviewRouteImport.update({
+  id: '/empty-preview',
+  path: '/empty-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalRoute = LegalRouteImport.update({
@@ -237,6 +243,7 @@ const AuthenticatedHostChargersIdStickerRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/empty-preview': typeof EmptyPreviewRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/empty-preview': typeof EmptyPreviewRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/empty-preview': typeof EmptyPreviewRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/empty-preview'
     | '/legal'
     | '/manifest.webmanifest'
     | '/solutions'
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/empty-preview'
     | '/legal'
     | '/manifest.webmanifest'
     | '/solutions'
@@ -418,6 +429,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/empty-preview'
     | '/legal'
     | '/manifest.webmanifest'
     | '/solutions'
@@ -456,6 +468,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  EmptyPreviewRoute: typeof EmptyPreviewRoute
   LegalRoute: typeof LegalRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   SolutionsRoute: typeof SolutionsRoute
@@ -484,6 +497,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/empty-preview': {
+      id: '/empty-preview'
+      path: '/empty-preview'
+      fullPath: '/empty-preview'
+      preLoaderRoute: typeof EmptyPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal': {
@@ -799,6 +819,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  EmptyPreviewRoute: EmptyPreviewRoute,
   LegalRoute: LegalRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   SolutionsRoute: SolutionsRoute,
