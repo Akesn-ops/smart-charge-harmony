@@ -1,4 +1,6 @@
 # Visual update
+- [x] Empty-state polish at 375px: one shared icon + line + full-width action card, now used by the map list, bookings and support requests; English/French/Arabic light/dark samples show no overflow or clipping; build OK
+- [ ] Signed-in empty-state checks on the live map list, history and support screens — blocked: no requesting-user preview session; sign in to preview
 - [x] Charger-page visual polish: clean gallery, specification/status/payment chips, calm access note and full-width sticky Book hidden for demos; 375px English/French/Arabic light/dark presentation samples show no overflow; actual gallery navigation works; build OK
 - [ ] Signed-in charger-page booking check — blocked: no requesting-user account session; sign in to preview
 - [x] Map-only 375px polish: readable prices/Demo/Closed, one-row filters, handle drag/tap and measured sheet clearance; English/French/Arabic light/dark presentation samples and real pin renderer checked without overflow/errors; build OK
