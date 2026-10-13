@@ -3,8 +3,9 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin } from "lucide-react";
+import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin, SearchX } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
+import { EmptyState } from "@/components/EmptyState";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { isPoweredNow } from "@/lib/power-status";
