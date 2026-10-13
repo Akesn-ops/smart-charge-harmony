@@ -11,6 +11,7 @@ export function EmptyState({
   actionTo,
   onAction,
   compact,
+  className,
 }: {
   icon?: ReactNode;
   title: string;
@@ -19,12 +20,13 @@ export function EmptyState({
   actionTo?: string;
   onAction?: () => void;
   compact?: boolean;
+  className?: string;
 }) {
   return (
     <div
       className={`rounded-2xl border border-dashed border-border bg-card/50 text-center ${
         compact ? "px-4 py-6" : "px-5 py-8"
-      }`}
+      } ${className ?? ""}`}
     >
       {icon && (
         <div
