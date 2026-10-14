@@ -16,22 +16,6 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-export function PanelSkeleton() {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-6" aria-hidden>
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="mt-4 h-8 w-3/5" />
-      <Skeleton className="mt-2 h-3 w-4/5" />
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="mt-6 h-40 rounded-2xl" />
-    </div>
-  );
-}
-
 /** Placeholder shown while the map bundle and tiles load. */
 export function MapSkeleton({ label }: { label: string }) {
   return (

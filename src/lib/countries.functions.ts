@@ -32,24 +32,6 @@ export const getAccountCountries = createServerFn({ method: "GET" })
     return (data ?? []).map(row => CountrySchema.parse(row));
   });
 
-export const saveCountry = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => CountrySchema.parse(raw))
-  .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
-    if (data.is_open && data.languages.includes("es")) throw new Error("Spanish translations must be added before opening Chile");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: before } = await supabaseAdmin.from("countries").select("secondary_currency").eq("code", data.code).maybeSingle();
-    const oldRate = (before?.secondary_currency as { ratePerPrimary?: number } | null)?.ratePerPrimary ?? null;
-    const rateChanged = (data.secondary_currency?.ratePerPrimary ?? null) !== oldRate;
-    const row: Database["public"]["Tables"]["countries"]["Insert"] = rateChanged
-      ? { ...data, secondary_rate_updated_at: new Date().toISOString(), secondary_rate_updated_by: context.userId }
-      : data;
-    const { error } = await supabaseAdmin.from("countries").upsert(row);
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
 const SUPPORTED_LANGUAGES = ["ar", "en", "fr", "es"] as const;
 
 function isIanaZone(zone: string) {
