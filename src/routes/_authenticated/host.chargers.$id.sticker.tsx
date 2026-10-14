@@ -15,6 +15,10 @@ export const Route = createFileRoute("/_authenticated/host/chargers/$id/sticker"
     meta: [
       { title: `Charger sticker | ${APP_NAME}` },
       { name: "description", content: "Print an A6 check-in sticker for your charger." },
+      { property: "og:title", content: `Charger sticker | ${APP_NAME}` },
+      { property: "og:description", content: "Print an A6 check-in sticker for your charger." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

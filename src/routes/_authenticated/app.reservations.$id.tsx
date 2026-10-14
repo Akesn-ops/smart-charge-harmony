@@ -94,7 +94,7 @@ function ReservationView() {
             <Navigation className="size-4" strokeWidth={3} /> {t("reservation.navigate")}
           </a></Button>
           {canCancel && (
-            <Button
+            <Button variant="outline"
               onClick={() => cancel.mutate()}
               disabled={cancel.isPending}
               className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-background py-3 font-display font-extrabold uppercase text-sm hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-colors"
