@@ -49,16 +49,12 @@ export function settingsFor(code?: string | null): CountrySettings {
   if (!row) throw new Error("Country settings unavailable");
   return row;
 }
-export function bboxString(code?: string | null) { return settingsFor(code).bbox.join(","); }
 export function isCityCentre(lat: number, lng: number, code?: string | null): boolean {
   return settingsFor(code).cities.some(({ coords: [a, b] }) => Math.abs(a - lat) < 0.0014 && Math.abs(b - lng) < 0.0016);
 }
 export function withinCountry(lat: number, lng: number, country: CountrySettings): boolean {
   const [minLng, minLat, maxLng, maxLat] = country.bbox;
   return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
-}
-export function isInCountry(lat: number, lng: number, code?: string | null): boolean {
-  return withinCountry(lat, lng, settingsFor(code));
 }
 /** Allowed host meter reading per session, in kWh. */
 export const METER_KWH_MIN = 0.01;
