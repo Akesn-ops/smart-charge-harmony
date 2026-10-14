@@ -24,6 +24,7 @@ import { formatDate } from "@/lib/format-date";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { DetailSkeleton } from "@/components/ListSkeleton";
+import { ChargingProgress } from "@/components/ChargingProgress";
 import { LoadError } from "@/components/LoadError";
 
 export const Route = createFileRoute("/_authenticated/app/chargers/$id")({
@@ -181,12 +182,13 @@ function ChargerDetail() {
           <WhatsAppHelp compact context={`${APP_NAME}: ${c.name}`} />
           <Button asChild variant="outline"><Link to="/support" search={{ charger: id, category: "charging" }}>{t("contact.write_us")}</Link></Button>
         </div>
-        {bookingOpen && !c.is_demo && <div id="charger-booking" className="mt-6 border-t border-border pt-5">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        {bookingOpen && !c.is_demo && <div id="charger-booking" className="charging-flow mt-8 scroll-mt-6 border-t border-border pt-6">
+          <ChargingProgress step={1} />
+          <div className="font-display text-lg font-semibold">
             {t("charger_detail.book_slot")}
           </div>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
               <label className="mb-1 block font-mono text-[10px] uppercase text-muted-foreground">{t("charger_detail.date")}</label>
               <Popover>
@@ -213,7 +215,7 @@ function ChargerDetail() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-5 grid grid-cols-[minmax(0,1fr)_96px] items-center gap-3">
             <label className="font-mono text-xs text-muted-foreground">{t("charger_detail.estimated_kwh")}</label>
             <input
               aria-label={t("charger_detail.estimated_kwh")}
@@ -224,7 +226,7 @@ function ChargerDetail() {
               onChange={(e) => setKwh(Number(e.target.value) || 20)}
               className="w-24 rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
-            <span className="font-display text-lg font-extrabold text-primary">= {formatMoney(estCost, c.currency, c.country)}</span>
+            <span className="flow-amount col-span-2 border-t border-border pt-4"><bdi dir="ltr">= {formatMoney(estCost, c.currency, c.country)}</bdi></span>
           </div>
           <Button onClick={() => book.mutate()} disabled={!c.is_available || noPower || book.isPending} className="mt-4 w-full">
             <Zap className="size-4" />{book.isPending ? t("charger_detail.reserving") : t("charger_detail.reserve_and_pay_later")}

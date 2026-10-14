@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { formatMoney, formatUsd } from "@/lib/country";
 import { APP_NAME } from "@/lib/brand";
+import { ChargingProgress } from "@/components/ChargingProgress";
 import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/app/sessions_/$id/pay")({
@@ -52,13 +53,14 @@ function SessionPay() {
   const settled = s.status === "settled";
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-6">
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-lg shadow-primary/5">
+    <main className="charging-flow mx-auto w-full max-w-2xl px-5 py-8">
+      <ChargingProgress step={4} />
+      <div className="flow-panel">
         <h1 className="font-display text-2xl font-extrabold uppercase">{t("session.summary")}</h1>
         <p className="mt-1 font-mono text-xs text-muted-foreground">{c.name}</p>
 
         {metered == null ? (
-          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
+          <div className="flow-note mt-5 flex items-start gap-3 border border-border bg-secondary">
             <Clock className="mt-0.5 size-5 shrink-0 text-primary" />
             <div>
               <p className="font-semibold">{t("pilot.awaiting_reading_title")}</p>
@@ -77,11 +79,11 @@ function SessionPay() {
             {!settled && s.status === "awaiting_payment" && methods.data?.methods.includes("wallet") && <Button className="mt-4 w-full" disabled={walletPay.isPending} onClick={() => walletPay.mutate()}>{t("wallet.pay")}</Button>}
             {!settled && <div className="mt-4"><AcceptedPaymentMethods chargerId={s.charger_id} /></div>}
             {settled ? (
-              <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-success p-4 font-display text-lg font-extrabold uppercase text-primary-foreground">
+              <div className="flow-note mt-5 flex items-center justify-center gap-2 bg-success font-display text-lg font-bold text-primary-foreground">
                 <CheckCircle2 className="size-5" /> {t("pilot.settled")}
               </div>
             ) : methods.data?.methods.some(m => m !== "wallet") ? (
-              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
+              <div className="flow-note mt-5 flex items-start gap-3 border border-border bg-secondary">
                 <Banknote className="mt-0.5 size-5 shrink-0 text-primary" />
                 <div>
                   <p className="font-semibold">{t("pilot.pay_host_title", { amount: formatUsd(amount, c.currency) })}</p>
@@ -92,11 +94,11 @@ function SessionPay() {
             ) : null}
           </>
         )}
-        <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
+        <div className="mt-8 border-t border-border pt-5">
           <p className="text-sm">{t("support.dispute")}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <WhatsAppHelp context={`${APP_NAME} session ${id}`} />
-            <Link to="/support" search={{ session: id, category: "payment" }} className="inline-flex items-center rounded-2xl border border-border px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary">{t("contact.write_us")}</Link>
+            <Button asChild variant="outline"><Link to="/support" search={{ session: id, category: "payment" }}>{t("contact.write_us")}</Link></Button>
           </div>
         </div>
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
@@ -118,9 +120,9 @@ function SessionPay() {
 
 function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
-    <div className="flex justify-between border-b border-border py-1">
+    <div className="flow-summary-row">
       <span className="text-muted-foreground">{label}</span>
-      <span dir="ltr" className={bold ? "font-display text-lg font-extrabold text-primary" : ""}>{value}</span>
+      <span className={bold ? "flow-amount" : "font-semibold"}><bdi dir="ltr">{value}</bdi></span>
     </div>
   );
 }
