@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { Zap, Square } from "lucide-react";
 import { getSession, tickSession, stopSession } from "@/lib/sessions.functions";
 import { formatUsd, roundMoney } from "@/lib/country";
+import { ChargingProgress } from "@/components/ChargingProgress";
+import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated/app/sessions/$id")({
@@ -57,9 +59,10 @@ function SessionLive() {
   const est = roundMoney(kwh * c.price_per_kwh);
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6">
-      <div className="rounded-2xl border border-primary/40 bg-surface p-6 text-foreground shadow-2xl shadow-primary/10">
-        <div className="flex items-center justify-between">
+    <main className="charging-flow mx-auto w-full max-w-2xl px-5 py-8">
+      <ChargingProgress step={s.status === "active" ? 3 : 4} />
+      <div className="flow-panel">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-lg bg-primary px-3 py-1 font-mono text-[10px] font-bold uppercase text-primary-foreground">
             {s.status === "active" ? t("session.charging") : t(`pilot.status_${s.status}`)}
           </span>
@@ -83,22 +86,22 @@ function SessionLive() {
         </div>
 
         {s.status === "active" && (
-          <button
+          <Button
             onClick={() => stop.mutate()}
             disabled={stop.isPending}
             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-3 font-display font-extrabold uppercase text-destructive-foreground disabled:opacity-50 hover:bg-destructive/90 transition-colors"
           >
             <Square className="size-4" strokeWidth={3} fill="currentColor" />
             {stop.isPending ? t("session.stopping") : t("session.stop")}
-          </button>
+          </Button>
         )}
         {(s.status === "stopped" || s.status === "awaiting_payment" || s.status === "settled") && (
-          <button
+          <Button
             onClick={() => navigate({ to: "/app/sessions/$id/pay", params: { id } })}
             className="mt-6 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {t("session.go_to_pay")}
-          </button>
+          </Button>
         )}
       </div>
     </main>
@@ -107,9 +110,9 @@ function SessionLive() {
 
 function Big({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-primary/30 bg-surface/50 p-3">
-      <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1 font-display text-2xl font-extrabold">{value}</div>
+    <div className="flow-metric">
+      <div className="flow-metric-label">{label}</div>
+      <div className="flow-metric-value"><bdi dir="ltr">{value}</bdi></div>
     </div>
   );
 }

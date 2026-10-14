@@ -1,4 +1,5 @@
 # Visual update
+- [ ] Booking-to-settlement visual polish: shared progress, 375px light/dark Arabic RTL, tap targets and clear existing amounts; verify presentation and app build
 - [x] Empty-state polish at 375px: one shared icon + line + full-width action card, now used by the map list, bookings and support requests; English/French/Arabic light/dark samples show no overflow or clipping; build OK
 - [ ] Signed-in empty-state checks on the live map list, history and support screens — blocked: no requesting-user preview session; sign in to preview
 - [x] Charger-page visual polish: clean gallery, specification/status/payment chips, calm access note and full-width sticky Book hidden for demos; 375px English/French/Arabic light/dark presentation samples show no overflow; actual gallery navigation works; build OK

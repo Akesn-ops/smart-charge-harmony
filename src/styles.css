@@ -254,3 +254,28 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
   :is(button, [role="button"]):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button) { min-width: 44px; }
   input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
 }
+
+/* Presentation scoped to booking, arrival, charging and settlement. */
+.charging-flow { overflow-wrap: anywhere; }
+.charging-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 28px; padding: 0; list-style: none; }
+.charging-progress li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; color: var(--muted-foreground); }
+.charging-progress li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: calc(50% + 18px); top: 17px; width: calc(100% - 36px); height: 2px; background: var(--border); }
+.charging-progress li[data-state="done"]::after { background: var(--primary); }
+.charging-step-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--background); }
+.charging-step-icon svg { width: 16px; height: 16px; }
+.charging-progress li[data-state="current"] { color: var(--primary); font-weight: 600; }
+.charging-progress li[data-state="current"] .charging-step-icon { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.charging-progress li[data-state="done"] .charging-step-icon { background: var(--secondary); color: var(--primary); border-color: var(--primary); }
+.charging-step-label { max-width: 100%; padding-inline: 3px; font-size: 11px; line-height: 1.5; }
+.charging-flow h1 { font-size: 24px; line-height: 1.35; text-transform: none; }
+.charging-flow :is(button, a[role="button"]) { min-height: 48px; height: auto; white-space: normal; text-align: center; padding-block: 12px; border-radius: 8px; text-transform: none; }
+.charging-flow input { min-width: 0; min-height: 48px; border-radius: 8px; font-family: var(--font-sans); font-size: 16px; }
+.charging-flow label { font-family: var(--font-sans); font-size: 12px; text-transform: none; }
+.charging-flow .flow-panel { border: 0; background: transparent; padding: 0; box-shadow: none; }
+.charging-flow .flow-note { border-radius: 8px; padding: 16px; line-height: 1.65; }
+.flow-amount { display: block; min-width: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.4; color: var(--primary); }
+.flow-metric { min-width: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--secondary); padding: 16px 12px; }
+.flow-metric-label { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
+.flow-metric-value { margin-top: 8px; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.flow-summary-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px; border-bottom: 1px solid var(--border); padding-block: 14px; }
+.flow-summary-row > :last-child { text-align: end; }
