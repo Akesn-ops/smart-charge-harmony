@@ -279,3 +279,26 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .flow-metric-value { margin-top: 8px; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .flow-summary-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px; border-bottom: 1px solid var(--border); padding-block: 14px; }
 .flow-summary-row > :last-child { text-align: end; }
+
+/* Host-only presentation; existing operational behavior is unchanged. */
+.host-dashboard { overflow-wrap: anywhere; }
+.host-dashboard h2 { font-size: 20px; line-height: 1.4; text-transform: none; }
+.host-dashboard :is(button, .host-charger-actions a, .host-share a) { min-height: 48px; height: auto; white-space: normal; text-align: center; line-height: 1.5; padding-block: 10px; }
+.host-dashboard .host-setup-action { min-height: 44px; max-width: 136px; padding-inline: 8px; padding-block: 8px; }
+.host-setup-row { min-height: 48px; padding-block: 5px; border-bottom: 1px solid var(--border); }
+.host-setup-row:last-child { border-bottom: 0; }
+.host-setup-row[data-next="true"] { border-inline-start: 3px solid var(--primary); padding-inline-start: 10px; background: var(--secondary); border-radius: 4px; }
+.host-dashboard .host-share input { min-height: 48px; font-family: var(--font-sans); border-radius: 8px; }
+.host-dashboard .host-share input + div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) { margin-top: 20px; padding-top: 20px; }
+.host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) > div:first-of-type { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) > div:first-of-type button:last-child { grid-column: 1 / -1; }
+.host-dashboard .host-charger fieldset { margin-top: 20px; padding-top: 16px; }
+.host-dashboard .host-charger fieldset > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.host-dashboard .host-charger fieldset label { min-width: 0; min-height: 48px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; line-height: 1.5; background: var(--background); }
+.host-dashboard .host-charger fieldset label:has(input:checked) { border-color: var(--primary); background: var(--secondary); }
+.host-dashboard .host-charger input[type="checkbox"] { flex-shrink: 0; accent-color: var(--primary); }
+@media (min-width: 640px) {
+  .host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) > div:first-of-type { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) > div:first-of-type button:last-child { grid-column: auto; }
+}

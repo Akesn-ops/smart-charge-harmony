@@ -32,4 +32,4 @@
 - Notification templates are client-safe language keys without personal names or contact details; rejection reasons are shortened and redacted server-side, and cancellation actor metadata distinguishes driver cancellations from host actions.
 - Public charger reads (list, map, search, charger page, network summary, trip corridor) go through public-chargers.server.ts: every open country, demo chargers dropped per country when demo_hidden or real approved public chargers reach demo_hide_threshold; is_demo has no browser grant, so these reads run server-side with explicit public filters, and public counts only include real chargers.
 - Account deletion clears personal data, cancels pending bookings, unpublishes chargers and logs only the deletion date before soft-deleting auth; never hard-delete (money-record cascades). Refuse during bookings/unsettled sessions; export only caller-owned rows.
-- ChargingProgress and scoped charging-flow styles unify booking through settlement visually without changing business transitions.
+- ChargingProgress/charging-flow and host-dashboard scope visual polish; reuse controls without changing business transitions.
