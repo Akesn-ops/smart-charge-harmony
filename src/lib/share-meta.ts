@@ -1,5 +1,12 @@
 import { APP_NAME } from "@/lib/brand";
 
+export const LANGS = ["en", "fr", "ar"] as const;
+export type PageLang = (typeof LANGS)[number];
+export const parsePageLang = (value: unknown): PageLang | undefined => LANGS.find(code => code === value);
+
+/** Address of one language variant of a public page. */
+export const langUrl = (path: string, lang: PageLang) => `${SITE_URL}${path}?lang=${lang}`;
+
 /** Public site origin used for absolute link-preview URLs, canonical links, robots and sitemap. */
 export const SITE_URL = "https://smart-charge-harmony.lovable.app";
 
@@ -14,11 +21,13 @@ type ShareMetaInput = {
   /** Path on SITE_URL, e.g. "/legal". */
   path: string;
   type?: "website" | "article";
+  /** Language asked for by ?lang=; makes the canonical link point at that variant. */
+  lang?: PageLang;
 };
 
 /** Open Graph + Twitter tags for a public page; never pass signed-in or host data in here. */
-export function shareMeta({ title, description, path, type = "website" }: ShareMetaInput) {
-  const url = `${SITE_URL}${path}`;
+export function shareMeta({ title, description, path, type = "website", lang }: ShareMetaInput) {
+  const url = lang ? langUrl(path, lang) : `${SITE_URL}${path}`;
   return {
     meta: [
       { title },
@@ -37,6 +46,10 @@ export function shareMeta({ title, description, path, type = "website" }: ShareM
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: OG_IMAGE },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      ...LANGS.map(code => ({ rel: "alternate", hrefLang: code, href: langUrl(path, code) })),
+      { rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}${path}` },
+    ],
   };
 }

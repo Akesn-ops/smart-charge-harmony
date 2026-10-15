@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { applyPageLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -12,21 +13,23 @@ import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } 
 import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
-import { shareMeta } from "@/lib/share-meta";
+import { parsePageLang, shareMeta, type PageLang } from "@/lib/share-meta";
 import { friendlyError } from "@/lib/errors";
 
-type Search = { session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
+type Search = { lang?: PageLang; session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
 
 export const Route = createFileRoute("/support")({
   validateSearch: (s: Record<string, unknown>): Search => ({
+    lang: parsePageLang(s.lang),
     session: uuid(s.session),
     charger: uuid(s.charger),
     category: typeof s.category === "string" ? s.category : undefined,
     solution: SOLUTION_LINES.find(line => line === s.solution),
     country: typeof s.country === "string" && /^[A-Z]{2}$/.test(s.country) ? s.country : undefined,
   }),
-  head: () => shareMeta({
+  head: ({ match }) => shareMeta({
+    lang: match.search.lang,
     title: `Contact ${APP_NAME} support | ${APP_NAME}`,
     description: `Send the ${APP_NAME} team a message about a charging session, a payment, becoming a host or your account.`,
     path: "/support",
@@ -37,6 +40,7 @@ export const Route = createFileRoute("/support")({
 function SupportPage() {
   const { t } = useTranslation();
   const search = Route.useSearch();
+  useEffect(() => { if (search.lang) applyPageLanguage(search.lang); }, [search.lang]);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
