@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Check, Circle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ShareLink, chargerShareUrl } from "@/components/ShareLink";
 import { APP_NAME } from "@/lib/brand";
 import { HOURS_CONFIRMED_EVENT, hoursConfirmed, markHoursConfirmed, powerSetToday } from "@/lib/host-kit";
@@ -25,7 +26,7 @@ function useHoursConfirmed(chargerId: string) {
   return confirmed;
 }
 
-const linkClass = "shrink-0 font-mono text-[10px] font-bold uppercase text-primary hover:underline";
+const linkClass = "host-setup-action shrink-0 text-xs font-semibold text-primary";
 
 /** Host-only setup progress for one charger; rendered on the host dashboard only. */
 export function SetupChecklist({
@@ -48,14 +49,14 @@ export function SetupChecklist({
   if (!facts) return null;
   const params = { id: chargerId };
   const edit = (hash: string, label = t("host_kit.go")) => (
-    <Link to="/host/chargers/$id/edit" params={params} hash={hash || undefined} className={linkClass}>
+    <Button asChild variant="ghost" size="sm" className={linkClass}><Link to="/host/chargers/$id/edit" params={params} hash={hash || undefined}>
       {label} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-    </Link>
+    </Link></Button>
   );
   const here = (hash: string) => (
-    <Link to="/host" hash={hash} className={linkClass}>
+    <Button asChild variant="ghost" size="sm" className={linkClass}><Link to="/host" hash={hash}>
       {t("host_kit.go")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
-    </Link>
+    </Link></Button>
   );
   const hoursDone = facts.hoursSet || confirmed;
   const steps: { key: string; label: string; done: boolean; action?: React.ReactNode }[] = [
@@ -68,10 +69,10 @@ export function SetupChecklist({
       label: t("host_kit.step_hours"),
       done: hoursDone,
       action: (
-        <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-          <button type="button" onClick={() => markHoursConfirmed(chargerId)} className={linkClass}>
+        <span className="grid justify-items-end gap-1 sm:flex sm:flex-wrap sm:items-center">
+          <Button variant="ghost" size="sm" type="button" onClick={() => markHoursConfirmed(chargerId)} className={linkClass}>
             {t("host_kit.confirm_24h")}
-          </button>
+          </Button>
           {edit("hours-title", t("host_kit.set_hours"))}
         </span>
       ),
@@ -91,15 +92,15 @@ export function SetupChecklist({
   const done = steps.filter((s) => s.done).length;
   const pct = Math.round((done / steps.length) * 100);
   return (
-    <section className="mt-3 rounded-xl border border-border bg-background p-3" aria-label={t("host_kit.setup_title")}>
-      <div className="flex items-center justify-between gap-2">
+    <section className="host-setup mt-5 border-t border-border pt-5" aria-label={t("host_kit.setup_title")}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <h3 className="text-sm font-semibold">{t("host_kit.setup_title")}</h3>
-        <span className="font-mono text-[10px] uppercase text-muted-foreground">
+        <span className="max-w-28 text-end text-xs text-muted-foreground">
           {done === steps.length ? t("host_kit.setup_complete") : t("host_kit.setup_progress", { done, total: steps.length })}
         </span>
       </div>
       <div
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+        className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={steps.length}
@@ -111,8 +112,8 @@ export function SetupChecklist({
       {done < steps.length && (
         <ul className="mt-3 space-y-1.5">
           {steps.map((s) => (
-            <li key={s.key} className="flex items-center justify-between gap-3 text-xs">
-              <span className={`inline-flex items-center gap-2 ${s.done ? "text-muted-foreground line-through" : ""}`}>
+            <li key={s.key} data-next={!s.done && s.key === steps.find((step) => !step.done)?.key} className="host-setup-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
+              <span className={`inline-flex min-w-0 items-center gap-2 ${s.done ? "text-muted-foreground" : ""}`}>
                 {s.done ? (
                   <Check className="size-3.5 shrink-0 text-success" strokeWidth={3} aria-hidden />
                 ) : (
@@ -136,11 +137,11 @@ export function ShareChargerCard({ chargerId, name, shareCode }: { chargerId: st
   const url = chargerShareUrl(chargerId, shareCode);
   const message = t("host_kit.share_message", { name, app: APP_NAME });
   return (
-    <section className="mt-3 rounded-xl border border-border bg-background p-3" aria-label={t("host_kit.share_title")}>
+    <section className="host-share mt-5 border-t border-border pt-5" aria-label={t("host_kit.share_title")}>
       <h3 className="text-sm font-semibold">{t("host_kit.share_title")}</h3>
-      <p className="mt-1 text-xs text-muted-foreground">{t("host_kit.share_help")}</p>
-      <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-xs">
-        <span className="block font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("host_kit.suggested_message")}</span>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("host_kit.share_help")}</p>
+      <p className="mt-3 rounded-lg bg-secondary px-3 py-3 text-sm leading-relaxed">
+        <span className="mb-1 block text-xs font-semibold text-muted-foreground">{t("host_kit.suggested_message")}</span>
         {message}
       </p>
       <div className="mt-2">
