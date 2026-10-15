@@ -283,7 +283,7 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 /* Host-only presentation; existing operational behavior is unchanged. */
 .host-dashboard { overflow-wrap: anywhere; }
 .host-dashboard h2 { font-size: 20px; line-height: 1.4; text-transform: none; }
-.host-dashboard :is(button, .host-charger-actions a) { min-height: 48px; height: auto; white-space: normal; text-align: center; line-height: 1.5; padding-block: 10px; }
+.host-dashboard :is(button, .host-charger-actions a, .host-share a) { min-height: 48px; height: auto; white-space: normal; text-align: center; line-height: 1.5; padding-block: 10px; }
 .host-dashboard .host-setup-action { min-height: 44px; max-width: 136px; padding-inline: 8px; padding-block: 8px; }
 .host-setup-row { min-height: 48px; padding-block: 5px; border-bottom: 1px solid var(--border); }
 .host-setup-row:last-child { border-bottom: 0; }
