@@ -1,5 +1,6 @@
 # Visual update
-- [ ] Host dashboard visual polish: scannable charger/setup/share/hours/power/money, clear next actions, 375px light/dark Arabic RTL and app build
+- [x] Host dashboard visual polish: scannable charger/setup/share/hours/power/money and clear next actions; actual dashboard presentation samples checked at 375px in English/French/Arabic light/dark without overflow or browser errors; build OK
+- [ ] Signed-in host dashboard action checks — blocked: no app account matches the requesting user's email; presentation samples do not verify live writes
 - [ ] Booking-to-settlement visual polish: shared progress, 375px light/dark Arabic RTL, tap targets and clear existing amounts; verify presentation and app build
 - [x] Empty-state polish at 375px: one shared icon + line + full-width action card, now used by the map list, bookings and support requests; English/French/Arabic light/dark samples show no overflow or clipping; build OK
 - [ ] Signed-in empty-state checks on the live map list, history and support screens — blocked: no requesting-user preview session; sign in to preview
