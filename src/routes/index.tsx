@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
 import { getNetworkSummary } from '@/lib/chargers.functions';
 import { APP_NAME } from '@/lib/brand';
-import { shareMeta } from '@/lib/share-meta';
+import { parsePageLang, shareMeta, type PageLang } from '@/lib/share-meta';
 import { SUPPORTED_LANGS } from '@/i18n';
 import { whatsappUrl } from '@/lib/support';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,9 @@ import '@/components/opening/opening.css';
 import { useCountry } from '@/components/CountryProvider';
 
 export const Route = createFileRoute('/')({
-  head: () => shareMeta({
+  validateSearch: (s: Record<string, unknown>): { lang?: PageLang } => ({ lang: parsePageLang(s.lang) }),
+  head: ({ match }) => shareMeta({
+    lang: match.search.lang,
     title: `${APP_NAME} by AKESN | Charge wherever you are`,
     description: 'Find a charger, check the latest power report, book and pay the host directly. The app never holds your money.',
     path: '/',
@@ -29,11 +31,13 @@ function OpeningBrand() {
 function OpeningPage() {
   useCountry(); // Refresh the support link when the safe country catalog hydrates.
   // Page-local language never changes the authenticated user's stored preferences.
-  const [language, setLanguage] = useState<OpeningLanguage>('en');
+  const requestedLang = Route.useSearch().lang;
+  const [language, setLanguage] = useState<OpeningLanguage>(requestedLang ?? 'en');
   useEffect(() => {
+    if (requestedLang) { setLanguage(requestedLang); return; }
     const matched = navigator.languages.map(value => value.toLowerCase().split('-')[0]).find(value => SUPPORTED_LANGS.some(code => code === value));
     if (matched === 'ar' || matched === 'fr' || matched === 'en') setLanguage(matched);
-  }, []);
+  }, [requestedLang]);
   const copy = openingCopy[language];
   const { data: network, isError, refetch } = useQuery({ queryKey: ['network-summary'], queryFn: () => getNetworkSummary() });
   const solutionIcons = [Sun, BatteryCharging, PlugZap];

@@ -1,19 +1,131 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://smart-charge-harmony.lovable.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/"/>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://smart-charge-harmony.lovable.app/solutions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/solutions?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/solutions?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/solutions?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/solutions"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/solutions?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/solutions?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/solutions?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/solutions?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/solutions"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/solutions?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/solutions?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/solutions?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/solutions?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/solutions"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/solutions?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/solutions?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/solutions?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/solutions?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/solutions"/>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://smart-charge-harmony.lovable.app/support</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/support?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/support?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/support?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/support"/>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/support?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/support?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/support?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/support?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/support"/>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/support?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/support?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/support?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/support?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/support"/>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/support?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/support?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/support?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/support?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/support"/>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://smart-charge-harmony.lovable.app/legal</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/legal?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/legal?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/legal?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/legal"/>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/legal?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/legal?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/legal?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/legal?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/legal"/>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/legal?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/legal?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/legal?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/legal?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/legal"/>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://smart-charge-harmony.lovable.app/legal?lang=ar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smart-charge-harmony.lovable.app/legal?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://smart-charge-harmony.lovable.app/legal?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://smart-charge-harmony.lovable.app/legal?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smart-charge-harmony.lovable.app/legal"/>
     <priority>0.3</priority>
   </url>
 </urlset>

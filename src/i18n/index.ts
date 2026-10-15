@@ -43,6 +43,25 @@ if (!i18n.isInitialized) {
   });
 }
 
+/** Language requested by a public page address (?lang=), or undefined. */
+export function parseLangParam(value: unknown): AppLang | undefined {
+  return SUPPORTED_LANGS.find(code => code === value);
+}
+
+export function urlLanguage(): AppLang | undefined {
+  if (typeof window === "undefined") return undefined;
+  return parseLangParam(new URLSearchParams(window.location.search).get("lang"));
+}
+
+/** Shows a page in the language its address asks for, without saving a preference. */
+export function applyPageLanguage(lang: string) {
+  void i18n.changeLanguage(lang);
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isRTL(lang) ? "rtl" : "ltr";
+  }
+}
+
 export function applyLanguage(lang: string) {
   void i18n.changeLanguage(lang);
   if (typeof document !== "undefined") {

@@ -1,13 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useEffect } from "react";
+import { applyPageLanguage } from "@/i18n";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { supportPhoneDisplay, whatsappUrl } from "@/lib/support";
 import { APP_NAME } from "@/lib/brand";
-import { shareMeta } from "@/lib/share-meta";
+import { parsePageLang, shareMeta, type PageLang } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/legal")({
-  head: () => shareMeta({
+  validateSearch: (s: Record<string, unknown>): { lang?: PageLang } => ({ lang: parsePageLang(s.lang) }),
+  head: ({ match }) => shareMeta({
+    lang: match.search.lang,
     title: `Terms, payments and privacy | ${APP_NAME}`,
     description: `How ${APP_NAME} works during the pilot: drivers pay hosts directly, the host enters the energy reading, and how your data is handled and deleted.`,
     path: "/legal",
@@ -20,6 +24,8 @@ const SECTIONS = ["about", "payments", "energy", "responsibility", "data", "priv
 
 function LegalPage() {
   const { t } = useTranslation();
+  const { lang } = Route.useSearch();
+  useEffect(() => { if (lang) applyPageLanguage(lang); }, [lang]);
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">

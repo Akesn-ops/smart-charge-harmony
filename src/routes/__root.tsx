@@ -11,7 +11,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { applyLanguage, detectStoredLanguage } from "@/i18n";
+import { applyLanguage, applyPageLanguage, detectStoredLanguage, urlLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -184,7 +184,9 @@ function RootComponent() {
   useEffect(() => {
     // Client boot: load fonts, map CSS, i18n. Dynamic import prevents SSR touching browser APIs.
     void import("@/lib/client-boot").then(() => {
-      applyLanguage(detectStoredLanguage());
+      const requested = urlLanguage();
+      if (requested) applyPageLanguage(requested);
+      else applyLanguage(detectStoredLanguage());
     });
     registerServiceWorker();
     captureAttribution();

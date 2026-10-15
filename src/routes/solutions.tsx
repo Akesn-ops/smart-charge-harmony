@@ -1,17 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useEffect } from "react";
+import { applyPageLanguage } from "@/i18n";
 import { ArrowLeft, ArrowUpRight, BatteryCharging, PlugZap, Sun } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { SOLUTION_LINES } from "@/lib/solutions";
 import { APP_NAME } from "@/lib/brand";
-import { shareMeta } from "@/lib/share-meta";
+import { parsePageLang, shareMeta, type PageLang } from "@/lib/share-meta";
 import solutionsImage from "@/assets/akesn-solutions.jpg";
 import solutionsImageSmall from "@/assets/akesn-solutions-768.jpg";
 
 export const Route = createFileRoute("/solutions")({
-  head: () => shareMeta({
+  validateSearch: (s: Record<string, unknown>): { lang?: PageLang } => ({ lang: parsePageLang(s.lang) }),
+  head: ({ match }) => shareMeta({
+    lang: match.search.lang,
     title: `Energy and EV solutions by AKESN | ${APP_NAME}`,
     description: "Cut your generator bill, keep the power on and be EV-ready. Request a proposal from AKESN.",
     path: "/solutions",
@@ -21,6 +25,8 @@ export const Route = createFileRoute("/solutions")({
 
 function SolutionsPage() {
   const { t } = useTranslation();
+  const { lang } = Route.useSearch();
+  useEffect(() => { if (lang) applyPageLanguage(lang); }, [lang]);
   const icons = { generator: Sun, backup: BatteryCharging, ev: PlugZap };
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b border-border"><div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
