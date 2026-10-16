@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BecomeHostRouteImport } from './routes/become-host'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as SolutionsRouteImport } from './routes/solutions'
@@ -23,6 +24,7 @@ import { Route as ChargersIdRouteImport } from './routes/chargers.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminChargersRouteImport } from './routes/_authenticated/admin.chargers'
 import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenticated/admin.growth'
+import { Route as AuthenticatedAdminLeadsRouteImport } from './routes/_authenticated/admin.leads'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
@@ -57,6 +59,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BecomeHostRoute = BecomeHostRouteImport.update({
+  id: '/become-host',
+  path: '/become-host',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalRoute = LegalRouteImport.update({
@@ -116,6 +123,11 @@ const AuthenticatedAdminGrowthRoute =
     path: '/admin/growth',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminLeadsRoute = AuthenticatedAdminLeadsRouteImport.update({
+  id: '/admin/leads',
+  path: '/admin/leads',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminPaymentsRoute =
   AuthenticatedAdminPaymentsRouteImport.update({
     id: '/admin/payments',
@@ -237,6 +249,7 @@ const AuthenticatedHostChargersIdStickerRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
@@ -247,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/chargers/$id': typeof ChargersIdRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/admin/growth': typeof AuthenticatedAdminGrowthRoute
+  '/admin/leads': typeof AuthenticatedAdminLeadsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -273,6 +287,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
@@ -281,6 +296,7 @@ export interface FileRoutesByTo {
   '/chargers/$id': typeof ChargersIdRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/admin/growth': typeof AuthenticatedAdminGrowthRoute
+  '/admin/leads': typeof AuthenticatedAdminLeadsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -309,6 +325,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
@@ -319,6 +336,7 @@ export interface FileRoutesById {
   '/chargers/$id': typeof ChargersIdRoute
   '/_authenticated/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/_authenticated/admin/growth': typeof AuthenticatedAdminGrowthRoute
+  '/_authenticated/admin/leads': typeof AuthenticatedAdminLeadsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -347,6 +365,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/become-host'
     | '/legal'
     | '/manifest.webmanifest'
     | '/solutions'
@@ -357,6 +376,7 @@ export interface FileRouteTypes {
     | '/chargers/$id'
     | '/admin/chargers'
     | '/admin/growth'
+    | '/admin/leads'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/support'
@@ -383,6 +403,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/become-host'
     | '/legal'
     | '/manifest.webmanifest'
     | '/solutions'
@@ -391,6 +412,7 @@ export interface FileRouteTypes {
     | '/chargers/$id'
     | '/admin/chargers'
     | '/admin/growth'
+    | '/admin/leads'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/support'
@@ -418,6 +440,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/become-host'
     | '/legal'
     | '/manifest.webmanifest'
     | '/solutions'
@@ -428,6 +451,7 @@ export interface FileRouteTypes {
     | '/chargers/$id'
     | '/_authenticated/admin/chargers'
     | '/_authenticated/admin/growth'
+    | '/_authenticated/admin/leads'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/support'
@@ -456,6 +480,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BecomeHostRoute: typeof BecomeHostRoute
   LegalRoute: typeof LegalRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   SolutionsRoute: typeof SolutionsRoute
@@ -484,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/become-host': {
+      id: '/become-host'
+      path: '/become-host'
+      fullPath: '/become-host'
+      preLoaderRoute: typeof BecomeHostRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal': {
@@ -561,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/growth'
       fullPath: '/admin/growth'
       preLoaderRoute: typeof AuthenticatedAdminGrowthRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/leads': {
+      id: '/_authenticated/admin/leads'
+      path: '/admin/leads'
+      fullPath: '/admin/leads'
+      preLoaderRoute: typeof AuthenticatedAdminLeadsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/payments': {
@@ -774,6 +813,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedAdminChargersRoute: typeof AuthenticatedAdminChargersRoute
   AuthenticatedAdminGrowthRoute: typeof AuthenticatedAdminGrowthRoute
+  AuthenticatedAdminLeadsRoute: typeof AuthenticatedAdminLeadsRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
@@ -786,6 +826,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedAdminChargersRoute: AuthenticatedAdminChargersRoute,
   AuthenticatedAdminGrowthRoute: AuthenticatedAdminGrowthRoute,
+  AuthenticatedAdminLeadsRoute: AuthenticatedAdminLeadsRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
@@ -799,6 +840,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  BecomeHostRoute: BecomeHostRoute,
   LegalRoute: LegalRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   SolutionsRoute: SolutionsRoute,

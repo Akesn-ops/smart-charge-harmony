@@ -44,6 +44,7 @@ function SolutionsPage() {
           <Button asChild className="mt-4 h-auto min-h-11 whitespace-normal text-start"><Link to="/support" search={{ category: "solutions", solution: line }}>{t("solutions.proposal")}<ArrowUpRight /></Link></Button>
         </section>; })}
       </div>
+      <p className="mt-10 border-t border-border pt-5 text-sm"><Link to="/become-host" search={{ lang }} className="font-semibold text-primary underline">{t("host_lead.title")}</Link></p>
     </main>
   </div>;
 }

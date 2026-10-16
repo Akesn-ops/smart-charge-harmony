@@ -159,6 +159,8 @@ function AuthPage() {
           )}
         </div>
 
+        {mode === "signup" && <Link to="/become-host" className="text-center text-sm font-semibold text-primary underline">{t("host_lead.title")}</Link>}
+
         <Link to="/" className="text-center font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline">
           ← {t("common.back")}
         </Link>

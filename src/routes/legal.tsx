@@ -20,7 +20,7 @@ export const Route = createFileRoute("/legal")({
   component: LegalPage,
 });
 
-const SECTIONS = ["about", "payments", "energy", "responsibility", "data", "privacy", "deletion", "contact"] as const;
+const SECTIONS = ["about", "payments", "energy", "responsibility", "data", "privacy", "host_leads", "deletion", "contact"] as const;
 
 function LegalPage() {
   const { t } = useTranslation();
