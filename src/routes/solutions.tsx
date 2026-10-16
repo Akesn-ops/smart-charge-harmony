@@ -16,8 +16,8 @@ export const Route = createFileRoute("/solutions")({
   validateSearch: (s: Record<string, unknown>): { lang?: PageLang } => ({ lang: parsePageLang(s.lang) }),
   head: ({ match }) => shareMeta({
     lang: match.search.lang,
-    title: `Energy and EV solutions by AKESN | ${APP_NAME}`,
-    description: "Cut your generator bill, keep the power on and be EV-ready. Request a proposal from AKESN.",
+    title: `Power solutions | ${APP_NAME}`,
+    description: "Cut your generator bill, keep the power on and be EV-ready. Request a proposal.",
     path: "/solutions",
   }),
   component: SolutionsPage,

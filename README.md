@@ -1,4 +1,4 @@
-# ChargeLink Libanon
+# Wasla
 
 en los docum,entos subidos tengo prompts para crear una plataforma energética inteligente. Eso significa que la aplicación no solo muestre dónde cargar, sino que optimice automáticamente la decisión considerando disponibilidad, precio, potencia, tiempo de espera, distancia, estado de la batería, preferencias del usuario e incluso la demanda prevista mediante IA.
 

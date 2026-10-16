@@ -35,7 +35,6 @@
     "typical_charge": "Recharge type · 30 kWh"
   },
   "brand": "{{app}}",
-  "tagline": "La puissance, délivrée avec précision.",
   "nav": {
     "explore": "Explorer",
     "saved": "Favoris",
@@ -53,28 +52,6 @@
     "become_host_title": "Le mode hôte est pour les propriétaires de bornes de recharge",
     "become_host_body": "Votre compte est un compte conducteur. Devenez un hôte pour lister une borne de recharge et recevoir des paiements.",
     "contact": "Contact"
-  },
-  "landing": {
-    "hero_title": "La plateforme de recharge pour véhicules électriques.",
-    "hero_subtitle": "Trouvez et réservez des bornes de recharge près de chez vous. Après la session de recharge, payez directement l’hôte avec un moyen qu’il accepte. {{app}} ne traite aucun paiement.",
-    "cta_driver": "Je suis conducteur",
-    "cta_host": "Je possède une borne",
-    "how_title": "Comment ça marche",
-    "how_1": "Trouvez",
-    "how_1_desc": "Filtrez par connecteur, puissance et prix. L'IA choisit la meilleure borne de recharge pour vous.",
-    "how_2": "Réservez",
-    "how_2_desc": "Réservez votre créneau et arrivez en sachant que la borne vous attend.",
-    "how_3": "Rechargez et payez",
-    "how_3_desc": "Après la session de recharge, payez directement l’hôte avec un moyen qu’il accepte. L’application ne détient jamais votre argent.",
-    "hosts_title": "Vous possédez une borne ?",
-    "hosts_desc": "Monétisez votre borne. Publiez vos prix et disponibilités, et commencez à accueillir des conducteurs en quelques minutes.",
-    "footer_note": "par 4Vision",
-    "live_network": "Réseau en direct",
-    "online": "En ligne",
-    "active_stations": "Bornes actives",
-    "available": "Disponibles",
-    "busy": "Occupées",
-    "no_stations": "Aucune borne de recharge publique en ligne pour le moment. Soyez le premier hôte."
   },
   "day": {
     "mon": "Lun",
@@ -503,7 +480,7 @@
     "dispute": "Si vous et l'hôte n'êtes pas d'accord sur le relevé ou le paiement, envoyez-nous un message et nous vous aiderons à régler le problème."
   },
   "verify": {
-    "badge": "Vérifié par AKESN",
+    "badge": "Vérifié",
     "status_pending": "En attente d'approbation",
     "status_rejected": "Non approuvé",
     "status_approved": "Approuvé",
@@ -600,21 +577,21 @@
     "anon_note": "Cet expéditeur n'est pas connecté et ne voit pas les réponses dans l'application. Aucun e-mail n'est encore envoyé ; répondez via WhatsApp ou plus tard par e-mail.",
     "reply_answered": "Répondre et marquer répondue",
     "mark": "Marquer",
-    "cat_solutions": "Solutions AKESN",
+    "cat_solutions": "Solutions énergie",
     "notify_prefill": "Prévenez-moi quand {{app}} ouvrira dans le pays {{country}}."
   },
   "solutions": {
     "nav": "Solutions",
-    "title": "Les solutions AKESN",
+    "title": "Solutions énergie",
     "proposal": "Demander une proposition",
     "generator_title": "Réduisez votre facture de générateur",
-    "generator_body": "AKESN vous aide à étudier une installation solaire et un stockage d’énergie adaptés à votre site pour moins dépendre du générateur. Présentez-nous vos besoins en électricité pour discuter d’une installation adaptée.",
+    "generator_body": "Nous vous aidons à étudier une installation solaire et un stockage d’énergie adaptés à votre site pour moins dépendre du générateur. Présentez-nous vos besoins en électricité pour discuter d’une installation adaptée.",
     "backup_title": "Gardez le courant",
-    "backup_body": "Préparez une alimentation de secours fiable pour votre logement ou votre entreprise avec AKESN. Nous pouvons évaluer vos équipements essentiels et discuter des batteries et systèmes adaptés à votre site.",
+    "backup_body": "Préparez une alimentation de secours fiable pour votre logement ou votre entreprise avec nous. Nous pouvons évaluer vos équipements essentiels et discuter des batteries et systèmes adaptés à votre site.",
     "ev_title": "Préparez-vous à la mobilité électrique",
-    "ev_body": "AKESN fournit et installe des bornes de recharge pour les logements, les entreprises et les parkings partagés. Décrivez votre stationnement et votre alimentation électrique pour discuter de la borne et de l’installation adaptées.",
+    "ev_body": "Nous fournissons et installons des bornes de recharge pour les logements, les entreprises et les parkings partagés. Décrivez votre stationnement et votre alimentation électrique pour discuter de la borne et de l’installation adaptées.",
     "no_charger": "Pas encore de borne de recharge ?",
-    "installation": "AKESN fournit et installe des bornes de recharge. Demandez une proposition avant de devenir hôte.",
+    "installation": "Nous fournissons et installons des bornes de recharge. Demandez une proposition avant de devenir hôte.",
     "have_charger": "Je possède déjà une borne de recharge",
     "line": "Solution",
     "choose_line": "Choisir une solution",
