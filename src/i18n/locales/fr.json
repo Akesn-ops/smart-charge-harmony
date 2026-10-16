@@ -659,6 +659,16 @@
     "deletions_empty": "Aucun compte n'a été supprimé.",
     "deletions_note": "Seule la date est enregistrée, jamais l'identité de la personne."
   },
+  "admin_health": {
+    "title": "Santé",
+    "note": "Compteurs en lecture seule des points à vérifier. Les bornes de démonstration ne sont pas comptées.",
+    "no_photo": "Bornes approuvées sans photo",
+    "no_payment_method": "Bornes approuvées sans mode de paiement",
+    "stale_power": "Bornes approuvées dont l'état d'alimentation date de plus de 24 heures",
+    "stuck_bookings": "Réservations en attente depuis plus de 24 heures",
+    "unpaid_sessions": "Sessions en attente de paiement depuis plus de 48 heures",
+    "unanswered_requests": "Demandes d'assistance sans réponse depuis plus de 24 heures"
+  },
   "share": {
     "share_charger": "Partager la borne",
     "link_copied": "Lien copié",

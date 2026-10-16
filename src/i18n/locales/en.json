@@ -659,6 +659,16 @@
     "deletions_empty": "No accounts have been deleted.",
     "deletions_note": "Only the date is recorded, never who deleted their account."
   },
+  "admin_health": {
+    "title": "Health",
+    "note": "Read-only counts of things that need a look. Demo chargers are not counted.",
+    "no_photo": "Approved chargers with no photo",
+    "no_payment_method": "Approved chargers with no payment method",
+    "stale_power": "Approved chargers with power status older than 24 hours",
+    "stuck_bookings": "Bookings pending for more than 24 hours",
+    "unpaid_sessions": "Sessions awaiting payment for more than 48 hours",
+    "unanswered_requests": "Support requests unanswered for more than 24 hours"
+  },
   "share": {
     "share_charger": "Share charger",
     "link_copied": "Link copied",
