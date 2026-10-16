@@ -31,6 +31,7 @@ import { APP_NAME } from "@/lib/brand";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import { adminHostLeadCounts } from "@/lib/host-leads.functions";
 import { useCountry } from "@/components/CountryProvider";
+import { adminWalletInterestCounts } from "@/lib/wallet-interest.functions";
 import { getAdminHealth, HEALTH_CHECKS, type HealthCheck } from "@/lib/admin-health.functions";
 import { getAccountDeletionLog } from "@/lib/account-data.functions";
 
@@ -303,6 +304,7 @@ function AdminOverview() {
           </>
         )}
         {q.isSuccess && <HostLeadsCard />}
+        {q.isSuccess && <WalletInterestCard />}
         {q.isSuccess && <HealthCard />}
         {q.isSuccess && <DeletionLog />}
       </main>
@@ -329,6 +331,31 @@ function HostLeadsCard() {
       </Link>
       {entries.length > 0 && <ul className="mt-2 flex flex-wrap gap-2 text-sm">{entries.map(([code, n]) => <li key={code} className="rounded-lg border border-border px-2 py-1">{nameOf(code)}: <bdi>{n}</bdi></li>)}</ul>}
       <p className="mt-2 text-xs text-muted-foreground">{t("host_lead.total", { count: q.data.total })}</p>
+    </section>
+  );
+}
+
+/** People who asked to be told when in-app payments open, per country. */
+function WalletInterestCard() {
+  const { t, i18n } = useTranslation();
+  const { countries } = useCountry();
+  const fn = useServerFn(adminWalletInterestCounts);
+  const q = useQuery({ queryKey: ["admin-wallet-interest"], queryFn: () => fn(), retry: false, refetchInterval: 5 * 60_000 });
+  if (!q.data) return null;
+  const lang = i18n.language.slice(0, 2);
+  const nameOf = (code: string) => countries.find(c => c.code === code)?.names[lang] ?? code;
+  const entries = Object.entries(q.data.byCountry);
+  return (
+    <section className="mt-8 rounded-2xl border border-border bg-card p-4">
+      <h2 className="font-display text-xl font-extrabold uppercase">{t("wallet_soon.admin_title")}</h2>
+      {entries.length === 0 && <p className="mt-2 text-sm text-muted-foreground">0</p>}
+      <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+        {entries.map(([code, n]) => (
+          <li key={code} className="rounded-lg border border-border px-2 py-1">
+            {nameOf(code)}: {t("wallet_soon.admin_drivers")} <bdi>{n.driver}</bdi> · {t("wallet_soon.admin_hosts")} <bdi>{n.host}</bdi>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
