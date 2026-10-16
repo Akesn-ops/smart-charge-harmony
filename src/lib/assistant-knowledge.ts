@@ -27,7 +27,7 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
   const methods = f.paymentMethods.join(", ");
   const wa = f.whatsapp ? `+${f.whatsapp}` : "";
   if (lang === "fr") {
-    return `${f.app} par AKESN est une plateforme pilote de recharge de véhicules électriques. Pays du compte : ${f.country}. Monnaie : ${f.currency}.
+    return `${f.app} est une plateforme pilote de recharge de véhicules électriques, exploitée par AKESN, qui fournit aussi des bornes et des solutions solaires. Pays du compte : ${f.country}. Monnaie : ${f.currency}.
 - Réservation : ouvrez la carte, choisissez une borne approuvée, vérifiez l'état de l'alimentation, le prix par kWh et les moyens de paiement acceptés, puis demandez une réservation. L'hôte l'accepte ou la refuse ; vous recevez une notification.
 - Arrivée : rendez-vous à la borne à l'heure réservée et scannez le QR code de la borne (ou suivez la note d'accès de l'hôte) pour vous enregistrer et lancer la session de recharge.
 - Relevé : à la fin de la recharge, l'hôte saisit le relevé réel en kWh. Le chiffre affiché pendant la recharge n'est qu'une estimation. Vous voyez le relevé et le montant avant de confirmer.
@@ -39,12 +39,12 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - Bornes de démonstration : les bornes marquées « Démo » sont des exemples et ne peuvent pas être réservées. Elles disparaissent quand le pays compte assez de vraies bornes.
 - Vos données : dans « Vos données », vous pouvez télécharger vos données ou supprimer votre compte. La suppression est refusée tant qu'une réservation ou une session est en cours ; les enregistrements financiers sont conservés.
 - Liens de partage : vous pouvez partager le lien d'une borne ; il s'ouvre sur la page publique de la borne.
-- Devenir hôte : choisissez « Devenir hôte », ajoutez votre borne avec une photo, l'emplacement, le prix et les moyens de paiement. AKESN la vérifie gratuitement. Pas encore de borne ? AKESN peut la fournir et l'installer — demandez une proposition sur la page Solutions.
+- Devenir hôte : choisissez « Devenir hôte », ajoutez votre borne avec une photo, l'emplacement, le prix et les moyens de paiement. L'équipe ${f.app} la vérifie gratuitement. Pas encore de borne ? Nous pouvons la fournir et l'installer — demandez une proposition sur la page Solutions.
 - Langues dans ${f.country} : ${languages}, via le sélecteur ou votre profil.
 - Aide : le formulaire de contact (« Mes demandes »)${wa ? ` ou WhatsApp (${wa})` : ""}.`;
   }
   if (lang === "ar") {
-    return `${f.app} من AKESN منصة تجريبية لشحن السيارات الكهربائية. بلد الحساب: ${f.country}. العملة: ${f.currency}.
+    return `${f.app} منصة تجريبية لشحن السيارات الكهربائية، تشغّلها AKESN التي توفّر أيضاً الشواحن والحلول الشمسية. بلد الحساب: ${f.country}. العملة: ${f.currency}.
 - الحجز: افتح الخريطة، اختر شاحناً معتمداً، تحقق من حالة الكهرباء والسعر لكل كيلوواط ساعة وطرق الدفع المقبولة، ثم اطلب الحجز. يقبل المضيف الطلب أو يرفضه وتصلك إشعار.
 - الوصول: توجّه إلى الشاحن في موعدك وامسح رمز QR الخاص بالشاحن (أو اتبع ملاحظة الوصول من المضيف) لتسجيل الوصول وبدء جلسة الشحن.
 - القراءة: عند انتهاء الشحن يُدخل المضيف القراءة الفعلية بالكيلوواط ساعة. الرقم الظاهر أثناء الشحن تقديري فقط. ترى القراءة والمبلغ قبل أن تؤكد.
@@ -56,11 +56,11 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - الشواحن التجريبية: الشواحن المعلَّمة "تجريبي" أمثلة ولا يمكن حجزها، وتختفي عندما يصبح في البلد عدد كافٍ من الشواحن الحقيقية.
 - بياناتك: من "بياناتك" يمكنك تنزيل بياناتك أو حذف حسابك. يُرفض الحذف أثناء وجود حجز أو جلسة جارية، وتُحفظ السجلات المالية.
 - روابط المشاركة: يمكنك مشاركة رابط شاحن، ويفتح صفحة الشاحن العامة.
-- كن مضيفاً: اختر "كن مضيفاً" وأضف شاحنك مع صورة وموقع وسعر وطرق الدفع. تراجعه AKESN والتحقق مجاني. ليس لديك شاحن؟ يمكن لـ AKESN توريده وتركيبه — اطلب عرضاً من صفحة الحلول.
+- كن مضيفاً: اختر "كن مضيفاً" وأضف شاحنك مع صورة وموقع وسعر وطرق الدفع. يراجعه فريق ${f.app} والتحقق مجاني. ليس لديك شاحن؟ يمكننا توريده وتركيبه — اطلب عرضاً من صفحة الحلول.
 - اللغات في ${f.country}: ${languages}، من مبدّل اللغة أو ملفك الشخصي.
 - المساعدة: نموذج التواصل ("طلباتي")${wa ? ` أو واتساب (${wa})` : ""}.`;
   }
-  return `${f.app} by AKESN is a pilot EV charging marketplace. Account country: ${f.country}. Currency: ${f.currency}.
+  return `${f.app} is a pilot EV charging marketplace operated by AKESN, which also supplies chargers and solar solutions. Account country: ${f.country}. Currency: ${f.currency}.
 - Booking: open the map, pick an approved charger, check power status, price per kWh and accepted payment methods, then request a booking. The host accepts or rejects it; you get a notification.
 - Arriving: go to the charger at your booked time and scan the charger's QR code (or follow the host's access note) to check in and start the session.
 - Reading: when charging stops, the host enters the real kWh reading from the charger. The app's running figure is only an estimate. You see the host's reading and the amount before you confirm.
@@ -72,7 +72,7 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - Demo chargers: chargers tagged "Demo" are examples and cannot be booked. They disappear once the country has enough real chargers.
 - Your data: in "Your data" you can download your data or delete your account. Deletion is refused while a booking or session is in progress, and money records are kept.
 - Sharing links: you can share a charger's link; it opens the public charger page.
-- Becoming a host: choose "Become a host", add your charger with a photo, location pin, price and payment methods. AKESN reviews it; verification is free. No charger yet? AKESN can supply and install one — ask for a proposal on the Solutions page.
+- Becoming a host: choose "Become a host", add your charger with a photo, location pin, price and payment methods. The ${f.app} team reviews it; verification is free. No charger yet? We can supply and install one — ask for a proposal on the Solutions page.
 - Languages in ${f.country}: ${languages}, from the language switcher or your profile.
 - Help: the contact form ("My requests")${wa ? ` or WhatsApp (${wa})` : ""}.`;
 }

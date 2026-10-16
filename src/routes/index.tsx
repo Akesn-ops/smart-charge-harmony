@@ -17,7 +17,7 @@ export const Route = createFileRoute('/')({
   validateSearch: (s: Record<string, unknown>): { lang?: PageLang } => ({ lang: parsePageLang(s.lang) }),
   head: ({ match }) => shareMeta({
     lang: match.search.lang,
-    title: `${APP_NAME} by AKESN | Charge wherever you are`,
+    title: `${APP_NAME} | Charge wherever you are`,
     description: 'Find a charger, check the latest power report, book and pay the host directly. The app never holds your money.',
     path: '/',
   }),
@@ -60,6 +60,6 @@ function OpeningPage() {
     <section className="opening-host opening-container"><div><h2>{copy.hostTitle}</h2><p>{copy.hostBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to="/auth">{copy.become}<ArrowRight /></Link></Button><a href="/solutions?solution=ev">{copy.noCharger}</a></div></section>
     <section className="opening-solutions opening-container"><div className="opening-section-heading"><h2>{copy.solutions}</h2><span className="opening-section-note">{copy.solutionNote}</span></div><div>{lines.map((line,index) => { const Icon = solutionIcons[index]; return <a key={line} href={`/solutions?solution=${line}`} className="opening-solution-row">{Icon && <Icon />}<strong>{copy.lines[index]}</strong><ArrowUpRight /></a>; })}</div></section>
     <section className="opening-trust opening-container"><article className="opening-trust-tile"><ShieldCheck /><div><h3>{copy.verified}</h3><p>{copy.verifiedBody}</p></div></article><Link to="/support" className="opening-trust-tile"><MessageCircle /><div><h3>{copy.support}</h3><p>{copy.supportBody}</p></div></Link></section>
-    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><OpeningBrand /><nav aria-label={copy.contact}><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{copy.whatsapp}</a><Link to="/solutions">{copy.solutionsLink}</Link><Link to="/support">{copy.contact}</Link><Link to="/legal">{copy.terms}</Link></nav></div><p className="opening-footer-note" dir={language === 'ar' ? 'rtl' : 'ltr'}>AKESN · {copy.footer}</p></div></footer>
+    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><OpeningBrand /><nav aria-label={copy.contact}><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{copy.whatsapp}</a><Link to="/solutions">{copy.solutionsLink}</Link><Link to="/support">{copy.contact}</Link><Link to="/legal">{copy.terms}</Link></nav></div><p className="opening-footer-note" dir={language === 'ar' ? 'rtl' : 'ltr'}>{copy.footer}</p></div></footer>
   </div>;
 }

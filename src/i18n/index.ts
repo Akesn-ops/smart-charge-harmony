@@ -3,7 +3,7 @@ import ar from "./locales/ar.json";
 import fr from "./locales/fr.json";
 
 import i18n from "i18next";
-import { APP_NAME } from "@/lib/brand";
+import { appName } from "@/lib/brand";
 import { initReactI18next } from "react-i18next";
 
 export const RTL_LANGS = ["ar"];
@@ -37,8 +37,8 @@ if (!i18n.isInitialized) {
     },
     lng: initialLang,
     fallbackLng: "en",
-    // {{app}} in locale strings always resolves to the shared product name.
-    interpolation: { escapeValue: false, defaultVariables: { app: APP_NAME } },
+    // {{app}} in locale strings follows the current language (read on every t() call).
+    interpolation: { escapeValue: false, defaultVariables: { get app() { return appName(i18n.language); } } },
     react: { useSuspense: false },
   });
 }

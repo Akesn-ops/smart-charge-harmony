@@ -35,7 +35,6 @@
     "typical_charge": "Typical charge · 30 kWh"
   },
   "brand": "{{app}}",
-  "tagline": "Power that flows with precision.",
   "nav": {
     "explore": "Explore",
     "saved": "Saved",
@@ -53,28 +52,6 @@
     "become_host_title": "Host mode is for chargers owners",
     "become_host_body": "Your account is a driver account. Become a host to list a charger and receive payouts.",
     "contact": "Contact"
-  },
-  "landing": {
-    "hero_title": "The marketplace for EV charging.",
-    "hero_subtitle": "Find and reserve charging points near you. After charging, pay the host directly using a method they accept. {{app}} does not take payment.",
-    "cta_driver": "I'm a driver",
-    "cta_host": "I own a charger",
-    "how_title": "How it works",
-    "how_1": "Find",
-    "how_1_desc": "Filter by connector, power and price. AI picks the best charger for you.",
-    "how_2": "Reserve",
-    "how_2_desc": "Lock your slot and arrive knowing the charger is waiting.",
-    "how_3": "Charge and pay",
-    "how_3_desc": "After charging, pay the host directly using a method they accept. The app never holds your money.",
-    "hosts_title": "Own a charger?",
-    "hosts_desc": "Monetize your point. Publish price, availability and start receiving drivers in minutes.",
-    "footer_note": "by 4Vision",
-    "live_network": "Live network",
-    "online": "Online",
-    "active_stations": "Active stations",
-    "available": "Available",
-    "busy": "Busy",
-    "no_stations": "No public chargers online yet. Be the first host."
   },
   "day": {
     "mon": "Mon",
@@ -503,7 +480,7 @@
     "dispute": "If you and the host disagree about the reading or the payment, message us and we'll help sort it out."
   },
   "verify": {
-    "badge": "Verified by AKESN",
+    "badge": "Verified",
     "status_pending": "Awaiting approval",
     "status_rejected": "Not approved",
     "status_approved": "Approved",
@@ -600,21 +577,21 @@
     "anon_note": "This sender is not signed in and cannot see replies in the app. Email is not sent yet; reply via WhatsApp or later by email.",
     "reply_answered": "Reply and mark answered",
     "mark": "Mark",
-    "cat_solutions": "AKESN solutions",
+    "cat_solutions": "Power solutions",
     "notify_prefill": "Please tell me when {{app}} opens in {{country}}."
   },
   "solutions": {
     "nav": "Solutions",
-    "title": "AKESN solutions",
+    "title": "Power solutions",
     "proposal": "Ask for a proposal",
     "generator_title": "Cut your generator bill",
-    "generator_body": "AKESN helps you explore solar and energy storage matched to your site, so you can reduce reliance on your generator. Tell us about your power needs to discuss a suitable installation.",
+    "generator_body": "We help you explore solar and energy storage matched to your site, so you can reduce reliance on your generator. Tell us about your power needs to discuss a suitable installation.",
     "backup_title": "Keep the power on",
-    "backup_body": "Plan reliable backup power for your home or business with AKESN. We can assess your essential loads and discuss batteries and power systems suited to your site.",
+    "backup_body": "Plan reliable backup power for your home or business with us. We can assess your essential loads and discuss batteries and power systems suited to your site.",
     "ev_title": "Be EV-ready",
-    "ev_body": "AKESN supplies and installs EV chargers for homes, businesses and shared parking. Tell us about your parking and electricity supply to discuss the right charger and installation.",
+    "ev_body": "We supply and install EV chargers for homes, businesses and shared parking. Tell us about your parking and electricity supply to discuss the right charger and installation.",
     "no_charger": "No charger yet?",
-    "installation": "AKESN supplies and installs EV chargers. Ask for a proposal before you become a host.",
+    "installation": "We supply and install EV chargers. Ask for a proposal before you become a host.",
     "have_charger": "I already have a charger",
     "line": "Solution",
     "choose_line": "Choose a solution",

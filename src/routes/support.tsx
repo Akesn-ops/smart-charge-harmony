@@ -30,7 +30,7 @@ export const Route = createFileRoute("/support")({
   }),
   head: ({ match }) => shareMeta({
     lang: match.search.lang,
-    title: `Contact ${APP_NAME} support | ${APP_NAME}`,
+    title: `Contact support | ${APP_NAME}`,
     description: `Send the ${APP_NAME} team a message about a charging session, a payment, becoming a host or your account.`,
     path: "/support",
   }),
