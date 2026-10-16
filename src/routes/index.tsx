@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
@@ -31,12 +31,13 @@ function OpeningBrand({ showMaker = true }: { showMaker?: boolean }) {
 }
 function OpeningPage() {
   const { visitor, countries, userId } = useCountry();
-  // A language the visitor picked wins, then ?lang=, then the one suggested from where they are.
+  // ?lang= wins for this page, then a language the visitor picked, then the one suggested from where they are.
   // Picking one here is remembered on this device only; it never touches an account.
   const requestedLang = Route.useSearch().lang;
   const [picked, setPicked] = useState<OpeningLanguage | undefined>();
   useEffect(() => { setPicked(readStoredLanguage()); }, []);
-  const language: OpeningLanguage = picked ?? requestedLang ?? visitor.language;
+  const language: OpeningLanguage = requestedLang ?? picked ?? visitor.language;
+  const navigate = useNavigate();
   const place = userId ? undefined : countries.find(c => c.code === visitor.country);
   const coming = place && !place.is_open ? place : undefined;
   const copy = openingCopy[language];
@@ -47,7 +48,7 @@ function OpeningPage() {
     <section className="opening-hero">
       <div className="opening-coral-circle" aria-hidden="true" />
       <svg className="opening-flow" viewBox="0 0 700 580" aria-hidden="true"><path d="M-20 520C140 440 60 90 315 70S560 340 740 210"/><path d="M-30 580C140 500 90 155 340 135S590 405 750 280"/></svg>
-      <header className="opening-header opening-container"><OpeningBrand /><div className="opening-header-actions"><div className="opening-languages" role="group" aria-label={copy.language}>{SUPPORTED_LANGS.map(code => <Button key={code} variant="ghost" className="opening-language" aria-label={languageNames[code]} aria-pressed={language === code} onClick={() => { setPicked(code); applyLanguage(code); }}>{code.toUpperCase()}</Button>)}</div><Link to="/auth" className="opening-signin">{copy.signIn}</Link></div></header>
+      <header className="opening-header opening-container"><OpeningBrand /><div className="opening-header-actions"><div className="opening-languages" role="group" aria-label={copy.language}>{SUPPORTED_LANGS.map(code => <Button key={code} variant="ghost" className="opening-language" aria-label={languageNames[code]} aria-pressed={language === code} onClick={() => { setPicked(code); applyLanguage(code); void navigate({ to: '/', search: { lang: code }, replace: true }); }}>{code.toUpperCase()}</Button>)}</div><Link to="/auth" className="opening-signin">{copy.signIn}</Link></div></header>
       <main className="opening-hero-content opening-container">
         <div className="opening-hero-copy"><div className="opening-live" aria-live="polite">{network ? network.count > 0 ? <><span className="opening-dot opening-dot-mains" /><span><strong className="opening-number-inline">{network.count}</strong> {copy.live}</span></> : <Link to="/auth">{copy.firstHosts}</Link> : isError ? <><span>{copy.unavailable}</span><Button variant="ghost" className="opening-button opening-button-dark" onClick={() => void refetch()}>{copy.retry}</Button></> : <span>{copy.loading}</span>}</div>
           <h1>{copy.headline}</h1><p className="opening-subtitle">{copy.subtitle}</p>

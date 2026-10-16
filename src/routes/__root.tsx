@@ -7,12 +7,15 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { I18nextProvider } from "react-i18next";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { applyPageLanguage, readStoredLanguage, urlLanguage } from "@/i18n";
-import { getVisitorHints } from "@/lib/visitor.functions";
+import i18n, { applyPageLanguage, isRTL, parseLangParam, readStoredLanguage, urlLanguage } from "@/i18n";
+import { getVisitorHints, type VisitorHints } from "@/lib/visitor.functions";
+import { effectiveLanguage } from "@/lib/visitor-region";
+import { appName } from "@/lib/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -157,8 +160,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
-  // Suggestions from the request (host country header, Accept-Language); read once per visit.
-  loader: () => getVisitorHints().catch(() => ({ languages: [], language: "en" as const })),
+  // Suggestions from the request (host country header, Accept-Language, saved-language cookie).
+  // Fetched once per session: later loads reuse the copy kept in sessionStorage. ?lang= is read per load.
+  loader: async ({ location }): Promise<VisitorHints> => {
+    const requested = parseLangParam((location.search as Record<string, unknown>)["lang"]);
+    const cached = readCachedHints();
+    if (cached) return { ...cached, requested };
+    const fresh = await getVisitorHints().catch((): VisitorHints => ({ languages: [], language: "en" }));
+    writeCachedHints(fresh);
+    return { ...fresh, requested };
+  },
   staleTime: Infinity,
   shellComponent: RootShell,
   component: RootComponent,
@@ -166,9 +177,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const HINTS_KEY = "chargelink.visitor";
+function readCachedHints(): VisitorHints | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = sessionStorage.getItem(HINTS_KEY);
+    return raw ? (JSON.parse(raw) as VisitorHints) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writeCachedHints(hints: VisitorHints) {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(HINTS_KEY, JSON.stringify({ ...hints, requested: undefined }));
+  } catch {
+    /* noop */
+  }
+}
+
 function RootShell({ children }: { children: ReactNode }) {
+  const hints = Route.useLoaderData() as VisitorHints | undefined;
+  const lang = hints ? effectiveLanguage(hints) : "en";
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={lang} dir={isRTL(lang) ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
       </head>
@@ -184,6 +216,18 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const hints = Route.useLoaderData();
+  const firstLang = effectiveLanguage(hints);
+  // The server renders each request in its own language through a copy of i18n (the shared one must not
+  // change between requests); the browser switches the shared instance before hydrating, so both match.
+  const i18nInstance = useMemo(() => {
+    if (typeof window !== "undefined") {
+      if (i18n.language !== firstLang) void i18n.changeLanguage(firstLang);
+      return i18n;
+    }
+    const base = i18n.options.interpolation ?? {};
+    return i18n.cloneInstance({ lng: firstLang, interpolation: { ...base, defaultVariables: { app: appName(firstLang) } } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
@@ -191,7 +235,7 @@ function RootComponent() {
     // Client boot: load fonts, map CSS, i18n. Dynamic import prevents SSR touching browser APIs.
     void import("@/lib/client-boot").then(() => {
       // A language from the address or one the visitor picked wins; otherwise the suggestion, which is never saved.
-      const first = urlLanguage() ?? readStoredLanguage() ?? hints.language;
+      const first = urlLanguage() ?? readStoredLanguage() ?? effectiveLanguage(hints);
       applyPageLanguage(first);
     });
     registerServiceWorker();
@@ -223,6 +267,7 @@ function RootComponent() {
   }, [userId]);
 
   return (
+    <I18nextProvider i18n={i18nInstance}>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
       <CountryProvider userId={userId} identityReady={identityReady} hints={hints}>
@@ -232,5 +277,6 @@ function RootComponent() {
       <Toaster position="top-center" richColors />
       </ThemeProvider>
     </QueryClientProvider>
+    </I18nextProvider>
   );
 }

@@ -40,9 +40,9 @@ describe("first language", () => {
     expect(pickLanguage(["fr", "es"], cl)).toBe("es");
     expect(pickLanguage(["en-US"], cl)).toBe("en");
   });
-  it("falls back to the country default, then to a supported browser language, then English", () => {
+  it("falls back to the country default, and to English when no country is known", () => {
     expect(pickLanguage(["de", "it"], cl)).toBe("es");
-    expect(pickLanguage(["de", "fr-CA"], undefined)).toBe("fr");
+    expect(pickLanguage(["fr-CA", "es"], undefined)).toBe("en");
     expect(pickLanguage(["de"], undefined)).toBe("en");
   });
   it("resolves both together", () => {
