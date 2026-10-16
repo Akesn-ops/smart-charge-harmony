@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
+import { usePageTranslation } from "@/i18n/page";
 import { useEffect } from "react";
 import { applyPageLanguage } from "@/i18n";
 import { Logo } from "@/components/Logo";
@@ -23,8 +23,8 @@ export const Route = createFileRoute("/legal")({
 const SECTIONS = ["about", "payments", "energy", "responsibility", "data", "privacy", "host_leads", "deletion", "contact"] as const;
 
 function LegalPage() {
-  const { t } = useTranslation();
   const { lang } = Route.useSearch();
+  const { t } = usePageTranslation(lang);
   useEffect(() => { if (lang) applyPageLanguage(lang); }, [lang]);
   return (
     <div className="min-h-screen bg-background">

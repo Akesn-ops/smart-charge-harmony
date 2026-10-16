@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
+import { usePageTranslation } from "@/i18n/page";
 import { useEffect } from "react";
 import { applyPageLanguage } from "@/i18n";
 import { ArrowLeft, ArrowUpRight, BatteryCharging, PlugZap, Sun } from "lucide-react";
@@ -24,8 +24,8 @@ export const Route = createFileRoute("/solutions")({
 });
 
 function SolutionsPage() {
-  const { t } = useTranslation();
   const { lang } = Route.useSearch();
+  const { t } = usePageTranslation(lang);
   useEffect(() => { if (lang) applyPageLanguage(lang); }, [lang]);
   const icons = { generator: Sun, backup: BatteryCharging, ev: PlugZap };
   return <div className="min-h-screen bg-background text-foreground">

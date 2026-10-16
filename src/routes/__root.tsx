@@ -12,9 +12,10 @@ import { I18nextProvider } from "react-i18next";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import i18n, { applyPageLanguage, isRTL, parseLangParam, readStoredLanguage, urlLanguage } from "@/i18n";
+import i18n, { applyPageLanguage, isRTL, readStoredLanguage, urlLanguage } from "@/i18n";
 import { getVisitorHints, type VisitorHints } from "@/lib/visitor.functions";
 import { effectiveLanguage } from "@/lib/visitor-region";
+import { requestedLanguage } from "@/lib/page-language";
 import { appName } from "@/lib/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
@@ -163,7 +164,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Suggestions from the request (host country header, Accept-Language, saved-language cookie).
   // Fetched once per session: later loads reuse the copy kept in sessionStorage. ?lang= is read per load.
   loader: async ({ location }): Promise<VisitorHints> => {
-    const requested = parseLangParam((location.search as Record<string, unknown>)["lang"]);
+    const requested = requestedLanguage(location.search, (location as { searchStr?: unknown }).searchStr);
     const cached = readCachedHints();
     if (cached) return { ...cached, requested };
     const fresh = await getVisitorHints().catch((): VisitorHints => ({ languages: [], language: "en" }));
