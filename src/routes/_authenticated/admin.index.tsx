@@ -29,6 +29,7 @@ import { getAccountCountries } from "@/lib/countries.functions";
 import { formatUsd } from "@/lib/country";
 import { APP_NAME } from "@/lib/brand";
 import { formatDate, formatDateTime } from "@/lib/format-date";
+import { getAdminHealth, HEALTH_CHECKS, type HealthCheck } from "@/lib/admin-health.functions";
 import { getAccountDeletionLog } from "@/lib/account-data.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -299,9 +300,63 @@ function AdminOverview() {
             )}
           </>
         )}
+        {q.isSuccess && <HealthCard />}
         {q.isSuccess && <DeletionLog />}
       </main>
     </div>
+  );
+}
+
+const HEALTH_LINKS: Partial<Record<HealthCheck, "/admin/chargers" | "/admin/support" | "/admin/payments">> = {
+  no_photo: "/admin/chargers",
+  no_payment_method: "/admin/chargers",
+  stale_power: "/admin/chargers",
+  unpaid_sessions: "/admin/payments",
+  unanswered_requests: "/admin/support",
+};
+
+/** Things that need a look today; counts only, read-only. */
+function HealthCard() {
+  const { t } = useTranslation();
+  const fn = useServerFn(getAdminHealth);
+  const q = useQuery({
+    queryKey: ["admin-health"],
+    queryFn: () => fn(),
+    retry: false,
+    refetchInterval: 5 * 60_000,
+  });
+  if (!q.data) return null;
+  return (
+    <section className="mt-8 rounded-2xl border border-border bg-card p-4">
+      <h2 className="font-display text-xl font-extrabold uppercase">{t("admin_health.title")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("admin_health.note")}</p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {HEALTH_CHECKS.map((k) => {
+          const value = q.data.counts[k];
+          const row = (
+            <>
+              <span className="min-w-0 text-sm">{t(`admin_health.${k}`)}</span>
+              <span className="font-display text-2xl font-extrabold tabular-nums" dir="ltr">
+                {value ?? "—"}
+              </span>
+            </>
+          );
+          const cls = `flex items-center justify-between gap-3 rounded-lg border p-3 ${(value ?? 0) > 0 ? "border-destructive" : "border-border"}`;
+          const to = HEALTH_LINKS[k];
+          return (
+            <li key={k}>
+              {to ? (
+                <Link to={to} className={`${cls} hover:opacity-90`}>
+                  {row}
+                </Link>
+              ) : (
+                <div className={cls}>{row}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
