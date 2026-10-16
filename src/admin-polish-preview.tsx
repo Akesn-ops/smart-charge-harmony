@@ -13,7 +13,7 @@ import { Route as R4 } from "./routes/_authenticated/admin.payments";
 import { Route as R5 } from "./routes/_authenticated/admin.settings";
 const qc=new QueryClient({defaultOptions:{queries:{staleTime:Infinity,refetchOnMount:false,retry:false},mutations:{retry:false}}});
 const country={code:"LB",names:{en:"Lebanon",fr:"Liban",ar:"لبنان"},is_open:true,wallet_enabled:false,languages:["ar","en","fr"],default_language:"en",currency:"USD",payment_methods:["cash","bank_transfer"],map_center:[33.89,35.5],map_zoom:10,search_bbox:[35,33,37,35],mapbox_country_filter:"lb",support_whatsapp:"",secondary_currency:{code:"LBP",ratePerPrimary:89500},cities:[],platform_fee_rate:0,avg_price_per_kwh:0.3,demo_hide_threshold:5,time_zone:"Asia/Beirut"};
-const set=(key,data)=>qc.setQueryData(key,data);
+const set=(key: readonly unknown[],data: unknown)=>qc.setQueryData(key,data);
 set(["countries",null],[country]); set(["admin-countries"],[country]); set(["my-roles"],["admin","host"]);set(["admin-support-count"],{open:7});set(["admin-pending-count"],4);
 const windows=Object.fromEntries(["today","d7","d30"].map(w=>[w,Object.fromEntries(["new_drivers","new_hosts","chargers_pending","chargers_approved","chargers_rejected","bookings_made","bookings_cancelled","sessions_completed","kwh","amount","escalations"].map(m=>[m,m==="amount"?1234.56:12]))]));
 set(["admin-overview"],{generatedAt:"2026-10-16T05:00:00Z",countries:[{code:"LB",currency:"USD",windows,now:{pending_approvals:4,open_requests:7,stale_power:2}}],daily:[],dailyByCountry:{LB:[]},skipped:[]});set(["admin-account-deletions"],{total:0,byDay:[]});
@@ -27,4 +27,5 @@ const params=new URLSearchParams(location.search);const screens=[R0,R1,R2,R3,R4,
 const root=createRootRoute({component:()=> <QueryClientProvider client={qc}><CountryProvider userId={null} identityReady={true}>{Selected && <Selected/>}</CountryProvider></QueryClientProvider>});
 const router=createRouter({routeTree:root,context:{queryClient:qc}});
 applyPageLanguage(params.get("lang")||"en");document.documentElement.className=params.get("theme")||"light";
-createRoot(document.getElementById("root")).render(<RouterProvider router={router}/>);
+const container=document.getElementById("root");
+if(container) createRoot(container).render(<RouterProvider router={router}/>);
