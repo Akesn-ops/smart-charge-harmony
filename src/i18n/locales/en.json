@@ -67,6 +67,8 @@
     "sign_up": "Create account",
     "email": "Email",
     "password": "Password",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
     "full_name": "Full name",
     "or": "or",
     "google": "Continue with Google",
