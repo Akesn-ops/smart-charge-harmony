@@ -1046,6 +1046,27 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_interest: {
+        Row: {
+          country: string | null
+          created_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
           amount: number

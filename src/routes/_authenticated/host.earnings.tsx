@@ -8,6 +8,7 @@ import { formatUsd } from "@/lib/country";
 import { useCountry } from "@/components/CountryProvider";
 import { formatDateTime } from "@/lib/format-date";
 import { APP_NAME } from "@/lib/brand";
+import { WalletComingSoon } from "@/components/WalletComingSoon";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
@@ -29,7 +30,8 @@ function HostEarnings() {
   const eFn = useServerFn(listHostEarnings);
   const wFn = useServerFn(getWallet);
   const { data: earnings = [] } = useQuery({ queryKey: ["host-earnings"], queryFn: () => eFn() });
-  const { data: wallet } = useQuery({ queryKey: ["wallet-me"], queryFn: () => wFn() });
+  const walletOn = settings?.walletEnabled === true;
+  const { data: wallet } = useQuery({ queryKey: ["wallet-me"], queryFn: () => wFn(), enabled: walletOn });
 
   // Offline payouts are recorded for the books; the host was paid directly, so the wallet balance does not hold them.
   const isOffline = (e: { payment_method: string | null }) => e.payment_method !== "wallet";
@@ -42,14 +44,16 @@ function HostEarnings() {
       <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("host.earnings_title")}</h1>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        {walletOn && (
         <div className="rounded-2xl border border-primary/50 bg-primary p-5">
           <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("host.wallet_balance")}</div>
           <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
             {formatUsd(wallet?.balance ?? 0)}
           </div>
-          <div className="mt-1 text-[11px] text-primary-foreground/80">{settings?.walletEnabled ? t("host.wallet_not_holding") : t("wallet.coming_soon")}</div>
+          <div className="mt-1 text-[11px] text-primary-foreground/80">{t("host.wallet_not_holding")}</div>
           {walletTotal > 0 && <div className="mt-1 font-mono text-[10px] uppercase text-primary-foreground/70">{t("host.wallet_payouts_total")}: {formatUsd(walletTotal)}</div>}
         </div>
+        )}
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             <TrendingUp className="size-3" /> {t("host.received_direct")}
@@ -59,6 +63,8 @@ function HostEarnings() {
           <div className="mt-1 text-[11px] text-muted-foreground">{t("host.received_direct_note")}</div>
         </div>
       </div>
+
+      {!walletOn && <WalletComingSoon role="host" />}
 
       <div className="mt-6 space-y-2">
         {earnings.length === 0 && (

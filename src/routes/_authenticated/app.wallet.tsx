@@ -13,6 +13,7 @@ import { CURRENCY, DEFAULT_TOP_UP, MIN_TOP_UP, formatLbp, formatUsd } from "@/li
 import { formatDateTime } from "@/lib/format-date";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
+import { WalletComingSoon } from "@/components/WalletComingSoon";
 
 export const Route = createFileRoute("/_authenticated/app/wallet")({
   head: () => ({
@@ -31,6 +32,19 @@ export const Route = createFileRoute("/_authenticated/app/wallet")({
 function WalletPage() {
   const { t } = useTranslation();
   const { settings } = useCountry();
+  if (!settings?.walletEnabled) {
+    return (
+      <main className="mx-auto w-full max-w-2xl px-4 py-6">
+        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("wallet.title")}</h1>
+        <WalletComingSoon role="driver" />
+      </main>
+    );
+  }
+  return <WalletEnabled />;
+}
+
+function WalletEnabled() {
+  const { t } = useTranslation();
   const [amount, setAmount] = useState<number | "">(DEFAULT_TOP_UP);
 
   const walletFn = useServerFn(getWallet);
@@ -64,8 +78,7 @@ function WalletPage() {
         <div className="mt-1 font-mono text-[11px] text-primary-foreground/70">{formatLbp(wallet?.balance ?? 0)}</div>
       </div>
 
-      {!settings?.walletEnabled && <p role="status" className="mt-6 text-muted-foreground">{t("wallet.coming_soon")}</p>}
-      {settings?.walletEnabled && <div className="mt-6 rounded-2xl border border-border bg-card p-6">
+      <div className="mt-6 rounded-2xl border border-border bg-card p-6">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.request_top_up")}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
@@ -88,7 +101,7 @@ function WalletPage() {
           </button>
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase text-muted-foreground">{t("wallet.top_up_note")}</p>
-      </div>}
+      </div>
 
       <div className="mt-6 space-y-2">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.transactions")}</h2>

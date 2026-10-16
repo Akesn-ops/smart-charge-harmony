@@ -939,5 +939,21 @@
     "status_visit_planned": "Visite prévue",
     "status_signed_up": "Inscrit",
     "status_declined": "Refusé"
+  },
+  "wallet_soon": {
+    "title": "Paiements dans l'app — bientôt",
+    "driver_1": "Payez depuis l'app après la recharge.",
+    "driver_2": "Rechargez votre solde une fois et chargez partout.",
+    "driver_3": "Reçus et historique au même endroit.",
+    "host_1": "Soyez payé automatiquement après chaque session.",
+    "host_2": "Versements sur votre compte bancaire ou portefeuille mobile.",
+    "host_3": "Un relevé clair de ce que vous avez gagné.",
+    "today": "Pour l'instant, payez l'hôte directement après la recharge, avec un moyen qu'il accepte.",
+    "how": "Comment ça marche",
+    "notify": "Prévenez-moi quand ce sera prêt",
+    "thanks": "Merci, nous vous préviendrons.",
+    "admin_title": "En attente des paiements dans l'app",
+    "admin_drivers": "conducteurs",
+    "admin_hosts": "hôtes"
   }
 }
