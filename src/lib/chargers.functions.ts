@@ -132,7 +132,8 @@ export const createCharger = createServerFn({ method: "POST" })
     data.country = country.code;
     data.currency = country.currency;
     assertRealPosition(data.latitude, data.longitude, country);
-    const { data: inserted, error } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: inserted, error } = await supabaseAdmin
       .from("chargers")
       .insert({ ...data, photo_url: photo_path, host_id: userId })
       .select("id")
@@ -250,7 +251,8 @@ export const toggleChargerAvailability = createServerFn({ method: "POST" })
       .single();
     if (cErr || !charger) throw new Error("Charger not found");
     if (charger.host_id !== userId) throw new Error("Only the host can change availability");
-    const { error } = await supabase.from("chargers").update({ is_available: data.is_available }).eq("id", data.id);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("chargers").update({ is_available: data.is_available }).eq("id", data.id).eq("host_id", userId);
     if (error) throw new Error(error.message);
     return { is_available: data.is_available };
   });
