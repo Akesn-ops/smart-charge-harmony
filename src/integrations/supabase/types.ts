@@ -473,6 +473,81 @@ export type Database = {
         }
         Relationships: []
       }
+      host_leads: {
+        Row: {
+          admin_notes: string | null
+          charger_details: string | null
+          contacted_at: string | null
+          country: string
+          created_at: string
+          email: string | null
+          has_charger: boolean
+          id: string
+          language: string | null
+          latitude: number | null
+          longitude: number | null
+          message: string | null
+          name: string
+          phone: string
+          place_note: string | null
+          ref_code: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          charger_details?: string | null
+          contacted_at?: string | null
+          country: string
+          created_at?: string
+          email?: string | null
+          has_charger?: boolean
+          id?: string
+          language?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          name: string
+          phone: string
+          place_note?: string | null
+          ref_code?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          charger_details?: string | null
+          contacted_at?: string | null
+          country?: string
+          created_at?: string
+          email?: string | null
+          has_charger?: boolean
+          id?: string
+          language?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          name?: string
+          phone?: string
+          place_note?: string | null
+          ref_code?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           charger_id: string | null
