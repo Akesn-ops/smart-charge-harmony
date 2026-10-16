@@ -1,27 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { CountrySchema } from "./country-schema";
-import type { Database } from "@/integrations/supabase/types";
 
 export const getCountries = createServerFn({ method: "GET" }).handler(async () => {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("Country settings unavailable");
-  const client = createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: (input, init) => {
-      const headers = new Headers(init?.headers);
-      if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
-      headers.set("apikey", key);
-      return fetch(input, { ...init, headers });
-    } },
-  });
-  // This read-only RPC exposes only the safe country catalog, never user data.
-  const { data, error } = await client.rpc("country_catalog");
-  if (error) throw new Error(error.message);
-  return (data ?? []).map(row => CountrySchema.parse(row));
+  const { fetchPublicCountries } = await import("./countries.server");
+  return fetchPublicCountries();
 });
 
 export const getAccountCountries = createServerFn({ method: "GET" })

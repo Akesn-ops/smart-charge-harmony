@@ -32,6 +32,6 @@ export function CountryPicker({ countries, value, onChange, locationKey }: { cou
     <p className="text-sm text-muted-foreground">{copy.privacy}</p>
     <Button type="button" variant="outline" disabled={used} onClick={locate} className="h-auto min-h-11 w-full whitespace-normal"><LocateFixed />{copy.location}</Button>
     {failed && <p role="status" className="text-sm text-muted-foreground">{copy.unavailable}</p>}
-    {selected && !selected.is_open && <div className="space-y-2 border-t border-border pt-3"><p role="status" className="text-sm font-semibold">{copy.closed}</p><Button asChild variant="outline"><Link to="/support" search={{ country: value, category: "other" }}>{copy.notify}</Link></Button></div>}
+    {selected && !selected.is_open && <div className="space-y-2 border-t border-border pt-3"><p role="status" className="text-sm font-semibold">{copy.closed}</p><Button asChild variant="outline"><Link to="/become-host" search={{ country: value }}>{t("host_lead.title")}</Link></Button><Button asChild variant="outline"><Link to="/support" search={{ country: value, category: "other" }}>{copy.notify}</Link></Button></div>}
   </section>;
 }

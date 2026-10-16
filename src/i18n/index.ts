@@ -17,13 +17,14 @@ export const SUPPORTED_LANGS = APP_LANGUAGES;
 export type { AppLang };
 export const DEFAULT_LANG: AppLang = "ar";
 
-export function detectStoredLanguage(): string {
-  if (typeof window === "undefined") return DEFAULT_LANG;
+/** The language the visitor picked on this device, if any. */
+export function readStoredLanguage(): AppLang | undefined {
+  if (typeof window === "undefined") return undefined;
   try {
     const stored = localStorage.getItem("chargelink.lang");
-    return stored && (SUPPORTED_LANGS as readonly string[]).includes(stored) ? stored : DEFAULT_LANG;
+    return SUPPORTED_LANGS.find(code => code === stored);
   } catch {
-    return DEFAULT_LANG;
+    return undefined;
   }
 }
 

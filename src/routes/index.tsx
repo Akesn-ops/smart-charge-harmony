@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
 import { getNetworkSummary } from '@/lib/chargers.functions';
-import { APP_NAME } from '@/lib/brand';
+import { APP_NAME, appName } from '@/lib/brand';
 import { parsePageLang, shareMeta, type PageLang } from '@/lib/share-meta';
-import { SUPPORTED_LANGS } from '@/i18n';
+import { SUPPORTED_LANGS, applyLanguage, readStoredLanguage } from '@/i18n';
 import { NATIVE_NAMES } from '@/lib/languages';
 import { whatsappUrl } from '@/lib/support';
 import { Button } from '@/components/ui/button';
@@ -30,15 +30,15 @@ function OpeningBrand({ showMaker = true }: { showMaker?: boolean }) {
   return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
 }
 function OpeningPage() {
-  useCountry(); // Refresh the support link when the safe country catalog hydrates.
-  // Page-local language never changes the authenticated user's stored preferences.
+  const { visitor, countries, userId } = useCountry();
+  // A language the visitor picked wins, then ?lang=, then the one suggested from where they are.
+  // Picking one here is remembered on this device only; it never touches an account.
   const requestedLang = Route.useSearch().lang;
-  const [language, setLanguage] = useState<OpeningLanguage>(requestedLang ?? 'en');
-  useEffect(() => {
-    if (requestedLang) { setLanguage(requestedLang); return; }
-    const matched = navigator.languages.map(value => value.toLowerCase().split('-')[0]).find(value => SUPPORTED_LANGS.some(code => code === value));
-    if (matched === 'ar' || matched === 'fr' || matched === 'en' || matched === 'es') setLanguage(matched);
-  }, [requestedLang]);
+  const [picked, setPicked] = useState<OpeningLanguage | undefined>();
+  useEffect(() => { setPicked(readStoredLanguage()); }, []);
+  const language: OpeningLanguage = picked ?? requestedLang ?? visitor.language;
+  const place = userId ? undefined : countries.find(c => c.code === visitor.country);
+  const coming = place && !place.is_open ? place : undefined;
   const copy = openingCopy[language];
   const { data: network, isError, refetch } = useQuery({ queryKey: ['network-summary'], queryFn: () => getNetworkSummary() });
   const solutionIcons = [Sun, BatteryCharging, PlugZap];
@@ -47,7 +47,7 @@ function OpeningPage() {
     <section className="opening-hero">
       <div className="opening-coral-circle" aria-hidden="true" />
       <svg className="opening-flow" viewBox="0 0 700 580" aria-hidden="true"><path d="M-20 520C140 440 60 90 315 70S560 340 740 210"/><path d="M-30 580C140 500 90 155 340 135S590 405 750 280"/></svg>
-      <header className="opening-header opening-container"><OpeningBrand /><div className="opening-header-actions"><div className="opening-languages" role="group" aria-label={copy.language}>{SUPPORTED_LANGS.map(code => <Button key={code} variant="ghost" className="opening-language" aria-label={languageNames[code]} aria-pressed={language === code} onClick={() => setLanguage(code)}>{code.toUpperCase()}</Button>)}</div><Link to="/auth" className="opening-signin">{copy.signIn}</Link></div></header>
+      <header className="opening-header opening-container"><OpeningBrand /><div className="opening-header-actions"><div className="opening-languages" role="group" aria-label={copy.language}>{SUPPORTED_LANGS.map(code => <Button key={code} variant="ghost" className="opening-language" aria-label={languageNames[code]} aria-pressed={language === code} onClick={() => { setPicked(code); applyLanguage(code); }}>{code.toUpperCase()}</Button>)}</div><Link to="/auth" className="opening-signin">{copy.signIn}</Link></div></header>
       <main className="opening-hero-content opening-container">
         <div className="opening-hero-copy"><div className="opening-live" aria-live="polite">{network ? network.count > 0 ? <><span className="opening-dot opening-dot-mains" /><span><strong className="opening-number-inline">{network.count}</strong> {copy.live}</span></> : <Link to="/auth">{copy.firstHosts}</Link> : isError ? <><span>{copy.unavailable}</span><Button variant="ghost" className="opening-button opening-button-dark" onClick={() => void refetch()}>{copy.retry}</Button></> : <span>{copy.loading}</span>}</div>
           <h1>{copy.headline}</h1><p className="opening-subtitle">{copy.subtitle}</p>
@@ -57,6 +57,7 @@ function OpeningPage() {
       </main>
       <svg className="opening-edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15C400 90 1040-30 1440 15V60H0Z" /></svg>
     </section>
+    {coming && <section className="opening-host opening-container opening-coming" aria-live="polite"><div><h2>{copy.comingTitle.replace('{app}', appName(language)).replace('{country}', coming.names[language] ?? coming.names.en ?? coming.code)}</h2><p>{copy.comingBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to="/become-host" search={{ lang: language, country: coming.code }}>{copy.callMe}<ArrowRight /></Link></Button><Link to="/support" search={{ lang: language, country: coming.code, category: 'other' }}>{copy.notifyOpen}</Link></div></section>}
     <section className="opening-section opening-container"><div className="opening-section-heading"><h2>{copy.how}</h2><p className="opening-section-note">{copy.howNote}</p></div><div className="opening-steps">{copy.steps.map(([title, body], index) => <article className="opening-step" key={index}><span className="opening-number">0{index + 1}</span><h3>{title}</h3><p>{body}</p>{index === 1 && <div className="opening-statuses"><span><i className="opening-dot opening-dot-mains" />{copy.grid}</span><span><i className="opening-dot opening-dot-generator" />{copy.generator}</span><span><i className="opening-dot" />{copy.noPower}</span></div>}</article>)}</div></section>
     <section className="opening-host opening-container"><div><h2>{copy.hostTitle}</h2><p>{copy.hostBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to="/auth">{copy.become}<ArrowRight /></Link></Button><Link to="/become-host" search={{ lang: language }}>{copy.callMe}</Link><a href="/solutions?solution=ev">{copy.noCharger}</a></div></section>
     <section className="opening-solutions opening-container"><div className="opening-section-heading"><h2>{copy.solutions}</h2><span className="opening-section-note">{copy.solutionNote}</span></div><div>{lines.map((line,index) => { const Icon = solutionIcons[index]; return <a key={line} href={`/solutions?solution=${line}`} className="opening-solution-row">{Icon && <Icon />}<strong>{copy.lines[index]}</strong><ArrowUpRight /></a>; })}</div></section>

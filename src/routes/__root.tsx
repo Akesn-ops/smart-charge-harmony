@@ -11,7 +11,8 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { applyLanguage, applyPageLanguage, detectStoredLanguage, urlLanguage } from "@/i18n";
+import { applyPageLanguage, readStoredLanguage, urlLanguage } from "@/i18n";
+import { getVisitorHints } from "@/lib/visitor.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -155,6 +156,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
+  // Suggestions from the request (host country header, Accept-Language); read once per visit.
+  loader: () => getVisitorHints().catch(() => ({ languages: [], language: "en" as const })),
+  staleTime: Infinity,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -178,15 +182,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const hints = Route.useLoaderData();
 
   const [userId, setUserId] = useState<string | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
   useEffect(() => {
     // Client boot: load fonts, map CSS, i18n. Dynamic import prevents SSR touching browser APIs.
     void import("@/lib/client-boot").then(() => {
-      const requested = urlLanguage();
-      if (requested) applyPageLanguage(requested);
-      else applyLanguage(detectStoredLanguage());
+      // A language from the address or one the visitor picked wins; otherwise the suggestion, which is never saved.
+      const first = urlLanguage() ?? readStoredLanguage() ?? hints.language;
+      applyPageLanguage(first);
     });
     registerServiceWorker();
     captureAttribution();
@@ -203,7 +208,7 @@ function RootComponent() {
       }
     });
     return () => sub.subscription.unsubscribe();
-  }, [queryClient, router]);
+  }, [queryClient, router, hints.language]);
 
   // After sign-up / sign-in, hand the stored first campaign touch to the server once, then forget it.
   useEffect(() => {
@@ -219,7 +224,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-      <CountryProvider userId={userId} identityReady={identityReady}>
+      <CountryProvider userId={userId} identityReady={identityReady} hints={hints}>
       <Outlet />
       </CountryProvider>
       <OfflineBanner />
