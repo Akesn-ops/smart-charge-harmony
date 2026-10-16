@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRouterState } from "@tanstack/react-router";
@@ -7,16 +7,19 @@ import { getCountries, getAccountCountries } from "@/lib/countries.functions";
 import { getProfile, confirmCountry } from "@/lib/profiles.functions";
 import { installCountryCatalog, countrySettings, type CountrySettings } from "@/lib/country";
 import type { CountryRecord } from "@/lib/country-schema";
-import { SUPPORTED_LANGS, applyLanguage } from "@/i18n";
+import { SUPPORTED_LANGS, applyLanguage, applyPageLanguage, readStoredLanguage, urlLanguage } from "@/i18n";
+import { resolveVisitor, type VisitorGuess } from "@/lib/visitor-region";
+import type { VisitorHints } from "@/lib/visitor.functions";
 import { CountryPicker } from "./CountryPicker";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 import { friendlyError } from "@/lib/errors";
 
-const CountryContext = createContext<{ countries: CountryRecord[]; settings?: CountrySettings; userId: string | null }>({ countries: [], userId: null });
+type CountryContextValue = { countries: CountryRecord[]; settings?: CountrySettings; userId: string | null; visitor: VisitorGuess };
+const CountryContext = createContext<CountryContextValue>({ countries: [], userId: null, visitor: { language: "en" } });
 export const useCountry = () => useContext(CountryContext);
 
-export function CountryProvider({ children, userId, identityReady }: { children: ReactNode; userId: string | null; identityReady: boolean }) {
+export function CountryProvider({ children, userId, identityReady, hints }: { children: ReactNode; userId: string | null; identityReady: boolean; hints: VisitorHints }) {
   const catalogFn = useServerFn(getCountries);
   const accountCatalogFn = useServerFn(getAccountCountries);
   const profileFn = useServerFn(getProfile);
@@ -30,6 +33,19 @@ export function CountryProvider({ children, userId, identityReady }: { children:
   const code = profile.data?.country ?? "LB";
   const row = catalog.data?.find(c => c.code === code);
   const settings = row ? countrySettings(row) : undefined;
+  // Where the visitor probably is. It only suggests: a saved profile country is never changed by it.
+  // Server render and first client render use the request hints; browser signals refine it after mount.
+  const [browser, setBrowser] = useState<{ timeZone?: string; languages: string[] }>();
+  useEffect(() => { setBrowser({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, languages: [...navigator.languages] }); }, []);
+  const visitor = useMemo(() => {
+    if (!catalog.data) return { country: hints.country, language: hints.language };
+    return resolveVisitor({ headerCountry: hints.country, timeZone: browser?.timeZone, languages: browser?.languages.length ? browser.languages : hints.languages }, catalog.data);
+  }, [catalog.data, browser, hints]);
+  useEffect(() => {
+    if (userId || !identityReady || !browser || !catalog.data) return;
+    if (urlLanguage() || readStoredLanguage()) return;
+    applyPageLanguage(visitor.language);
+  }, [userId, identityReady, browser, catalog.data, visitor.language]);
   const [readyCode, setReadyCode] = useState("");
   const [selected, setSelected] = useState("LB");
   useEffect(() => { if (profile.data?.country) setSelected(profile.data.country); }, [profile.data?.country, userId]);
@@ -49,5 +65,5 @@ export function CountryProvider({ children, userId, identityReady }: { children:
     else if (loading) content = <main className="p-8 text-center text-muted-foreground" role="status">{t("common.loading")}</main>;
     else if (!profile.data?.country_confirmed_at || !settings?.isOpen) content = <main className="mx-auto min-h-screen max-w-md space-y-6 px-4 py-10"><Logo /><CountryPicker countries={catalog.data ?? []} value={selected} onChange={setSelected} locationKey={userId} /><Button className="min-h-11 w-full" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{t("country_gate.confirm")}</Button>{confirm.error && <p role="alert" className="text-sm text-destructive">{friendlyError(confirm.error, t)}</p>}</main>;
   }
-  return <CountryContext.Provider value={{ countries: catalog.data ?? [], settings, userId }}>{content}</CountryContext.Provider>;
+  return <CountryContext.Provider value={{ countries: catalog.data ?? [], settings, userId, visitor }}>{content}</CountryContext.Provider>;
 }

@@ -179,3 +179,5 @@
  .opening-page *, .opening-page *::before, .opening-page *::after { animation: none; transition: none; }
  .opening-page .opening-button:hover { transform: none; }
 }
+
+.opening-coming { margin-block: 28px 0; }

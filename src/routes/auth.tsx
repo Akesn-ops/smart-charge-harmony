@@ -39,8 +39,10 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { countries } = useCountry();
-  const [country, setCountry] = useState("LB");
+  const { countries, visitor } = useCountry();
+  // The country suggested from where the visitor is; one tap confirms it and the list changes it.
+  const [chosen, setCountry] = useState<string>();
+  const country = chosen ?? (countries.some(c => c.code === visitor.country) ? visitor.country : undefined) ?? "LB";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
