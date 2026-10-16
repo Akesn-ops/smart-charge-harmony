@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { serviceLang } from "@/lib/languages";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LocateFixed } from "lucide-react";
@@ -8,7 +9,7 @@ import { countryAtLocation } from "@/lib/location-country";
 
 export function CountryPicker({ countries, value, onChange, locationKey }: { countries: CountryRecord[]; value: string; onChange: (code: string) => void; locationKey: string }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith("ar") ? "ar" : i18n.language.startsWith("fr") ? "fr" : "en";
+  const lang = serviceLang(i18n.language);
   const copy = { title: t("country_gate.title"), location: t("country_gate.location"), privacy: t("country_gate.privacy"), closed: t("country_gate.closed"), notify: t("country_gate.notify"), unavailable: t("country_gate.unavailable") };
   const attempted = useRef(false);
   const [used, setUsed] = useState(false);

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { applyLanguage } from "@/i18n";
+import { APP_LANGUAGES, type AppLang } from "@/lib/languages";
 import { useCountry } from "./CountryProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { updateProfile } from "@/lib/profiles.functions";
@@ -13,6 +14,7 @@ const LANGS = [
   { code: "ar", label: "AR" },
   { code: "en", label: "EN" },
   { code: "fr", label: "FR" },
+  { code: "es", label: "ES" },
 ] as const;
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
@@ -32,8 +34,8 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const change = async (code: string) => {
     applyLanguage(code);
     setCurrent(code);
-    if (userId && (code === "ar" || code === "en" || code === "fr")) {
-      try { await update({ data: { preferred_language: code } }); await qc.invalidateQueries({ queryKey: ["account-country"] }); }
+    if (userId && APP_LANGUAGES.some(l => l === code)) {
+      try { await update({ data: { preferred_language: code as AppLang } }); await qc.invalidateQueries({ queryKey: ["account-country"] }); }
       catch (error) { toast.error(error instanceof Error && !/failed to fetch/i.test(error.message) ? t("errors.language_save") : friendlyError(error, t)); }
     }
   };

@@ -1,10 +1,10 @@
-// Checks that en/fr/ar locale files have exactly the same keys, matching {{placeholders}},
+// Checks that en/fr/ar/es locale files have exactly the same keys, matching {{placeholders}},
 // no empty values, and that every literal t("key") used in src exists.
 // Run: node scripts/check-locales.mjs
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const LANGS = ["en", "fr", "ar"];
+const LANGS = ["en", "fr", "ar", "es"];
 const flat = (obj, prefix = "") =>
   Object.entries(obj).reduce((out, [key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key;

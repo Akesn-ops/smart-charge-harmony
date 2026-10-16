@@ -1,4 +1,5 @@
 import mapboxgl from "mapbox-gl";
+import { serviceLang } from "@/lib/languages";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -151,7 +152,7 @@ export default function MapboxMap({
   onViewChange?: (center: [number, number]) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
+  const lang = serviceLang(i18n.language);
   const rtl = lang === "ar";
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);

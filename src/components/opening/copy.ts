@@ -19,6 +19,16 @@ export const openingCopy = {
     verified: 'Vérifié', verifiedBody: 'Vérification gratuite des bornes. Aucun achat requis.', support: 'Une vraie assistance — sur WhatsApp ou dans l’application', supportBody: 'Une personne réelle, quand vous en avez besoin.',
     whatsapp: 'Assistance WhatsApp', solutionsLink: 'Solutions', contact: 'Contact', terms: 'Conditions', footer: 'Une meilleure énergie. Plus de possibilités.', preview: 'Aperçu de la carte de recharge', nearby: 'Bornes à proximité', charger: 'Borne à proximité', book: 'Réserver', power: 'Alimentation signalée', search: 'Trouver une borne', perKwh: 'par kWh', language: 'Langue',
   },
+  es: {
+    headline: 'Carga donde estés.', subtitle: 'Un cargador cerca, energía ahora mismo, reservado en un toque. Paga directamente al anfitrión.',
+    driver: 'Manejo un vehículo eléctrico', host: 'Tengo un cargador', signIn: 'Iniciar sesión', live: 'cargadores disponibles ahora', firstHosts: 'Sé uno de los primeros anfitriones', loading: 'Revisando cargadores disponibles', unavailable: 'Conteo no disponible', retry: 'Reintentar',
+    how: 'Cómo funciona', howNote: 'Menos incertidumbre. Más viajes.',
+    steps: [['Encuentra tu próxima carga.', 'Busca en cualquier idioma y con cualquier ortografía. Encuentra un cargador que se ajuste a tu día.'], ['Sabe que hay energía.', 'Mira el último reporte de energía del anfitrión antes de reservar.'], ['Reserva. Carga. Paga al anfitrión.', 'Paga como lo acepte tu anfitrión. La app nunca guarda tu dinero.']],
+    grid: 'Red eléctrica', generator: 'Generador', noPower: 'Sin energía', hostTitle: '¿Tienes un estacionamiento y un cargador? Ponlos a trabajar.', hostBody: 'Tú fijas el precio y el horario. La verificación es gratuita y nunca depende de comprar algo.', become: 'Ser anfitrión', callMe: 'Hazte anfitrión: te llamamos', noCharger: '¿Aún sin cargador? Te suministramos e instalamos uno',
+    solutions: 'Buena energía. Más allá de la carga.', solutionNote: 'Soluciones de energía', lines: ['Reduce la cuenta de tu generador', 'Mantén la energía encendida', 'Prepárate para el auto eléctrico'],
+    verified: 'Verificado', verifiedBody: 'Verificación gratuita de cargadores. No necesitas comprar nada.', support: 'Soporte real: por WhatsApp o dentro de la app', supportBody: 'Una persona real, cuando la necesites.',
+    whatsapp: 'Soporte por WhatsApp', solutionsLink: 'Soluciones', contact: 'Contacto', terms: 'Términos', footer: 'Mejor energía. Más posibilidades.', preview: 'Vista previa del mapa de carga', nearby: 'Cargadores cercanos', charger: 'Cargador cercano', book: 'Reservar', power: 'Energía informada', search: 'Buscar un cargador', perKwh: 'por kWh', language: 'Idioma',
+  },
   ar: {
     headline: 'اشحن سيارتك أينما كنت.', subtitle: 'شاحن قريب، كهرباء متوفرة الآن، وحجز بلمسة واحدة. ادفع للمضيف مباشرةً.',
     driver: 'أقود سيارة كهربائية', host: 'لديّ شاحن', signIn: 'تسجيل الدخول', live: 'شواحن متاحة الآن', firstHosts: 'كن من أوائل المضيفين', loading: 'جارٍ التحقق من الشواحن', unavailable: 'عدد الشواحن غير متاح', retry: 'إعادة المحاولة',

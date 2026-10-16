@@ -72,7 +72,6 @@ export const updateCountrySettings = createServerFn({ method: "POST" })
     if (readError) throw new Error(readError.message);
     if (!before) throw new Error("Country not found");
     if (data.is_open && !before.is_open && data.confirm_open !== true) throw new Error("Opening a country must be confirmed");
-    if (data.is_open && data.languages.includes("es")) throw new Error("Spanish translations must be added before opening this country");
     const oldRate = (before.secondary_currency as { ratePerPrimary?: number } | null)?.ratePerPrimary ?? null;
     const rateChanged = (data.secondary_currency?.ratePerPrimary ?? null) !== oldRate;
     const { confirm_open: _confirm, ...fields } = data;

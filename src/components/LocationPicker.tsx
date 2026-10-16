@@ -1,4 +1,5 @@
 import { Suspense, lazy, useRef } from "react";
+import { serviceLang } from "@/lib/languages";
 import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
 import { ClientOnly } from "@tanstack/react-router";
@@ -19,7 +20,7 @@ export default function LocationPicker({
   onChange: (v: PickedLocation) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
+  const lang = serviceLang(i18n.language);
   const reverse = useServerFn(reversePlace);
   const dragId = useRef(0);
   const centre = isCityCentre(value.latitude, value.longitude);

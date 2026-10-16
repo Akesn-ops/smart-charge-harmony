@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { serviceLang } from "@/lib/languages";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ export function SupportAssistant() {
   const [notice, setNotice] = useState<string | null>(null);
   const [stopped, setStopped] = useState(false);
   const fn = useServerFn(supportAssistant);
-  const lang = (["en", "ar", "fr"].includes(i18n.language.slice(0, 2)) ? i18n.language.slice(0, 2) : "ar") as "en" | "ar" | "fr";
+  const lang = serviceLang(i18n.language);
   const ask = useMutation({
     mutationFn: (history: Msg[]) => fn({ data: { lang, messages: history.slice(-20) } }),
     onSuccess: (r) => {

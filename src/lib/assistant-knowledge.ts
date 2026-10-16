@@ -3,7 +3,7 @@
  * Country facts are filled in from the caller's country row at answer time.
  * Keep the three languages saying the same thing.
  */
-export type AssistantLang = "en" | "fr" | "ar";
+export type AssistantLang = "en" | "fr" | "ar" | "es";
 
 export type AssistantFacts = {
   app: string;
@@ -16,6 +16,7 @@ export type AssistantFacts = {
 };
 
 const LANGUAGE_NAMES: Record<AssistantLang, Record<string, string>> = {
+  es: { ar: "árabe", en: "inglés", fr: "francés", es: "español" },
   en: { ar: "Arabic", en: "English", fr: "French", es: "Spanish" },
   fr: { ar: "arabe", en: "anglais", fr: "français", es: "espagnol" },
   ar: { ar: "العربية", en: "الإنجليزية", fr: "الفرنسية", es: "الإسبانية" },
@@ -42,6 +43,23 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - Devenir hôte : choisissez « Devenir hôte », ajoutez votre borne avec une photo, l'emplacement, le prix et les moyens de paiement. L'équipe ${f.app} la vérifie gratuitement. Pas encore de borne ? Nous pouvons la fournir et l'installer — demandez une proposition sur la page Solutions.
 - Langues dans ${f.country} : ${languages}, via le sélecteur ou votre profil.
 - Aide : le formulaire de contact (« Mes demandes »)${wa ? ` ou WhatsApp (${wa})` : ""}.`;
+  }
+  if (lang === "es") {
+    return `${f.app} es un mercado piloto de carga de vehículos eléctricos, operado por AKESN, que también suministra cargadores y soluciones solares. País de la cuenta: ${f.country}. Moneda: ${f.currency}.
+- Reservar: abre el mapa, elige un cargador aprobado, revisa el estado de la energía, el precio por kWh y los métodos de pago aceptados, y luego solicita la reserva. El anfitrión la acepta o la rechaza; recibes una notificación.
+- Llegar: ve al cargador a la hora reservada y escanea el código QR del cargador (o sigue la nota de acceso del anfitrión) para registrarte e iniciar la sesión.
+- Lectura: al terminar la carga, el anfitrión ingresa la lectura real en kWh del cargador. La cifra que ves durante la carga es solo una estimación. Ves la lectura del anfitrión y el monto antes de confirmar.
+- Pago: métodos posibles en ${f.country}: ${methods || "según el anfitrión"}. ${f.walletEnabled ? "La billetera está disponible en este país con los anfitriones que la aceptan." : "La billetera no está disponible en este país."} Cada cargador muestra los métodos que acepta su anfitrión. Los montos están en ${f.currency}.
+- Comisiones: ${f.app} no cobra comisión de plataforma durante el piloto.
+- Estado de la energía: los anfitriones indican red eléctrica, generador o sin energía. Un estado de más de seis horas se muestra como posiblemente desactualizado. Un cargador sin energía no se puede reservar y los conductores con reservas reciben aviso de los cortes.
+- Notificaciones: la campana de la app muestra novedades de reservas, cortes de energía y respuestas de soporte. Ábrela para marcarlas como leídas.
+- Horarios: un cargador puede tener horario de atención y fechas de cierre. Fuera de ellos la reserva se rechaza; sin horario definido, el cargador está abierto las 24 horas.
+- Cargadores de demostración: los cargadores marcados «Demo» son ejemplos y no se pueden reservar. Desaparecen cuando el país tiene suficientes cargadores reales.
+- Tus datos: en «Tus datos» puedes descargar tus datos o eliminar tu cuenta. La eliminación se rechaza mientras haya una reserva o sesión en curso, y los registros de dinero se conservan.
+- Enlaces para compartir: puedes compartir el enlace de un cargador; abre la página pública del cargador.
+- Ser anfitrión: elige «Ser anfitrión», agrega tu cargador con una foto, la ubicación en el mapa, el precio y los métodos de pago. El equipo de ${f.app} lo revisa; la verificación es gratuita. ¿Aún sin cargador? Podemos suministrarlo e instalarlo: pide una propuesta en la página Soluciones.
+- Idiomas en ${f.country}: ${languages}, desde el selector de idioma o tu perfil.
+- Ayuda: el formulario de contacto («Mis solicitudes»)${wa ? ` o WhatsApp (${wa})` : ""}.`;
   }
   if (lang === "ar") {
     return `${f.app} منصة تجريبية لشحن السيارات الكهربائية، تشغّلها AKESN التي توفّر أيضاً الشواحن والحلول الشمسية. بلد الحساب: ${f.country}. العملة: ${f.currency}.

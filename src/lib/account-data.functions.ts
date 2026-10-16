@@ -6,9 +6,10 @@ import type { Database } from "@/integrations/supabase/types";
 import en from "@/i18n/locales/en.json";
 import fr from "@/i18n/locales/fr.json";
 import ar from "@/i18n/locales/ar.json";
+import es from "@/i18n/locales/es.json";
 
 /** Confirmation words accepted for account deletion, one per UI language. */
-export const DELETE_CONFIRM_WORDS = [en, fr, ar].map((l) => l.your_data.confirm_word);
+export const DELETE_CONFIRM_WORDS = [en, fr, ar, es].map((l) => l.your_data.confirm_word);
 
 /** Reservations that are still running or about to run block deletion so nobody is left mid-booking. */
 const BUSY_RESERVATION = ["confirmed", "active"];

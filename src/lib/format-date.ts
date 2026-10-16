@@ -1,8 +1,10 @@
 import i18n from "@/i18n";
 
+import { intlLocale } from "@/lib/languages";
+
 // Dates follow the active UI language; Arabic keeps Latin digits to match prices and kWh.
 function locale(lang = i18n.language) {
-  return lang === "ar" ? "ar-u-nu-latn" : lang || "en";
+  return intlLocale(lang);
 }
 
 export function formatDateTime(value: string | number | Date, lang?: string) {

@@ -3,13 +3,14 @@ import { APP_NAME } from "./brand";
 const COPY = {
   en: { title: "This page didn't load", body: "Something went wrong on our side. Try again, or contact support if it keeps happening.", retry: "Try again", support: "Contact support", home: "Go home" },
   fr: { title: "Cette page ne s’est pas chargée", body: "Une erreur s’est produite de notre côté. Réessayez, ou contactez l’assistance si le problème persiste.", retry: "Réessayer", support: "Contacter l’assistance", home: "Accueil" },
+  es: { title: "Esta página no se cargó", body: "Algo salió mal de nuestro lado. Inténtalo de nuevo o contacta a soporte si sigue ocurriendo.", retry: "Reintentar", support: "Contactar a soporte", home: "Ir al inicio" },
   ar: { title: "تعذّر تحميل هذه الصفحة", body: "حدث خطأ من جهتنا. أعد المحاولة، أو تواصل مع الدعم إذا تكرر ذلك.", retry: "إعادة المحاولة", support: "تواصل مع الدعم", home: "الرئيسية" },
 } as const;
 
 function pickLanguage(acceptLanguage?: string | null): keyof typeof COPY {
   for (const part of (acceptLanguage ?? "").split(",")) {
     const code = part.trim().slice(0, 2).toLowerCase();
-    if (code === "ar" || code === "fr" || code === "en") return code;
+    if (code === "ar" || code === "fr" || code === "en" || code === "es") return code;
   }
   return "en";
 }

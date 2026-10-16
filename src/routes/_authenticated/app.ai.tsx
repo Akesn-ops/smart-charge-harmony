@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { serviceLang } from "@/lib/languages";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -34,7 +35,7 @@ function AIChat() {
       chat({
         data: {
           message: msg,
-          lang: (i18n.language.slice(0, 2) as "en" | "ar" | "fr") ?? "ar",
+          lang: serviceLang(i18n.language),
         },
       }),
     onSuccess: (data) => {

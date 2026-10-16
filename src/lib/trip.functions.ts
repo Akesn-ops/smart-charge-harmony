@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { APP_NAME } from "@/lib/brand";
+import { LANG_NAMES } from "@/lib/languages";
 import {
   distanceToRouteKm,
   haversineKm,
@@ -24,7 +25,7 @@ const PlanInput = z.object({
   destination: PointInput,
   batteryPercent: z.number().min(5).max(100),
   consumptionKwhPer100km: z.number().min(8).max(40).optional(),
-  lang: z.enum(["en", "ar", "fr"]).default("ar"),
+  lang: z.enum(["en", "ar", "fr", "es"]).default("ar"),
 });
 
 type LatLng = [number, number];
@@ -201,7 +202,7 @@ export const planTrip = createServerFn({ method: "POST" })
               )
               .join("\n")
           : "(no stops needed)";
-        const langName = data.lang === "ar" ? "Arabic" : data.lang === "fr" ? "French" : "English";
+        const langName = LANG_NAMES[data.lang];
         const { text } = await generateText({
           model: gateway("openai/gpt-5.5"),
           prompt: `You are ${APP_NAME}'s EV trip-planning assistant. A driver plans a trip from ${origin.name} to ${destination.name}: ${Math.round(route.distanceKm)} km by road, battery at ${data.batteryPercent}%, vehicle battery ${batteryKwh} kWh, consumption ${consumption} kWh/100km.
