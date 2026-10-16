@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { usePageTranslation } from "@/i18n/page";
 import { applyPageLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
@@ -39,9 +39,9 @@ export const Route = createFileRoute("/support")({
 });
 
 function SupportPage() {
-  const { t, i18n } = useTranslation();
-  const { countries } = useCountry();
   const search = Route.useSearch();
+  const { t, i18n } = usePageTranslation(search.lang);
+  const { countries } = useCountry();
   useEffect(() => { if (search.lang) applyPageLanguage(search.lang); }, [search.lang]);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
