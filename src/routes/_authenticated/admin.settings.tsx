@@ -41,7 +41,7 @@ function AdminSettings() {
   return (
     <>
       <AppHeader role="host" />
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-8">
+      <main className="admin-screen mx-auto max-w-4xl space-y-8 px-4 py-8">
         <h1 className="font-display text-3xl font-bold">{t("admin_settings.title")}</h1>
         {!admin ? (
           <p>{t("admin.not_admin")}</p>
@@ -71,7 +71,7 @@ function RateRowEditor({ row }: { row: RateRow }) {
   const { t, i18n } = useTranslation();
   const saveFn = useServerFn(setCurrencyRate);
   const qc = useQueryClient();
-  const current = row.secondary!.ratePerPrimary;
+  const current = row.secondary?.ratePerPrimary ?? 0;
   const [value, setValue] = useState(String(current));
   const rate = Number(value);
   const valid = value.trim() !== "" && Number.isFinite(rate) && rate > 0 && rate <= 1e9;
@@ -87,12 +87,12 @@ function RateRowEditor({ row }: { row: RateRow }) {
   const id = `rate-${row.code}`;
   return (
     <div className="space-y-2 border-b border-border py-3">
-      <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
-        <label htmlFor={id} className="min-w-0 flex-1 text-sm">
+      <form className="admin-rate-form grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
+        <label htmlFor={id} className="col-span-2 min-w-0 flex-1 text-sm">
           <span className="font-medium">{name}</span>
-          <span className="block text-muted-foreground" dir="ltr">1 {row.currency} = ? {row.secondary!.code}</span>
+          <span className="block text-muted-foreground" dir="ltr">1 {row.currency} = ? {row.secondary?.code}</span>
         </label>
-        <Input id={id} type="number" inputMode="decimal" min={0} step="any" value={value} onChange={(e) => setValue(e.target.value)} className="w-40" dir="ltr" />
+        <Input id={id} type="number" inputMode="decimal" min={0} step="any" value={value} onChange={(e) => setValue(e.target.value)} className="w-full min-w-0 sm:w-40" dir="ltr" />
         <Button type="submit" variant="outline" disabled={!valid || save.isPending || rate === current}>{t("common.save")}</Button>
       </form>
       <p className="text-sm text-muted-foreground">

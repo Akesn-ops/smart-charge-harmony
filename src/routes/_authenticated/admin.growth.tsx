@@ -166,9 +166,9 @@ function AdminGrowth() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader role="host" />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+      <main className="admin-screen mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <div className="admin-page-heading grid min-w-0 gap-4 sm:flex sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <h1 className="font-display text-3xl font-extrabold uppercase">{t("growth.title")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("growth.subtitle")}
@@ -203,7 +203,7 @@ function AdminGrowth() {
 
         {q.data && (
           <>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="admin-totals mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Stat label={t("growth.users")} value={q.data.totals.users} />
               <Stat label={t("growth.drivers")} value={q.data.totals.drivers} />
               <Stat label={t("growth.hosts")} value={q.data.totals.hosts} />
@@ -314,7 +314,7 @@ function Table({
       {rows.length === 0 ? (
         <p className="px-4 py-6 text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <table className="w-full min-w-[520px] text-sm">
+        <table className="admin-growth-table w-full text-sm">
           <thead>
             <tr className="border-b border-border font-mono text-[11px] uppercase text-muted-foreground">
               {head.map((h, i) => (
@@ -330,6 +330,7 @@ function Table({
                 {r.map((cell, j) => (
                   <td
                     key={j}
+                    data-label={head[j]}
                     className={`px-4 py-2 ${j === 0 ? "text-start" : "text-end"} ${typeof cell === "number" ? "tabular-nums" : ""}`}
                   >
                     {cell}

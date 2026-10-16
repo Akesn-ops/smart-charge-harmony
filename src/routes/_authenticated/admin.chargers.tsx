@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { listPendingChargers, listRereviewChargers, markChargerReviewed, reviewCharger } from "@/lib/chargers.functions";
 import { formatDateTime } from "@/lib/format-date";
 import { formatUsd } from "@/lib/country";
+import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 import { APP_NAME } from "@/lib/brand";
@@ -34,7 +35,7 @@ function AdminChargers() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader role="host" />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+      <main className="admin-screen mx-auto w-full max-w-4xl flex-1 px-4 py-8">
         <h1 className="font-display text-3xl font-extrabold uppercase">{t("admin.title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("admin.subtitle")}</p>
         {q.isError && <p className="mt-6 rounded-2xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">{t("admin.not_admin")}</p>}
@@ -64,16 +65,16 @@ function Row({ c, onDone }: { c: any; onDone: () => void }) {
   return (
     <div data-notification-id={c.id} className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[160px_1fr]">
       {c.photo ? <img src={c.photo} alt={c.name} loading="lazy" decoding="async" width={640} height={320} className="h-40 w-full rounded-xl object-cover" /> : <div className="grid h-40 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">{t("admin.no_photo")}</div>}
-      <div>
+      <div className="min-w-0">
         <div className="font-display text-lg font-extrabold uppercase">{c.name}</div>
         <div className="text-xs text-muted-foreground">{c.address} · {c.city}</div>
         <div className="mt-1 font-mono text-xs" dir="ltr">{c.power_kw} kW · {c.connector.toUpperCase()} · {formatUsd(c.price_per_kwh)}/kWh · {c.latitude.toFixed(5)}, {c.longitude.toFixed(5)}</div>
         {c.description && <p className="mt-2 text-sm">{c.description}</p>}
         <a className="mt-1 inline-block text-xs text-primary underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${c.latitude},${c.longitude}`}>{t("admin.open_map")}</a>
         <textarea aria-label={t("admin.reason_ph")} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("admin.reason_ph")} rows={2} className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none" />
-        <div className="mt-2 flex gap-2">
-          <button onClick={() => m.mutate("approved")} disabled={m.isPending} className="rounded-xl bg-success px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("admin.approve")}</button>
-          <button onClick={() => m.mutate("rejected")} disabled={m.isPending || reason.trim().length < 3} className="rounded-xl bg-destructive px-4 py-2 font-mono text-[10px] font-bold uppercase text-destructive-foreground disabled:opacity-50">{t("admin.reject")}</button>
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          <Button onClick={() => m.mutate("approved")} disabled={m.isPending} variant="default">{t("admin.approve")}</Button>
+          <Button onClick={() => m.mutate("rejected")} disabled={m.isPending || reason.trim().length < 3} variant="destructive">{t("admin.reject")}</Button>
         </div>
       </div>
     </div>
@@ -118,16 +119,16 @@ function RereviewRow({ c, onDone }: { c: RereviewCharger; onDone: () => void }) 
       <p className="mt-2 text-sm font-semibold">{t("admin.rereview_changed")}</p>
       <p className="text-xs text-muted-foreground">{formatDateTime(c.needs_rereview_at)}</p>
       {c.photos.length > 0 ? (
-        <div className="mt-3 flex gap-2 overflow-x-auto">
-          {c.photos.map((url) => <img key={url} src={url} alt={c.name} loading="lazy" decoding="async" width={160} height={120} className="h-28 w-40 shrink-0 rounded-xl object-cover" />)}
+        <div className="admin-review-photos mt-3 grid grid-cols-2 gap-2">
+          {c.photos.map((url) => <img key={url} src={url} alt={c.name} loading="lazy" decoding="async" width={160} height={120} className="aspect-[4/3] h-auto w-full min-w-0 rounded-lg object-cover" />)}
         </div>
       ) : (
         <p className="mt-3 text-xs text-muted-foreground">{t("admin.no_photo")}</p>
       )}
       {c.access_note && <p className="mt-3 whitespace-pre-line rounded-xl bg-muted p-3 text-sm">{c.access_note}</p>}
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+      <div className="mt-3 grid gap-3 sm:flex sm:items-center">
         <Link to="/chargers/$id" params={{ id: c.id }} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">{t("admin.rereview_open")}</Link>
-        <button onClick={() => m.mutate()} disabled={m.isPending} className="min-h-11 rounded-xl bg-success px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("admin.rereview_mark")}</button>
+        <Button onClick={() => m.mutate()} disabled={m.isPending} variant="default">{t("admin.rereview_mark")}</Button>
       </div>
     </div>
   );

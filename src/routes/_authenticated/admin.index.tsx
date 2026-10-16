@@ -181,9 +181,9 @@ function AdminOverview() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader role="host" />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+      <main className="admin-screen mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <div className="admin-page-heading grid min-w-0 gap-4 sm:flex sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <h1 className="font-display text-3xl font-extrabold uppercase">
               {t("admin_overview.title")}
             </h1>
@@ -220,7 +220,7 @@ function AdminOverview() {
 
         {q.data && totals && (
           <>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="admin-urgent mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Alert
                 to="/admin/chargers"
                 label={t("admin_overview.pending_approvals")}
@@ -243,7 +243,7 @@ function AdminOverview() {
               </p>
             )}
 
-            <label className="mt-8 flex flex-wrap items-center gap-2 text-sm">
+            <label className="mt-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
               <span className="font-mono text-[11px] font-bold uppercase">
                 {t("admin_overview.country")}
               </span>
@@ -350,11 +350,11 @@ function Alert({
   urgent?: boolean;
 }) {
   const strong = urgent && (value ?? 0) > 0;
-  const cls = `block rounded-2xl border p-4 ${strong ? "border-destructive bg-destructive text-destructive-foreground" : "border-border bg-card"}`;
+  const cls = `admin-alert block rounded-lg border p-4 ${strong ? "border-destructive bg-destructive text-destructive-foreground" : "border-border bg-card"}`;
   const body = (
     <>
       <div className="font-mono text-[11px] font-bold uppercase">{label}</div>
-      <div className="mt-1 font-display text-3xl font-extrabold" dir="ltr">
+      <div className="admin-stat-value mt-1 font-display text-3xl font-extrabold" dir="ltr">
         {value ?? "—"}
       </div>
     </>
@@ -389,7 +389,7 @@ function MetricsTable({
     return String(v);
   };
   return (
-    <table className="w-full min-w-[520px] text-sm">
+    <table className="admin-metrics w-full text-sm">
       <thead>
         <tr className="border-b border-border text-start font-mono text-[11px] uppercase text-muted-foreground">
           <th className="px-4 py-2 text-start">{t("admin_overview.metric")}</th>
@@ -401,16 +401,6 @@ function MetricsTable({
         </tr>
       </thead>
       <tbody>
-        {WINDOW_METRICS.map((m) => (
-          <tr key={m} className="border-b border-border last:border-0">
-            <td className="px-4 py-2">{t(`admin_overview.${m}`)}</td>
-            {OVERVIEW_WINDOWS.map((w) => (
-              <td key={w} className="px-4 py-2 text-end tabular-nums" dir="ltr">
-                <Cell to={LINKS[m]}>{show(m, row.windows[w][m], w)}</Cell>
-              </td>
-            ))}
-          </tr>
-        ))}
         {NOW_METRICS.map((m) => (
           <tr key={m} className="border-b border-border bg-surface/50 last:border-0">
             <td className="px-4 py-2">
@@ -426,6 +416,16 @@ function MetricsTable({
             >
               <Cell to={LINKS[m]}>{row.now[m] ?? "—"}</Cell>
             </td>
+          </tr>
+        ))}
+        {WINDOW_METRICS.map((m) => (
+          <tr key={m} className="border-b border-border last:border-0">
+            <td className="px-4 py-2">{t(`admin_overview.${m}`)}</td>
+            {OVERVIEW_WINDOWS.map((w) => (
+              <td key={w} className="px-4 py-2 text-end tabular-nums" data-label={t(`admin_overview.${w}`)} dir="ltr">
+                <Cell to={LINKS[m]}>{show(m, row.windows[w][m], w)}</Cell>
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>
