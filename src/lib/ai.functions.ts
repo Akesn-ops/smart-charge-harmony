@@ -3,7 +3,7 @@ import { generateText, streamText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, appName } from "@/lib/brand";
 
 const RecommendInput = z.object({
   latitude: z.number().min(-90).max(90),
@@ -221,7 +221,7 @@ If the user's question is about a specific charge/session/booking, money owed or
 
 FACTS:
 ${buildAssistantKnowledge(data.lang, {
-  app: APP_NAME,
+  app: appName(data.lang),
   country: country.names[data.lang] ?? country.name,
   currency: country.currency,
   paymentMethods: country.paymentMethods,

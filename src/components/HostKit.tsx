@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareLink, chargerShareUrl } from "@/components/ShareLink";
-import { APP_NAME } from "@/lib/brand";
+import { appName } from "@/lib/brand";
 import { HOURS_CONFIRMED_EVENT, hoursConfirmed, markHoursConfirmed, powerSetToday } from "@/lib/host-kit";
 import type { PowerReport } from "@/lib/power-status";
 
@@ -133,9 +133,9 @@ export function SetupChecklist({
 
 /** Share card for an approved charger: the charger link carrying the host's share code. */
 export function ShareChargerCard({ chargerId, name, shareCode }: { chargerId: string; name: string; shareCode: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const url = chargerShareUrl(chargerId, shareCode);
-  const message = t("host_kit.share_message", { name, app: APP_NAME });
+  const message = t("host_kit.share_message", { name, app: appName(i18n.language) });
   return (
     <section className="host-share mt-5 border-t border-border pt-5" aria-label={t("host_kit.share_title")}>
       <h3 className="text-sm font-semibold">{t("host_kit.share_title")}</h3>

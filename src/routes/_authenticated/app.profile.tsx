@@ -11,7 +11,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { useThemePreference } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
 import { Monitor, Sun, Moon } from "lucide-react";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, appName } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { ShareLink, inviteUrl, useMyReferralCode } from "@/components/ShareLink";
 import { YourDataSection } from "@/components/YourDataSection";
@@ -148,9 +148,9 @@ function ProfilePage() {
 
       <section className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-3">
         <h2 className="font-display text-lg font-extrabold uppercase">{t("referral.invite_title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("referral.invite_body", { app: APP_NAME })}</p>
+        <p className="text-sm text-muted-foreground">{t("referral.invite_body", { app: appName(i18n.language) })}</p>
         {shareCode.data ? (
-          <ShareLink url={inviteUrl(shareCode.data)} message={t("referral.invite_message", { app: APP_NAME })} />
+          <ShareLink url={inviteUrl(shareCode.data)} message={t("referral.invite_message", { app: appName(i18n.language) })} />
         ) : shareCode.isError ? (
           <p role="alert" className="text-sm text-destructive">{friendlyError(shareCode.error, t)}</p>
         ) : (
