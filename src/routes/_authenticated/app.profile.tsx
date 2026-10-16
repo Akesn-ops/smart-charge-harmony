@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_LANGUAGES, NATIVE_NAMES, type AppLang } from "@/lib/languages";
 import { Route as RouteIcon } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -36,14 +37,14 @@ function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
   const { preference, setPreference } = useThemePreference();
-  const appearance = i18n.language.startsWith("ar") ? { title: "المظهر", automatic: "تلقائي", light: "فاتح", dark: "داكن" } : i18n.language.startsWith("fr") ? { title: "Apparence", automatic: "Automatique", light: "Clair", dark: "Sombre" } : { title: "Appearance", automatic: "Automatic", light: "Light", dark: "Dark" };
+  const appearance = i18n.language.startsWith("ar") ? { title: "المظهر", automatic: "تلقائي", light: "فاتح", dark: "داكن" } : i18n.language.startsWith("fr") ? { title: "Apparence", automatic: "Automatique", light: "Clair", dark: "Sombre" } : i18n.language.startsWith("es") ? { title: "Apariencia", automatic: "Automático", light: "Claro", dark: "Oscuro" } : { title: "Appearance", automatic: "Automatic", light: "Light", dark: "Dark" };
   const getFn = useServerFn(getProfile);
   const updateFn = useServerFn(updateProfile);
   const { data: profile, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => getFn() });
   const shareCode = useMyReferralCode();
 
   const [fullName, setFullName] = useState("");
-  const [lang, setLang] = useState<"en" | "ar" | "fr">("ar");
+  const [lang, setLang] = useState<AppLang>("ar");
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
   const [battery, setBattery] = useState<number | "">("");
@@ -52,7 +53,7 @@ function ProfilePage() {
   useEffect(() => {
     if (!profile) return;
     setFullName(profile.full_name ?? "");
-    setLang(profile.preferred_language === "en" || profile.preferred_language === "fr" ? profile.preferred_language : "ar");
+    setLang(APP_LANGUAGES.find(l => l === profile.preferred_language) ?? "ar");
     setVehicleMake(profile.vehicle_make ?? "");
     setVehicleModel(profile.vehicle_model ?? "");
     setBattery(profile.vehicle_battery_kwh ?? "");
@@ -102,8 +103,8 @@ function ProfilePage() {
             </div>
           </Field>
           <Field label={t("profile.language")}>
-            <select value={lang} onChange={(e) => setLang(e.target.value as "en" | "ar" | "fr")} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              {settings?.languages.filter(l => l !== "es").map(l => <option key={l} value={l}>{l === "ar" ? "العربية" : l === "fr" ? "Français" : "English"}</option>)}
+            <select value={lang} onChange={(e) => setLang(e.target.value as AppLang)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
+              {settings?.languages.map(l => <option key={l} value={l}>{NATIVE_NAMES[l]}</option>)}
             </select>
           </Field>
         </div>

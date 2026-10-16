@@ -1,9 +1,11 @@
 import en from "./locales/en.json";
 import ar from "./locales/ar.json";
 import fr from "./locales/fr.json";
+import es from "./locales/es.json";
 
 import i18n from "i18next";
 import { appName } from "@/lib/brand";
+import { APP_LANGUAGES, type AppLang } from "@/lib/languages";
 import { initReactI18next } from "react-i18next";
 
 export const RTL_LANGS = ["ar"];
@@ -11,8 +13,8 @@ export function isRTL(lang: string) {
   return RTL_LANGS.includes(lang);
 }
 
-export const SUPPORTED_LANGS = ["ar", "en", "fr"] as const;
-export type AppLang = (typeof SUPPORTED_LANGS)[number];
+export const SUPPORTED_LANGS = APP_LANGUAGES;
+export type { AppLang };
 export const DEFAULT_LANG: AppLang = "ar";
 
 export function detectStoredLanguage(): string {
@@ -34,6 +36,7 @@ if (!i18n.isInitialized) {
       ar: { translation: ar },
       en: { translation: en },
       fr: { translation: fr },
+      es: { translation: es },
     },
     lng: initialLang,
     fallbackLng: "en",
@@ -78,3 +81,5 @@ export function applyLanguage(lang: string) {
 }
 
 export default i18n;
+
+export { serviceLang, LANG_NAMES } from "@/lib/languages";

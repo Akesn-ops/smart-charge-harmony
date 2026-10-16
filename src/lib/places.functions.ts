@@ -24,7 +24,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
     z
       .object({
         q: z.string().trim().min(2).max(120),
-        lang: z.enum(["en", "ar", "fr"]).default("ar"),
+        lang: z.enum(["en", "ar", "fr", "es"]).default("ar"),
         near: z.tuple([z.number(), z.number()]).optional(),
         scope: z.enum(["home", "all"]).default("home"),
       })
@@ -58,7 +58,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
 export const reversePlace = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) =>
-    z.object({ latitude: z.number(), longitude: z.number(), lang: z.enum(["en", "ar", "fr"]).default("ar") }).parse(raw),
+    z.object({ latitude: z.number(), longitude: z.number(), lang: z.enum(["en", "ar", "fr", "es"]).default("ar") }).parse(raw),
   )
   .handler(async ({ data, context }): Promise<Place | null> => {
     const { accountCountry } = await import("./countries.server");

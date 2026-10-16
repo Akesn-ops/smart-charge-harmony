@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { APP_NAME, appName } from "@/lib/brand";
+import { LANG_NAMES } from "@/lib/languages";
 
 const RecommendInput = z.object({
   latitude: z.number().min(-90).max(90),
@@ -85,7 +86,7 @@ Pick the BEST charger considering availability, connector compatibility, power m
 
 const ChatInput = z.object({
   message: z.string().min(1),
-  lang: z.enum(["en", "ar", "fr"]).default("ar"),
+  lang: z.enum(["en", "ar", "fr", "es"]).default("ar"),
 });
 
 export const chatAssistant = createServerFn({ method: "POST" })
@@ -98,12 +99,7 @@ export const chatAssistant = createServerFn({ method: "POST" })
     if (!key) throw new Error("LOVABLE_API_KEY missing");
     const gateway = createLovableAiGatewayProvider(key);
 
-    const langInstruction =
-      data.lang === "ar"
-        ? "Respond in Arabic."
-        : data.lang === "en"
-          ? "Respond in English."
-          : "Respond in French.";
+    const langInstruction = `Respond in ${LANG_NAMES[data.lang]}.`;
 
     try {
       const { text } = await generateText({
@@ -158,7 +154,7 @@ const ASSISTANT_PER_DAY = 60;
 const ASSISTANT_ESCALATIONS_PER_DAY = 3;
 
 const AssistantInput = z.object({
-  lang: z.enum(["en", "ar", "fr"]).default("ar"),
+  lang: z.enum(["en", "ar", "fr", "es"]).default("ar"),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(1500) }))
     .min(1)
@@ -210,7 +206,7 @@ export const supportAssistant = createServerFn({ method: "POST" })
       const key = process.env.LOVABLE_API_KEY;
       if (!key) throw new Error("LOVABLE_API_KEY missing");
       const gateway = createLovableAiGatewayProvider(key);
-      const langName = data.lang === "ar" ? "Arabic" : data.lang === "fr" ? "French" : "English";
+      const langName = LANG_NAMES[data.lang];
       const system = `You are the ${APP_NAME} support assistant (EV charging in the countries it covers). Answer ONLY from the facts below, in ${langName}, in at most 4 short sentences. If the facts do not cover it, say so briefly and suggest the contact form.
 HARD RULES — never break them:
 - Never promise or suggest a refund, compensation or credit.

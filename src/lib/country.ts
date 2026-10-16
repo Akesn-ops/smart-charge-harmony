@@ -1,4 +1,6 @@
 import type { CountryRecord } from "./country-schema";
+import i18n from "@/i18n";
+import { intlLocale } from "./languages";
 
 export type AppLanguage = "ar" | "en" | "fr" | "es";
 export type CountrySettings = {
@@ -71,21 +73,17 @@ export function roundMoney(n: number | string | null | undefined) {
   return Math.round(Number((v * 100).toFixed(6))) / 100;
 }
 
-function trim(n: number) {
-  return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 /** "$12.50" */
 export function formatUsd(amount: number | string | null | undefined, currency = CURRENCY) {
   const n = Number(amount ?? 0);
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(roundMoney(n));
+  return new Intl.NumberFormat(intlLocale(i18n.language), { style: "currency", currency }).format(roundMoney(n));
 }
 
 /** "≈ 1,118,750 LBP" — indicative conversion into the country's secondary currency ("" if none). */
 export function formatSecondary(amount: number | string | null | undefined, code?: string | null) {
   const sec = COUNTRIES[(code ?? COUNTRY_CODE).toUpperCase()]?.secondaryCurrency;
   if (!sec) return "";
-  return `≈ ${Math.round(Number(amount ?? 0) * sec.ratePerPrimary).toLocaleString("en-US")} ${sec.code}`;
+  return `≈ ${Math.round(Number(amount ?? 0) * sec.ratePerPrimary).toLocaleString(intlLocale(i18n.language))} ${sec.code}`;
 }
 
 /** Lebanon shortcut kept for existing screens; pass a row's country to follow it. */

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { serviceLang } from "@/lib/languages";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { MapPin, Search, Zap } from "lucide-react";
@@ -14,7 +15,7 @@ type Result = { id: string; name: string; detail: string; latitude: number; long
 export function MapSearch({ chargers, onSelect, children }: { chargers: SearchCharger[]; onSelect: (result: Result) => void; children?: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
-  const lang = i18n.language.startsWith("fr") ? "fr" : i18n.language.startsWith("en") ? "en" : "ar";
+  const lang = serviceLang(i18n.language);
   const copy = { search: t("map_search.placeholder"), matched: t("map_search.matched"), empty: t("map_search.empty"), loading: t("map_search.loading"), everywhere: t("map_search.everywhere") };
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);

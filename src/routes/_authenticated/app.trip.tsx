@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { serviceLang } from "@/lib/languages";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -72,7 +73,7 @@ function TripPlanner() {
           destination: pt(destination),
           batteryPercent: battery,
           consumptionKwhPer100km: consumption,
-          lang: (i18n.language?.slice(0, 2) as "en" | "ar" | "fr") || "ar",
+          lang: serviceLang(i18n.language),
         },
       });
     },

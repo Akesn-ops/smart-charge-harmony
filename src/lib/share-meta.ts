@@ -1,6 +1,6 @@
 import { APP_NAME } from "@/lib/brand";
 
-export const LANGS = ["en", "fr", "ar"] as const;
+export const LANGS = ["en", "fr", "ar", "es"] as const;
 export type PageLang = (typeof LANGS)[number];
 export const parsePageLang = (value: unknown): PageLang | undefined => LANGS.find(code => code === value);
 

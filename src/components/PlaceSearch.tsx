@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { serviceLang } from "@/lib/languages";
 import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, LocateFixed, MapPin, X } from "lucide-react";
@@ -25,7 +26,7 @@ const PlaceSearch = forwardRef<
   }
 >(function PlaceSearch({ label, placeholder, value, onChange, allowLocate, near, error }, ref) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("fr") ? "fr" : "ar";
+  const lang = serviceLang(i18n.language);
   const [text, setText] = useState(value?.name ?? "");
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Place[]>([]);

@@ -6,6 +6,7 @@ import { getNetworkSummary } from '@/lib/chargers.functions';
 import { APP_NAME } from '@/lib/brand';
 import { parsePageLang, shareMeta, type PageLang } from '@/lib/share-meta';
 import { SUPPORTED_LANGS } from '@/i18n';
+import { NATIVE_NAMES } from '@/lib/languages';
 import { whatsappUrl } from '@/lib/support';
 import { Button } from '@/components/ui/button';
 import { openingCopy, type OpeningLanguage } from '@/components/opening/copy';
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/')({
   component: OpeningPage,
 });
 
-const languageNames = { ar: 'العربية', en: 'English', fr: 'Français' };
+const languageNames = NATIVE_NAMES;
 function OpeningBrand({ showMaker = true }: { showMaker?: boolean }) {
   return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
 }
@@ -36,7 +37,7 @@ function OpeningPage() {
   useEffect(() => {
     if (requestedLang) { setLanguage(requestedLang); return; }
     const matched = navigator.languages.map(value => value.toLowerCase().split('-')[0]).find(value => SUPPORTED_LANGS.some(code => code === value));
-    if (matched === 'ar' || matched === 'fr' || matched === 'en') setLanguage(matched);
+    if (matched === 'ar' || matched === 'fr' || matched === 'en' || matched === 'es') setLanguage(matched);
   }, [requestedLang]);
   const copy = openingCopy[language];
   const { data: network, isError, refetch } = useQuery({ queryKey: ['network-summary'], queryFn: () => getNetworkSummary() });

@@ -7,6 +7,10 @@ export const notificationCopy = {
     title: "Notifications", unread: "non lues", empty: "Aucune notification", allRead: "Tout marquer comme lu", more: "Afficher plus", retry: "Réessayer", error: "Notifications indisponibles", loading: "Chargement…",
     power: "Votre borne réservée n’a plus de courant. Consultez votre réservation.", booking: "Un conducteur a réservé votre borne.", booking_cancelled: "Un conducteur a annulé sa réservation.", charger_approved: "Votre borne a été approuvée.", charger_rejected: "Votre borne a été refusée. Motif : {{reason}}", payment_ready: "L’hôte a saisi le relevé en kWh. Le montant est prêt à être payé.", support_reply: "Ahmad a répondu à votre demande d’assistance.", charger_pending: "Une borne attend une approbation.", support_new: "Une nouvelle demande d’assistance est arrivée.", host_lead_new: "Un nouveau contact hôte attend un appel.", fallback: "Vous avez une nouvelle notification.",
   },
+  es: {
+    title: "Notificaciones", unread: "sin leer", empty: "Aún no hay notificaciones", allRead: "Marcar todo como leído", more: "Cargar más", retry: "Reintentar", error: "Notificaciones no disponibles", loading: "Cargando…",
+    power: "Tu cargador reservado no tiene energía. Revisa tu reserva.", booking: "Un conductor reservó tu cargador.", booking_cancelled: "Un conductor canceló su reserva.", charger_approved: "Tu cargador fue aprobado.", charger_rejected: "Tu cargador fue rechazado. Motivo: {{reason}}", payment_ready: "El anfitrión ingresó la lectura de kWh. Tu monto está listo para pagar.", support_reply: "Ahmad respondió a tu solicitud de soporte.", charger_pending: "Un cargador está esperando aprobación.", support_new: "Llegó una nueva solicitud de soporte.", host_lead_new: "Una nueva solicitud de anfitrión espera una llamada.", fallback: "Tienes una nueva notificación.",
+  },
   ar: {
     title: "الإشعارات", unread: "غير مقروءة", empty: "لا توجد إشعارات بعد", allRead: "تحديد الكل كمقروء", more: "عرض المزيد", retry: "إعادة المحاولة", error: "تعذّر تحميل الإشعارات", loading: "جارٍ التحميل…",
     power: "انقطعت الكهرباء عن الشاحن الذي حجزته. راجع حجزك.", booking: "حجز سائق شاحنك.", booking_cancelled: "ألغى سائق حجزه.", charger_approved: "تمت الموافقة على شاحنك.", charger_rejected: "رُفض شاحنك. السبب: {{reason}}", payment_ready: "أدخل المضيف قراءة الطاقة بالكيلوواط ساعة. المبلغ جاهز للدفع.", support_reply: "ردّ أحمد على طلب الدعم الخاص بك.", charger_pending: "شاحن ينتظر الموافقة.", support_new: "وصل طلب دعم جديد.", host_lead_new: "عميل مضيف جديد بانتظار اتصال.", fallback: "لديك إشعار جديد.",
@@ -14,7 +18,7 @@ export const notificationCopy = {
 };
 
 export function notificationsText(language: string) {
-  return language.startsWith("ar") ? notificationCopy.ar : language.startsWith("fr") ? notificationCopy.fr : notificationCopy.en;
+  return language.startsWith("ar") ? notificationCopy.ar : language.startsWith("fr") ? notificationCopy.fr : language.startsWith("es") ? notificationCopy.es : notificationCopy.en;
 }
 
 export function notificationMessage(language: string, key: string, parameters: unknown) {
