@@ -8,6 +8,7 @@ import { CountryPicker } from "@/components/CountryPicker";
 import { useCountry } from "@/components/CountryProvider";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
+import { SITE_URL } from "@/lib/share-meta";
 import { friendlyError } from "@/lib/errors";
 import { redirectSearch } from "@/lib/auth-redirect";
 
@@ -20,10 +21,10 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: `Sign in | ${APP_NAME}` },
       { property: "og:description", content: `Sign in to ${APP_NAME} to book EV chargers and manage your own charging points.` },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://smart-charge-harmony.lovable.app/auth" },
+      { property: "og:url", content: `${SITE_URL}/auth` },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://smart-charge-harmony.lovable.app/auth" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/auth` }],
   }),
   component: AuthPage,
 });

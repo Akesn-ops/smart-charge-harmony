@@ -5,8 +5,10 @@
  * refuses with "secret_token_required" and we call Mapbox directly with the public token.
  * Adding a secret token to the connection later needs no code change.
  */
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/mapbox";
-const APP_ORIGIN = "https://smart-charge-harmony.lovable.app";
+import { SITE_URL } from "@/lib/share-meta";
+
+const GATEWAY_URL ="https://connector-gateway.lovable.dev/mapbox";
+const APP_ORIGIN = SITE_URL;
 
 export class MapboxError extends Error {
   constructor(public status: number, message: string) {
