@@ -27,8 +27,13 @@ let rtlRequested = false;
 function ensureRtlPlugin() {
   if (rtlRequested) return;
   rtlRequested = true;
-  if (mapboxgl.getRTLTextPluginStatus() === "unavailable") {
-    mapboxgl.setRTLTextPlugin(
+  // Some mapbox-gl type versions omit these static methods; they exist at runtime.
+  const rtl = mapboxgl as unknown as {
+    getRTLTextPluginStatus: () => string;
+    setRTLTextPlugin: (url: string, cb: (error?: unknown) => void, lazy?: boolean) => void;
+  };
+  if (rtl.getRTLTextPluginStatus() === "unavailable") {
+    rtl.setRTLTextPlugin(
       "https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-rtl-text/v0.3.0/mapbox-gl-rtl-text.js",
       () => {},
       true,
