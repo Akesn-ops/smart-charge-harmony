@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { adminListSupport, adminReplySupport, SUPPORT_CATEGORIES, SUPPORT_STATUSES } from "@/lib/support.functions";
 import { formatMoney } from "@/lib/country";
@@ -47,9 +48,9 @@ function Inbox() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader role="host" />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+      <main className="admin-screen mx-auto w-full max-w-4xl flex-1 px-4 py-8">
         <h1 className="font-display text-3xl font-extrabold uppercase">{t("contact.inbox")}</h1>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-2">
           <select aria-label={t("contact.all_statuses")} value={status} onChange={(e) => setStatus(e.target.value as Status | "")} className={sel}>
             <option value="">{t("contact.all_statuses")}</option>
             {SUPPORT_STATUSES.map((s) => <option key={s} value={s}>{t(`contact.status_${s}`)}</option>)}
@@ -82,8 +83,8 @@ function Item({ r }: { r: R }) {
   });
   return (
     <div data-notification-id={r.id} className="rounded-2xl border border-border bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2 font-display font-extrabold">{t(`contact.cat_${r.category}`)}{r.via_assistant && <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">{t("assistant.via_badge")}</span>}</span>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-2 font-display font-extrabold">{t(`contact.cat_${r.category}`)}{r.via_assistant && <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">{t("assistant.via_badge")}</span>}</span>
         <span className="font-mono text-[10px] uppercase">{t(`contact.status_${r.status}`)}</span>
       </div>
       <div className="mt-1 text-xs text-muted-foreground" dir="auto">
@@ -109,10 +110,10 @@ function Item({ r }: { r: R }) {
       ))}
       {!r.sender.signedIn && <p className="mt-3 text-[11px] text-muted-foreground">{t("contact.anon_note")}</p>}
       <textarea aria-label={t("contact.reply_placeholder")} value={body} maxLength={4000} rows={3} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-      <div className="mt-2 flex flex-wrap gap-2">
-        <button disabled={act.isPending || !body.trim()} onClick={() => act.mutate("answered")} className="min-h-11 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply_answered")}</button>
+      <div className="admin-inbox-actions mt-3 grid grid-cols-2 gap-2">
+        <Button disabled={act.isPending || !body.trim()} onClick={() => act.mutate("answered")} variant="default" className="col-span-2">{t("contact.reply_answered")}</Button>
         {SUPPORT_STATUSES.filter((s) => s !== r.status).map((s) => (
-          <button key={s} disabled={act.isPending} onClick={() => act.mutate(s)} className="min-h-11 rounded-xl border border-border px-3 py-2 font-mono text-[10px] font-bold uppercase disabled:opacity-50">{t("contact.mark")} {t(`contact.status_${s}`)}</button>
+          <Button key={s} disabled={act.isPending} onClick={() => act.mutate(s)} variant="outline">{t("contact.mark")} {t(`contact.status_${s}`)}</Button>
         ))}
       </div>
     </div>

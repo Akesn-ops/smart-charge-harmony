@@ -281,6 +281,51 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .flow-summary-row > :last-child { text-align: end; }
 
 /* Host-only presentation; existing operational behavior is unchanged. */
+/* Admin-only phone presentation; all data and actions remain unchanged. */
+.admin-screen { min-width: 0; overflow-wrap: anywhere; }
+.admin-screen h1 { font-size: 26px; line-height: 1.35; text-transform: none; }
+.admin-screen :is(h2, h3) { line-height: 1.4; text-transform: none; }
+.admin-screen p { line-height: 1.65; }
+.admin-screen :is(button, select, textarea, input:not([type="checkbox"])) { min-width: 0; max-width: 100%; font-family: var(--font-sans); font-size: 14px; border-radius: 8px; }
+html[dir="rtl"] .admin-screen :is(button, select, textarea, input) { font-family: var(--font-arabic); }
+.admin-screen :is(button, select, input:not([type="checkbox"])):not([role="switch"]) { min-height: 48px; height: auto; }
+.admin-screen button:not([role="switch"]) { white-space: normal; line-height: 1.5; padding-block: 10px; }
+.admin-screen [role="switch"] { flex-shrink: 0; }
+.admin-screen textarea { padding: 12px; line-height: 1.6; }
+.admin-screen :is(section, form, fieldset, table) { min-width: 0; }
+.admin-screen [data-notification-id] { border-radius: 8px; }
+.admin-alert { display: flex; flex-direction: column-reverse; justify-content: end; gap: 8px; min-width: 0; min-height: 120px; }
+.admin-alert > :first-child { font-family: var(--font-sans); font-size: 13px; line-height: 1.5; text-transform: none; }
+.admin-stat-value { text-align: start; direction: inherit; font-variant-numeric: tabular-nums; }
+.admin-urgent > :last-child { grid-column: 1 / -1; }
+.admin-totals > :first-child { grid-column: 1 / -1; border-inline-start: 3px solid var(--primary); }
+.admin-screen form > button[type="submit"] { width: 100%; }
+.admin-rate-form > button[type="submit"] { width: auto !important; }
+.admin-screen fieldset label:has(input[type="checkbox"]) { min-height: 44px; gap: 8px; }
+.admin-payment-row > bdi { max-width: 144px; text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .admin-page-heading > button, .admin-page-heading > div:last-child:not(:first-child) { width: 100%; }
+  .admin-page-heading > div:last-child:not(:first-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-screen :is(.admin-metrics, .admin-growth-table) { display: block; min-width: 0; }
+  .admin-screen :is(.admin-metrics, .admin-growth-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-screen :is(.admin-metrics, .admin-growth-table) tbody { display: block; }
+  .admin-screen .admin-metrics tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px 12px; gap: 10px 8px; }
+  .admin-screen .admin-metrics td { display: block; min-width: 0; padding: 0; text-align: start; font-size: 14px; }
+  .admin-screen .admin-metrics td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .admin-screen .admin-metrics td[colspan] { grid-column: 1 / -1; font-size: 22px; font-weight: 700; }
+  .admin-screen .admin-metrics td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 6px; font-family: var(--font-sans); color: var(--muted-foreground); font-size: 11px; line-height: 1.5; }
+  html[dir="rtl"] .admin-screen .admin-metrics td[data-label]::before { direction: rtl; font-family: var(--font-arabic); }
+  .admin-screen .admin-metrics td a { display: inline-flex; align-items: center; min-height: 44px; }
+  .admin-screen .admin-growth-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 12px; }
+  .admin-screen .admin-growth-table td { display: flex; flex-direction: column; min-width: 0; gap: 6px; padding: 0; text-align: start; font-weight: 600; }
+  .admin-screen .admin-growth-table td:first-child { grid-column: 1 / -1; font-size: 17px; }
+  .admin-screen .admin-growth-table td::before { content: attr(data-label); color: var(--muted-foreground); font-size: 12px; font-weight: 400; line-height: 1.5; }
+}
+@media (min-width: 640px) {
+  .admin-screen h1 { font-size: 30px; }
+  .admin-urgent > :last-child, .admin-totals > :first-child { grid-column: auto; }
+  .admin-screen form > button[type="submit"] { width: auto; }
+}
 .host-dashboard { overflow-wrap: anywhere; }
 .host-dashboard h2 { font-size: 20px; line-height: 1.4; text-transform: none; }
 .host-dashboard :is(button, .host-charger-actions a, .host-share a) { min-height: 48px; height: auto; white-space: normal; text-align: center; line-height: 1.5; padding-block: 10px; }

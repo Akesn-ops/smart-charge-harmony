@@ -1,4 +1,6 @@
 # Visual update
+- [x] Admin phone visual polish: all six screens checked with temporary presentation samples at 375px in English/French/Arabic light/dark; no page sideways overflow or browser errors, labelled phone tables and changed-after-approval photo grid; build OK
+- [ ] Signed-in admin action checks — blocked: no app account matches the requesting user's email; presentation checks do not verify live admin writes
 - [x] Host dashboard visual polish: scannable charger/setup/share/hours/power/money and clear next actions; actual dashboard presentation samples checked at 375px in English/French/Arabic light/dark without overflow or browser errors; build OK
 - [ ] Signed-in host dashboard action checks — blocked: no app account matches the requesting user's email; presentation samples do not verify live writes
 - [ ] Booking-to-settlement visual polish: shared progress, 375px light/dark Arabic RTL, tap targets and clear existing amounts; verify presentation and app build
