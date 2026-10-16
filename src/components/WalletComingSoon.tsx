@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import { toast } from "sonner";
 import { Wallet } from "lucide-react";
 import { getMyWalletInterest, setMyWalletInterest } from "@/lib/wallet-interest.functions";
 import { friendlyError } from "@/lib/errors";
+import { supabase } from "@/integrations/supabase/client";
 
 /** Shown instead of the wallet while the user's country has in-app payments off. No balances or amounts. */
 export function WalletComingSoon({ role }: { role: "driver" | "host" }) {
@@ -13,10 +15,18 @@ export function WalletComingSoon({ role }: { role: "driver" | "host" }) {
   const qc = useQueryClient();
   const getFn = useServerFn(getMyWalletInterest);
   const setFn = useServerFn(setMyWalletInterest);
-  const interest = useQuery({ queryKey: ["wallet-interest"], queryFn: () => getFn() });
+  // The key carries the user id so switching accounts never shows another user's state.
+  const [userId, setUserId] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const interestKey = ["wallet-interest", userId] as const;
+  const interest = useQuery({ queryKey: interestKey, queryFn: () => getFn(), enabled: userId !== null });
   const notify = useMutation({
     mutationFn: () => setFn({ data: { role } }),
-    onSuccess: () => qc.setQueryData(["wallet-interest"], { registered: true }),
+    onSuccess: () => qc.setQueryData(interestKey, { registered: true }),
     onError: (err) => toast.error(friendlyError(err, t)),
   });
   const registered = interest.data?.registered === true || notify.isSuccess;
