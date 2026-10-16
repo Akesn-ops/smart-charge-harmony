@@ -9,7 +9,7 @@ export const LEADS_PER_PHONE_PER_DAY = 3;
 
 /** Keeps digits and a leading plus; spaces, dashes, dots and brackets typed by people are dropped. */
 export function normalisePhone(value: string) {
-  const trimmed = value.trim();
+  const trimmed = value.trim().replace(/^00/, "+");
   const digits = trimmed.replace(/\D/g, "");
   return (trimmed.startsWith("+") ? "+" : "") + digits;
 }

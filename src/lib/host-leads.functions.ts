@@ -41,7 +41,7 @@ export const submitHostLead = createServerFn({ method: "POST" })
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const { count, error: countError } = await supabaseAdmin
       .from("host_leads").select("id", { count: "exact", head: true }).eq("phone", data.phone).gte("created_at", since);
-    if (countError) throw new Error(countError.message);
+    if (countError) { console.error("host lead count failed:", countError.message); throw new Error("request_failed"); }
     if ((count ?? 0) >= LEADS_PER_PHONE_PER_DAY) throw new Error("rate_limited_day");
     const userId = await optionalUserId(supabaseAdmin);
     const { data: row, error } = await supabaseAdmin.from("host_leads").insert({
@@ -62,7 +62,10 @@ export const submitHostLead = createServerFn({ method: "POST" })
       ref_code: data.ref_code ?? null,
       user_id: userId,
     }).select("id").single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("host lead insert failed:", error.message);
+      throw new Error(/rate_limited/i.test(error.message) ? "rate_limited" : "request_failed");
+    }
     // Bell for every admin; a failure here must not lose the lead.
     try {
       const { data: admins } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin");
@@ -81,21 +84,24 @@ const ListInput = z.object({
   status: z.enum(HOST_LEAD_STATUSES).optional(),
   country: z.string().regex(/^[A-Z]{2}$/).optional(),
 });
+const LEADS_PAGE_SIZE = 500;
+const PageInput = ListInput.extend({ offset: z.number().int().min(0).max(1_000_000).optional() });
 
 const LEAD_COLUMNS = "id,created_at,name,phone,email,country,latitude,longitude,place_note,has_charger,charger_details,message,language,utm_source,utm_medium,utm_campaign,ref_code,user_id,status,admin_notes,contacted_at,updated_at";
 
 export const adminListHostLeads = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => ListInput.parse(raw))
+  .inputValidator((raw: unknown) => PageInput.parse(raw))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let q = supabaseAdmin.from("host_leads").select(LEAD_COLUMNS).order("created_at", { ascending: false }).limit(500);
+    const from = data.offset ?? 0;
+    let q = supabaseAdmin.from("host_leads").select(LEAD_COLUMNS).order("created_at", { ascending: false }).order("id").range(from, from + LEADS_PAGE_SIZE - 1);
     if (data.status) q = q.eq("status", data.status);
     if (data.country) q = q.eq("country", data.country);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    return rows ?? [];
+    return { rows: rows ?? [], hasMore: (rows?.length ?? 0) === LEADS_PAGE_SIZE };
   });
 
 export const adminUpdateHostLead = createServerFn({ method: "POST" })

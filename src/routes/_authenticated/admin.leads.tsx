@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,8 +33,15 @@ function Leads() {
   const updateFn = useServerFn(adminUpdateHostLead);
   const exportFn = useServerFn(adminExportHostLeads);
   const filter = { status: status || undefined, country: country || undefined };
-  const q = useQuery({ queryKey: ["admin-host-leads", status, country], queryFn: () => listFn({ data: filter }), retry: false });
-  useNotificationTarget(q.data);
+  const q = useInfiniteQuery({
+    queryKey: ["admin-host-leads", status, country],
+    queryFn: ({ pageParam }) => listFn({ data: { ...filter, offset: pageParam } }),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => (last.hasMore ? pages.reduce((n, p) => n + p.rows.length, 0) : undefined),
+    retry: false,
+  });
+  const leads = q.data?.pages.flatMap(p => p.rows);
+  useNotificationTarget(leads);
   const update = useMutation({
     mutationFn: (v: { id: string; status?: HostLeadStatus; admin_notes?: string }) => updateFn({ data: v }),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin-host-leads"] }); void qc.invalidateQueries({ queryKey: ["admin-host-lead-counts"] }); },
@@ -70,8 +77,8 @@ function Leads() {
       <div className="mt-6 space-y-4">
         {q.isLoading && <ListSkeleton />}
         {q.isError && <LoadError error={q.error} onRetry={() => void q.refetch()} />}
-        {q.data?.length === 0 && <p className="text-sm text-muted-foreground">{t("host_lead.empty")}</p>}
-        {q.data?.map(l => {
+        {leads?.length === 0 && <p className="text-sm text-muted-foreground">{t("host_lead.empty")}</p>}
+        {leads?.map(l => {
           const digits = l.phone.replace(/\D/g, "");
           return <article key={l.id} data-notification-id={l.id} className="rounded-2xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -94,6 +101,7 @@ function Leads() {
             <NotesEditor key={l.updated_at} initial={l.admin_notes ?? ""} onSave={v => update.mutate({ id: l.id, admin_notes: v })} />
           </article>;
         })}
+        {q.hasNextPage && <Button type="button" variant="outline" className="min-h-11 w-full" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>{t("host_lead.load_more")}</Button>}
       </div>
     </main>
   </div>;
