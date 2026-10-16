@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { applyPageLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 import { parsePageLang, shareMeta, type PageLang } from "@/lib/share-meta";
 import { friendlyError } from "@/lib/errors";
+import { useCountry } from "@/components/CountryProvider";
 
 type Search = { lang?: PageLang; session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
@@ -38,7 +39,8 @@ export const Route = createFileRoute("/support")({
 });
 
 function SupportPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { countries } = useCountry();
   const search = Route.useSearch();
   useEffect(() => { if (search.lang) applyPageLanguage(search.lang); }, [search.lang]);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -50,7 +52,18 @@ function SupportPage() {
     : search.session ? "payment" : search.charger ? "charging" : "other";
   const [category, setCategory] = useState<(typeof SUPPORT_CATEGORIES)[number]>(initialCat);
   const [solution, setSolution] = useState<SolutionLine | "">(search.solution ?? "");
-  const [message, setMessage] = useState(search.country ? t("contact.notify_prefill", { country: search.country }) : "");
+  const [message, setMessage] = useState("");
+  const edited = useRef(false);
+  // "Tell me when it opens": written once the page language is applied and the country list is loaded,
+  // with the country's name in that language; never over text the visitor has typed.
+  useEffect(() => {
+    if (!search.country || edited.current) return;
+    const language = search.lang ?? i18n.language;
+    if (i18n.language !== language) return;
+    const place = countries.find(c => c.code === search.country);
+    if (!place) return;
+    setMessage(t("contact.notify_prefill", { country: place.names[language] ?? place.names["en"] ?? place.code }));
+  }, [search.country, search.lang, countries, i18n.language, t]);
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const authFn = useServerFn(createSupportRequest);
@@ -126,7 +139,7 @@ function SupportPage() {
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" name="website" />
             <label className="block">
               <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.message")}</span>
-              <textarea required minLength={5} maxLength={4000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+              <textarea required minLength={5} maxLength={4000} rows={6} value={message} onChange={(e) => { edited.current = true; setMessage(e.target.value); }} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
             </label>
             {errText && <p className="text-xs text-destructive">{errText}</p>}
             <Button type="submit" disabled={signedIn === null || send.isPending} className="h-auto w-full py-3 font-display font-extrabold uppercase">

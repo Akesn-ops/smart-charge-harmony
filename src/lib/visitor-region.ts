@@ -57,7 +57,8 @@ export function detectCountry(signals: VisitorSignals, countries: readonly Detec
 
 /**
  * First language for a visitor with no saved choice: the first preferred language the country offers,
- * else the country's default, else (no country known) the first preferred language the app has, else English.
+ * else the country's default. With no country known it is always English, so a language such as Spanish
+ * only appears where a country offers it.
  */
 export function pickLanguage(languages: readonly string[], country: DetectionCountry | undefined): AppLang {
   const preferred = languages.map(baseOf);
@@ -65,7 +66,12 @@ export function pickLanguage(languages: readonly string[], country: DetectionCou
     const offered = preferred.find(code => country.languages.includes(code) && appLang(code));
     return appLang(offered) ?? appLang(country.default_language) ?? "en";
   }
-  return appLang(preferred.find(code => appLang(code))) ?? "en";
+  return "en";
+}
+
+/** Language a page opens in before the visitor acts: the address (?lang=), then their saved choice, then the suggestion. */
+export function effectiveLanguage(hints: { requested?: AppLang; saved?: AppLang; language: AppLang }): AppLang {
+  return hints.requested ?? hints.saved ?? hints.language;
 }
 
 export type VisitorGuess = { country?: string; language: AppLang };

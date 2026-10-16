@@ -78,6 +78,8 @@ export function applyLanguage(lang: string) {
     } catch {
       /* noop */
     }
+    // Lets the server render this language first on the next visit.
+    document.cookie = `chargelink.lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
   }
 }
 

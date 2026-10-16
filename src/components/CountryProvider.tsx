@@ -30,22 +30,22 @@ export function CountryProvider({ children, userId, identityReady, hints }: { ch
   const protectedPage = path === "/onboarding" || /^\/(app|host|admin)(\/|$)/.test(path);
   const catalog = useQuery({ queryKey: ["countries", userId], queryFn: () => userId ? accountCatalogFn() : catalogFn(), enabled: identityReady, staleTime: 60000, refetchInterval: userId ? 60000 : false });
   const profile = useQuery({ queryKey: ["account-country", userId], queryFn: () => profileFn(), enabled: !!userId && identityReady });
-  const code = profile.data?.country ?? "LB";
-  const row = catalog.data?.find(c => c.code === code);
-  const settings = row ? countrySettings(row) : undefined;
-  // Where the visitor probably is. It only suggests: a saved profile country is never changed by it.
-  // Server render and first client render use the request hints; browser signals refine it after mount.
   const [browser, setBrowser] = useState<{ timeZone?: string; languages: string[] }>();
   useEffect(() => { setBrowser({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, languages: [...navigator.languages] }); }, []);
   const visitor = useMemo(() => {
     if (!catalog.data) return { country: hints.country, language: hints.language };
     return resolveVisitor({ headerCountry: hints.country, timeZone: browser?.timeZone, languages: browser?.languages.length ? browser.languages : hints.languages }, catalog.data);
   }, [catalog.data, browser, hints]);
+  // Signed-in: the account country. Signed-out: the detected country when it is open, else today's default.
+  const visitorOpen = userId ? undefined : catalog.data?.find(c => c.code === visitor.country && c.is_open)?.code;
+  const code = profile.data?.country ?? visitorOpen ?? "LB";
+  const row = catalog.data?.find(c => c.code === code);
+  const settings = row ? countrySettings(row) : undefined;
   useEffect(() => {
     if (userId || !identityReady || !browser || !catalog.data) return;
-    if (urlLanguage() || readStoredLanguage()) return;
+    if (urlLanguage() || readStoredLanguage() || hints.saved || hints.requested) return;
     applyPageLanguage(visitor.language);
-  }, [userId, identityReady, browser, catalog.data, visitor.language]);
+  }, [userId, identityReady, browser, catalog.data, visitor.language, hints.saved, hints.requested]);
   const [readyCode, setReadyCode] = useState("");
   const [selected, setSelected] = useState("LB");
   useEffect(() => { if (profile.data?.country) setSelected(profile.data.country); }, [profile.data?.country, userId]);
