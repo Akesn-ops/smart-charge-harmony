@@ -8,7 +8,7 @@ export const parsePageLang = (value: unknown): PageLang | undefined => LANGS.fin
 export const langUrl = (path: string, lang: PageLang) => `${SITE_URL}${path}?lang=${lang}`;
 
 /** Public site origin used for absolute link-preview URLs, canonical links, robots and sitemap. */
-export const SITE_URL = "https://smart-charge-harmony.lovable.app";
+export const SITE_URL = "https://wasla.akesn.com";
 
 /** Brand colour used for the browser toolbar and installed-app chrome (matches --primary). */
 export const THEME_COLOR = "#056168";
