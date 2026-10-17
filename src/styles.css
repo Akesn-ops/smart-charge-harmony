@@ -221,6 +221,18 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .map-endpoint { width: 16px; height: 16px; background: var(--pin-text); border: 4px solid var(--pin-fill); box-shadow: var(--panel-shadow); }
 .map-endpoint[data-kind="start"] { border-radius: 999px; background: var(--pin-fill); border: 5px solid var(--pin-text); }
 .explore-screen { height: calc(100dvh - var(--explore-top, 110px)); min-height: 420px; }
+/* Signed-in navigation only; the map retains all available viewport space. */
+.app-bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.app-account-menu .app-menu-help a { display: flex; width: 100%; border: 0; border-radius: 4px; padding: 10px 12px; font-family: var(--font-sans); font-size: 14px; font-weight: 400; text-transform: none; gap: 12px; }
+.app-account-menu .app-menu-help a:hover { background: var(--accent); color: var(--accent-foreground); }
+.app-header .group > span:last-child { min-width: 0; }
+.app-header .group > span:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1023px) {
+  body:has(.app-header) { --app-bottom-clearance: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .app-header ~ main, .app-header ~ .explore-screen { margin-bottom: var(--app-bottom-clearance); }
+  .app-header ~ .explore-screen { height: calc(100dvh - var(--explore-top, 64px) - var(--app-bottom-clearance)); min-height: 0; }
+  body:has(.app-header) .charger-book-bar { bottom: var(--app-bottom-clearance); }
+}
 .explore-floating { box-shadow: var(--panel-shadow); }
 .explore-filters { scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
 .explore-filters::-webkit-scrollbar { display: none; }

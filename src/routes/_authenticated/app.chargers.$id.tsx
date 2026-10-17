@@ -234,7 +234,7 @@ function ChargerDetail() {
           {book.error && <p className="mt-2 font-mono text-xs text-destructive">{friendlyError(book.error, t)}</p>}
         </div>}
       </div>
-      {!c.is_demo && <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {!c.is_demo && <div className="charger-book-bar fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl space-y-2">
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><p className="min-w-0 text-xs text-muted-foreground">{t("charger_page.typical_charge")}</p><p className="font-display text-base font-bold text-primary"><bdi dir="ltr">{formatUsd(roundMoney(Number(c.price_per_kwh) * 30), c.currency)}</bdi></p></div>
           <Button disabled={!c.is_available || noPower || book.isPending} onClick={() => { setBookingOpen(true); requestAnimationFrame(() => document.getElementById("charger-booking")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} className="h-auto min-h-12 w-full whitespace-normal py-3 text-center"><Zap className="size-4 shrink-0" />{noPower ? t("power.no_power") : c.is_available ? t("charger_detail.book_slot") : t("charger_detail.unavailable")}</Button>
