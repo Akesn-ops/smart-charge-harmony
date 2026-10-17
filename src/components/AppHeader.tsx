@@ -1,11 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { WalletBadge } from "@/components/WalletBadge";
-import { LogOut } from "lucide-react";
-import type { ReactNode } from "react";
+import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, CalendarDays, TrendingUp, UserRound, Sparkles, MessageCircle, ClipboardCheck, Inbox, Users, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMyRoles } from "@/hooks/useMyRoles";
@@ -19,6 +16,8 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HostProposal } from "@/components/HostProposal";
 import { NotificationBell } from "@/components/NotificationBell";
+import { SignedInNavigation, type NavigationItem } from "@/components/SignedInNavigation";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export function AppHeader({ role }: { role: "driver" | "host" }) {
   const { t } = useTranslation();
@@ -48,99 +47,46 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
     void navigate({ to: "/" });
   };
 
-  const links: { to: string; label: string }[] =
-    role === "driver"
-      ? [
-          { to: "/app", label: t("nav.explore") },
-          { to: "/app/trip", label: t("nav.trip") },
-          { to: "/app/history", label: t("nav.history") },
-          { to: "/app/wallet", label: t("nav.wallet") },
-          { to: "/app/profile", label: t("nav.profile") },
-          { to: "/app/ai", label: t("driver.ask_ai") },
-          { to: "/support", label: t("nav.contact") },
-        ]
-      : [
-          { to: "/host", label: t("nav.dashboard") },
-          { to: "/host/reservations", label: t("nav.reservations") },
-          { to: "/host/earnings", label: t("nav.earnings") },
-          { to: "/host/new", label: t("host.add_charger") },
-          { to: "/support", label: t("nav.contact") },
-        ];
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const mainLinks: NavigationItem[] = role === "driver" ? [
+    { to: "/app", label: t("nav.explore"), icon: MapPin },
+    { to: "/app/trip", label: t("nav.trip"), icon: Route },
+    { to: "/app/history", label: t("nav.history"), icon: History },
+    { to: "/app/wallet", label: t("nav.wallet"), icon: Wallet },
+  ] : [
+    { to: "/host", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { to: "/host", hash: "host-chargers", label: t("nav.chargers"), icon: PlugZap },
+    { to: "/host/reservations", label: t("nav.reservations"), icon: CalendarDays },
+    { to: "/host/earnings", label: t("nav.earnings"), icon: TrendingUp },
+  ];
+  const activeMain = mainLinks.map(link => ({ ...link, active: (pathname.replace(/\/$/, "") === link.to) && (link.hash ? hash === link.hash : hash !== "host-chargers") }));
+  const adminLinks: NavigationItem[] = isAdmin ? [
+    { to: "/admin", label: t("admin_overview.nav"), icon: LayoutDashboard },
+    { to: "/admin/chargers", label: t("admin.nav"), icon: ClipboardCheck, count: pending?.pending },
+    { to: "/admin/support", label: t("contact.inbox"), icon: Inbox, count: inbox?.open },
+    { to: "/admin/leads", label: t("host_lead.nav"), icon: Users },
+    { to: "/admin/growth", label: t("growth.nav"), icon: TrendingUp },
+    { to: "/admin/payments", label: t("host.dash_payments"), icon: Wallet },
+    { to: "/admin/settings", label: t("admin_settings.nav"), icon: Settings },
+  ] : [];
+  const accountLinks: NavigationItem[] = [
+    { to: "/app/profile", label: t("nav.profile"), icon: UserRound },
+    { to: "/app/ai", label: t("driver.ask_ai"), icon: Sparkles },
+    { to: "/support", label: t("nav.contact"), icon: MessageCircle },
+  ];
+  if (role === "host") accountLinks.push({ to: "/host/new", label: t("host.add_charger"), icon: Plus });
+  if (!chargingFlow) accountLinks.push({ to: "/solutions", label: t("solutions.nav"), icon: Lightbulb });
 
-  if (isAdmin) links.push({ to: "/admin", label: t("admin_overview.nav") }, { to: "/admin/growth", label: t("growth.nav") }, { to: "/admin/payments", label: t("host.dash_payments") }, { to: "/admin/leads", label: t("host_lead.nav") }, { to: "/admin/settings", label: t("admin_settings.nav") });
-
-  if (!chargingFlow) links.push({ to: "/solutions", label: t("solutions.nav") });
-
-  return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4">
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-          <Logo />
-          <nav aria-label={t("nav.explore")} className="hidden xl:flex gap-1">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} active={pathname === l.to}>
-                {l.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-          {roles?.includes("admin") && (
-            <Link to="/admin/chargers" className="hidden min-h-11 items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary xl:inline-flex">
-              {t("admin.nav")}
-            </Link>
-          )}
-          {isAdmin && (
-            <Link to="/admin/support" className="hidden items-center gap-1.5 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase hover:border-primary hover:text-primary xl:inline-flex">
-              {t("contact.inbox")}
-              {(inbox?.open ?? 0) > 0 && <span className="rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
-            </Link>
-          )}
-          <NotificationBell />
-          <WhatsAppHelp compact />
-          <WalletBadge />
-          <LanguageSwitcher />
-          {role === "driver" && !isHost ? (
-            <Button variant="outline"
-              type="button"
-              onClick={() => setHostingOpen(true)}
-              disabled={!roles || becomeHost.isPending}
-              className="min-h-11 rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
-            >
-              {t("nav.become_host")}
-            </Button>
-          ) : (
-          <Link
-            to={role === "driver" ? "/host" : "/app"}
-            className="inline-flex min-h-11 items-center rounded-2xl border border-border bg-surface px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-foreground hover:border-primary hover:text-primary transition-colors"
-          >
-            {role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}
-          </Link>
-          )}
-          <Button variant="outline" size="icon"
-            onClick={signOut}
-            aria-label={t("auth.sign_out")}
-            className="min-h-11 min-w-11 rounded-lg bg-surface text-foreground hover:bg-destructive hover:text-destructive-foreground"
-          >
-            <LogOut className="size-4" />
-          </Button>
-        </div>
-      </div>
-      <nav aria-label={t("nav.explore")} className="flex gap-1 overflow-x-auto border-t border-border px-3 py-1 xl:hidden">
-        {links.map((l) => <NavLink key={l.to} to={l.to} active={pathname === l.to || (l.to === "/app" && pathname === "/app/")}>{l.label}</NavLink>)}
-        {isAdmin && (
-          <>
-            <NavLink to="/admin/chargers" active={pathname === "/admin/chargers"}>
-              {t("admin.nav")}
-              {(pending?.pending ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{pending?.pending}</span>}
-            </NavLink>
-            <NavLink to="/admin/support" active={pathname === "/admin/support"}>
-              {t("contact.inbox")}
-              {(inbox?.open ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[9px] text-destructive-foreground">{inbox?.open}</span>}
-            </NavLink>
-          </>
-        )}
-      </nav>
+  return <>
+    <SignedInNavigation mainLinks={activeMain} adminLinks={adminLinks.map(link => ({ ...link, active: pathname === link.to }))} accountLinks={accountLinks}
+      bell={<NotificationBell />} language={<LanguageSwitcher />} help={<WhatsAppHelp compact />}
+      modeSwitch={role === "driver" && !isHost ? (
+        <DropdownMenuItem disabled={!roles || becomeHost.isPending} onSelect={() => setHostingOpen(true)} className="min-h-11 gap-3 px-3"><ArrowLeftRight />{t("nav.become_host")}</DropdownMenuItem>
+      ) : (
+        <DropdownMenuItem asChild className="min-h-11 gap-3 px-3"><Link to={role === "driver" ? "/host" : "/app"}><ArrowLeftRight />{role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}</Link></DropdownMenuItem>
+      )}
+      signOut={<DropdownMenuItem onSelect={() => void signOut()} className="min-h-11 gap-3 px-3 text-destructive focus:text-destructive"><LogOut />{t("auth.sign_out")}</DropdownMenuItem>}
+    />
       <Dialog open={hostingOpen} onOpenChange={setHostingOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>{t("nav.become_host")}</DialogTitle></DialogHeader>
@@ -148,17 +94,5 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
           {!chargingFlow && <HostProposal />}
         </DialogContent>
       </Dialog>
-    </header>
-  );
-}
-
-function NavLink({ to, active, children }: { to: string; active: boolean; children: ReactNode }) {
-  return (
-    <Link
-      to={to}
-      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-tight transition-colors ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:text-primary"}`}
-    >
-      {children}
-    </Link>
-  );
+  </>;
 }

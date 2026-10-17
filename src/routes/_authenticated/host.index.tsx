@@ -107,7 +107,7 @@ function HostDashboard() {
 
 
 
-      <div className="mt-8">
+      <div id="host-chargers" className="mt-8 scroll-mt-20">
         <h2 className="mb-4 font-display text-xl font-extrabold uppercase">{t("host.my_chargers")}</h2>
         {chargersQuery.isPending ? (
           <ListSkeleton rows={2} />

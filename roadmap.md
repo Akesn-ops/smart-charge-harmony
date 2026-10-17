@@ -1,4 +1,6 @@
 # Visual update
+- [ ] Clean signed-in header and account/Admin menus; four main desktop links and phone bottom links, map/booking clearance; verify 375px light/dark RTL and build
+- [ ] Signed-in navigation checks — blocked: no app account matches the requesting user's email; presentation checks cannot verify authenticated navigation
 - [x] Admin phone visual polish: all six screens checked with temporary presentation samples at 375px in English/French/Arabic light/dark; no page sideways overflow or browser errors, labelled phone tables and changed-after-approval photo grid; build OK
 - [ ] Signed-in admin action checks — blocked: no app account matches the requesting user's email; presentation checks do not verify live admin writes
 - [x] Host dashboard visual polish: scannable charger/setup/share/hours/power/money and clear next actions; actual dashboard presentation samples checked at 375px in English/French/Arabic light/dark without overflow or browser errors; build OK
