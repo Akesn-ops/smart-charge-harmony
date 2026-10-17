@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { SignedInNavigation } from '@/components/SignedInNavigation';
@@ -21,6 +21,7 @@ function Sample(){const {t}=useTranslation();const host=q.get('mode')==='host';r
  help={<a href="#help">{t('support.whatsapp')}</a>}
  modeSwitch={<DropdownMenuItem className="min-h-11"><ArrowLeftRight/>{t(host?'nav.switch_to_driver':'nav.switch_to_host')}</DropdownMenuItem>}
  signOut={<DropdownMenuItem className="min-h-11 text-destructive"><LogOut/>{t('auth.sign_out')}</DropdownMenuItem>}/><div className="explore-screen relative bg-secondary" style={{'--explore-top':'64px'} as React.CSSProperties}/></>}
-const rootRoute=createRootRoute({component:Sample});
-const router=createRouter({routeTree:rootRoute});
+const rootRoute=createRootRoute();
+const sampleRoute=createRoute({getParentRoute:()=>rootRoute,path:'/header-layout-check.html',component:Sample});
+const router=createRouter({routeTree:rootRoute.addChildren([sampleRoute])});
 createRoot(document.getElementById('root') as HTMLElement).render(<I18nextProvider i18n={i18n}><RouterProvider router={router}/></I18nextProvider>);
