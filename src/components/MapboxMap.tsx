@@ -152,26 +152,6 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   price.dir = "ltr";
   price.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
   el.append(price);
-  const dot = document.createElement("span");
-  dot.className = "map-power-dot";
-  dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";
-  dot.setAttribute("aria-hidden", "true");
-  el.prepend(dot);
-  const tags = document.createElement("span");
-  tags.className = "map-pin-tags";
-  if (c.closed && closedLabel) {
-    const tag = document.createElement("span");
-    tag.className = "map-closed-tag";
-    tag.textContent = closedLabel;
-    tags.append(tag);
-  }
-  if (c.is_demo && demoLabel) {
-    const tag = document.createElement("span");
-    tag.className = "map-demo-tag";
-    tag.textContent = demoLabel;
-    tags.append(tag);
-  }
-  if (tags.childElementCount) el.append(tags);
   return el;
 }
 
