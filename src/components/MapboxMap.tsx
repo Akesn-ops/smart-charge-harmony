@@ -200,6 +200,8 @@ export default function MapboxMap({
   routeRef.current = routeLine;
   const viewRef = useRef(onViewChange);
   viewRef.current = onViewChange;
+  const mapClickRef = useRef(onMapClick);
+  mapClickRef.current = onMapClick;
   const [ready, setReady] = useState(0);
   const [geoError, setGeoError] = useState(false);
   const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as string | undefined;
@@ -235,10 +237,16 @@ export default function MapboxMap({
       const c = map.getCenter();
       viewRef.current?.([c.lat, c.lng]);
     });
+    map.on("click", (e) => {
+      // Pin clicks stopPropagation on their element, so this only fires for the map itself.
+      if ((e.originalEvent.target as HTMLElement | null)?.closest(".map-price-pin")) return;
+      mapClickRef.current?.();
+    });
 
     const onStyle = () => {
       calmStyle(map, lang);
       drawRoute(map, routeRef.current);
+      drawChargerClusters(map, chargersRef.current);
       setReady((n) => n + 1);
     };
     map.on("style.load", onStyle);
