@@ -173,6 +173,7 @@ export default function MapboxMap({
   bottomPadding = 0,
   stopIds = [],
   onViewChange,
+  onMapClick,
 }: {
   chargers: MapCharger[];
   center?: [number, number];
@@ -185,6 +186,8 @@ export default function MapboxMap({
   stopIds?: string[];
   /** Called with [lat, lng] after the driver pans or zooms the map themselves. */
   onViewChange?: (center: [number, number]) => void;
+  /** Called when the driver taps the map itself (not a pin), e.g. to collapse the sheet. */
+  onMapClick?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = serviceLang(i18n.language);
