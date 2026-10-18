@@ -198,6 +198,8 @@ export default function MapboxMap({
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const routeRef = useRef(routeLine);
   routeRef.current = routeLine;
+  const chargersRef = useRef(chargers);
+  chargersRef.current = chargers;
   const viewRef = useRef(onViewChange);
   viewRef.current = onViewChange;
   const mapClickRef = useRef(onMapClick);
@@ -278,14 +280,40 @@ export default function MapboxMap({
     if (map && ready) calmStyle(map, lang);
   }, [lang, ready]);
 
-  // Markers.
+  // Markers + clusters.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
+    if (ready) drawChargerClusters(map, chargers);
+    // Hide the price pins that are folded into a cluster circle.
+    const syncClusters = () => {
+      const src = map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource | undefined;
+      if (!src || !map.getLayer("cl-cluster")) return;
+      const clustered = new Set<string>();
+      const clusters = map.queryRenderedFeatures({ layers: ["cl-cluster"] });
+      let pending = clusters.length;
+      const apply = () => {
+        for (const m of markersRef.current) {
+          const id = (m.getElement() as HTMLElement).dataset.charger;
+          if (id) m.getElement().style.visibility = clustered.has(id) ? "hidden" : "";
+        }
+      };
+      if (!pending) return apply();
+      for (const f of clusters) {
+        const clusterId = f.properties?.cluster_id;
+        if (clusterId == null) { if (--pending === 0) apply(); continue; }
+        src.getClusterLeaves(clusterId, 500, 0, (err, leaves) => {
+          if (!err && leaves) for (const leaf of leaves) clustered.add(String(leaf.properties?.id));
+          if (--pending === 0) apply();
+        });
+      }
+    };
+    map.on("moveend", syncClusters);
+    map.on("sourcedata", syncClusters);
     for (const c of chargers) {
-      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1, t("demo_charger.tag"), t("hours.closed"));
+      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
       el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.closed ? ` · ${t("hours.closed")}` : ""}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
