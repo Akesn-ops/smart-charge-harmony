@@ -726,7 +726,11 @@
     "all": "Todos",
     "details": "Detalles",
     "expand": "Expandir la lista de cargadores",
-    "collapse": "Contraer la lista de cargadores"
+    "collapse": "Contraer la lista de cargadores",
+    "filters": "Filtros",
+    "count": "{{count}} cargadores cerca",
+    "show_list": "Mostrar la lista de cargadores",
+    "hide_list": "Ocultar la lista de cargadores"
   },
   "admin_settings": {
     "nav": "Configuración",
