@@ -71,6 +71,8 @@ function haversine(a: [number, number], b: [number, number]) {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
+type SheetState = "collapsed" | "half" | "full";
+
 function DriverExplore() {
   const { t } = useTranslation();
   const { settings } = useCountry();
@@ -79,11 +81,14 @@ function DriverExplore() {
   // Map centre the driver chose (search or pan); null until they do, so the AI never uses a country default.
   const [viewCenter, setViewCenter] = useState<[number, number] | null>(null);
   useEffect(() => { if (settings) { setCenter(settings.mapCenter); setViewCenter(null); } }, [settings?.code]);
-  const [expanded, setExpanded] = useState(false);
+  // The list never covers the middle of the map: it starts as a small bar at the bottom.
+  const [sheet, setSheet] = useState<SheetState>("collapsed");
+  const [panelHidden, setPanelHidden] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const dragStart = useRef<number | null>(null);
-  const [sheetPadding, setSheetPadding] = useState(300);
+  const [sheetPadding, setSheetPadding] = useState(64);
   useEffect(() => {
     const sheet = sheetRef.current;
     if (!sheet) return;
@@ -91,6 +96,7 @@ function DriverExplore() {
     observer.observe(sheet);
     return () => observer.disconnect();
   }, []);
+  const stepSheet = (dir: "up" | "down") => setSheet((s) => dir === "up" ? (s === "collapsed" ? "half" : "full") : (s === "full" ? "half" : "collapsed"));
   useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
