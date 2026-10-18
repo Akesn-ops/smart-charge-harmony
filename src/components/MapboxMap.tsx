@@ -325,6 +325,11 @@ export default function MapboxMap({
     }
     if (start) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("start") }).setLngLat([start.longitude, start.latitude]).addTo(map));
     if (end) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("end") }).setLngLat([end.longitude, end.latitude]).addTo(map));
+    syncClusters();
+    return () => {
+      map.off("moveend", syncClusters);
+      map.off("sourcedata", syncClusters);
+    };
       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargers, selectedId, onSelect, start, end, ready, stopIds.join(",")]);
 
