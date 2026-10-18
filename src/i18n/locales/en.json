@@ -726,7 +726,11 @@
     "all": "All",
     "details": "Details",
     "expand": "Expand charger list",
-    "collapse": "Collapse charger list"
+    "collapse": "Collapse charger list",
+    "filters": "Filters",
+    "count": "{{count}} chargers nearby",
+    "show_list": "Show charger list",
+    "hide_list": "Hide charger list"
   },
   "admin_settings": {
     "nav": "Settings",

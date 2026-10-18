@@ -726,7 +726,11 @@
     "all": "Toutes",
     "details": "Détails",
     "expand": "Agrandir la liste",
-    "collapse": "Réduire la liste"
+    "collapse": "Réduire la liste",
+    "filters": "Filtres",
+    "count": "{{count}} chargeurs à proximité",
+    "show_list": "Afficher la liste des chargeurs",
+    "hide_list": "Masquer la liste des chargeurs"
   },
   "admin_settings": {
     "nav": "Paramètres",

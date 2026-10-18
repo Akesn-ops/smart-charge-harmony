@@ -81,7 +81,62 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   });
 }
 
-function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "", closedLabel = "") {
+const CHARGER_SRC = "cl-chargers";
+
+function cssVar(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/** Clustered charger points: circles with a count when zoomed out. */
+function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
+  const data: GeoJSON.FeatureCollection = {
+    type: "FeatureCollection",
+    features: chargers.map((c) => ({
+      type: "Feature",
+      properties: { id: c.id },
+      geometry: { type: "Point", coordinates: [c.longitude, c.latitude] },
+    })),
+  };
+  const src = map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource | undefined;
+  if (src) {
+    src.setData(data);
+    return;
+  }
+  map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: true, clusterMaxZoom: 13, clusterRadius: 48 });
+  map.addLayer({
+    id: "cl-cluster",
+    type: "circle",
+    source: CHARGER_SRC,
+    filter: ["has", "point_count"],
+    paint: {
+      "circle-color": cssVar("--accent"),
+      "circle-radius": 18,
+      "circle-stroke-width": 2,
+      "circle-stroke-color": cssVar("--accent-foreground"),
+    },
+  });
+  map.addLayer({
+    id: "cl-cluster-count",
+    type: "symbol",
+    source: CHARGER_SRC,
+    filter: ["has", "point_count"],
+    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"] },
+    paint: { "text-color": cssVar("--accent-foreground") },
+  });
+  map.on("click", "cl-cluster", (e) => {
+    const feature = map.queryRenderedFeatures(e.point, { layers: ["cl-cluster"] })[0];
+    const clusterId = feature?.properties?.cluster_id;
+    if (clusterId == null) return;
+    (map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource).getClusterExpansionZoom(clusterId, (err, zoom) => {
+      if (err || zoom == null) return;
+      const center = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
+      map.easeTo({ center, zoom });
+    });
+  });
+}
+
+/** Compact pin: just the price; demo chargers get a lighter outline. */
+function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
@@ -97,26 +152,6 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "", cl
   price.dir = "ltr";
   price.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
   el.append(price);
-  const dot = document.createElement("span");
-  dot.className = "map-power-dot";
-  dot.dataset.status = isPowerStale(c.powerReport) ? "unknown" : c.powerReport?.status ?? "unknown";
-  dot.setAttribute("aria-hidden", "true");
-  el.prepend(dot);
-  const tags = document.createElement("span");
-  tags.className = "map-pin-tags";
-  if (c.closed && closedLabel) {
-    const tag = document.createElement("span");
-    tag.className = "map-closed-tag";
-    tag.textContent = closedLabel;
-    tags.append(tag);
-  }
-  if (c.is_demo && demoLabel) {
-    const tag = document.createElement("span");
-    tag.className = "map-demo-tag";
-    tag.textContent = demoLabel;
-    tags.append(tag);
-  }
-  if (tags.childElementCount) el.append(tags);
   return el;
 }
 
@@ -138,6 +173,7 @@ export default function MapboxMap({
   bottomPadding = 0,
   stopIds = [],
   onViewChange,
+  onMapClick,
 }: {
   chargers: MapCharger[];
   center?: [number, number];
@@ -150,6 +186,8 @@ export default function MapboxMap({
   stopIds?: string[];
   /** Called with [lat, lng] after the driver pans or zooms the map themselves. */
   onViewChange?: (center: [number, number]) => void;
+  /** Called when the driver taps the map itself (not a pin), e.g. to collapse the sheet. */
+  onMapClick?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = serviceLang(i18n.language);
@@ -160,8 +198,12 @@ export default function MapboxMap({
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const routeRef = useRef(routeLine);
   routeRef.current = routeLine;
+  const chargersRef = useRef(chargers);
+  chargersRef.current = chargers;
   const viewRef = useRef(onViewChange);
   viewRef.current = onViewChange;
+  const mapClickRef = useRef(onMapClick);
+  mapClickRef.current = onMapClick;
   const [ready, setReady] = useState(0);
   const [geoError, setGeoError] = useState(false);
   const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as string | undefined;
@@ -197,10 +239,16 @@ export default function MapboxMap({
       const c = map.getCenter();
       viewRef.current?.([c.lat, c.lng]);
     });
+    map.on("click", (e) => {
+      // Pin clicks stopPropagation on their element, so this only fires for the map itself.
+      if ((e.originalEvent.target as HTMLElement | null)?.closest(".map-price-pin")) return;
+      mapClickRef.current?.();
+    });
 
     const onStyle = () => {
       calmStyle(map, lang);
       drawRoute(map, routeRef.current);
+      drawChargerClusters(map, chargersRef.current);
       setReady((n) => n + 1);
     };
     map.on("style.load", onStyle);
@@ -232,14 +280,40 @@ export default function MapboxMap({
     if (map && ready) calmStyle(map, lang);
   }, [lang, ready]);
 
-  // Markers.
+  // Markers + clusters.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
+    if (ready) drawChargerClusters(map, chargers);
+    // Hide the price pins that are folded into a cluster circle.
+    const syncClusters = () => {
+      const src = map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource | undefined;
+      if (!src || !map.getLayer("cl-cluster")) return;
+      const clustered = new Set<string>();
+      const clusters = map.queryRenderedFeatures({ layers: ["cl-cluster"] });
+      let pending = clusters.length;
+      const apply = () => {
+        for (const m of markersRef.current) {
+          const id = (m.getElement() as HTMLElement).dataset.charger;
+          if (id) m.getElement().style.visibility = clustered.has(id) ? "hidden" : "";
+        }
+      };
+      if (!pending) return apply();
+      for (const f of clusters) {
+        const clusterId = f.properties?.cluster_id;
+        if (clusterId == null) { if (--pending === 0) apply(); continue; }
+        src.getClusterLeaves(clusterId, 500, 0, (err, leaves) => {
+          if (!err && leaves) for (const leaf of leaves) clustered.add(String(leaf.properties?.id));
+          if (--pending === 0) apply();
+        });
+      }
+    };
+    map.on("moveend", syncClusters);
+    map.on("sourcedata", syncClusters);
     for (const c of chargers) {
-      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1, t("demo_charger.tag"), t("hours.closed"));
+      const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
       el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.closed ? ` · ${t("hours.closed")}` : ""}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -251,6 +325,11 @@ export default function MapboxMap({
     }
     if (start) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("start") }).setLngLat([start.longitude, start.latitude]).addTo(map));
     if (end) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("end") }).setLngLat([end.longitude, end.latitude]).addTo(map));
+    syncClusters();
+    return () => {
+      map.off("moveend", syncClusters);
+      map.off("sourcedata", syncClusters);
+    };
       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargers, selectedId, onSelect, start, end, ready, stopIds.join(",")]);
 

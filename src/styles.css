@@ -206,7 +206,8 @@
 @utility brut-lg { border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--panel-shadow); }
 @utility brut-inset { border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); }
 .cl-mapbox .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate) { display: none; }
-.map-price-pin { display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px 6px; font: 700 14px var(--font-sans); min-height: 44px; padding: 7px 11px; border-radius: 8px; white-space: nowrap; cursor: pointer; box-shadow: var(--panel-shadow); background: var(--pin-fill); color: var(--pin-text); border: 2px solid var(--pin-border); }
+.map-price-pin { display: inline-grid; align-items: center; font: 700 12px var(--font-sans); min-height: 0; padding: 4px 9px; border-radius: 999px; white-space: nowrap; cursor: pointer; box-shadow: var(--panel-shadow); background: var(--pin-fill); color: var(--pin-text); border: 2px solid var(--pin-border); }
+.map-price-pin[data-demo="true"]:not([data-selected="true"]):not([data-stop="true"]) { background: color-mix(in srgb, var(--pin-fill) 55%, transparent); border-style: dashed; border-color: var(--muted-foreground); color: var(--muted-foreground); }
 .map-price-pin[data-selected="true"], .map-price-pin[data-stop="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent-foreground); }
 .map-price-pin[data-unavailable="true"] .map-pin-price { text-decoration: line-through; }
 .map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
@@ -238,9 +239,22 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .explore-filters::-webkit-scrollbar { display: none; }
 .explore-filters button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 .explore-filters button[aria-pressed="false"] { background: var(--card); color: var(--card-foreground); }
-.explore-sheet { max-height: min(70%, calc(100% - 148px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.explore-sheet-handle { min-height: 32px !important; touch-action: none; cursor: ns-resize; }
+.explore-sheet { padding-bottom: env(safe-area-inset-bottom, 0px); transition: height 160ms ease; }
+.explore-sheet[data-state="collapsed"] { height: auto; }
+.explore-sheet[data-state="collapsed"] .explore-sheet-body { display: none; }
+.explore-sheet[data-state="half"] { height: 45%; }
+.explore-sheet[data-state="full"] { height: calc(100% - 148px); }
+.explore-sheet[data-hidden="true"] { display: none; }
+.explore-sheet-handle { min-height: 44px !important; touch-action: none; cursor: ns-resize; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .explore-sheet-list { touch-action: pan-y; scrollbar-width: thin; }
+.explore-filter-badge { position: absolute; top: -6px; inset-inline-end: -6px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 11px; font-weight: 700; }
+.explore-card { max-width: calc(100% - 24px); }
+@media (min-width: 768px) {
+  .explore-sheet { inset-inline-start: 12px; inset-inline-end: auto; top: 84px; bottom: 12px; width: 340px; height: auto !important; max-height: none; border-radius: 12px; }
+  .explore-sheet[data-state="collapsed"] .explore-sheet-body { display: flex; }
+  .explore-sheet-handle { display: none; }
+  .explore-card { bottom: 20px !important; }
+}
 .explore-charger-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(60px, auto); align-items: start; }
 .explore-charger-row > :first-child { width: 44px; height: 44px; }
 .explore-price { max-width: 96px; overflow-wrap: anywhere; }
@@ -250,7 +264,7 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
   .explore-charger-row { grid-template-columns: 56px minmax(0, 1fr) auto; }
   .explore-charger-row > :first-child { width: 56px; height: 56px; }
 }
-.explore-map .mapboxgl-ctrl-top-left, .explore-map .mapboxgl-ctrl-top-right { top: 134px; }
+.explore-map .mapboxgl-ctrl-top-left, .explore-map .mapboxgl-ctrl-top-right { top: 76px; }
 /* Old translucent foreground text is made opaque to retain AA contrast. */
 [class*="text-muted-foreground/"] { color: var(--muted-foreground); }
 [class*="text-primary/"] { color: var(--primary); }
