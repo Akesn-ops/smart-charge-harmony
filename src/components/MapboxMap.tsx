@@ -81,7 +81,62 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   });
 }
 
-function pillEl(c: MapCharger, selected: boolean, stopNo = 0, demoLabel = "", closedLabel = "") {
+const CHARGER_SRC = "cl-chargers";
+
+function cssVar(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/** Clustered charger points: circles with a count when zoomed out. */
+function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
+  const data: GeoJSON.FeatureCollection = {
+    type: "FeatureCollection",
+    features: chargers.map((c) => ({
+      type: "Feature",
+      properties: { id: c.id },
+      geometry: { type: "Point", coordinates: [c.longitude, c.latitude] },
+    })),
+  };
+  const src = map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource | undefined;
+  if (src) {
+    src.setData(data);
+    return;
+  }
+  map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: true, clusterMaxZoom: 13, clusterRadius: 48 });
+  map.addLayer({
+    id: "cl-cluster",
+    type: "circle",
+    source: CHARGER_SRC,
+    filter: ["has", "point_count"],
+    paint: {
+      "circle-color": cssVar("--accent"),
+      "circle-radius": 18,
+      "circle-stroke-width": 2,
+      "circle-stroke-color": cssVar("--accent-foreground"),
+    },
+  });
+  map.addLayer({
+    id: "cl-cluster-count",
+    type: "symbol",
+    source: CHARGER_SRC,
+    filter: ["has", "point_count"],
+    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"] },
+    paint: { "text-color": cssVar("--accent-foreground") },
+  });
+  map.on("click", "cl-cluster", (e) => {
+    const feature = map.queryRenderedFeatures(e.point, { layers: ["cl-cluster"] })[0];
+    const clusterId = feature?.properties?.cluster_id;
+    if (clusterId == null) return;
+    (map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource).getClusterExpansionZoom(clusterId, (err, zoom) => {
+      if (err || zoom == null) return;
+      const center = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
+      map.easeTo({ center, zoom });
+    });
+  });
+}
+
+/** Compact pin: just the price; demo chargers get a lighter outline. */
+function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
