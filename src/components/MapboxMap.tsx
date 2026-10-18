@@ -140,7 +140,7 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
-  el.dir = /[\u0600-\u06ff]/.test(demoLabel + closedLabel) ? "rtl" : "ltr";
+  el.dir = "ltr";
   el.className = "map-price-pin";
   el.dataset.selected = String(selected);
   el.dataset.unavailable = String(!c.is_available);
