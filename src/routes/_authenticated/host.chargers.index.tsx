@@ -51,7 +51,7 @@ function HostChargers() {
       </div>
       <div className="mt-5">
         {q.isPending ? <ListSkeleton rows={2} /> : q.isError ? <LoadError error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
-          <EmptyState icon={PlugZap} text={t("host.no_chargers")} action={<Button asChild className="min-h-12 w-full"><Link to="/host/new">{t("host.add_charger")}</Link></Button>} />
+          <EmptyState icon={<PlugZap className="size-6" />} title={t("host.no_chargers")} actionLabel={t("host.add_charger")} actionTo="/host/new" />
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {q.data.map((c) => (
