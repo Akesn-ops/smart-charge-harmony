@@ -89,7 +89,7 @@ function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
         </div>
       ))}
       {r.status !== "closed" && (
-        <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (body.trim()) reply.mutate(); }}>
+        <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (body.trim()) reply.mutate(); }}>
           <input aria-label={t("contact.reply_placeholder")} value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
           <button disabled={reply.isPending || !body.trim()} className="min-h-11 shrink-0 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
         </form>
