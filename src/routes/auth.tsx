@@ -84,7 +84,7 @@ function AuthPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12">
+      <main className="friendly-form mx-auto flex max-w-md flex-col gap-6 px-4 py-8 sm:py-12">
         <div>
           <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
             {mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
@@ -140,7 +140,7 @@ function AuthPage() {
           </Field>
 
           {error && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
+            <div role="alert" className="form-error">
               {error}
             </div>
           )}

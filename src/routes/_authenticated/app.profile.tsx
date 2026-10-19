@@ -81,7 +81,7 @@ function ProfilePage() {
   });
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+    <main className="friendly-form mx-auto w-full max-w-2xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("profile.title")}</h1>
       <div className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-4">
         <fieldset>
@@ -153,7 +153,7 @@ function ProfilePage() {
         {shareCode.data ? (
           <ShareLink url={inviteUrl(shareCode.data)} message={t("referral.invite_message", { app: appName(i18n.language) })} />
         ) : shareCode.isError ? (
-          <p role="alert" className="text-sm text-destructive">{friendlyError(shareCode.error, t)}</p>
+          <p role="alert" className="form-error">{friendlyError(shareCode.error, t)}</p>
         ) : (
           <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         )}

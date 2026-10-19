@@ -27,7 +27,7 @@ export function CountryPicker({ countries, value, onChange, locationKey }: { cou
     }, () => setFailed(true), { maximumAge: 0, timeout: 10000, enableHighAccuracy: false });
   };
   const selected = countries.find(c => c.code === value);
-  return <section className="space-y-3">
+  return <section className="friendly-form space-y-3">
     <label className="block text-sm font-semibold">{copy.title}<select aria-label={copy.title} value={value} onChange={e => onChange(e.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-3 text-foreground">{countries.map(c => <option key={c.code} value={c.code}>{c.names[lang] ?? c.names.en}</option>)}</select></label>
     <p className="text-sm text-muted-foreground">{copy.privacy}</p>
     <Button type="button" variant="outline" disabled={used} onClick={locate} className="h-auto min-h-11 w-full whitespace-normal"><LocateFixed />{copy.location}</Button>

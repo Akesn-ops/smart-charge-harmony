@@ -373,3 +373,33 @@ html[dir="rtl"] .admin-screen :is(button, select, textarea, input) { font-family
   .host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) > div:first-of-type { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .host-dashboard .host-charger section[aria-label]:not(.host-setup, .host-share) > div:first-of-type button:last-child { grid-column: auto; }
 }
+
+/* Friendly forms: sign-in, country confirmation, profile, help. Scoped, visual only. */
+.friendly-form :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  min-height: 3rem;
+  border-radius: calc(var(--radius) + 2px);
+  font-size: 1rem;
+}
+.friendly-form textarea { min-height: 7rem; }
+.friendly-form :where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.friendly-form :where(input[aria-invalid="true"], textarea[aria-invalid="true"]) { border-color: var(--destructive); }
+.friendly-form :where(button, [role="button"], a[data-slot="button"]) { min-height: 3rem; }
+.friendly-form :where(input[type="checkbox"], input[type="radio"]) { width: 1.25rem; height: 1.25rem; }
+.friendly-form label { line-height: 1.4; }
+.friendly-form .form-error {
+  border: 1px solid color-mix(in oklab, var(--destructive) 35%, transparent);
+  background: color-mix(in oklab, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+  border-radius: var(--radius);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.friendly-form :where(h1, h2, h3, p, li, dd) { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .friendly-form form > button[type="submit"], .friendly-form form button[type="submit"] { width: 100%; }
+}
