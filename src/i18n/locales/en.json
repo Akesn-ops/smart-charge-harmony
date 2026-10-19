@@ -986,5 +986,14 @@
     "submit": "Submit for review",
     "payments_received": "Payments received",
     "sharing": "Share and print"
+  },
+  "install": {
+    "title": "Install {{app}}",
+    "desc": "Open it from your home screen, full screen like an app. Free, no store needed.",
+    "install": "Install",
+    "later": "Not now",
+    "dismiss": "Close",
+    "ios_step1": "Tap Share in Safari",
+    "ios_step2": "Then tap “Add to Home Screen”"
   }
 }
