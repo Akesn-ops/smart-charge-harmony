@@ -25,11 +25,11 @@ export function OpenStatusLine({ opening, now = Date.now(), className = "" }: { 
   return <span className={`inline-flex max-w-full items-start gap-1.5 text-xs ${open ? "text-muted-foreground" : "font-semibold text-destructive"} ${className}`}><Clock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" /><span className="whitespace-normal break-words">{label}</span></span>;
 }
 
-export function WeeklyHours({ opening }: { opening: ChargerHours }) {
+export function WeeklyHours({ opening, bare = false }: { opening: ChargerHours; bare?: boolean }) {
   const { t } = useTranslation();
   const today = localParts(new Date(), opening.time_zone).weekday;
-  return <section className="mt-6 border-t border-border pt-5">
-    <h2 className="text-sm font-semibold">{t("hours.title")}</h2>
+  return <section className={bare ? "" : "mt-6 border-t border-border pt-5"}>
+    {!bare && <h2 className="text-sm font-semibold">{t("hours.title")}</h2>}
     {opening.hours.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{t("hours.open_24")}</p> : <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       {WEEKDAYS.map((day) => {
         const ranges = opening.hours.filter((h) => h.weekday === day).sort((a, b) => a.opens.localeCompare(b.opens));
