@@ -959,5 +959,32 @@
     "admin_title": "Waiting for in-app payments",
     "admin_drivers": "drivers",
     "admin_hosts": "hosts"
+  },
+  "host_flow": {
+    "today_bookings": "Today's bookings",
+    "to_settle": "To settle",
+    "this_month": "This month",
+    "needs_action": "Needs your attention",
+    "all_clear": "Nothing needs you right now.",
+    "bookings_to_confirm": "Bookings to confirm",
+    "finish_setup": "Finish setting up",
+    "more": "More",
+    "manage": "Manage charger",
+    "settings": "Charger settings",
+    "next": "Next",
+    "step_of": "Step {{step}} of {{total}}",
+    "s_location": "Location",
+    "s_charger": "Charger",
+    "s_photos": "Photos and access",
+    "s_price": "Price and payment",
+    "s_hours": "Opening hours",
+    "s_review": "Review and submit",
+    "days_label": "Open on",
+    "opens": "Opens",
+    "closes": "Closes",
+    "edit_step": "Change",
+    "submit": "Submit for review",
+    "payments_received": "Payments received",
+    "sharing": "Share and print"
   }
 }

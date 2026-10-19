@@ -959,5 +959,32 @@
     "admin_title": "Esperando pagos en la app",
     "admin_drivers": "conductores",
     "admin_hosts": "anfitriones"
+  },
+  "host_flow": {
+    "today_bookings": "Reservas de hoy",
+    "to_settle": "Por cobrar",
+    "this_month": "Este mes",
+    "needs_action": "Requiere tu atención",
+    "all_clear": "Nada pendiente por ahora.",
+    "bookings_to_confirm": "Reservas por confirmar",
+    "finish_setup": "Termina la configuración",
+    "more": "Más",
+    "manage": "Gestionar cargador",
+    "settings": "Ajustes del cargador",
+    "next": "Siguiente",
+    "step_of": "Paso {{step}} de {{total}}",
+    "s_location": "Ubicación",
+    "s_charger": "Cargador",
+    "s_photos": "Fotos y acceso",
+    "s_price": "Precio y pago",
+    "s_hours": "Horario",
+    "s_review": "Revisar y enviar",
+    "days_label": "Abierto los",
+    "opens": "Abre",
+    "closes": "Cierra",
+    "edit_step": "Cambiar",
+    "submit": "Enviar a revisión",
+    "payments_received": "Pagos recibidos",
+    "sharing": "Compartir e imprimir"
   }
 }
