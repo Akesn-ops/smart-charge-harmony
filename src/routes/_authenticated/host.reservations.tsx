@@ -8,6 +8,7 @@ import { ReservationCard } from "@/components/HostReservationCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 import { APP_NAME } from "@/lib/brand";
+import { DayHeading, groupByDay } from "@/components/HostChargerParts";
 
 export const Route = createFileRoute("/_authenticated/host/reservations")({
   head: () => ({
@@ -44,19 +45,24 @@ function HostReservations() {
   }, [refetch]);
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("host.reservations_title")}</h1>
-      <p className="mt-1 font-mono text-xs uppercase text-muted-foreground">{t("host.reservations_live")}</p>
+    <main className="host-calm mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.reservations_title")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t("host.reservations_live")}</p>
 
-      <div className="mt-6 space-y-2">
+      <div className="mt-5 space-y-4">
         {data.length === 0 && (
           <div className="rounded-2xl border border-border bg-card p-8 text-center font-mono text-sm text-muted-foreground">
             {t("host.no_reservations")} <Link to="/host/new" className="underline text-primary">{t("host.add_charger_link")}</Link>
           </div>
         )}
-        {data.map((r) => (
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          <div key={r.id} data-notification-id={r.id} className="rounded-lg"><ReservationCard r={r} refetch={refetch} chargerName={(r as any).chargers?.name} /></div>
+        {groupByDay(data, (r) => r.start_at).map((g) => (
+          <section key={g.key} className="space-y-2">
+            <DayHeading label={g.label} />
+            {g.rows.map((r) => (
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              <div key={r.id} data-notification-id={r.id} className="rounded-lg"><ReservationCard r={r} refetch={refetch} chargerName={(r as any).chargers?.name} /></div>
+            ))}
+          </section>
         ))}
       </div>
     </main>

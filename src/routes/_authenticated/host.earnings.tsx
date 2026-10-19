@@ -9,6 +9,9 @@ import { useCountry } from "@/components/CountryProvider";
 import { formatDateTime } from "@/lib/format-date";
 import { APP_NAME } from "@/lib/brand";
 import { WalletComingSoon } from "@/components/WalletComingSoon";
+import { DayHeading, groupByDay } from "@/components/HostChargerParts";
+import { getHostMoney, getHostStats } from "@/lib/chargers.functions";
+import { formatLbp } from "@/lib/country";
 
 export const Route = createFileRoute("/_authenticated/host/earnings")({
   head: () => ({
@@ -37,11 +40,15 @@ function HostEarnings() {
   const isOffline = (e: { payment_method: string | null }) => e.payment_method !== "wallet";
   const direct = earnings.filter(isOffline);
   const directTotal = direct.reduce((s, e) => s + Number(e.amount), 0);
+  const moneyFn = useServerFn(getHostMoney);
+  const { data: money } = useQuery({ queryKey: ["host-money"], queryFn: () => moneyFn() });
+  const statsFn = useServerFn(getHostStats);
+  const { data: stats } = useQuery({ queryKey: ["host-stats"], queryFn: () => statsFn() });
   const walletTotal = earnings.filter((e) => !isOffline(e)).reduce((s, e) => s + Number(e.amount), 0);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("host.earnings_title")}</h1>
+    <main className="host-calm mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.earnings_title")}</h1>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {walletOn && (
@@ -66,28 +73,52 @@ function HostEarnings() {
 
       {!walletOn && <WalletComingSoon role="host" />}
 
-      <div className="mt-6 space-y-2">
+      {stats && <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <Stat label={t("host.sessions_month")} value={stats.sessions != null ? String(stats.sessions) : "—"} />
+        <Stat label={t("host.avg_rating")} value={stats.avgRating != null ? `★ ${stats.avgRating.toFixed(1)}` : "—"} />
+        <Stat label={t("host.occupancy")} value={stats.occupancy != null ? `${stats.occupancy.toFixed(0)}%` : "—"} />
+      </dl>}
+
+      <div className="mt-6 space-y-4">
         {earnings.length === 0 && (
-          <p className="rounded-2xl border border-border bg-card p-6 text-center font-mono text-sm text-muted-foreground">
-            {t("host.no_payouts")}
-          </p>
+          <p className="rounded-lg border border-border bg-card p-6 text-center text-sm text-muted-foreground">{t("host.no_payouts")}</p>
         )}
-        {earnings.map((e) => (
-          <div key={e.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
-            <div>
-              <div className="font-mono text-xs">{e.description}</div>
-              <div className="text-xs text-muted-foreground">{e.payment_method ? t(`pay_methods.m_${e.payment_method}`, { defaultValue: e.payment_method }) : t("pay_methods.direct")}</div>
-              <div className="font-mono text-[10px] uppercase text-muted-foreground">
-                {formatDateTime(e.created_at)}
+        {groupByDay(earnings, (e) => e.created_at).map((g) => (
+          <section key={g.key} className="space-y-2">
+            <DayHeading label={g.label} />
+            {g.rows.map((e) => (
+              <div key={e.id} className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-card p-3">
+                <div className="min-w-0">
+                  <div className="break-words text-sm font-medium">{e.description}</div>
+                  <div className="text-sm text-muted-foreground">{e.payment_method ? t(`pay_methods.m_${e.payment_method}`, { defaultValue: e.payment_method }) : t("pay_methods.direct")} · <bdi dir="ltr">{formatDateTime(e.created_at)}</bdi></div>
+                </div>
+                <div className="font-display text-lg font-bold text-success" dir="ltr">+{formatUsd(e.amount)}</div>
               </div>
-            </div>
-            {isOffline(e) && <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">{t("host.received_direct_tag")}</span>}
-            <div className="font-display text-lg font-extrabold text-success">
-              +{formatUsd(e.amount)}
-            </div>
-          </div>
+            ))}
+          </section>
         ))}
       </div>
+
+      {(money?.payments ?? []).length > 0 && <details className="group mt-8 rounded-lg border border-border bg-card">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+          <span>{t("host.dash_payments")}</span><span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none">⌄</span>
+        </summary>
+        <div className="space-y-2 px-3 pb-3">
+          {money!.payments.map((p) => (
+            <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-md bg-muted p-3">
+              <div className="min-w-0">
+                <div className="break-words text-sm font-medium">{p.charger} · {p.payment_method ? t(`pay_methods.m_${p.payment_method}`, { defaultValue: p.payment_method }) : t("pay_methods.direct")}</div>
+                <div className="text-xs text-muted-foreground"><bdi dir="ltr">{formatDateTime(p.created_at)}</bdi> · {t(`host.pay_status_${p.status}`)}</div>
+              </div>
+              <div className="text-end" dir="ltr"><div className="font-semibold">{formatUsd(p.amount)}</div><div className="text-xs text-muted-foreground">{formatLbp(p.amount)}</div></div>
+            </div>
+          ))}
+        </div>
+      </details>}
     </main>
   );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return <div className="min-w-0 rounded-lg border border-border bg-card p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 font-display text-lg font-bold" dir="ltr">{value}</dd></div>;
 }
