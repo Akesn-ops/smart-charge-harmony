@@ -36,7 +36,9 @@ export function SetupChecklist({
   power,
   timeZone,
   now,
+  hideWhenComplete = false,
 }: {
+  hideWhenComplete?: boolean;
   chargerId: string;
   approvalStatus: string;
   facts?: HostSetupFacts;
@@ -54,7 +56,7 @@ export function SetupChecklist({
     </Link></Button>
   );
   const here = (hash: string) => (
-    <Button asChild variant="ghost" size="sm" className={linkClass}><Link to="/host" hash={hash}>
+    <Button asChild variant="ghost" size="sm" className={linkClass}><Link to="/host/chargers/$id" params={params} hash={hash}>
       {t("host_kit.go")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
     </Link></Button>
   );
@@ -91,6 +93,7 @@ export function SetupChecklist({
   ];
   const done = steps.filter((s) => s.done).length;
   const pct = Math.round((done / steps.length) * 100);
+  if (hideWhenComplete && done === steps.length) return null;
   return (
     <section className="host-setup mt-5 border-t border-border pt-5" aria-label={t("host_kit.setup_title")}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">

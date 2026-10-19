@@ -232,7 +232,7 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
   body:has(.app-header) { --app-bottom-clearance: calc(64px + env(safe-area-inset-bottom, 0px)); }
   .app-header ~ main, .app-header ~ .explore-screen { margin-bottom: var(--app-bottom-clearance); }
   .app-header ~ .explore-screen { height: calc(100dvh - var(--explore-top, 64px) - var(--app-bottom-clearance)); min-height: 0; }
-  body:has(.app-header) .charger-book-bar { bottom: var(--app-bottom-clearance); }
+  body:has(.app-header) .charger-book-bar, body:has(.app-header) .host-flow-nav { bottom: var(--app-bottom-clearance); }
 }
 .explore-floating { box-shadow: var(--panel-shadow); }
 .explore-filters { scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }

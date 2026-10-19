@@ -55,11 +55,11 @@ export function AppHeader({ role }: { role: "driver" | "host" }) {
     { to: "/app/wallet", label: t("nav.wallet"), icon: Wallet },
   ] : [
     { to: "/host", label: t("nav.dashboard"), icon: LayoutDashboard },
-    { to: "/host", hash: "host-chargers", label: t("nav.chargers"), icon: PlugZap },
+    { to: "/host/chargers", label: t("nav.chargers"), icon: PlugZap },
     { to: "/host/reservations", label: t("nav.reservations"), icon: CalendarDays },
     { to: "/host/earnings", label: t("nav.earnings"), icon: TrendingUp },
   ];
-  const activeMain = mainLinks.map(link => ({ ...link, active: (pathname.replace(/\/$/, "") === link.to) && (link.hash ? hash === link.hash : hash !== "host-chargers") }));
+  const activeMain = mainLinks.map(link => ({ ...link, active: link.to === "/host" ? pathname.replace(/\/$/, "") === "/host" : pathname.startsWith(link.to) }));
   const adminLinks: NavigationItem[] = isAdmin ? [
     { to: "/admin", label: t("admin_overview.nav"), icon: LayoutDashboard },
     { to: "/admin/chargers", label: t("admin.nav"), icon: ClipboardCheck, count: pending?.pending },
