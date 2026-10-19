@@ -2,31 +2,37 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { PaymentMethodsChoices } from "@/components/PaymentMethods";
 import { useServerFn } from "@tanstack/react-start";
 import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
 import { saveChargerDetails } from "@/lib/charger-details.functions";
 import { setChargerPaymentMethods } from "@/lib/payment-methods.functions";
+import { setChargerHours } from "@/lib/charger-hours.functions";
 import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
 import type { Database } from "@/integrations/supabase/types";
-import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, isCityCentre } from "@/lib/country";
+import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, formatUsd, isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
 import { useCountry } from "@/components/CountryProvider";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
+import { Button } from "@/components/ui/button";
+import { WEEKDAYS, hoursProblem, type HoursRange } from "@/lib/opening-hours";
+import { markHoursConfirmed } from "@/lib/host-kit";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
+const CONNECTORS: ConnectorType[] = ["type2", "ccs", "chademo", "nacs", "tesla", "schuko"];
+const STEPS = ["s_location", "s_charger", "s_photos", "s_price", "s_hours", "s_review"] as const;
 
 export const Route = createFileRoute("/_authenticated/host/new")({
   head: () => ({
     meta: [
       { title: `List a charger | ${APP_NAME}` },
-      { name: "description", content: "Register your charging point in your country with address, connector and power, and an AI-suggested price per kWh." },
+      { name: "description", content: "Register your charging point in your country step by step: location, charger, photos, price, opening hours and review." },
       { property: "og:title", content: `List a charger | ${APP_NAME}` },
-      { property: "og:description", content: "Register your charging point in your country with address, connector, power and an AI-suggested price per kWh." },
+      { property: "og:description", content: "Register your charging point step by step: location, charger, photos, price, hours and review." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,17 +47,20 @@ function parsePrice(text: string): number | null {
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 
+const inputCls = "min-h-12 w-full rounded-md border border-border bg-background px-3 text-base focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 function NewCharger() {
   const { t } = useTranslation();
   const { settings } = useCountry();
   const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [stepError, setStepError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [city, setCity] = useState(CITIES[0]?.name ?? "");
   const [loc, setLoc] = useState<PickedLocation>(() => {
     const [latitude, longitude] = CITIES[0]?.coords ?? settings?.mapCenter ?? [0, 0];
     return { address: "", latitude, longitude };
   });
-  const address = loc.address;
   const [connector, setConnector] = useState<ConnectorType>("type2");
   const [powerKw, setPowerKw] = useState(22);
   const [price, setPrice] = useState(settings?.avgPricePerKwh ?? 0);
@@ -59,8 +68,15 @@ function NewCharger() {
   const [photos, setPhotos] = useState<EditablePhoto[]>([]);
   const [accessNote, setAccessNote] = useState("");
   const [methods, setMethods] = useState<string[]>([]);
+  const [always, setAlways] = useState(true);
+  const [openDays, setOpenDays] = useState<number[]>([...WEEKDAYS]);
+  const [opens, setOpens] = useState("08:00");
+  const [closes, setCloses] = useState("22:00");
   const saveMethodsFn = useServerFn(setChargerPaymentMethods);
   const saveDetailsFn = useServerFn(saveChargerDetails);
+  const saveHoursFn = useServerFn(setChargerHours);
+
+  const ranges: HoursRange[] = always ? [] : openDays.map((weekday) => ({ weekday, opens, closes }));
 
   const priceFn = useServerFn(suggestDynamicPrice);
   const priceSuggestion = useMutation({
@@ -71,24 +87,54 @@ function NewCharger() {
     },
   });
 
+  const problemFor = (i: number): string | null => {
+    if (i === 0) {
+      if (!loc.address.trim()) return t("host.form.address_required");
+      if (isCityCentre(loc.latitude, loc.longitude)) return t("host.form.pin_required");
+    }
+    if (i === 1) {
+      if (!name.trim()) return `${t("host.form.name")}: ${t("common.error_generic")}`;
+      if (!(powerKw >= 1)) return `${t("host.form.power")}: ${t("common.error_generic")}`;
+    }
+    if (i === 2 && !photos[0]) return t("verify.photo_required");
+    if (i === 3 && !(price >= 0.01)) return `${t("host.form.price")}: ${t("common.error_generic")}`;
+    if (i === 4 && !always) {
+      if (openDays.length === 0) return t("hours.invalid");
+      const p = hoursProblem(ranges);
+      if (p) return t(p === "overlap" ? "hours.error_overlap" : "hours.invalid");
+    }
+    return null;
+  };
+
+  const go = (to: number) => {
+    if (to > step) {
+      for (let i = step; i < to; i++) {
+        const p = problemFor(i);
+        if (p) { setStep(i); setStepError(p); return; }
+      }
+    }
+    setStepError(null);
+    setStep(to);
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+  };
+
   const createFn = useServerFn(createCharger);
   const create = useMutation({
     mutationFn: async () => {
-      if (!loc.address.trim()) throw new Error(t("host.form.address_required"));
-      if (isCityCentre(loc.latitude, loc.longitude)) throw new Error(t("host.form.pin_required"));
-      const first = photos[0];
-      if (!first) throw new Error(t("verify.photo_required"));
-      const lat = loc.latitude;
-      const lng = loc.longitude;
+      for (let i = 0; i < 5; i++) {
+        const p = problemFor(i);
+        if (p) { setStep(i); throw new Error(p); }
+      }
+      const first = photos[0]!;
       const charger = await createFn({
         data: {
           name,
           description,
-          address,
+          address: loc.address,
           city,
           country: COUNTRY_CODE,
-          latitude: lat,
-          longitude: lng,
+          latitude: loc.latitude,
+          longitude: loc.longitude,
           connector,
           power_kw: powerKw,
           price_per_kwh: price,
@@ -99,45 +145,43 @@ function NewCharger() {
       });
       await saveMethodsFn({ data: { chargerId: charger.id, methods } });
       await saveDetailsFn({ data: { id: charger.id, photoPaths: photos.map((p) => p.path), accessNote } });
+      await saveHoursFn({ data: { id: charger.id, hours: ranges } });
+      markHoursConfirmed(charger.id);
       return charger;
     },
     onSuccess: () => {
       toast.success(t("verify.submitted"));
-      void navigate({ to: "/host" });
+      void navigate({ to: "/host/chargers" });
     },
     onError: (err) => toast.error(friendlyError(err, t)),
   });
 
+  const total = STEPS.length;
+  const pct = Math.round(((step + 1) / total) * 100);
+  const last = step === total - 1;
+
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <span className="inline-block rounded-full bg-primary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground">
-        {t("host.form.new_badge")}
-      </span>
-      <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tighter">{t("host.add_charger")}</h1>
+    <main className="host-flow mx-auto w-full max-w-2xl flex-1 px-4 py-6 pb-32 sm:py-8">
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.add_charger")}</h1>
+      <div className="mt-4">
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="font-semibold">{t(`host_flow.${STEPS[step]}`)}</span>
+          <span className="text-muted-foreground">{t("host_flow.step_of", { step: step + 1, total })}</span>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1} aria-label={t("host_flow.step_of", { step: step + 1, total })}>
+          <div className="h-full rounded-full bg-primary transition-all motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
 
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          create.mutate();
-        }}
-        className="mt-8 rounded-2xl border border-border bg-card p-6 space-y-4"
+        onSubmit={(e) => { e.preventDefault(); if (last) create.mutate(); else go(step + 1); }}
+        className="mt-6 space-y-5 rounded-lg border border-border bg-card p-4 sm:p-6"
+        noValidate
       >
-        <Field label={t("host.form.name")}>
-          <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
-        </Field>
-        <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} />
-        <Field label={t("charger_page.access_note")}>
-          <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-          <span className="block text-xs text-muted-foreground">{t("charger_page.access_help")}</span>
-        </Field>
-        <Field label={t("host.form.description")}>
-          <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("host.form.city")}>
-            <select
-              value={city}
-              onChange={(e) => {
+        {step === 0 && <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("host.form.city")}>
+              <select value={city} onChange={(e) => {
                 const next = e.target.value;
                 setCity(next);
                 // Only re-centre while the pin has not been placed yet.
@@ -145,70 +189,121 @@ function NewCharger() {
                   const [latitude, longitude] = CITY_COORDS[next] ?? CITIES[0]?.coords ?? settings?.mapCenter ?? [0, 0];
                   setLoc((l) => ({ ...l, latitude, longitude }));
                 }
-              }} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              {CITIES.map((c) => (
-                <option key={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t("host.form.country")}>
-            <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm text-muted-foreground">{COUNTRY_NAME}</div>
-          </Field>
-        </div>
-        <LocationPicker value={loc} onChange={setLoc} />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t("host.form.connector")}>
-            <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-              {(["type2", "ccs", "chademo", "nacs", "tesla", "schuko"] as ConnectorType[]).map((c) => (
-                <option key={c} value={c}>{c.toUpperCase()}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t("host.form.power")}>
-            <input type="number" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
-          </Field>
-          <Field label={t("host.form.price")}>
-            <input type="number" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
-          </Field>
-        </div>
-
-        <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-bold uppercase text-primary">{t("host.form.ai_suggested")}</span>
-            <button
-              type="button"
-              onClick={() => priceSuggestion.mutate()}
-              disabled={priceSuggestion.isPending}
-              className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50"
-            >
-              <Sparkles className="size-3" /> {priceSuggestion.isPending ? t("host.form.calculating") : t("host.form.calculate")}
-            </button>
+              }} className={inputCls}>
+                {CITIES.map((c) => <option key={c.name}>{c.name}</option>)}
+              </select>
+            </Field>
+            <Field label={t("host.form.country")}>
+              <div className="flex min-h-12 items-center rounded-md border border-border bg-muted px-3 text-base text-muted-foreground">{COUNTRY_NAME}</div>
+            </Field>
           </div>
-          {priceSuggestion.data?.text && (
-            <p className="mt-2 font-display text-lg font-extrabold text-primary">
-              {priceSuggestion.data.text}
-            </p>
-          )}
-        </div>
+          <LocationPicker value={loc} onChange={setLoc} />
+        </>}
 
-        <PaymentMethodsChoices methods={methods} allowed={settings?.paymentMethods ?? []} onChange={setMethods} disabled={create.isPending} />
-        <button
-          type="submit"
-          disabled={create.isPending}
-          className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
-        >
-          {create.isPending ? t("host.form.saving") : t("host.form.save")}
-        </button>
-        {create.error && <p className="font-mono text-xs text-destructive">{friendlyError(create.error, t)}</p>}
+        {step === 1 && <>
+          <Field label={t("host.form.connector")}>
+            <div className="grid grid-cols-3 gap-2">
+              {CONNECTORS.map((c) => <Button key={c} type="button" variant={connector === c ? "default" : "outline"} aria-pressed={connector === c} onClick={() => setConnector(c)} className="min-h-12">{c.toUpperCase()}</Button>)}
+            </div>
+          </Field>
+          <Field label={`${t("host.form.power")}`}>
+            <input type="number" inputMode="decimal" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} className={inputCls} dir="ltr" />
+          </Field>
+          <Field label={t("host.form.name")}>
+            <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+          </Field>
+          <Field label={t("host.form.description")}>
+            <input value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+          </Field>
+        </>}
+
+        {step === 2 && <>
+          <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} />
+          <Field label={t("charger_page.access_note")}>
+            <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={4} className="w-full rounded-md border border-border bg-background px-3 py-3 text-base focus:border-primary focus:outline-none" />
+            <span className="mt-1 block text-sm text-muted-foreground">{t("charger_page.access_help")}</span>
+          </Field>
+        </>}
+
+        {step === 3 && <>
+          <Field label={t("host.form.price")}>
+            <input type="number" inputMode="decimal" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} className={inputCls} dir="ltr" />
+          </Field>
+          <div className="rounded-lg border border-border bg-muted p-4">
+            <Button type="button" variant="outline" onClick={() => priceSuggestion.mutate()} disabled={priceSuggestion.isPending} className="min-h-12 w-full">
+              <Sparkles className="size-4" />{priceSuggestion.isPending ? t("host.form.calculating") : t("host.form.ai_suggested")}
+            </Button>
+            {priceSuggestion.data?.text && <p className="mt-3 text-sm font-semibold text-primary">{priceSuggestion.data.text}</p>}
+            {priceSuggestion.error && <p role="alert" className="mt-3 text-sm text-destructive">{friendlyError(priceSuggestion.error, t)}</p>}
+          </div>
+          <PaymentMethodsChoices methods={methods} allowed={settings?.paymentMethods ?? []} onChange={setMethods} disabled={create.isPending} />
+        </>}
+
+        {step === 4 && <>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant={always ? "default" : "outline"} aria-pressed={always} onClick={() => setAlways(true)} className="h-auto min-h-12 whitespace-normal">{t("hours.open_24")}</Button>
+            <Button type="button" variant={!always ? "default" : "outline"} aria-pressed={!always} onClick={() => setAlways(false)} className="h-auto min-h-12 whitespace-normal">{t("hours.set_hours")}</Button>
+          </div>
+          {!always && <>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-muted-foreground">{t("host_flow.days_label")}</legend>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                {WEEKDAYS.map((d) => {
+                  const on = openDays.includes(d);
+                  return <Button key={d} type="button" variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => setOpenDays((prev) => on ? prev.filter((x) => x !== d) : [...prev, d].sort())} className="min-h-12 px-1 text-sm">{t(`hours.days.${d}`)}</Button>;
+                })}
+              </div>
+            </fieldset>
+            <div className="grid grid-cols-2 gap-3" dir="ltr">
+              <Field label={t("host_flow.opens")}><input type="time" value={opens} onChange={(e) => setOpens(e.target.value)} className={inputCls} /></Field>
+              <Field label={t("host_flow.closes")}><input type="time" value={closes} onChange={(e) => setCloses(e.target.value)} className={inputCls} /></Field>
+            </div>
+            <p className="text-sm text-muted-foreground">{t("hours.midnight_hint")}</p>
+          </>}
+        </>}
+
+        {step === 5 && <dl className="divide-y divide-border">
+          <Review label={t("host_flow.s_location")} value={`${loc.address || "—"} · ${city}`} onEdit={() => go(0)} />
+          <Review label={t("host_flow.s_charger")} value={`${name || "—"} · ${connector.toUpperCase()} · ${powerKw} kW`} onEdit={() => go(1)} />
+          <Review label={t("host_flow.s_photos")} value={`${photos.length} / 4${accessNote ? ` · ${t("charger_page.access_note")}` : ""}`} onEdit={() => go(2)} />
+          <Review label={t("host_flow.s_price")} value={`${formatUsd(price)}/kWh${methods.length ? ` · ${methods.map((m) => t(`pay_methods.m_${m}`, { defaultValue: m })).join(", ")}` : ""}`} onEdit={() => go(3)} />
+          <Review label={t("host_flow.s_hours")} value={always ? t("hours.open_24") : `${openDays.map((d) => t(`hours.days.${d}`)).join(", ")} · ${opens}–${closes}`} onEdit={() => go(4)} />
+        </dl>}
+
+        {(stepError || create.error) && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{stepError ?? friendlyError(create.error, t)}</p>}
+
+        <div className="host-flow-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-2">
+            <Button type="button" variant="outline" className="min-h-12" disabled={step === 0 || create.isPending} onClick={() => go(step - 1)}>
+              <ArrowLeft className="size-4 rtl:-scale-x-100" />{t("common.back")}
+            </Button>
+            <Button type="submit" className="min-h-12" disabled={create.isPending}>
+              {last ? (create.isPending ? t("host.form.saving") : t("host_flow.submit")) : <>{t("host_flow.next")}<ArrowRight className="size-4 rtl:-scale-x-100" /></>}
+            </Button>
+          </div>
+        </div>
       </form>
     </main>
+  );
+}
+
+function Review({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+      <div className="min-w-0">
+        <dt className="text-sm text-muted-foreground">{label}</dt>
+        <dd className="mt-0.5 break-words text-base font-medium">{value}</dd>
+      </div>
+      <Button type="button" variant="ghost" className="min-h-11" onClick={onEdit}>{t("host_flow.edit_step")}</Button>
+    </div>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[10px] font-bold uppercase text-muted-foreground">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
   );
