@@ -41,7 +41,7 @@ function MyRequests() {
   });
   useNotificationTarget(q.data);
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6">
+    <main className="friendly-form mx-auto w-full max-w-2xl px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-extrabold uppercase">{t("contact.my_requests")}</h1>
         <Link to="/support" className="inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
@@ -94,7 +94,7 @@ function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
           <button disabled={reply.isPending || !body.trim()} className="min-h-11 shrink-0 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
         </form>
       )}
-      {reply.error && <p role="alert" className="mt-2 text-xs text-destructive">{(reply.error as Error).message.startsWith("rate_limited") ? t("contact.rate_limited_day") : friendlyError(reply.error, t)}</p>}
+      {reply.error && <p role="alert" className="form-error mt-2">{(reply.error as Error).message.startsWith("rate_limited") ? t("contact.rate_limited_day") : friendlyError(reply.error, t)}</p>}
     </div>
   );
 }
