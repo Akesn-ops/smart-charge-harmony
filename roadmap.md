@@ -52,3 +52,5 @@
 - [ ] Signed-in driver map and profile interaction checks — blocked: no preview session; own-account session mint reports no matching app account. User must sign in to preview.- [x] Rejected hosts can edit every charger field (name, connector, power, price, access note, payment methods) with ownership-checked writes and resubmit
 - [x] Admin Inbox/Approvals/Payments links with counts reachable on phones
 - [x] Landing network summary explicitly filters approved public chargers; build OK
+
+- Host side simplified: dashboard summary + actions, /host/chargers list, /host/chargers/$id manage page, 6-step add flow, day-grouped reservations/earnings.
