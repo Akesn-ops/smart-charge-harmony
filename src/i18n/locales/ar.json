@@ -959,5 +959,32 @@
     "admin_title": "بانتظار الدفع داخل التطبيق",
     "admin_drivers": "سائقون",
     "admin_hosts": "مضيفون"
+  },
+  "host_flow": {
+    "today_bookings": "حجوزات اليوم",
+    "to_settle": "بانتظار التسوية",
+    "this_month": "هذا الشهر",
+    "needs_action": "يحتاج انتباهك",
+    "all_clear": "لا شيء يحتاجك الآن.",
+    "bookings_to_confirm": "حجوزات بانتظار التأكيد",
+    "finish_setup": "أكمل الإعداد",
+    "more": "المزيد",
+    "manage": "إدارة الشاحن",
+    "settings": "إعدادات الشاحن",
+    "next": "التالي",
+    "step_of": "الخطوة {{step}} من {{total}}",
+    "s_location": "الموقع",
+    "s_charger": "الشاحن",
+    "s_photos": "الصور وطريقة الوصول",
+    "s_price": "السعر والدفع",
+    "s_hours": "ساعات العمل",
+    "s_review": "المراجعة والإرسال",
+    "days_label": "مفتوح أيام",
+    "opens": "يفتح",
+    "closes": "يغلق",
+    "edit_step": "تعديل",
+    "submit": "إرسال للمراجعة",
+    "payments_received": "المدفوعات المستلمة",
+    "sharing": "المشاركة والطباعة"
   }
 }

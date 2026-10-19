@@ -959,5 +959,32 @@
     "admin_title": "En attente des paiements dans l'app",
     "admin_drivers": "conducteurs",
     "admin_hosts": "hôtes"
+  },
+  "host_flow": {
+    "today_bookings": "Réservations du jour",
+    "to_settle": "À régler",
+    "this_month": "Ce mois-ci",
+    "needs_action": "À traiter",
+    "all_clear": "Rien à traiter pour le moment.",
+    "bookings_to_confirm": "Réservations à confirmer",
+    "finish_setup": "Terminer la configuration",
+    "more": "Plus",
+    "manage": "Gérer la borne",
+    "settings": "Réglages de la borne",
+    "next": "Suivant",
+    "step_of": "Étape {{step}} sur {{total}}",
+    "s_location": "Emplacement",
+    "s_charger": "Borne",
+    "s_photos": "Photos et accès",
+    "s_price": "Prix et paiement",
+    "s_hours": "Horaires",
+    "s_review": "Vérifier et envoyer",
+    "days_label": "Ouvert le",
+    "opens": "Ouverture",
+    "closes": "Fermeture",
+    "edit_step": "Modifier",
+    "submit": "Envoyer pour vérification",
+    "payments_received": "Paiements reçus",
+    "sharing": "Partager et imprimer"
   }
 }
