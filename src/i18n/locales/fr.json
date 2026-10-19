@@ -986,5 +986,14 @@
     "submit": "Envoyer pour vérification",
     "payments_received": "Paiements reçus",
     "sharing": "Partager et imprimer"
+  },
+  "install": {
+    "title": "Installer {{app}}",
+    "desc": "Ouvrez-la depuis l’écran d’accueil, en plein écran comme une app. Gratuit, sans store.",
+    "install": "Installer",
+    "later": "Plus tard",
+    "dismiss": "Fermer",
+    "ios_step1": "Touchez Partager dans Safari",
+    "ios_step2": "Puis « Sur l’écran d’accueil »"
   }
 }

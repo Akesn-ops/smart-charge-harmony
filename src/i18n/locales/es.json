@@ -986,5 +986,14 @@
     "submit": "Enviar a revisión",
     "payments_received": "Pagos recibidos",
     "sharing": "Compartir e imprimir"
+  },
+  "install": {
+    "title": "Instala {{app}}",
+    "desc": "Ábrela desde tu pantalla de inicio, a pantalla completa como una app. Gratis, sin tienda.",
+    "install": "Instalar",
+    "later": "Ahora no",
+    "dismiss": "Cerrar",
+    "ios_step1": "Toca Compartir en Safari",
+    "ios_step2": "Luego «Añadir a pantalla de inicio»"
   }
 }

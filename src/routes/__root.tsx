@@ -26,6 +26,7 @@ import { OG_IMAGE, THEME_COLOR } from "@/lib/share-meta";
 import { registerServiceWorker } from "@/lib/service-worker";
 import { useTranslation } from "react-i18next";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { captureAttribution, clearAttribution, readAttribution } from "@/lib/attribution";
 import { recordSignupAttribution } from "@/lib/referrals.functions";
 import { claimMySupportRequests } from "@/lib/support.functions";
@@ -275,6 +276,7 @@ function RootComponent() {
       <Outlet />
       </CountryProvider>
       <OfflineBanner />
+      <InstallPrompt />
       <Toaster position="top-center" richColors />
       </ThemeProvider>
     </QueryClientProvider>
