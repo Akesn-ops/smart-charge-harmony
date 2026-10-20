@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal, Zap } from "lucide-react";
+import { ArrowDown, ArrowUpRight, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { WaslaMark } from "@/components/brand/WaslaMark";
 import { HostLeadForm } from "@/components/HostLeadForm";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, appName } from "@/lib/brand";
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/become-host")({
 });
 
 function HostBrand() {
-  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
 }
 
 function BecomeHostPage() {

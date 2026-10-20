@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
+import { WaslaMark } from '@/components/brand/WaslaMark';
 import { getNetworkSummary } from '@/lib/chargers.functions';
 import { APP_NAME, appName } from '@/lib/brand';
 import { parsePageLang, shareMeta, type PageLang } from '@/lib/share-meta';
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/')({
 
 const languageNames = NATIVE_NAMES;
 function OpeningBrand({ showMaker = true }: { showMaker?: boolean }) {
-  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
 }
 function OpeningPage() {
   const { visitor, countries, userId } = useCountry();
