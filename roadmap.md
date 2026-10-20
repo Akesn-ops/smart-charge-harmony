@@ -54,3 +54,5 @@
 - [x] Landing network summary explicitly filters approved public chargers; build OK
 
 - Host side simplified: dashboard summary + actions, /host/chargers list, /host/chargers/$id manage page, 6-step add flow, day-grouped reservations/earnings.
+- [x] Host campaign landing at /become-host: hero illustration, benefits, 3 steps, 5-question FAQ, unchanged lead form, WhatsApp button, own share image, footer link on opening page; 375px en/fr/ar light/dark checked; build OK
+- [x] Security review: source-map-js fixed via override, Tailwind vite plugin updated; remaining advisories are build-time-only in latest TanStack packages; countries catalog read and locked tables confirmed intentional
