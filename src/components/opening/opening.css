@@ -181,3 +181,26 @@
 }
 
 .opening-coming { margin-block: 28px 0; }
+
+/* Host landing (/become-host) */
+.host-landing-hero { min-height: 0; }
+.host-landing-hero-img { width: 100%; height: auto; border-radius: 16px; display: block; }
+.host-landing-badge { display: inline-flex; align-items: center; border: 1px solid var(--opening-hero-text); border-radius: 999px; padding: 6px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--opening-hero-text); }
+.host-landing-icon { display: inline-flex; align-items: center; justify-content: center; }
+.host-landing-icon svg { width: 18px; height: 18px; }
+.host-landing-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 600; text-decoration: underline; }
+.host-landing-link svg { width: 14px; height: 14px; }
+.host-faq { display: grid; gap: 12px; }
+.host-faq-item { border: 1px solid var(--opening-section-border); background: var(--opening-section-bg); border-radius: 8px; }
+.host-faq-item summary { cursor: pointer; padding: 18px 22px; font-weight: 600; min-height: 44px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.host-faq-item summary::-webkit-details-marker { display: none; }
+.host-faq-item summary::after { content: '+'; font-family: 'Space Grotesk', sans-serif; font-size: 20px; flex-shrink: 0; }
+.host-faq-item[open] summary::after { content: '–'; }
+.host-faq-item p { padding: 0 22px 18px; color: var(--opening-secondary-text); line-height: 1.8; font-size: 15px; }
+.host-form-section { max-width: 680px; }
+.host-whatsapp { margin-top: 18px; }
+.host-whatsapp .opening-button { width: 100%; }
+@media(max-width: 640px) {
+ .host-landing-hero { gap: 20px; }
+ .host-landing-hero-img { border-radius: 10px; }
+}

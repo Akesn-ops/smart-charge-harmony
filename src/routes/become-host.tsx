@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUpRight, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal, Zap } from "lucide-react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { HostLeadForm } from "@/components/HostLeadForm";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, appName } from "@/lib/brand";
@@ -72,7 +71,6 @@ function BecomeHostPage() {
           <div className="opening-languages" role="group" aria-label={t("host_page.badge")}>
             {SUPPORTED_LANGS.map(code => <Button key={code} variant="ghost" className="opening-language" aria-label={NATIVE_NAMES[code]} aria-pressed={language === code} onClick={() => switchLanguage(code)}>{code.toUpperCase()}</Button>)}
           </div>
-          <LanguageSwitcher />
         </div>
       </header>
       <main className="opening-hero-content opening-container host-landing-hero">
