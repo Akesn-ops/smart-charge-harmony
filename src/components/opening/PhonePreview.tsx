@@ -9,7 +9,7 @@ export function PhonePreview({ copy, examples }: { copy: OpeningCopy; examples: 
   return <div className="opening-phone-scene" role="img" aria-label={copy.preview}>
     <div className="opening-phone">
       <div className="opening-phone-camera" />
-      <div className="opening-phone-top"><span className="opening-mini-mark"><Zap size={16} /></span><strong>{copy.nearby}</strong><span className="opening-avatar"><Navigation size={14} /></span></div>
+      <div className="opening-phone-top"><span className="opening-mini-mark"><WaslaMark size={16} /></span><strong>{copy.nearby}</strong><span className="opening-avatar"><Navigation size={14} /></span></div>
       <div className="opening-phone-search"><Search size={14} />{copy.search}</div>
       <div className="opening-map">
         <svg viewBox="0 0 320 390" preserveAspectRatio="none" aria-hidden="true"><path className="opening-map-park" d="M0 0H120L150 95 95 160 0 143Z M270 230 320 210V390H225L210 320Z"/><path className="opening-map-water" d="M275 0C240 80 295 125 254 195S277 320 252 390H320V0Z"/><g className="opening-map-road"><path d="M-20 80 340 260M-20 235 320 65M70-10 115 410M205-10 172 410M0 325 320 345"/></g><g className="opening-map-road-center"><path d="M-20 80 340 260M-20 235 320 65M70-10 115 410M205-10 172 410M0 325 320 345"/></g><path className="opening-map-route" d="M110 290 105 185 182 145 187 80"/></svg>

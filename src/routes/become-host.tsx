@@ -29,7 +29,7 @@ export const Route = createFileRoute("/become-host")({
 });
 
 function HostBrand() {
-  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
 }
 
 function BecomeHostPage() {

@@ -27,7 +27,7 @@ export const Route = createFileRoute('/')({
 
 const languageNames = NATIVE_NAMES;
 function OpeningBrand({ showMaker = true }: { showMaker?: boolean }) {
-  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><Zap /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
 }
 function OpeningPage() {
   const { visitor, countries, userId } = useCountry();
