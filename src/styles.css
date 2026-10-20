@@ -403,3 +403,35 @@ html[dir="rtl"] .admin-screen :is(button, select, textarea, input) { font-family
 @media (max-width: 639px) {
   .friendly-form form > button[type="submit"], .friendly-form form button[type="submit"] { width: 100%; }
 }
+
+/* Brand offline notice and loading shimmer. Scoped, visual only. */
+.offline-banner {
+  background: var(--brand-charcoal);
+  color: var(--brand-white);
+  border: 1px solid color-mix(in oklab, var(--brand-cyan) 40%, transparent);
+  box-shadow: var(--panel-shadow);
+}
+.offline-banner svg { color: var(--brand-cyan); }
+.offline-banner-bar { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+@media (max-width: 420px) {
+  .offline-banner { gap: 0.5rem; padding: 0.625rem 0.75rem; font-size: 0.8125rem; }
+}
+
+.skeleton-brand {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--muted) 65%, var(--background));
+}
+.skeleton-brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand-cyan) 45%, transparent), color-mix(in oklab, var(--brand-charcoal) 8%, transparent), transparent);
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+html[dir="rtl"] .skeleton-brand::after { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-brand::after { animation: none; opacity: 0; }
+}

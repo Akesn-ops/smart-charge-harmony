@@ -57,3 +57,4 @@
 - [x] Host campaign landing at /become-host: hero illustration, benefits, 3 steps, 5-question FAQ, unchanged lead form, WhatsApp button, own share image, footer link on opening page; 375px en/fr/ar light/dark checked; build OK
 - [x] Security review: source-map-js fixed via override, Tailwind vite plugin updated; remaining advisories are build-time-only in latest TanStack packages; countries catalog read and locked tables confirmed intentional
 - [x] Wasla brand mark: two nodes linked by a curved cable (coral + cyan/charcoal) replaces the lightning icon in all logo spots, offline page mark and og-image.png regenerated; favicon/app icons untouched; build OK, 41/41 tests
+- [x] Offline banner and loading shimmer in brand colours: charcoal pill with cyan icon and border above the phone safe area, brand-tinted skeleton shimmer that reverses in RTL and stops under reduced motion; 375px light/dark English/Arabic checked; build OK

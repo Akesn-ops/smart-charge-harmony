@@ -17,9 +17,9 @@ export function OfflineBanner() {
     };
   }, []);
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-center p-3">
+    <div role="status" aria-live="polite" className="offline-banner-bar pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-center p-3">
       {offline && (
-        <p className="pointer-events-auto flex max-w-xl items-center gap-2 rounded-xl border border-border bg-foreground px-4 py-3 text-sm font-medium text-background shadow-lg">
+        <p className="offline-banner pointer-events-auto flex max-w-xl items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg">
           <WifiOff className="size-4 shrink-0" aria-hidden />
           {t("common.offline")}
         </p>
