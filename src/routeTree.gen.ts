@@ -17,6 +17,7 @@ import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as TmpToastCheckRouteImport } from './routes/tmp-toast-check'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -86,6 +87,11 @@ const SolutionsRoute = SolutionsRouteImport.update({
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TmpToastCheckRoute = TmpToastCheckRouteImport.update({
+  id: '/tmp-toast-check',
+  path: '/tmp-toast-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
+  '/tmp-toast-check': typeof TmpToastCheckRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/host': typeof AuthenticatedHostRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
+  '/tmp-toast-check': typeof TmpToastCheckRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/chargers/$id': typeof ChargersIdRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
@@ -348,6 +356,7 @@ export interface FileRoutesById {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
+  '/tmp-toast-check': typeof TmpToastCheckRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -390,6 +399,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/solutions'
     | '/support'
+    | '/tmp-toast-check'
     | '/app'
     | '/host'
     | '/onboarding'
@@ -430,6 +440,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/solutions'
     | '/support'
+    | '/tmp-toast-check'
     | '/onboarding'
     | '/chargers/$id'
     | '/admin/chargers'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/solutions'
     | '/support'
+    | '/tmp-toast-check'
     | '/_authenticated/app'
     | '/_authenticated/host'
     | '/_authenticated/onboarding'
@@ -511,6 +523,7 @@ export interface RootRouteChildren {
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   SolutionsRoute: typeof SolutionsRoute
   SupportRoute: typeof SupportRoute
+  TmpToastCheckRoute: typeof TmpToastCheckRoute
   ChargersIdRoute: typeof ChargersIdRoute
 }
 
@@ -570,6 +583,13 @@ declare module '@tanstack/react-router' {
       path: '/support'
       fullPath: '/support'
       preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tmp-toast-check': {
+      id: '/tmp-toast-check'
+      path: '/tmp-toast-check'
+      fullPath: '/tmp-toast-check'
+      preLoaderRoute: typeof TmpToastCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app': {
@@ -889,6 +909,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   SolutionsRoute: SolutionsRoute,
   SupportRoute: SupportRoute,
+  TmpToastCheckRoute: TmpToastCheckRoute,
   ChargersIdRoute: ChargersIdRoute,
 }
 export const routeTree = rootRouteImport
