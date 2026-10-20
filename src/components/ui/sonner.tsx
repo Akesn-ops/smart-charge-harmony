@@ -30,7 +30,7 @@ const toastClassNames = {
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      className="toaster group"
+      className="toaster group [--normal-border:var(--border)]!"
       toastOptions={{ classNames: toastClassNames }}
       {...props}
     />
