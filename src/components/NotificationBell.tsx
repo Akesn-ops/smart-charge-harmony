@@ -49,14 +49,18 @@ export function NotificationBell() {
         {query.isPending && <p className="p-5 text-sm text-muted-foreground" role="status">{copy.loading}</p>}
         {query.isError && <div className="p-4"><p role="alert" className="text-sm text-destructive">{copy.error}</p><Button variant="ghost" onClick={() => void query.refetch()}>{copy.retry}</Button></div>}
         {!query.isPending && !query.isError && !rows.length && <p className="p-6 text-sm text-muted-foreground">{copy.empty}</p>}
-        {rows.map(row => <Button key={row.id} variant="ghost" className={`h-auto w-full justify-start gap-3 whitespace-normal rounded-none border-b border-border px-4 py-3 text-start ${row.read_at ? "" : "bg-primary/10"}`} onClick={() => {
-          const link = notificationLink(row.link);
-          mark.mutate({ id: row.id });
-          if (link) { setOpen(false); void navigate({ to: link }); }
-        }}>
-          <span className={`mt-1 size-2 shrink-0 self-start rounded-full ${row.read_at ? "bg-muted" : "bg-primary"}`} />
-          <span className="min-w-0"><span className="block break-words text-sm leading-relaxed">{notificationMessage(i18n.language, row.text_key, row.parameters)}</span><time dateTime={row.created_at} className="mt-1 block text-xs font-normal text-muted-foreground">{formatDateTime(row.created_at, i18n.language)}</time></span>
-        </Button>)}
+        {rows.map(row => {
+          const isUnread = !row.read_at;
+          return <Button key={row.id} variant="ghost" aria-current={isUnread ? "true" : undefined} className={`grid h-auto w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 whitespace-normal rounded-none border-b border-border py-3.5 pe-3 ps-3 text-start ${isUnread ? "bg-primary/10" : ""}`} onClick={() => {
+            const link = notificationLink(row.link);
+            mark.mutate({ id: row.id });
+            if (link) { setOpen(false); void navigate({ to: link }); }
+          }}>
+            <span className={`mt-[7px] size-2.5 shrink-0 rounded-full ${isUnread ? "bg-primary ring-2 ring-primary/30" : "bg-muted-foreground/35"}`} />
+            <span className={`min-w-0 break-words text-sm leading-snug ${isUnread ? "font-medium" : "text-muted-foreground"}`}>{notificationMessage(i18n.language, row.text_key, row.parameters)}</span>
+            <time dateTime={row.created_at} className="shrink-0 whitespace-nowrap pt-0.5 text-[11px] font-normal text-muted-foreground">{formatDateTime(row.created_at, i18n.language)}</time>
+          </Button>;
+        })}
         {query.hasNextPage && <Button variant="ghost" className="w-full" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}><ChevronDown className="size-4" />{copy.more}</Button>}
       </div>
       {mark.isError && <p role="alert" className="p-3 text-xs text-destructive">{copy.error}</p>}
