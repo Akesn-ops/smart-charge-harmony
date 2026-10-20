@@ -23,10 +23,12 @@ type ShareMetaInput = {
   type?: "website" | "article";
   /** Language asked for by ?lang=; makes the canonical link point at that variant. */
   lang?: PageLang;
+  /** Absolute share image URL; defaults to the site-wide card. */
+  image?: string;
 };
 
 /** Open Graph + Twitter tags for a public page; never pass signed-in or host data in here. */
-export function shareMeta({ title, description, path, type = "website", lang }: ShareMetaInput) {
+export function shareMeta({ title, description, path, type = "website", lang, image = OG_IMAGE }: ShareMetaInput) {
   const url = lang ? langUrl(path, lang) : `${SITE_URL}${path}`;
   return {
     meta: [
