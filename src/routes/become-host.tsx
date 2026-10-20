@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal, Zap } from "lucide-react";
+import { ArrowDown, ArrowUpRight, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { WaslaMark } from "@/components/brand/WaslaMark";
 import { HostLeadForm } from "@/components/HostLeadForm";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, appName } from "@/lib/brand";

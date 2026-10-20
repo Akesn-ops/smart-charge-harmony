@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BatteryCharging, MessageCircle, PlugZap, ShieldCheck, Sun, Zap } from 'lucide-react';
+import { WaslaMark } from '@/components/brand/WaslaMark';
 import { getNetworkSummary } from '@/lib/chargers.functions';
 import { APP_NAME, appName } from '@/lib/brand';
 import { parsePageLang, shareMeta, type PageLang } from '@/lib/share-meta';

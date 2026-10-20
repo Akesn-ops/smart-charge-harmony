@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Zap, Search, MapPin, Navigation } from 'lucide-react';
+import { WaslaMark } from '@/components/brand/WaslaMark';
 import { Button } from '@/components/ui/button';
 import type { OpeningCopy } from './copy';
 
