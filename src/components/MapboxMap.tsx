@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LocateFixed } from "lucide-react";
-import { formatMoney, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
+import { formatMoney, formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
 import type { MapCharger, MapPoint } from "@/lib/map-types";
 import { isPowerStale } from "@/lib/power-status";
 
@@ -87,6 +87,16 @@ function cssVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+/** Font stack the loaded style already serves, so the cluster count always renders. */
+function labelFont(map: mapboxgl.Map): string[] {
+  for (const layer of map.getStyle()?.layers ?? []) {
+    if (layer.type !== "symbol") continue;
+    const font = map.getLayoutProperty(layer.id, "text-font");
+    if (Array.isArray(font) && font.length && font.every((f) => typeof f === "string")) return font as string[];
+  }
+  return ["Open Sans Bold", "Arial Unicode MS Bold"];
+}
+
 /** Clustered charger points: circles with a count when zoomed out. */
 function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
   const data: GeoJSON.FeatureCollection = {
@@ -120,7 +130,7 @@ function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
     type: "symbol",
     source: CHARGER_SRC,
     filter: ["has", "point_count"],
-    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"] },
+    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-font": labelFont(map), "text-allow-overlap": true, "text-ignore-placement": true },
     paint: { "text-color": cssVar("--accent-foreground") },
   });
   map.on("click", "cl-cluster", (e) => {
@@ -142,6 +152,9 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh`);
   el.dir = "ltr";
   el.className = "map-price-pin";
+  el.dataset.charger = c.id;
+  el.dataset.demo = String(!!c.is_demo);
+  el.style.zIndex = "2";
   el.dataset.selected = String(selected);
   el.dataset.unavailable = String(!c.is_available);
   el.dataset.closed = String(!!c.closed);
@@ -150,7 +163,7 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   const price = document.createElement("bdi");
   price.className = "map-pin-price";
   price.dir = "ltr";
-  price.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatMoney(c.price_per_kwh, c.currency)}`;
+  price.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatUsd(c.price_per_kwh, c.currency)}`;
   el.append(price);
   return el;
 }
@@ -159,6 +172,7 @@ function endpointEl(kind: "start" | "end") {
   const el = document.createElement("div");
   el.className = "map-endpoint";
   el.dataset.kind = kind;
+  el.style.zIndex = "1";
   return el;
 }
 
@@ -295,9 +309,20 @@ export default function MapboxMap({
       const clusters = map.queryRenderedFeatures({ layers: ["cl-cluster"] });
       let pending = clusters.length;
       const apply = () => {
-        for (const m of markersRef.current) {
-          const id = (m.getElement() as HTMLElement).dataset.charger;
-          if (id) m.getElement().style.visibility = clustered.has(id) ? "hidden" : "";
+        // Pins inside a cluster are hidden; of pins that would overlap, only the first (selected/stops first) shows.
+        const pins = markersRef.current
+          .map((m) => m.getElement() as HTMLElement)
+          .filter((el) => el.dataset.charger);
+        const rank = (el: HTMLElement) => (el.dataset.selected === "true" || el.dataset.stop === "true" ? 0 : 1);
+        const shown: { x: number; y: number }[] = [];
+        for (const el of pins.sort((a, b) => rank(a) - rank(b))) {
+          const m = markersRef.current.find((mk) => mk.getElement() === el)!;
+          const pt = map.project(m.getLngLat());
+          const hide =
+            clustered.has(el.dataset.charger!) ||
+            (rank(el) === 1 && shown.some((s) => Math.abs(s.x - pt.x) < 64 && Math.abs(s.y - pt.y) < 28));
+          el.style.visibility = hide ? "hidden" : "";
+          if (!hide) shown.push({ x: pt.x, y: pt.y });
         }
       };
       if (!pending) return apply();
@@ -312,6 +337,7 @@ export default function MapboxMap({
     };
     map.on("moveend", syncClusters);
     map.on("sourcedata", syncClusters);
+    map.on("idle", syncClusters);
     for (const c of chargers) {
       const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
       el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.closed ? ` · ${t("hours.closed")}` : ""}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
@@ -329,6 +355,7 @@ export default function MapboxMap({
     return () => {
       map.off("moveend", syncClusters);
       map.off("sourcedata", syncClusters);
+      map.off("idle", syncClusters);
     };
       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargers, selectedId, onSelect, start, end, ready, stopIds.join(",")]);
