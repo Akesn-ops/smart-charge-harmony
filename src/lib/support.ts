@@ -1,4 +1,12 @@
 import { settingsFor } from "./country";
+import { APP_NAME } from "./brand";
+
+/** Temporary: Ahmad's own address until support@ is created at launch. Change only here. */
+export const SUPPORT_EMAIL = "ahmad.homaidan@akesn.com";
+
+export function supportEmailUrl(subject: string = `${APP_NAME} help`) {
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}
 
 function supportNumber() {
   if (typeof window === "undefined") return "";

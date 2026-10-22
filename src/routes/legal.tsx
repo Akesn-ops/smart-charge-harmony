@@ -5,6 +5,7 @@ import { applyPageLanguage } from "@/i18n";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { supportPhoneDisplay, whatsappUrl } from "@/lib/support";
+import { useCountry } from "@/components/CountryProvider";
 import { APP_NAME } from "@/lib/brand";
 import { parsePageLang, shareMeta, type PageLang } from "@/lib/share-meta";
 
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/legal")({
 const SECTIONS = ["about", "payments", "energy", "responsibility", "data", "privacy", "host_leads", "deletion", "contact"] as const;
 
 function LegalPage() {
+  const { settings } = useCountry();
   const { lang } = Route.useSearch();
   const { t } = usePageTranslation(lang);
   useEffect(() => { if (lang) applyPageLanguage(lang); }, [lang]);
@@ -43,7 +45,7 @@ function LegalPage() {
           <section key={k} className="mt-8">
             <h2 className="font-display text-xl font-extrabold">{t(`legal.${k}_title`)}</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{t(`legal.${k}_body`, { phone: supportPhoneDisplay() })}</p>
-            {k === "contact" && (
+            {k === "contact" && settings?.supportWhatsapp && (
               <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" dir="ltr" className="mt-2 inline-block text-sm font-semibold text-primary underline">
                 WhatsApp {supportPhoneDisplay()}
               </a>
