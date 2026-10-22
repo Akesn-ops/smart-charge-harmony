@@ -508,6 +508,8 @@
     "host_leads_body": "If you ask to be called about hosting, we keep the details you enter (name, phone, optional email, country, place and message) and your first campaign link. We use them only to contact you about hosting, and we delete them when you ask us to — use the contact form in the app."
   },
   "support": {
+    "contact_us": "Contact us",
+    "email_us": "Email us",
     "whatsapp": "Help on WhatsApp",
     "dispute": "If you and the host disagree about the reading or the payment, message us and we'll help sort it out."
   },

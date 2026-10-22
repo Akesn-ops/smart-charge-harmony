@@ -508,6 +508,8 @@
     "host_leads_body": "Si pides que te llamemos para ser anfitrión, conservamos los datos que ingresas (nombre, teléfono, correo opcional, país, lugar y mensaje) y tu primer enlace de campaña. Los usamos solo para contactarte sobre el alojamiento de cargadores y los eliminamos cuando lo pidas, mediante el formulario de contacto de la app."
   },
   "support": {
+    "contact_us": "Contáctanos",
+    "email_us": "Escríbenos por correo",
     "whatsapp": "Ayuda por WhatsApp",
     "dispute": "Si tú y el anfitrión no están de acuerdo con la lectura o el pago, escríbenos y te ayudaremos a resolverlo."
   },

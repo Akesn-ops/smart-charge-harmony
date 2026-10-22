@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUpRight, LifeBuoy, MessageCircle, PlugZap, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { WaslaMark } from "@/components/brand/WaslaMark";
 import { HostLeadForm } from "@/components/HostLeadForm";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ function HostBrand() {
 
 function BecomeHostPage() {
   const { t, i18n } = useTranslation();
-  const { visitor } = useCountry();
+  const { visitor, settings } = useCountry();
   const navigate = useNavigate();
   const { lang, country } = Route.useSearch();
   // ?lang= wins, then a language the visitor picked on this device, then the suggestion from where they are.
@@ -122,10 +122,12 @@ function BecomeHostPage() {
       <div className="opening-section-heading"><h2>{t("host_page.form_title")}</h2><p className="opening-section-note">{t("host_lead.subtitle")}</p></div>
       <HostLeadForm initialCountry={country} />
       <div className="host-whatsapp">
-        <Button asChild className="opening-button opening-button-cyan"><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer"><MessageCircle />{t("host_page.whatsapp")}</a></Button>
+        {settings?.supportWhatsapp
+          ? <Button asChild className="opening-button opening-button-cyan"><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer"><MessageCircle />{t("host_page.whatsapp")}</a></Button>
+          : <Button asChild className="opening-button opening-button-cyan"><Link to="/support"><LifeBuoy />{t("support.contact_us")}</Link></Button>}
       </div>
     </section>
 
-    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><HostBrand /><nav aria-label={t("host_page.nav_contact")}><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{t("support.whatsapp")}</a><Link to="/solutions">{t("host_page.nav_solutions")}</Link><Link to="/support">{t("host_page.nav_contact")}</Link><Link to="/legal">{t("host_page.nav_terms")}</Link></nav></div></div></footer>
+    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><HostBrand /><nav aria-label={t("host_page.nav_contact")}>{settings?.supportWhatsapp && <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{t("support.whatsapp")}</a>}<Link to="/solutions">{t("host_page.nav_solutions")}</Link><Link to="/support">{t("host_page.nav_contact")}</Link><Link to="/legal">{t("host_page.nav_terms")}</Link></nav></div></div></footer>
   </div>;
 }

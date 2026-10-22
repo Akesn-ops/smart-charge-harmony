@@ -7,6 +7,8 @@ import { applyPageLanguage } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Mail } from "lucide-react";
+import { supportEmailUrl } from "@/lib/support";
 import { WhatsAppHelp } from "@/components/Support";
 import { SupportAssistant } from "@/components/SupportAssistant";
 import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } from "@/lib/support.functions";
@@ -41,7 +43,7 @@ export const Route = createFileRoute("/support")({
 function SupportPage() {
   const search = Route.useSearch();
   const { t, i18n } = usePageTranslation(search.lang);
-  const { countries } = useCountry();
+  const { countries, settings } = useCountry();
   useEffect(() => { if (search.lang) applyPageLanguage(search.lang); }, [search.lang]);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
@@ -94,8 +96,6 @@ function SupportPage() {
       <main className="friendly-form mx-auto max-w-xl px-4 py-8 sm:py-10">
         <h1 className="font-display text-3xl font-extrabold">{t("contact.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("contact.subtitle")}</p>
-        <div className="mt-3"><WhatsAppHelp compact /></div>
-        {signedIn ? <SupportAssistant /> : signedIn === false ? <p className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary underline">{t("assistant.sign_in")}</Link></p> : null}
 
         {send.isSuccess ? (
           <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/10 p-5">
@@ -147,6 +147,11 @@ function SupportPage() {
             </Button>
           </form>
         )}
+        {signedIn ? <SupportAssistant /> : signedIn === false ? <p className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary underline">{t("assistant.sign_in")}</Link></p> : null}
+        <section className="mt-6 flex flex-wrap items-center gap-3">
+          <a href={supportEmailUrl()} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"><Mail className="size-4" /> {t("support.email_us")}</a>
+          {settings?.supportWhatsapp && <WhatsAppHelp />}
+        </section>
       </main>
     </div>
   );

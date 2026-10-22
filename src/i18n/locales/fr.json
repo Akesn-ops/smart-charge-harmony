@@ -508,6 +508,8 @@
     "host_leads_body": "Si vous demandez à être appelé au sujet de l’accueil d’une borne, nous conservons les informations saisies (nom, téléphone, e-mail facultatif, pays, lieu et message) et votre premier lien de campagne. Nous les utilisons uniquement pour vous contacter à ce sujet et les supprimons sur simple demande, via le formulaire de contact de l’application."
   },
   "support": {
+    "contact_us": "Nous contacter",
+    "email_us": "Nous écrire par e-mail",
     "whatsapp": "Assistance sur WhatsApp",
     "dispute": "Si vous et l'hôte n'êtes pas d'accord sur le relevé ou le paiement, envoyez-nous un message et nous vous aiderons à régler le problème."
   },
