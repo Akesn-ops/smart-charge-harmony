@@ -225,7 +225,7 @@ export default function MapboxMap({
     map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), side);
     const geo = new mapboxgl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true },
-      trackUserLocation: true,
+      trackUserLocation: false,
       showUserLocation: true,
       showAccuracyCircle: true,
       fitBoundsOptions: { maxZoom: 14 },

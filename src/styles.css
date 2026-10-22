@@ -230,7 +230,7 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .app-header .group > span:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1023px) {
   body:has(.app-header) { --app-bottom-clearance: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .app-header ~ main, .app-header ~ .explore-screen { margin-bottom: var(--app-bottom-clearance); }
+  .app-header ~ main, .app-header ~ .explore-screen, .app-header ~ .bottom-clear { margin-bottom: var(--app-bottom-clearance); }
   .app-header ~ .explore-screen { height: calc(100dvh - var(--explore-top, 64px) - var(--app-bottom-clearance)); min-height: 0; }
   body:has(.app-header) .charger-book-bar, body:has(.app-header) .host-flow-nav { bottom: var(--app-bottom-clearance); }
 }

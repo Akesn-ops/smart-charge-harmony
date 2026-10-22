@@ -102,8 +102,10 @@ export function useRealtimeNotifications(role: Role) {
         .on(
           "postgres_changes",
           { event: "UPDATE", schema: "public", table: "chargers" },
-          (payload) => {
+          async (payload) => {
             const next = payload.new as {
+              id?: string;
+              host_id?: string | null;
               name?: string;
               is_available?: boolean;
               price_per_kwh?: number;
@@ -113,6 +115,18 @@ export function useRealtimeNotifications(role: Role) {
               price_per_kwh?: number;
             } | null;
             refresh();
+            // Toasts only for chargers the user hosts or has an open booking at.
+            if (next.host_id !== userId) {
+              if (!next.id) return;
+              const { data: booked } = await supabase
+                .from("reservations")
+                .select("id")
+                .eq("driver_id", userId)
+                .eq("charger_id", next.id)
+                .in("status", ["pending", "confirmed"])
+                .limit(1);
+              if (cancelled || !booked?.length) return;
+            }
             const name = next.name ?? "";
             if (prev && next.is_available !== prev.is_available) {
               if (next.is_available) toast.success(t("realtime.charger_available", { name }));
