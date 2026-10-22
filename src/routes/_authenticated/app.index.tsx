@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, lazy, useEffect, useMemo, useState, useRef } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
@@ -17,7 +17,6 @@ import { recommendCharger } from "@/lib/ai.functions";
 import { getProfile } from "@/lib/profiles.functions";
 import { Input } from "@/components/ui/input";
 import { ensureDemoNetwork } from "@/lib/demo.functions";
-import { HowItWorks } from "@/components/HowItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import type { MapCharger } from "@/lib/map-types";
@@ -85,6 +84,7 @@ function DriverExplore() {
   const [sheet, setSheet] = useState<SheetState>("collapsed");
   const [panelHidden, setPanelHidden] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const dragStart = useRef<number | null>(null);
@@ -140,7 +140,7 @@ function DriverExplore() {
     }).sort((a, b) => haversine(center, [Number(a.latitude), Number(a.longitude)]) - haversine(center, [Number(b.latitude), Number(b.longitude)]));
   }, [chargers, connectorFilter, center, poweredOnly, openOnly, openIds, reports, now]);
 
-  const mapChargers: MapCharger[] = filtered.map((c) => ({
+  const mapChargers: MapCharger[] = useMemo(() => filtered.map((c) => ({
     id: c.id,
     name: c.name,
     latitude: Number(c.latitude),
@@ -153,9 +153,17 @@ function DriverExplore() {
     is_demo: c.is_demo,
     powerReport: reports.get(c.id),
     closed: !openIds.has(c.id),
-  }));
+  })), [filtered, reports, openIds]);
 
-  const selected = filtered.find((c) => c.id === selectedId) ?? filtered[0];
+  // The card shows only after the driver taps a pin or a list row.
+  const selected = filtered.find((c) => c.id === selectedId);
+
+  // One overlay at a time: opening the list or the filters closes the card.
+  useEffect(() => {
+    if (sheet !== "collapsed" || filtersOpen || aiOpen) setSelectedId(undefined);
+  }, [sheet, filtersOpen, aiOpen]);
+  const selectCharger = useCallback((id: string) => { setSelectedId(id); setSheet("collapsed"); setFiltersOpen(false); setAiOpen(false); }, []);
+  const closeOverlays = useCallback(() => { setSheet("collapsed"); setFiltersOpen(false); setAiOpen(false); }, []);
 
   const activeFilters = (poweredOnly ? 1 : 0) + (openOnly ? 1 : 0) + (connectorFilter !== "all" ? 1 : 0);
 
@@ -164,19 +172,22 @@ function DriverExplore() {
       <h1 className="sr-only">{t("driver.explore_title")}</h1>
       <div className="absolute inset-0">
         <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={(id) => { setSelectedId(id); setSheet("collapsed"); }} bottomPadding={sheetPadding} onViewChange={setViewCenter} onMapClick={() => { setSheet("collapsed"); setFiltersOpen(false); }} />
+          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={sheetPadding} onViewChange={setViewCenter} onMapClick={closeOverlays} />
         </Suspense>
       </div>
       <div className="explore-search absolute inset-x-3 top-3 z-30 mx-auto max-w-2xl sm:inset-x-5">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); setSelectedId(result.chargerId); }}>
+            <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); setFiltersOpen(false); setAiOpen(false); setSelectedId(result.chargerId); }}>
               <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
             </MapSearch>
           </div>
-          <Button variant="outline" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} aria-label={t("explore.filters")} className="explore-floating relative min-h-12 shrink-0 gap-2 rounded-lg bg-card px-3">
+          <Button variant="outline" onClick={() => { setAiOpen(false); setFiltersOpen((v) => !v); }} aria-expanded={filtersOpen} aria-label={t("explore.filters")} className="explore-floating relative min-h-12 shrink-0 gap-2 rounded-lg bg-card px-3">
             <SlidersHorizontal className="size-4" /><span className="hidden sm:inline">{t("explore.filters")}</span>
             {activeFilters > 0 && <span className="explore-filter-badge" aria-label={t("driver.filter")}>{activeFilters}</span>}
+          </Button>
+          <Button variant="outline" onClick={() => { setFiltersOpen(false); setSheet("collapsed"); setAiOpen((v) => !v); }} aria-expanded={aiOpen} aria-label={t("driver.ai_pick")} className="explore-floating min-h-12 shrink-0 gap-2 rounded-lg bg-card px-3">
+            <Sparkles className="size-4" /><span className="hidden sm:inline">{t("driver.ai_pick")}</span>
           </Button>
         </div>
         {filtersOpen && (
@@ -192,7 +203,7 @@ function DriverExplore() {
         )}
       </div>
       {selected && (
-        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" style={{ bottom: sheetPadding }}>
+        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" style={{ bottom: panelHidden ? 68 : sheetPadding }}>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className={`truncate text-sm font-semibold ${selected.is_available ? "" : "line-through"}`}>{selected.name}</p>
@@ -206,6 +217,13 @@ function DriverExplore() {
           <Button variant={selected.is_demo ? "outline" : "default"} onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="mt-2 min-h-11 w-full">{copy.details}</Button>
         </div>
       )}
+      <div hidden={!aiOpen} role="dialog" aria-label={t("driver.ai_pick")} className="explore-floating absolute inset-x-0 bottom-0 z-30 max-h-[80%] overflow-y-auto rounded-t-lg border border-border bg-card p-4 text-xs text-muted-foreground">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-foreground">{t("driver.ai_pick")}</h2>
+          <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("common.close")} onClick={() => setAiOpen(false)}><X className="size-4" /></Button>
+        </div>
+        <AiPick chargers={filtered} viewCenter={viewCenter} />
+      </div>
       <section ref={sheetRef} data-state={sheet} data-hidden={panelHidden} aria-label={copy.nearby} className="explore-sheet explore-floating absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-lg border border-border bg-card">
         <Button variant="ghost" className="explore-sheet-handle w-full shrink-0 rounded-none" aria-label={sheet === "collapsed" ? copy.expand : copy.collapse} aria-expanded={sheet !== "collapsed"}
           onPointerDown={(event) => { dragStart.current = event.clientY; event.currentTarget.setPointerCapture(event.pointerId); }}
@@ -232,7 +250,7 @@ function DriverExplore() {
               />
             ))}
             {filtered.map((c) => (
-              <Button key={c.id} variant="ghost" onClick={() => { setSelectedId(c.id); setSheet("collapsed"); }} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
+              <Button key={c.id} variant="ghost" onClick={() => selectCharger(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
                 {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
                 <span className="min-w-0 flex-1">
                   <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
@@ -247,16 +265,10 @@ function DriverExplore() {
               </Button>
             ))}
           </div>
-          <div className="shrink-0 border-t border-border px-4 py-2">
-            <details className="text-xs text-muted-foreground">
-              <summary className="flex min-h-11 cursor-pointer items-center py-1">{t("driver.ai_pick")} · {copy.details}</summary>
-              <div className="py-2"><AiPick chargers={filtered} viewCenter={viewCenter} /><HowItWorks role="driver" /></div>
-            </details>
-          </div>
         </div>
       </section>
       {panelHidden && (
-        <Button variant="outline" onClick={() => { setPanelHidden(false); setSheet("half"); }} className="explore-floating absolute bottom-3 start-3 z-20 min-h-11 gap-2 rounded-full bg-card px-4 text-xs font-semibold">
+        <Button variant="outline" onClick={() => { setPanelHidden(false); setAiOpen(false); setSheet("half"); }} className="explore-floating absolute bottom-3 start-3 z-20 min-h-11 gap-2 rounded-full bg-card px-4 text-xs font-semibold">
           <ChevronUp className="size-4" />{t("explore.show_list")}
         </Button>
       )}

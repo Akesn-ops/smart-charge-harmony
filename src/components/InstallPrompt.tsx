@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useRouterState } from "@tanstack/react-router";
 import { Download, Share, SquarePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
@@ -7,6 +8,8 @@ import { APP_NAME } from "@/lib/brand";
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 const KEY = "wasla:install-dismissed";
+// Screens where the card would cover the map, the trip plan or a booking/session action.
+const QUIET_ROUTES = /^\/(app\/?$|app\/(trip|chargers|reservations|sessions))/;
 
 /** Mobile-only "Install" card: native prompt on Android/Chrome, Share → Add to Home Screen steps on iOS Safari. */
 export function InstallPrompt() {
@@ -14,6 +17,7 @@ export function InstallPrompt() {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [show, setShow] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     const standalone =
@@ -66,7 +70,7 @@ export function InstallPrompt() {
     setShow(false);
   };
 
-  if (!show) return null;
+  if (!show || QUIET_ROUTES.test(pathname)) return null;
 
   return (
     <div

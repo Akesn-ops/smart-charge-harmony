@@ -183,7 +183,7 @@ function TripPlanner() {
   const routeFailed = plan.error?.message?.includes("route_failed");
 
   return (
-    <div className="flex flex-1 flex-col lg:flex-row">
+    <div className="bottom-clear flex flex-1 flex-col lg:flex-row">
       {/* Side panel */}
       <aside className="w-full border-e border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
         <div className="border-b border-border p-4">

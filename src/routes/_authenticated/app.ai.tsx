@@ -53,7 +53,7 @@ function AIChat() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
+    <div className="bottom-clear mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
       <div className="mb-4">
         <span className="inline-flex items-center gap-2 rounded-lg bg-surface px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
           <Sparkles className="size-3" /> {t("driver.ask_ai")}
