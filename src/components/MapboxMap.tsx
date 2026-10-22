@@ -83,21 +83,7 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
 
 const CHARGER_SRC = "cl-chargers";
 
-function cssVar(name: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-/** Font stack the loaded style already serves, so the cluster count always renders. */
-function labelFont(map: mapboxgl.Map): string[] {
-  for (const layer of map.getStyle()?.layers ?? []) {
-    if (layer.type !== "symbol") continue;
-    const font = map.getLayoutProperty(layer.id, "text-font");
-    if (Array.isArray(font) && font.length && font.every((f) => typeof f === "string")) return font as string[];
-  }
-  return ["Open Sans Bold", "Arial Unicode MS Bold"];
-}
-
-/** Clustered charger points: circles with a count when zoomed out. */
+/** Clustered charger points: the source groups nearby chargers when zoomed out. */
 function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
   const data: GeoJSON.FeatureCollection = {
     type: "FeatureCollection",
@@ -112,37 +98,8 @@ function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
     src.setData(data);
     return;
   }
+  // Only used for grouping; the groups themselves are drawn as HTML markers (see clusterEl).
   map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: true, clusterMaxZoom: 13, clusterRadius: 48 });
-  map.addLayer({
-    id: "cl-cluster",
-    type: "circle",
-    source: CHARGER_SRC,
-    filter: ["has", "point_count"],
-    paint: {
-      "circle-color": cssVar("--accent"),
-      "circle-radius": 18,
-      "circle-stroke-width": 2,
-      "circle-stroke-color": cssVar("--accent-foreground"),
-    },
-  });
-  map.addLayer({
-    id: "cl-cluster-count",
-    type: "symbol",
-    source: CHARGER_SRC,
-    filter: ["has", "point_count"],
-    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-font": labelFont(map), "text-allow-overlap": true, "text-ignore-placement": true },
-    paint: { "text-color": cssVar("--accent-foreground") },
-  });
-  map.on("click", "cl-cluster", (e) => {
-    const feature = map.queryRenderedFeatures(e.point, { layers: ["cl-cluster"] })[0];
-    const clusterId = feature?.properties?.cluster_id;
-    if (clusterId == null) return;
-    (map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource).getClusterExpansionZoom(clusterId, (err, zoom) => {
-      if (err || zoom == null) return;
-      const center = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
-      map.easeTo({ center, zoom });
-    });
-  });
 }
 
 /** Compact pin: just the price; demo chargers get a lighter outline. */
@@ -168,11 +125,26 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   return el;
 }
 
+const PLUG_ICON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>';
+
+/** Group of nearby chargers: same pill as the price pins, with a plug and the count. */
+function clusterEl(count: number, label: string) {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.dir = "ltr";
+  el.className = "map-price-pin map-cluster-pin";
+  el.style.zIndex = "0";
+  el.setAttribute("aria-label", label);
+  el.innerHTML = `<span class="map-cluster-inner">${PLUG_ICON}<bdi class="map-pin-price">${count}</bdi></span>`;
+  return el;
+}
+
 function endpointEl(kind: "start" | "end") {
   const el = document.createElement("div");
   el.className = "map-endpoint";
   el.dataset.kind = kind;
-  el.style.zIndex = "1";
+  el.style.zIndex = "3";
   return el;
 }
 
@@ -210,6 +182,7 @@ export default function MapboxMap({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const geoRef = useRef<mapboxgl.GeolocateControl | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const clusterMarkersRef = useRef<Map<number, mapboxgl.Marker>>(new Map());
   const routeRef = useRef(routeLine);
   routeRef.current = routeLine;
   const chargersRef = useRef(chargers);
@@ -235,6 +208,7 @@ export default function MapboxMap({
       attributionControl: true,
     });
     mapRef.current = map;
+    const clusterMarkers = clusterMarkersRef.current;
     const side = rtl ? "top-left" : "top-right";
     map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), side);
     const geo = new mapboxgl.GeolocateControl({
@@ -255,7 +229,7 @@ export default function MapboxMap({
     });
     map.on("click", (e) => {
       // Pin clicks stopPropagation on their element, so this only fires for the map itself.
-      if ((e.originalEvent.target as HTMLElement | null)?.closest(".map-price-pin")) return;
+      if ((e.originalEvent.target as HTMLElement | null)?.closest(".map-price-pin, .map-cluster-pin")) return;
       mapClickRef.current?.();
     });
 
@@ -282,6 +256,7 @@ export default function MapboxMap({
     return () => {
       obs.disconnect();
       ro.disconnect();
+      clusterMarkers.clear();
       map.remove();
       mapRef.current = null;
     };
@@ -304,9 +279,43 @@ export default function MapboxMap({
     // Hide the price pins that are folded into a cluster circle.
     const syncClusters = () => {
       const src = map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource | undefined;
-      if (!src || !map.getLayer("cl-cluster")) return;
+      if (!src) return;
       const clustered = new Set<string>();
-      const clusters = map.queryRenderedFeatures({ layers: ["cl-cluster"] });
+      // One feature per group (a group can appear in several tiles), inside the current view.
+      const bounds = map.getBounds();
+      const byCluster = new Map<number, mapboxgl.GeoJSONFeature>();
+      for (const f of map.querySourceFeatures(CHARGER_SRC, { filter: ["has", "point_count"] })) {
+        const id = f.properties?.cluster_id;
+        if (id == null || byCluster.has(id)) continue;
+        const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates;
+        if (bounds && bounds.contains([lng, lat])) byCluster.set(id, f);
+      }
+      for (const [id, m] of clusterMarkersRef.current) {
+        if (!byCluster.has(id)) { m.remove(); clusterMarkersRef.current.delete(id); }
+      }
+      for (const [id, f] of byCluster) {
+        const count = Number(f.properties?.point_count ?? 0);
+        const existing = clusterMarkersRef.current.get(id);
+        if (existing) {
+          const el = existing.getElement();
+          const label = el.querySelector("bdi");
+          if (label && label.textContent !== String(count)) {
+            label.textContent = String(count);
+            el.setAttribute("aria-label", t("trip.cluster_label", { count }));
+          }
+          continue;
+        }
+        const el = clusterEl(count, t("trip.cluster_label", { count }));
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          src.getClusterExpansionZoom(id, (err, zoom) => {
+            if (err || zoom == null) return;
+            map.easeTo({ center: (f.geometry as GeoJSON.Point).coordinates as [number, number], zoom });
+          });
+        });
+        clusterMarkersRef.current.set(id, new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).addTo(map));
+      }
+      const clusters = [...byCluster.values()];
       let pending = clusters.length;
       const apply = () => {
         // Pins inside a cluster are hidden; of pins that would overlap, only the first (selected/stops first) shows.

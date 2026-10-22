@@ -45,6 +45,8 @@ function TripPlanner() {
   const [battery, setBattery] = useState(80);
   const [consumption, setConsumption] = useState(18);
   const [showBattery, setShowBattery] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [showAllStops, setShowAllStops] = useState(false);
 
   const profileFn = useServerFn(getProfile);
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: () => profileFn() });
@@ -102,6 +104,12 @@ function TripPlanner() {
   };
 
   const result: TripPlan | undefined = plan.data;
+  useEffect(() => {
+    setEditing(false);
+    setShowAllStops(false);
+  }, [result]);
+  // On phones the form folds into one line once a trip is planned.
+  const folded = !!result && !plan.isError && !editing;
   const mapChargers: MapCharger[] = useMemo(
     () =>
       (result?.corridorChargers ?? []).map((c) => ({
@@ -185,7 +193,7 @@ function TripPlanner() {
     (a, e) => ({ kwh: Math.round((a.kwh + e.kwh) * 100) / 100, cost: roundMoney(a.cost + e.cost), minutes: a.minutes + e.minutes }),
     { kwh: 0, cost: 0, minutes: 0 },
   );
-  const others = (result?.corridorChargers ?? []).filter((c) => !stopIds.includes(c.id));
+  const others = (result?.corridorChargers ?? []).filter((c) => !stopIds.includes(c.id)).sort((a, b) => a.price_per_kwh - b.price_per_kwh);
   const ll = (p: { latitude: number; longitude: number }) => `${p.latitude},${p.longitude}`;
   const googleUrl = result
     ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(ll(result.origin))}&destination=${encodeURIComponent(ll(result.destination))}${
@@ -205,7 +213,18 @@ function TripPlanner() {
           </h1>
           <p className="mt-1 hidden text-xs text-muted-foreground lg:block">{t("trip.subtitle")}</p>
 
-          <div className="mt-4 space-y-3">
+          {folded && origin && destination && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3 py-2 text-start text-sm lg:hidden"
+            >
+              <span className="min-w-0 truncate font-semibold" dir="auto">{origin.name} → {destination.name}</span>
+              <span className="shrink-0 font-semibold text-primary">· {t("trip.edit")}</span>
+            </button>
+          )}
+
+          <div className={`mt-4 space-y-3 ${folded && origin && destination ? "hidden lg:block lg:space-y-3" : ""}`}>
             <PlaceSearch
               label={t("trip.origin")}
               placeholder={t("trip.origin_ph")}
@@ -339,7 +358,7 @@ function TripPlanner() {
             )}
 
             {stops.length === 0 && (
-              <p className="mt-3 text-xs text-muted-foreground">
+              <p className={`mt-3 text-xs text-muted-foreground ${result.warnings.length === 0 && result.stops.length === 0 ? "hidden lg:block" : ""}`}>
                 {result.warnings.length === 0 && result.stops.length === 0 ? t("trip.no_stops") + " " : ""}
                 {t("trip.tap_to_add")}
               </p>
@@ -416,14 +435,14 @@ function TripPlanner() {
               <>
                 <h2 className="mt-5 text-xs font-semibold text-muted-foreground">{t("trip.add_stop")}</h2>
                 <div className="mt-2 space-y-2">
-                  {others.map((c) => {
+                  {others.map((c, i) => {
                     const report = reports.get(c.id);
                     return (
                       <button
                         key={c.id}
                         type="button"
                         onClick={() => toggle(c.id)}
-                        className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-start hover:border-primary"
+                        className={`w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-start hover:border-primary ${i >= 3 && !showAllStops ? "hidden lg:flex" : "flex"}`}
                       >
                         <Plus className="size-4 shrink-0 text-primary" />
                         <div className="min-w-0 flex-1">
@@ -436,6 +455,15 @@ function TripPlanner() {
                       </button>
                     );
                   })}
+                  {others.length > 3 && !showAllStops && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllStops(true)}
+                      className="w-full rounded-2xl border border-border py-2 text-sm font-semibold text-primary lg:hidden"
+                    >
+                      {t("trip.show_all", { count: others.length })}
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -468,7 +496,8 @@ function TripPlanner() {
 
 /** Keep the AI advice to its first two sentences. */
 function shortAdvice(text: string) {
-  const sentences = text.trim().match(/[^.!?؟]+[.!?؟]*/g) ?? [text];
+  // Only break at . ! ? ؟ followed by a space and a letter, never inside a number like 10.6.
+  const sentences = text.trim().match(/[\s\S]+?[.!?؟](?=\s+\p{L})|[\s\S]+$/gu) ?? [text];
   return sentences.slice(0, 2).join(" ").trim();
 }
 

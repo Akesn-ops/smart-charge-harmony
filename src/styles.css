@@ -212,6 +212,7 @@
 .map-price-pin[data-unavailable="true"] .map-pin-price { text-decoration: line-through; }
 .map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.map-cluster-inner { display: inline-flex; align-items: center; gap: 5px; }
 .map-pin-tags { grid-column: 1 / -1; display: flex; justify-content: center; gap: 4px; font-family: var(--font-sans); }
 html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .map-closed-tag { padding: 2px 6px; border-radius: 4px; background: var(--foreground); color: var(--background); font-size: 11px; line-height: 1.4; }
@@ -276,8 +277,8 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 /* Touch screens: form controls, buttons and button-like links get at least a 44px target. */
 @media (pointer: coarse) {
-  :is(button, select, summary, [role="button"], [role="option"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button, .rdp-day_button, [data-slot="calendar"] button) { min-height: 44px; }
-  :is(button, [role="button"]):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button) { min-width: 44px; }
+  :is(button, select, summary, [role="button"], [role="option"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])):not(.map-price-pin, .map-cluster-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button, .rdp-day_button, [data-slot="calendar"] button) { min-height: 44px; }
+  :is(button, [role="button"]):not(.map-price-pin, .map-cluster-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button) { min-width: 44px; }
   input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
 }
 
