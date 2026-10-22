@@ -212,13 +212,18 @@
 .map-price-pin[data-unavailable="true"] .map-pin-price { text-decoration: line-through; }
 .map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.map-cluster-inner { display: inline-flex; align-items: center; gap: 5px; }
+.cl-mapbox .map-pin-detail { display: none; }
+.cl-mapbox[data-zoom-level="near"] .map-pin-detail { display: inline-block; }
+.cl-mapbox[data-zoom-level="near"] .map-price-pin { border-radius: 14px; text-align: center; }
+.map-pin-name { font-weight: 600; font-size: 11px; line-height: 1.2; }
+.map-pin-price .map-power-dot { width: 8px; height: 8px; margin-inline-end: 4px; }
 .map-pin-tags { grid-column: 1 / -1; display: flex; justify-content: center; gap: 4px; font-family: var(--font-sans); }
 html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .map-closed-tag { padding: 2px 6px; border-radius: 4px; background: var(--foreground); color: var(--background); font-size: 11px; line-height: 1.4; }
 .map-demo-tag { padding: 2px 6px; border: 1px dashed currentColor; border-radius: 4px; font-size: 11px; line-height: 1.4; }
 .map-power-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--no-power); }
 .map-power-dot[data-status="mains"] { background: var(--mains); }
+.map-power-dot[data-status="stale"] { background: var(--no-power); }
 .map-power-dot[data-status="generator"] { background: var(--generator); }
 .map-endpoint { width: 16px; height: 16px; background: var(--pin-text); border: 4px solid var(--pin-fill); box-shadow: var(--panel-shadow); }
 .map-endpoint[data-kind="start"] { border-radius: 999px; background: var(--pin-fill); border: 5px solid var(--pin-text); }
@@ -277,8 +282,8 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 /* Touch screens: form controls, buttons and button-like links get at least a 44px target. */
 @media (pointer: coarse) {
-  :is(button, select, summary, [role="button"], [role="option"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])):not(.map-price-pin, .map-cluster-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button, .rdp-day_button, [data-slot="calendar"] button) { min-height: 44px; }
-  :is(button, [role="button"]):not(.map-price-pin, .map-cluster-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button) { min-width: 44px; }
+  :is(button, select, summary, [role="button"], [role="option"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button, .rdp-day_button, [data-slot="calendar"] button) { min-height: 44px; }
+  :is(button, [role="button"]):not(.map-price-pin, [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], .mapboxgl-ctrl button) { min-width: 44px; }
   input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
 }
 

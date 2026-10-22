@@ -82,9 +82,15 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
 }
 
 const CHARGER_SRC = "cl-chargers";
+const DOT_LAYER = "cl-charger-dots";
+/** Below this zoom chargers are small dots; from here up they are price pins. */
+const PIN_ZOOM = 11;
+/** From here up the pins also show a short name and the power dot. */
+const DETAIL_ZOOM = 14;
+const DOT_TAP_ZOOM = 13;
 
-/** Clustered charger points: the source groups nearby chargers when zoomed out. */
-function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
+/** Every charger as a small native dot, drawn only while zoomed out (denser areas look denser). */
+function drawChargerDots(map: mapboxgl.Map, chargers: MapCharger[]) {
   const data: GeoJSON.FeatureCollection = {
     type: "FeatureCollection",
     features: chargers.map((c) => ({
@@ -98,8 +104,22 @@ function drawChargerClusters(map: mapboxgl.Map, chargers: MapCharger[]) {
     src.setData(data);
     return;
   }
-  // Only used for grouping; the groups themselves are drawn as HTML markers (see clusterEl).
-  map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: true, clusterMaxZoom: 13, clusterRadius: 48 });
+  const css = getComputedStyle(document.documentElement);
+  map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: false });
+  map.addLayer({
+    id: DOT_LAYER,
+    type: "circle",
+    source: CHARGER_SRC,
+    maxzoom: PIN_ZOOM,
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3.5, PIN_ZOOM, 5],
+      "circle-color": css.getPropertyValue("--accent").trim() || "#00B7C7",
+      "circle-opacity": 0.7,
+      "circle-stroke-width": 1,
+      "circle-stroke-color": css.getPropertyValue("--pin-border").trim() || "#1a1a1a",
+      "circle-stroke-opacity": 0.8,
+    },
+  });
 }
 
 /** Compact pin: just the price; demo chargers get a lighter outline. */
@@ -121,22 +141,16 @@ function pillEl(c: MapCharger, selected: boolean, stopNo = 0) {
   price.className = "map-pin-price";
   price.dir = "ltr";
   price.textContent = `${stopNo ? `${stopNo} · ` : ""}${formatUsd(c.price_per_kwh, c.currency)}`;
-  el.append(price);
-  return el;
-}
-
-const PLUG_ICON =
-  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>';
-
-/** Group of nearby chargers: same pill as the price pins, with a plug and the count. */
-function clusterEl(count: number, label: string) {
-  const el = document.createElement("button");
-  el.type = "button";
-  el.dir = "ltr";
-  el.className = "map-price-pin map-cluster-pin";
-  el.style.zIndex = "0";
-  el.setAttribute("aria-label", label);
-  el.innerHTML = `<span class="map-cluster-inner">${PLUG_ICON}<bdi class="map-pin-price">${count}</bdi></span>`;
+  if (c.powerReport) {
+    const dot = document.createElement("span");
+    dot.className = "map-power-dot map-pin-detail";
+    dot.dataset.status = isPowerStale(c.powerReport) ? "stale" : c.powerReport.status;
+    price.prepend(dot);
+  }
+  const name = document.createElement("bdi");
+  name.className = "map-pin-name map-pin-detail";
+  name.textContent = c.name.length > 14 ? `${c.name.slice(0, 13).trimEnd()}…` : c.name;
+  el.append(price, name);
   return el;
 }
 
@@ -182,7 +196,6 @@ export default function MapboxMap({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const geoRef = useRef<mapboxgl.GeolocateControl | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
-  const clusterMarkersRef = useRef<Map<number, mapboxgl.Marker>>(new Map());
   const routeRef = useRef(routeLine);
   routeRef.current = routeLine;
   const chargersRef = useRef(chargers);
@@ -208,7 +221,6 @@ export default function MapboxMap({
       attributionControl: true,
     });
     mapRef.current = map;
-    const clusterMarkers = clusterMarkersRef.current;
     const side = rtl ? "top-left" : "top-right";
     map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), side);
     const geo = new mapboxgl.GeolocateControl({
@@ -229,14 +241,23 @@ export default function MapboxMap({
     });
     map.on("click", (e) => {
       // Pin clicks stopPropagation on their element, so this only fires for the map itself.
-      if ((e.originalEvent.target as HTMLElement | null)?.closest(".map-price-pin, .map-cluster-pin")) return;
+      if ((e.originalEvent.target as HTMLElement | null)?.closest(".map-price-pin")) return;
+      if (map.getLayer(DOT_LAYER) && map.queryRenderedFeatures(e.point, { layers: [DOT_LAYER] }).length) return;
       mapClickRef.current?.();
     });
+    // Tapping a dot far out zooms in to that charger.
+    map.on("click", DOT_LAYER, (e) => {
+      const f = e.features?.[0];
+      if (!f) return;
+      map.easeTo({ center: (f.geometry as GeoJSON.Point).coordinates as [number, number], zoom: DOT_TAP_ZOOM });
+    });
+    map.on("mouseenter", DOT_LAYER, () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", DOT_LAYER, () => { map.getCanvas().style.cursor = ""; });
 
     const onStyle = () => {
       calmStyle(map, lang);
       drawRoute(map, routeRef.current);
-      drawChargerClusters(map, chargersRef.current);
+      drawChargerDots(map, chargersRef.current);
       setReady((n) => n + 1);
     };
     map.on("style.load", onStyle);
@@ -256,7 +277,6 @@ export default function MapboxMap({
     return () => {
       obs.disconnect();
       ro.disconnect();
-      clusterMarkers.clear();
       map.remove();
       mapRef.current = null;
     };
@@ -269,84 +289,37 @@ export default function MapboxMap({
     if (map && ready) calmStyle(map, lang);
   }, [lang, ready]);
 
-  // Markers + clusters.
+  // Pins: switched by zoom level (CSS), thinned out on zoomend/moveend, never rebuilt on a move.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
-    if (ready) drawChargerClusters(map, chargers);
-    // Hide the price pins that are folded into a cluster circle.
-    const syncClusters = () => {
-      const src = map.getSource(CHARGER_SRC) as mapboxgl.GeoJSONSource | undefined;
-      if (!src) return;
-      const clustered = new Set<string>();
-      // One feature per group (a group can appear in several tiles), inside the current view.
-      const bounds = map.getBounds();
-      const byCluster = new Map<number, mapboxgl.GeoJSONFeature>();
-      for (const f of map.querySourceFeatures(CHARGER_SRC, { filter: ["has", "point_count"] })) {
-        const id = f.properties?.cluster_id;
-        if (id == null || byCluster.has(id)) continue;
-        const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates;
-        if (bounds && bounds.contains([lng, lat])) byCluster.set(id, f);
-      }
-      for (const [id, m] of clusterMarkersRef.current) {
-        if (!byCluster.has(id)) { m.remove(); clusterMarkersRef.current.delete(id); }
-      }
-      for (const [id, f] of byCluster) {
-        const count = Number(f.properties?.point_count ?? 0);
-        const existing = clusterMarkersRef.current.get(id);
-        if (existing) {
-          const el = existing.getElement();
-          const label = el.querySelector("bdi");
-          if (label && label.textContent !== String(count)) {
-            label.textContent = String(count);
-            el.setAttribute("aria-label", t("trip.cluster_label", { count }));
-          }
-          continue;
-        }
-        const el = clusterEl(count, t("trip.cluster_label", { count }));
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          src.getClusterExpansionZoom(id, (err, zoom) => {
-            if (err || zoom == null) return;
-            map.easeTo({ center: (f.geometry as GeoJSON.Point).coordinates as [number, number], zoom });
-          });
-        });
-        clusterMarkersRef.current.set(id, new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).addTo(map));
-      }
-      const clusters = [...byCluster.values()];
-      let pending = clusters.length;
-      const apply = () => {
-        // Pins inside a cluster are hidden; of pins that would overlap, only the first (selected/stops first) shows.
-        const pins = markersRef.current
-          .map((m) => m.getElement() as HTMLElement)
-          .filter((el) => el.dataset.charger);
-        const rank = (el: HTMLElement) => (el.dataset.selected === "true" || el.dataset.stop === "true" ? 0 : 1);
-        const shown: { x: number; y: number }[] = [];
-        for (const el of pins.sort((a, b) => rank(a) - rank(b))) {
-          const m = markersRef.current.find((mk) => mk.getElement() === el)!;
-          const pt = map.project(m.getLngLat());
-          const hide =
-            clustered.has(el.dataset.charger!) ||
-            (rank(el) === 1 && shown.some((s) => Math.abs(s.x - pt.x) < 64 && Math.abs(s.y - pt.y) < 28));
-          el.style.visibility = hide ? "hidden" : "";
-          if (!hide) shown.push({ x: pt.x, y: pt.y });
-        }
+    if (ready) drawChargerDots(map, chargers);
+    const syncPins = () => {
+      const zoom = map.getZoom();
+      const level = zoom < PIN_ZOOM ? "far" : zoom < DETAIL_ZOOM ? "mid" : "near";
+      const host = map.getContainer();
+      if (host.dataset.zoomLevel !== level) host.dataset.zoomLevel = level;
+      const pins = markersRef.current.filter((m) => (m.getElement() as HTMLElement).dataset.charger);
+      const rank = (m: mapboxgl.Marker) => {
+        const d = (m.getElement() as HTMLElement).dataset;
+        return d.selected === "true" || d.stop === "true" ? 0 : 1;
       };
-      if (!pending) return apply();
-      for (const f of clusters) {
-        const clusterId = f.properties?.cluster_id;
-        if (clusterId == null) { if (--pending === 0) apply(); continue; }
-        src.getClusterLeaves(clusterId, 500, 0, (err, leaves) => {
-          if (!err && leaves) for (const leaf of leaves) clustered.add(String(leaf.properties?.id));
-          if (--pending === 0) apply();
-        });
+      // Selected charger and trip stops always show; far out nothing else does.
+      const shown: { x: number; y: number }[] = [];
+      const w = level === "near" ? 110 : 64;
+      const h = level === "near" ? 46 : 28;
+      for (const m of pins.sort((a, b) => rank(a) - rank(b))) {
+        const el = m.getElement() as HTMLElement;
+        const pt = map.project(m.getLngLat());
+        const hide = rank(m) === 1 && (level === "far" || shown.some((s) => Math.abs(s.x - pt.x) < w && Math.abs(s.y - pt.y) < h));
+        el.style.visibility = hide ? "hidden" : "";
+        if (!hide) shown.push({ x: pt.x, y: pt.y });
       }
     };
-    map.on("moveend", syncClusters);
-    map.on("sourcedata", syncClusters);
-    map.on("idle", syncClusters);
+    map.on("zoomend", syncPins);
+    map.on("moveend", syncPins);
     for (const c of chargers) {
       const el = pillEl(c, selectedId === c.id, stopIds.indexOf(c.id) + 1);
       el.setAttribute("aria-label", `${c.name} ${formatMoney(c.price_per_kwh, c.currency)}/kWh · ${!c.powerReport ? t("power.unknown") : isPowerStale(c.powerReport) ? t("power.stale", { status: t(`power.${c.powerReport.status}`) }) : t(`power.${c.powerReport.status}`)}${c.closed ? ` · ${t("hours.closed")}` : ""}${c.is_demo ? ` · ${t("demo_charger.tag")}` : ""}`);
@@ -360,11 +333,10 @@ export default function MapboxMap({
     }
     if (start) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("start") }).setLngLat([start.longitude, start.latitude]).addTo(map));
     if (end) markersRef.current.push(new mapboxgl.Marker({ element: endpointEl("end") }).setLngLat([end.longitude, end.latitude]).addTo(map));
-    syncClusters();
+    syncPins();
     return () => {
-      map.off("moveend", syncClusters);
-      map.off("sourcedata", syncClusters);
-      map.off("idle", syncClusters);
+      map.off("zoomend", syncPins);
+      map.off("moveend", syncPins);
     };
       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargers, selectedId, onSelect, start, end, ready, stopIds.join(",")]);
