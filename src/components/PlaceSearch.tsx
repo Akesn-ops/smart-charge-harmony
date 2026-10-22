@@ -150,7 +150,7 @@ const PlaceSearch = forwardRef<
 
   return (
     <div className="relative">
-      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
+      <span className="text-xs font-semibold text-muted-foreground">{label}</span>
       <div className="relative mt-1">
         <input
           ref={inputRef}
@@ -237,7 +237,7 @@ const PlaceSearch = forwardRef<
           >
             <LocateFixed className="size-3.5" /> {locating ? t("trip.locating") : t("trip.use_location")}
           </button>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">{locError ? t("trip.location_failed") : t("trip.location_help")}</p>
+          <p className={`mt-0.5 text-[11px] text-muted-foreground ${locError ? "" : "hidden lg:block"}`}>{locError ? t("trip.location_failed") : t("trip.location_help")}</p>
         </div>
       )}
     </div>

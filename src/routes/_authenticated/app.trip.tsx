@@ -1,10 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { serviceLang } from "@/lib/languages";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Route as RouteIcon, Sparkles, TriangleAlert, MapPin, Clock, Navigation, RotateCw, ChevronUp, ChevronDown, X, Plus, ExternalLink } from "lucide-react";
+import { Route as RouteIcon, Sparkles, TriangleAlert, Navigation, RotateCw, ChevronUp, ChevronDown, X, Plus, ExternalLink } from "lucide-react";
 import { planTrip, routeThrough } from "@/lib/trip.functions";
 import { formatLbp, formatUsd, roundMoney } from "@/lib/country";
 import { getProfile } from "@/lib/profiles.functions";
@@ -44,6 +44,7 @@ function TripPlanner() {
   const [destination, setDestination] = useState<Place | null>(null);
   const [battery, setBattery] = useState(80);
   const [consumption, setConsumption] = useState(18);
+  const [showBattery, setShowBattery] = useState(false);
 
   const profileFn = useServerFn(getProfile);
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: () => profileFn() });
@@ -199,19 +200,10 @@ function TripPlanner() {
       {/* Side panel */}
       <aside className="w-full border-e border-border bg-background lg:w-[420px] lg:overflow-y-auto lg:max-h-[calc(100vh-57px)]">
         <div className="border-b border-border p-4">
-          <h1 className="flex items-center gap-2 font-display text-lg font-extrabold uppercase">
+          <h1 className="flex items-center gap-2 font-display text-lg font-bold">
             <RouteIcon className="size-5 text-primary" /> {t("trip.title")}
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground">{t("trip.subtitle")}</p>
-
-          {!profile?.vehicle_battery_kwh && (
-            <Link
-              to="/app/profile"
-              className="mt-3 block rounded-2xl border border-warning/50 bg-warning/15 p-3 font-mono text-[10px] font-bold uppercase text-warning"
-            >
-              {t("trip.need_profile")}
-            </Link>
-          )}
+          <p className="mt-1 hidden text-xs text-muted-foreground lg:block">{t("trip.subtitle")}</p>
 
           <div className="mt-4 space-y-3">
             <PlaceSearch
@@ -238,34 +230,45 @@ function TripPlanner() {
               error={fieldErr.destination ? t("trip.place_not_found") : undefined}
               near={origin ? [origin.latitude, origin.longitude] : undefined}
             />
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.battery")}</span>
-                <input
-                  type="number"
-                  min={5}
-                  max={100}
-                  value={battery}
-                  onChange={(e) => setBattery(Math.max(5, Math.min(100, Number(e.target.value))))}
-                  className="mt-1 w-full rounded-2xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-                />
-              </label>
-              <label className="block">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.consumption")}</span>
-                <input
-                  type="number"
-                  min={8}
-                  max={40}
-                  value={consumption}
-                  onChange={(e) => setConsumption(Math.max(8, Math.min(40, Number(e.target.value))))}
-                  className="mt-1 w-full rounded-2xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-                />
-              </label>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowBattery((v) => !v)}
+              aria-expanded={showBattery}
+              className="text-start text-xs text-muted-foreground"
+            >
+              <span dir="ltr">{t("trip.battery_line", { pct: battery, kwh: consumption })}</span>{" "}
+              <span className="font-semibold text-primary">— {t("trip.change")}</span>
+            </button>
+            {showBattery && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-xs font-semibold text-muted-foreground">{t("trip.battery")}</span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={100}
+                    value={battery}
+                    onChange={(e) => setBattery(Math.max(5, Math.min(100, Number(e.target.value))))}
+                    className="mt-1 w-full rounded-2xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-muted-foreground">{t("trip.consumption")}</span>
+                  <input
+                    type="number"
+                    min={8}
+                    max={40}
+                    value={consumption}
+                    onChange={(e) => setConsumption(Math.max(8, Math.min(40, Number(e.target.value))))}
+                    className="mt-1 w-full rounded-2xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+                  />
+                </label>
+              </div>
+            )}
             <button
               onClick={() => void submit()}
               disabled={plan.isPending}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Navigation className="size-4" strokeWidth={3} />
               {plan.isPending ? t("trip.planning") : t("trip.plan")}
@@ -288,21 +291,20 @@ function TripPlanner() {
         {/* Results */}
         {result && !plan.isError && (
           <div className="p-4">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-2xl border border-border bg-card p-3">
-                <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{t("trip.distance")}</div>
-                <div className="mt-1 font-display text-lg font-extrabold" dir="ltr">{current.distanceKm} km</div>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-3">
-                <div className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                  <Clock className="size-3" /> {t("trip.duration")}
-                </div>
-                <div className="mt-1 font-display text-lg font-extrabold" dir="ltr">{fmtMin(current.durationMin)}</div>
-              </div>
-            </div>
-            <p className="mt-1.5 text-[11px] text-muted-foreground">{t("trip.duration_note")}</p>
+            <p className="text-sm font-semibold" dir="auto">
+              <span dir="ltr">
+                {current.distanceKm} km · {fmtMin(current.durationMin)}
+                {" · "}
+                {stops.length === 0 ? t("trip.stops_none") : stops.length === 1 ? t("trip.stop_one") : t("trip.stop_many", { count: stops.length })}
+                {route.data && stops.length > 0 && ` · ${formatUsd(totals.cost)}`}
+              </span>
+              {route.data && stops.length > 0 && formatLbp(totals.cost) && (
+                <span className="ms-1 text-xs font-normal text-muted-foreground" dir="ltr">{formatLbp(totals.cost)}</span>
+              )}
+            </p>
+            <p className="mt-1 hidden text-[11px] text-muted-foreground lg:block">{t("trip.duration_note")}</p>
             {stops.length > 0 && route.data && (
-              <p className="mt-1 text-xs font-semibold text-primary" dir="auto">
+              <p className="mt-1 hidden text-xs font-semibold text-primary lg:block" dir="auto">
                 {t("trip.detour_total")}: <span dir="ltr">{fmtDelta(current.distanceKm - result.distanceKm, " km")}, {fmtDelta(current.durationMin - result.durationMin, " min")}</span>
               </p>
             )}
@@ -316,21 +318,17 @@ function TripPlanner() {
               </div>
             )}
 
-            {result.aiText && stopsEdited && (
-              <p className="mt-4 rounded-2xl border border-border bg-card p-3 text-xs text-muted-foreground">{t("trip.ai_hidden")}</p>
-            )}
             {result.aiText && !stopsEdited && (
-              <div className="mt-4 rounded-2xl bg-primary p-4">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-foreground px-2 py-1 font-mono text-[10px] font-bold uppercase text-primary">
-                  <Sparkles className="size-3" /> {t("trip.ai_advice")}
-                </span>
-                <p className="mt-2 text-sm font-semibold text-primary-foreground">{result.aiText}</p>
-                <p className="mt-2 text-[10px] font-semibold text-primary-foreground/80">{t("trip.ai_direct_note")}</p>
+              <div className="mt-3 rounded-2xl bg-primary p-3">
+                <p className="flex items-start gap-2 text-sm font-semibold text-primary-foreground">
+                  <Sparkles className="mt-0.5 size-4 shrink-0" /> <span>{shortAdvice(result.aiText)}</span>
+                </p>
+                <p className="mt-2 hidden text-[10px] font-semibold text-primary-foreground/80 lg:block">{t("trip.ai_direct_note")}</p>
               </div>
             )}
 
             {result.warnings.length > 0 && (
-              <div className="mt-4 space-y-2">
+              <div className="mt-3 space-y-2">
                 {result.warnings.map((w) => (
                   <div key={w} className="flex items-start gap-2 rounded-2xl border border-warning/50 bg-warning/15 p-3 text-xs text-warning">
                     <TriangleAlert className="mt-0.5 size-4 shrink-0" />
@@ -340,65 +338,65 @@ function TripPlanner() {
               </div>
             )}
 
-            <h2 className="mt-5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              {t("trip.your_stops")} ({stops.length})
-            </h2>
             {stops.length === 0 && (
-              <p className="mt-2 rounded-2xl border border-border bg-card p-3 text-xs text-muted-foreground">
+              <p className="mt-3 text-xs text-muted-foreground">
                 {result.warnings.length === 0 && result.stops.length === 0 ? t("trip.no_stops") + " " : ""}
                 {t("trip.tap_to_add")}
               </p>
             )}
-            <div className="mt-2 space-y-2">
+            <div className="mt-3 space-y-2">
               {stops.map((s, i) => {
                 const c = byId.get(s.id);
                 const e = energy[i];
                 if (!c) return null;
+                const report = reports.get(c.id);
                 return (
-                  <div key={s.id} className="rounded-2xl border-2 border-primary bg-card p-3">
-                    <div className="flex items-start gap-3">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary font-display text-sm font-extrabold text-primary-foreground">
+                  <div key={s.id} className="rounded-2xl border border-border bg-card p-3">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                         {i + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="font-display text-sm font-extrabold uppercase">{c.name}</div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
-                          <span className={`rounded-md px-1.5 py-0.5 font-bold uppercase ${s.source === "suggested" ? "bg-accent text-accent-foreground" : "bg-muted text-foreground"}`}>
-                            {s.source === "suggested" ? t("trip.src_suggested") : t("trip.src_chosen")}
-                          </span>
-                          <MapPin className="size-3" /> {c.city} · <span dir="ltr">{c.power_kw} kW · {formatUsd(c.price_per_kwh)}/kWh</span>
+                        <div className="truncate text-sm font-semibold">{c.name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {c.city} · <span dir="ltr">{e ? formatUsd(e.cost) : `${formatUsd(c.price_per_kwh)}/kWh`}</span>
+                          <span className="hidden lg:inline" dir="ltr"> · {c.power_kw} kW · {formatUsd(c.price_per_kwh)}/kWh</span>
                         </div>
-                        <PowerStatusLine report={reports.get(c.id)} now={now} />
+                        {report && <PowerStatusLine report={report} now={now} />}
                       </div>
                       <div className="flex shrink-0 gap-1">
-                        <IconBtn label={t("trip.move_up")} disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp className="size-4" /></IconBtn>
-                        <IconBtn label={t("trip.move_down")} disabled={i === stops.length - 1} onClick={() => move(i, 1)}><ChevronDown className="size-4" /></IconBtn>
+                        {stops.length > 1 && (
+                          <>
+                            <IconBtn label={t("trip.move_up")} disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp className="size-4" /></IconBtn>
+                            <IconBtn label={t("trip.move_down")} disabled={i === stops.length - 1} onClick={() => move(i, 1)}><ChevronDown className="size-4" /></IconBtn>
+                          </>
+                        )}
                         <IconBtn label={t("trip.remove")} onClick={() => toggle(s.id)}><X className="size-4" /></IconBtn>
                       </div>
                     </div>
                     {e && (
-                      <div className="mt-2 grid grid-cols-3 gap-2">
+                      <div className="mt-2 hidden grid-cols-3 gap-2 lg:grid">
                         <MiniMetric label={t("trip.energy")} value={`${e.kwh.toFixed(2)} kWh`} />
                         <MiniMetric label={t("trip.cost")} value={formatUsd(e.cost)} sub={formatLbp(e.cost)} />
                         <MiniMetric label={t("trip.charge_time")} value={`${e.minutes} min`} />
                       </div>
                     )}
-                    {e && <p className="mt-1.5 text-[10px] text-muted-foreground">{t("trip.arrive_charge", { from: e.arrive, to: CHARGE_TO })}</p>}
+                    {e && <p className="mt-1.5 hidden text-[10px] text-muted-foreground lg:block">{t("trip.arrive_charge", { from: e.arrive, to: CHARGE_TO })}</p>}
                   </div>
                 );
               })}
             </div>
 
             {stops.length > 0 && (
-              <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.total")}</div>
+              <div className="mt-4 hidden rounded-2xl border border-border bg-surface p-3 lg:block">
+                <div className="text-xs font-semibold text-muted-foreground">{t("trip.total")}</div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <MiniMetric label={t("trip.energy")} value={`${totals.kwh.toFixed(2)} kWh`} />
                   <MiniMetric label={t("trip.cost")} value={formatUsd(totals.cost)} sub={formatLbp(totals.cost)} />
                   <MiniMetric label={t("trip.charge_time")} value={fmtMin(totals.minutes)} />
                   <MiniMetric label={t("trip.drive_time")} value={fmtMin(current.durationMin)} />
                 </div>
-                <p className="mt-2 text-sm font-extrabold" dir="auto">
+                <p className="mt-2 text-sm font-semibold" dir="auto">
                   {t("trip.door_to_door")}: <span dir="ltr">{fmtMin(current.durationMin + totals.minutes)}</span>
                 </p>
                 <p className="mt-1 text-[10px] text-muted-foreground">{t("trip.time_estimate_note")}</p>
@@ -409,31 +407,35 @@ function TripPlanner() {
               href={googleUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-semibold text-primary-foreground hover:bg-primary/90"
             >
               <ExternalLink className="size-4" /> {t("trip.open_google")}
             </a>
 
             {others.length > 0 && (
               <>
-                <h2 className="mt-5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t("trip.nearby")}</h2>
+                <h2 className="mt-5 text-xs font-semibold text-muted-foreground">{t("trip.add_stop")}</h2>
                 <div className="mt-2 space-y-2">
-                  {others.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => toggle(c.id)}
-                      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-start hover:border-primary"
-                    >
-                      <Plus className="size-4 shrink-0 text-primary" />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-display text-sm font-extrabold uppercase">{c.name}</div>
-                        <div className="text-[10px] text-muted-foreground" dir="ltr">{c.city} · {c.power_kw} kW · {formatUsd(c.price_per_kwh)}/kWh</div>
-                        <PowerStatusLine report={reports.get(c.id)} now={now} />
-                      </div>
-                      <span className="text-[11px] font-semibold text-primary">{t("trip.add_stop")}</span>
-                    </button>
-                  ))}
+                  {others.map((c) => {
+                    const report = reports.get(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => toggle(c.id)}
+                        className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-start hover:border-primary"
+                      >
+                        <Plus className="size-4 shrink-0 text-primary" />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm">
+                            <span className="font-semibold">{c.name}</span>
+                            <span className="text-muted-foreground" dir="ltr"> · {c.city} · {formatUsd(c.price_per_kwh)}/kWh</span>
+                          </div>
+                          {report && <div className="hidden lg:block"><PowerStatusLine report={report} now={now} /></div>}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             )}
@@ -445,7 +447,7 @@ function TripPlanner() {
       <section className="relative order-first h-[55vh] min-h-[320px] w-full shrink-0 lg:order-none lg:h-[calc(100vh-57px)] lg:flex-1">
         <Suspense
           fallback={
-            <div className="grid h-full place-items-center bg-surface font-mono text-xs uppercase text-primary">
+            <div className="grid h-full place-items-center bg-surface text-xs text-primary">
               {t("driver.loading_map")}
             </div>
           }
@@ -462,6 +464,12 @@ function TripPlanner() {
       </section>
     </div>
   );
+}
+
+/** Keep the AI advice to its first two sentences. */
+function shortAdvice(text: string) {
+  const sentences = text.trim().match(/[^.!?؟]+[.!?؟]*/g) ?? [text];
+  return sentences.slice(0, 2).join(" ").trim();
 }
 
 function fmtMin(m: number) {
@@ -485,8 +493,8 @@ function IconBtn({ label, onClick, disabled, children }: { label: string; onClic
 function MiniMetric({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-lg border border-border bg-background p-2">
-      <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-0.5 font-display text-sm font-extrabold" dir="ltr">{value}</div>
+      <div className="text-[10px] text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold" dir="ltr">{value}</div>
       {sub && <div className="text-[9px] text-muted-foreground" dir="ltr">{sub}</div>}
     </div>
   );
