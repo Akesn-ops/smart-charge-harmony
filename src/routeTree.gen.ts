@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeHostRouteImport } from './routes/become-host'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
@@ -76,6 +77,11 @@ const LegalRoute = LegalRouteImport.update({
 const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
   id: '/manifest.webmanifest',
   path: '/manifest.webmanifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SolutionsRoute = SolutionsRouteImport.update({
@@ -266,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
@@ -306,6 +313,7 @@ export interface FileRoutesByTo {
   '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -346,6 +354,7 @@ export interface FileRoutesById {
   '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
@@ -388,6 +397,7 @@ export interface FileRouteTypes {
     | '/become-host'
     | '/legal'
     | '/manifest.webmanifest'
+    | '/reset-password'
     | '/solutions'
     | '/support'
     | '/app'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/become-host'
     | '/legal'
     | '/manifest.webmanifest'
+    | '/reset-password'
     | '/solutions'
     | '/support'
     | '/onboarding'
@@ -467,6 +478,7 @@ export interface FileRouteTypes {
     | '/become-host'
     | '/legal'
     | '/manifest.webmanifest'
+    | '/reset-password'
     | '/solutions'
     | '/support'
     | '/_authenticated/app'
@@ -509,6 +521,7 @@ export interface RootRouteChildren {
   BecomeHostRoute: typeof BecomeHostRoute
   LegalRoute: typeof LegalRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SolutionsRoute: typeof SolutionsRoute
   SupportRoute: typeof SupportRoute
   ChargersIdRoute: typeof ChargersIdRoute
@@ -556,6 +569,13 @@ declare module '@tanstack/react-router' {
       path: '/manifest.webmanifest'
       fullPath: '/manifest.webmanifest'
       preLoaderRoute: typeof ManifestDotwebmanifestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/solutions': {
@@ -887,6 +907,7 @@ const rootRouteChildren: RootRouteChildren = {
   BecomeHostRoute: BecomeHostRoute,
   LegalRoute: LegalRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SolutionsRoute: SolutionsRoute,
   SupportRoute: SupportRoute,
   ChargersIdRoute: ChargersIdRoute,
