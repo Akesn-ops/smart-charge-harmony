@@ -14,6 +14,8 @@ import PlaceSearch, { type PlaceSearchHandle } from "@/components/PlaceSearch";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { APP_NAME } from "@/lib/brand";
+import { clearLegacyAccountStorage, lastTripKey } from "@/lib/account-storage";
+import { supabase } from "@/integrations/supabase/client";
 
 const CHARGE_TO = 80;
 
@@ -46,17 +48,25 @@ function TripPlanner() {
   const profileFn = useServerFn(getProfile);
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: () => profileFn() });
 
+  const [tripKey, setTripKey] = useState<string | null>(null);
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("chargelink.lastTrip.v2");
-      if (saved) {
-        const parsed = JSON.parse(saved) as { origin?: Place; destination?: Place };
-        if (parsed.origin?.latitude) setOrigin(parsed.origin);
-        if (parsed.destination?.latitude) setDestination(parsed.destination);
+    clearLegacyAccountStorage();
+    void supabase.auth.getSession().then(({ data }) => {
+      const id = data.session?.user.id;
+      if (!id) return;
+      const key = lastTripKey(id);
+      setTripKey(key);
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved) {
+          const parsed = JSON.parse(saved) as { origin?: Place; destination?: Place };
+          if (parsed.origin?.latitude) setOrigin(parsed.origin);
+          if (parsed.destination?.latitude) setDestination(parsed.destination);
+        }
+      } catch {
+        /* ignore */
       }
-    } catch {
-      /* ignore */
-    }
+    });
   }, []);
 
   const planFn = useServerFn(planTrip);
@@ -65,7 +75,9 @@ function TripPlanner() {
   const [fieldErr, setFieldErr] = useState<{ origin?: boolean; destination?: boolean }>({});
   const plan = useMutation({
     mutationFn: ({ origin, destination }: { origin: Place; destination: Place }) => {
-      localStorage.setItem("chargelink.lastTrip.v2", JSON.stringify({ origin, destination }));
+      if (tripKey) {
+        try { localStorage.setItem(tripKey, JSON.stringify({ origin, destination })); } catch { /* storage blocked */ }
+      }
       const pt = (p: Place) => ({ name: p.name, latitude: p.latitude, longitude: p.longitude });
       return planFn({
         data: {

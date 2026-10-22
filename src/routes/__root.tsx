@@ -1,3 +1,4 @@
+import { clearAccountStorage } from "@/lib/account-storage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -252,6 +253,7 @@ function RootComponent() {
         // Nothing cached for the previous account (roles, Admin menu, bookings) may show for the next one.
         // SIGNED_IN also fires when a tab regains focus, so only a different account clears the cache.
         const nextUserId = session?.user.id ?? null;
+        if (event === "SIGNED_OUT") clearAccountStorage(lastUserId);
         const accountChanged = event === "SIGNED_OUT" || (event === "SIGNED_IN" && nextUserId !== lastUserId);
         lastUserId = nextUserId;
         if (accountChanged) queryClient.clear();
