@@ -207,10 +207,11 @@
 @utility brut-inset { border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); }
 .cl-mapbox .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate) { display: none; }
 .map-price-pin { display: inline-grid; align-items: center; font: 700 12px var(--font-sans); min-height: 0; padding: 4px 9px; border-radius: 999px; white-space: nowrap; cursor: pointer; box-shadow: var(--panel-shadow); background: var(--pin-fill); color: var(--pin-text); border: 2px solid var(--pin-border); }
-.map-price-pin[data-demo="true"]:not([data-selected="true"]):not([data-stop="true"]) { background: color-mix(in srgb, var(--pin-fill) 55%, transparent); border-style: dashed; border-color: var(--muted-foreground); color: var(--muted-foreground); }
-.map-price-pin[data-selected="true"], .map-price-pin[data-stop="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent-foreground); }
+.dark .map-price-pin { box-shadow: var(--panel-shadow), 0 0 0 2px rgba(255,255,255,.35); }
+@media (prefers-color-scheme: dark) { :root:not(.light):not(.dark) .map-price-pin { box-shadow: var(--panel-shadow), 0 0 0 2px rgba(255,255,255,.35); } }
+.map-price-pin[data-selected="true"], .map-price-pin[data-stop="true"] { background: var(--brand-cyan); color: var(--brand-charcoal); border-color: var(--brand-charcoal); transform: scale(1.1); z-index: 5 !important; }
 .map-price-pin[data-unavailable="true"] .map-pin-price { text-decoration: line-through; }
-.map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: var(--muted); color: var(--muted-foreground); border-color: var(--no-power); }
+.map-price-pin[data-unavailable="true"][data-selected="false"][data-stop="false"] { background: #E5E5E5; color: var(--brand-charcoal); border-color: #737373; }
 .map-price-pin:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .cl-mapbox .map-pin-detail { display: none; }
 .cl-mapbox[data-zoom-level="near"] .map-pin-detail { display: inline-block; }
