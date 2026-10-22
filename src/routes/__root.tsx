@@ -243,15 +243,20 @@ function RootComponent() {
     registerServiceWorker();
     captureAttribution();
 
-    void supabase.auth.getSession().then(({ data }) => { setUserId(data.session?.user.id ?? null); setIdentityReady(true); });
+    let lastUserId: string | null = null;
+    void supabase.auth.getSession().then(({ data }) => { lastUserId = data.session?.user.id ?? null; setUserId(lastUserId); setIdentityReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         setUserId(session?.user.id ?? null);
         setIdentityReady(true);
+        // Nothing cached for the previous account (roles, Admin menu, bookings) may show for the next one.
+        // SIGNED_IN also fires when a tab regains focus, so only a different account clears the cache.
+        const nextUserId = session?.user.id ?? null;
+        const accountChanged = event === "SIGNED_OUT" || (event === "SIGNED_IN" && nextUserId !== lastUserId);
+        lastUserId = nextUserId;
+        if (accountChanged) queryClient.clear();
         router.invalidate();
-        if (event !== "SIGNED_OUT") {
-          queryClient.invalidateQueries();
-        }
+        if (!accountChanged) queryClient.invalidateQueries();
       }
     });
     return () => sub.subscription.unsubscribe();
