@@ -193,7 +193,8 @@ function TripPlanner() {
     (a, e) => ({ kwh: Math.round((a.kwh + e.kwh) * 100) / 100, cost: roundMoney(a.cost + e.cost), minutes: a.minutes + e.minutes }),
     { kwh: 0, cost: 0, minutes: 0 },
   );
-  const others = (result?.corridorChargers ?? []).filter((c) => !stopIds.includes(c.id)).sort((a, b) => a.price_per_kwh - b.price_per_kwh);
+  const others = (result?.corridorChargers ?? []).filter((c) => !stopIds.includes(c.id)).sort((a, b) => Number(a.unavailable) - Number(b.unavailable) || b.score - a.score);
+  const reasonById = useMemo(() => new Map((result?.stops ?? []).map((s) => [s.chargerId, s.reason])), [result]);
   const ll = (p: { latitude: number; longitude: number }) => `${p.latitude},${p.longitude}`;
   const googleUrl = result
     ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(ll(result.origin))}&destination=${encodeURIComponent(ll(result.destination))}${
@@ -382,6 +383,9 @@ function TripPlanner() {
                           <span className="hidden lg:inline" dir="ltr"> · {c.power_kw} kW · {formatUsd(c.price_per_kwh)}/kWh</span>
                         </div>
                         {report && <PowerStatusLine report={report} now={now} />}
+                        {s.source === "suggested" && reasonById.get(s.id) && (
+                          <p className="mt-0.5 hidden text-[11px] text-muted-foreground lg:block">{t(`trip.reason_${reasonById.get(s.id)}`)}</p>
+                        )}
                       </div>
                       <div className="flex shrink-0 gap-1">
                         {stops.length > 1 && (
@@ -442,7 +446,7 @@ function TripPlanner() {
                         key={c.id}
                         type="button"
                         onClick={() => toggle(c.id)}
-                        className={`w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-start hover:border-primary ${i >= 3 && !showAllStops ? "hidden lg:flex" : "flex"}`}
+                        className={`w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-start hover:border-primary ${c.unavailable ? "hidden opacity-50 lg:flex" : i >= 3 && !showAllStops ? "hidden lg:flex" : "flex"}`}
                       >
                         <Plus className="size-4 shrink-0 text-primary" />
                         <div className="min-w-0 flex-1">
@@ -455,13 +459,13 @@ function TripPlanner() {
                       </button>
                     );
                   })}
-                  {others.length > 3 && !showAllStops && (
+                  {others.filter((c) => !c.unavailable).length > 3 && !showAllStops && (
                     <button
                       type="button"
                       onClick={() => setShowAllStops(true)}
                       className="w-full rounded-2xl border border-border py-2 text-sm font-semibold text-primary lg:hidden"
                     >
-                      {t("trip.show_all", { count: others.length })}
+                      {t("trip.show_all", { count: others.filter((c) => !c.unavailable).length })}
                     </button>
                   )}
                 </div>

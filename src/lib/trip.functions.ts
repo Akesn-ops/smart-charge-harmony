@@ -5,10 +5,15 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import { APP_NAME } from "@/lib/brand";
 import { LANG_NAMES } from "@/lib/languages";
+import { isPowerStale, type PowerReport } from "./power-status";
+import { openState, type ChargerHours } from "./opening-hours";
 import {
+  CHARGE_TO_PERCENT,
+  chooseStops,
   distanceToRouteKm,
   haversineKm,
-  rangeKm,
+  kmAlongRoute,
+  scoreChargers,
   type TripCorridorCharger,
   type TripPlan,
   type TripStop,
@@ -61,11 +66,6 @@ function simplify(line: LatLng[], max = 300): LatLng[] {
   return out;
 }
 
-function scoreCharger(c: TripCorridorCharger, detourKm: number) {
-  // Higher power, higher rating, lower price and lower detour = better.
-  return c.power_kw * 0.5 + (c.rating ?? 0) * 8 - detourKm * 2 - Math.min(c.price_per_kwh, 500) * 0.01;
-}
-
 export const planTrip = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => PlanInput.parse(raw))
@@ -106,32 +106,6 @@ export const planTrip = createServerFn({ method: "POST" })
     const { data: chargersRaw, error } = await chargersQuery;
     if (error) throw new Error(error.message);
 
-    const corridor: TripCorridorCharger[] = [];
-    for (const c of chargersRaw ?? []) {
-      const p: LatLng = [Number(c.latitude), Number(c.longitude)];
-      const d = distanceToRouteKm(p, route.line);
-      if (d <= 20) {
-        corridor.push({
-          id: c.id,
-          name: c.name,
-          city: c.city,
-          latitude: p[0],
-          longitude: p[1],
-          power_kw: Number(c.power_kw),
-          price_per_kwh: Number(c.price_per_kwh),
-          currency: c.currency,
-          connector: c.connector,
-          is_available: c.is_available,
-          rating: Number(c.rating ?? 0),
-        });
-      }
-    }
-
-    // Walk the route; when range runs out, pick the best charger nearby.
-    const stops: TripStop[] = [];
-    const warnings: string[] = [];
-    const usedIds = new Set<string>();
-
     // cumulative distance per polyline point
     const cum: number[] = [0];
     for (let i = 1; i < route.line.length; i++) {
@@ -139,54 +113,114 @@ export const planTrip = createServerFn({ method: "POST" })
     }
     const totalKm = cum[cum.length - 1];
 
-    let remainingRange = rangeKm(batteryKwh, data.batteryPercent, consumption);
-    let traveled = 0;
-    const fullRange = rangeKm(batteryKwh, 100, consumption);
-    const chargeTo = 80;
-    const rangeAfterCharge = rangeKm(batteryKwh, chargeTo, consumption);
-
-    for (let i = 1; i < route.line.length; i++) {
-      const segKm = cum[i] - cum[i - 1];
-      if (segKm > remainingRange) {
-        // Need a stop around the previous point.
-        const point = route.line[i - 1];
-        const candidates = corridor
-          .filter((c) => !usedIds.has(c.id))
-          .map((c) => ({ c, d: haversineKm(point, [c.latitude, c.longitude]) }))
-          .filter((x) => x.d <= 15)
-          .sort((x, y) => scoreCharger(y.c, y.d) - scoreCharger(x.c, x.d));
-
-        const kmIntoTrip = cum[i - 1];
-        if (!candidates.length) {
-          warnings.push(`no_coverage@${Math.round(kmIntoTrip)}`);
-          // Assume the driver limps on at reduced speed; reset range so we don't warn every segment.
-          remainingRange = fullRange * 0.5;
-          traveled = cum[i - 1];
-          continue;
-        }
-        const best = candidates[0];
-        usedIds.add(best.c.id);
-        stops.push({
-          chargerId: best.c.id,
-          name: best.c.name,
-          city: best.c.city,
-          latitude: best.c.latitude,
-          longitude: best.c.longitude,
-          power_kw: best.c.power_kw,
-          price_per_kwh: best.c.price_per_kwh,
-          currency: best.c.currency,
-          connector: best.c.connector,
-          rating: best.c.rating,
-          detourKm: Math.round(best.d * 10) / 10,
-          chargeToPercent: chargeTo,
-          kmIntoTrip: Math.round(kmIntoTrip),
-        });
-        traveled = cum[i - 1];
-        remainingRange = rangeAfterCharge + segKm;
-      }
-      remainingRange -= segKm;
+    const near: { c: NonNullable<typeof chargersRaw>[number]; detourKm: number }[] = [];
+    for (const c of chargersRaw ?? []) {
+      const d = distanceToRouteKm([Number(c.latitude), Number(c.longitude)], route.line);
+      if (d <= 20) near.push({ c, detourKm: d });
     }
-    void traveled;
+    const ids = near.map((x) => x.c.id);
+
+    // Opening hours, closed dates and the latest power report of every charger near the route.
+    const hoursById = new Map<string, ChargerHours>();
+    const reportById = new Map<string, PowerReport>();
+    if (ids.length) {
+      const since = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+      const [hours, closures, zone, reports] = await Promise.all([
+        supabaseAdmin.from("charger_hours").select("charger_id,weekday,opens,closes").in("charger_id", ids),
+        supabaseAdmin.from("charger_closures").select("charger_id,closed_on").in("charger_id", ids).gte("closed_on", since),
+        supabaseAdmin.from("countries").select("time_zone").eq("code", country.code).maybeSingle(),
+        context.supabase.from("charger_power_status").select("charger_id,status,changed_at,reported_at").in("charger_id", ids),
+      ]);
+      for (const r of [hours, closures, zone, reports]) if (r.error) throw new Error(r.error.message);
+      const time_zone = zone.data?.time_zone || "UTC";
+      for (const id of ids) hoursById.set(id, { hours: [], closures: [], time_zone });
+      for (const h of hours.data ?? []) hoursById.get(h.charger_id)?.hours.push({ weekday: h.weekday, opens: h.opens.slice(0, 5), closes: h.closes.slice(0, 5) });
+      for (const c of closures.data ?? []) hoursById.get(c.charger_id)?.closures.push(c.closed_on);
+      for (const r of reports.data ?? []) reportById.set(r.charger_id, r);
+    }
+
+    const nowMs = Date.now();
+    const minPerKm = totalKm > 0 ? route.durationMin / totalKm : 0;
+    const usableAt = (id: string, available: boolean, minutesFromNow: number) => {
+      if (!available) return false;
+      const report = reportById.get(id);
+      if (report?.status === "no_power" && !isPowerStale(report, nowMs)) return false;
+      const h = hoursById.get(id);
+      return !h || openState(h, new Date(nowMs + minutesFromNow * 60_000)).kind !== "closed";
+    };
+
+    const scores = scoreChargers(
+      near.map(({ c, detourKm }) => {
+        const report = reportById.get(c.id);
+        return {
+          id: c.id,
+          price_per_kwh: Number(c.price_per_kwh),
+          detourKm,
+          power_kw: Number(c.power_kw),
+          rating: Number(c.rating ?? 0),
+          power: report && report.status !== "no_power" && !isPowerStale(report, nowMs) ? ("good" as const) : ("neutral" as const),
+        };
+      }),
+    );
+
+    const corridor: TripCorridorCharger[] = near.map(({ c, detourKm }) => {
+      const p: LatLng = [Number(c.latitude), Number(c.longitude)];
+      const kmAlong = kmAlongRoute(p, route.line, cum);
+      return {
+        id: c.id,
+        name: c.name,
+        city: c.city,
+        latitude: p[0],
+        longitude: p[1],
+        power_kw: Number(c.power_kw),
+        price_per_kwh: Number(c.price_per_kwh),
+        currency: c.currency,
+        connector: c.connector,
+        is_available: c.is_available,
+        rating: Number(c.rating ?? 0),
+        detourKm: Math.round(detourKm * 10) / 10,
+        kmAlong: Math.round(kmAlong * 10) / 10,
+        unavailable: !usableAt(c.id, c.is_available, kmAlong * minPerKm),
+        score: scores.get(c.id) ?? 0,
+      };
+    });
+
+    const chosen = chooseStops({
+      totalKm,
+      durationMin: route.durationMin,
+      batteryKwh,
+      consumptionKwhPer100km: consumption,
+      startPercent: data.batteryPercent,
+      chargers: near.map(({ c, detourKm }, i) => ({
+        id: c.id,
+        kmAlong: corridor[i].kmAlong,
+        detourKm,
+        power_kw: corridor[i].power_kw,
+        price_per_kwh: corridor[i].price_per_kwh,
+        score: corridor[i].score,
+      })),
+      usableAt: (id, minutes) => usableAt(id, corridor.find((x) => x.id === id)?.is_available ?? false, minutes),
+    });
+    const warnings = chosen.noCoverageKm.map((km) => `no_coverage@${Math.round(km)}`);
+    const stops: TripStop[] = chosen.stops.map((s) => {
+      const c = corridor.find((x) => x.id === s.id)!;
+      return {
+        chargerId: c.id,
+        name: c.name,
+        city: c.city,
+        latitude: c.latitude,
+        longitude: c.longitude,
+        power_kw: c.power_kw,
+        price_per_kwh: c.price_per_kwh,
+        currency: c.currency,
+        connector: c.connector,
+        rating: c.rating,
+        detourKm: c.detourKm,
+        chargeToPercent: CHARGE_TO_PERCENT,
+        kmIntoTrip: Math.round(s.kmAlong),
+        reason: s.reason,
+      };
+    });
 
     // AI advice (optional; UI hides the box when null).
     let aiText: string | null = null;
