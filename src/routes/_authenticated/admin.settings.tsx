@@ -3,15 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AppHeader } from "@/components/AppHeader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CountrySettingsEditor } from "@/components/CountrySettingsEditor";
 import { getAccountCountries, listCurrencyRates, setCurrencyRate } from "@/lib/countries.functions";
-import { useMyRoles } from "@/hooks/useMyRoles";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format-date";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { DemoCountryRow, WalletCountryRow } from "@/components/admin/DemoCountryRow";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
@@ -30,40 +30,26 @@ export const Route = createFileRoute("/_authenticated/admin/settings")({
 type RateRow = Awaited<ReturnType<typeof listCurrencyRates>>[number];
 
 function AdminSettings() {
-  const { t } = useTranslation();
-  const { data: roles } = useMyRoles();
-  const admin = roles?.includes("admin") ?? false;
+  const { t, i18n } = useTranslation();
   const listFn = useServerFn(listCurrencyRates);
-  const rates = useQuery({ queryKey: ["admin-currency-rates"], queryFn: () => listFn(), enabled: admin });
+  const rates = useQuery({ queryKey: ["admin-currency-rates"], queryFn: () => listFn() });
   const countriesFn = useServerFn(getAccountCountries);
-  const countries = useQuery({ queryKey: ["admin-countries"], queryFn: () => countriesFn(), enabled: admin });
+  const countries = useQuery({ queryKey: ["admin-countries"], queryFn: () => countriesFn() });
   const withRate = rates.data?.filter((r) => r.secondary) ?? [];
   return (
-    <>
-      <AppHeader role="host" />
-      <main className="admin-screen mx-auto max-w-4xl space-y-8 px-4 py-8">
-        <h1 className="font-display text-3xl font-bold">{t("admin_settings.title")}</h1>
-        {!admin ? (
-          <p>{t("admin.not_admin")}</p>
-        ) : (
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold">{t("admin_settings.rate_title")}</h2>
-            <p className="text-sm text-muted-foreground">{t("admin_settings.rate_hint")}</p>
-            {rates.error && <p role="alert" className="text-destructive">{friendlyError(rates.error, t)}</p>}
-            {rates.data && withRate.length === 0 && <p className="text-sm text-muted-foreground">{t("admin_settings.rate_none")}</p>}
-            {withRate.map((r) => <RateRowEditor key={r.code} row={r} />)}
-          </section>
-        )}
-        {admin && (
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold">{t("admin_country.title")}</h2>
-            <p className="text-sm text-muted-foreground">{t("admin_country.hint")}</p>
-            {countries.error && <p role="alert" className="text-destructive">{friendlyError(countries.error, t)}</p>}
-            {countries.data?.map((c) => <CountrySettingsEditor key={c.code} country={c} />)}
-          </section>
-        )}
-      </main>
-    </>
+    <main className="admin-screen mx-auto w-full max-w-4xl flex-1 px-4 py-6 lg:py-10">
+      <h1 className="font-display text-3xl font-bold">{t("admin_space.settings")}</h1>
+      {countries.error && <p role="alert" className="mt-4 text-destructive">{friendlyError(countries.error, t)}</p>}
+      <Accordion type="single" collapsible className="mt-6">
+        {countries.data?.map(c => <AccordionItem key={c.code} value={c.code}>
+          <AccordionTrigger className="min-h-16 text-start"><span className="flex min-w-0 items-center gap-3"><span className={`size-2 shrink-0 rounded-full ${c.is_open ? "bg-success" : "bg-no-power"}`} /><span>{c.names[i18n.language] ?? c.names.en}</span></span></AccordionTrigger>
+          <AccordionContent><CountrySettingsEditor country={c} /><WalletCountryRow country={c} /></AccordionContent>
+        </AccordionItem>)}
+        {withRate.length > 0 && <AccordionItem value="rates"><AccordionTrigger className="text-start">{t("admin_settings.rate_title")}</AccordionTrigger><AccordionContent>{rates.error && <p role="alert" className="text-destructive">{friendlyError(rates.error, t)}</p>}{withRate.map(r => <RateRowEditor key={r.code} row={r} />)}</AccordionContent></AccordionItem>}
+        <AccordionItem value="demo"><AccordionTrigger className="text-start">{t("admin_demo.title")}</AccordionTrigger><AccordionContent><Accordion type="single" collapsible>{countries.data?.map(c => <AccordionItem key={c.code} value={c.code}><AccordionTrigger className="text-start">{c.names[i18n.language] ?? c.names.en}</AccordionTrigger><AccordionContent><DemoCountryRow country={c} /></AccordionContent></AccordionItem>)}</Accordion></AccordionContent></AccordionItem>
+      </Accordion>
+      {rates.error && <p role="alert" className="mt-4 text-destructive">{friendlyError(rates.error, t)}</p>}
+    </main>
   );
 }
 
@@ -95,11 +81,7 @@ function RateRowEditor({ row }: { row: RateRow }) {
         <Input id={id} type="number" inputMode="decimal" min={0} step="any" value={value} onChange={(e) => setValue(e.target.value)} className="w-full min-w-0 sm:w-40" dir="ltr" />
         <Button type="submit" variant="outline" disabled={!valid || save.isPending || rate === current}>{t("common.save")}</Button>
       </form>
-      <p className="text-sm text-muted-foreground">
-        {row.updatedAt
-          ? t("admin_settings.rate_last", { when: formatDateTime(row.updatedAt), name: row.updatedBy ?? t("admin_settings.rate_unknown_admin") })
-          : t("admin_settings.rate_never")}
-      </p>
+      {row.updatedAt && row.updatedBy && <p className="hidden text-sm text-muted-foreground lg:block">{t("admin_settings.rate_last", { when: formatDateTime(row.updatedAt), name: row.updatedBy })}</p>}
       {save.isSuccess && <p role="status" className="text-sm text-muted-foreground">{t("admin_settings.rate_saved")}</p>}
       {save.error && <p role="alert" className="text-sm text-destructive">{friendlyError(save.error, t)}</p>}
     </div>

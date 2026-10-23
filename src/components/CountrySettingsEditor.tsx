@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { updateCountrySettings, CountrySettingsInput } from "@/lib/countries.functions";
 import type { CountryRecord } from "@/lib/country-schema";
 import { friendlyError } from "@/lib/errors";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 const LANGS = ["en", "fr", "ar", "es"] as const;
 type Lang = (typeof LANGS)[number];
@@ -79,7 +80,12 @@ export function CountrySettingsEditor({ country }: { country: CountryRecord & { 
 
   return (
     <form className="space-y-4 border-b border-border py-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-      <h3 className="font-semibold">{title} ({country.code})</h3>
+      <label className="flex min-h-12 items-center gap-3 text-sm font-medium"><input type="checkbox" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />{t("admin_country.is_open")}</label>
+      <div className="grid gap-3 lg:grid-cols-2">
+        {field("wa", t("admin_country.whatsapp"), whatsapp, setWhatsapp, "ltr")}
+        {field("methods", t("admin_country.payment_methods"), methods, setMethods)}
+      </div>
+      <Accordion type="single" collapsible><AccordionItem value="advanced" className="border-0"><AccordionTrigger className="text-start">{t("admin_space.advanced")}</AccordionTrigger><AccordionContent className="space-y-4">
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">{t("admin_country.names")}</legend>
         {LANGS.map((l) => field(`name-${l}`, `${t("admin_country.name")} (${l})`, names[l] ?? "", (v) => setNames((n) => ({ ...n, [l]: v }))))}
@@ -100,17 +106,13 @@ export function CountrySettingsEditor({ country }: { country: CountryRecord & { 
         {field("sec-code", t("admin_country.secondary_currency"), secCode, setSecCode, "ltr")}
         {field("sec-rate", t("admin_country.secondary_rate"), secRate, setSecRate, "ltr")}
         {field("tz", t("admin_country.time_zone"), timeZone, setTimeZone, "ltr")}
-        {field("wa", t("admin_country.whatsapp"), whatsapp, setWhatsapp, "ltr")}
-        {field("methods", t("admin_country.payment_methods"), methods, setMethods)}
         {field("center", t("admin_country.map_center"), center, setCenter, "ltr")}
         {field("zoom", t("admin_country.map_zoom"), zoom, setZoom, "ltr")}
         {field("bbox", t("admin_country.search_box"), bbox, setBbox, "ltr")}
         {field("fee", t("admin_country.fee_percent"), fee, setFee, "ltr")}
         {field("threshold", t("admin_country.demo_threshold"), threshold, setThreshold, "ltr")}
       </div>
-      <label className="flex items-center gap-2 text-sm font-medium">
-        <input type="checkbox" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />{t("admin_country.is_open")}
-      </label>
+      </AccordionContent></AccordionItem></Accordion>
       <Button type="submit" variant="outline" disabled={save.isPending}>{t("common.save")}</Button>
       {save.isSuccess && <p role="status" className="text-sm text-muted-foreground">{t("admin_country.saved")}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

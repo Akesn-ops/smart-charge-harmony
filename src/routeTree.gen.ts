@@ -27,6 +27,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminChargersRouteImport } from './routes/_authenticated/admin.chargers'
 import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenticated/admin.growth'
 import { Route as AuthenticatedAdminLeadsRouteImport } from './routes/_authenticated/admin.leads'
+import { Route as AuthenticatedAdminNetworkRouteImport } from './routes/_authenticated/admin.network'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
@@ -142,6 +143,12 @@ const AuthenticatedAdminLeadsRoute = AuthenticatedAdminLeadsRouteImport.update({
   path: '/leads',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminNetworkRoute =
+  AuthenticatedAdminNetworkRouteImport.update({
+    id: '/network',
+    path: '/network',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPaymentsRoute =
   AuthenticatedAdminPaymentsRouteImport.update({
     id: '/payments',
@@ -289,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsRoute
+  '/admin/network': typeof AuthenticatedAdminNetworkRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -328,6 +336,7 @@ export interface FileRoutesByTo {
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsRoute
+  '/admin/network': typeof AuthenticatedAdminNetworkRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -372,6 +381,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/chargers': typeof AuthenticatedAdminChargersRoute
   '/_authenticated/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/_authenticated/admin/leads': typeof AuthenticatedAdminLeadsRoute
+  '/_authenticated/admin/network': typeof AuthenticatedAdminNetworkRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
@@ -416,6 +426,7 @@ export interface FileRouteTypes {
     | '/admin/chargers'
     | '/admin/growth'
     | '/admin/leads'
+    | '/admin/network'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/support'
@@ -455,6 +466,7 @@ export interface FileRouteTypes {
     | '/admin/chargers'
     | '/admin/growth'
     | '/admin/leads'
+    | '/admin/network'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/support'
@@ -498,6 +510,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/chargers'
     | '/_authenticated/admin/growth'
     | '/_authenticated/admin/leads'
+    | '/_authenticated/admin/network'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/support'
@@ -663,6 +676,13 @@ declare module '@tanstack/react-router' {
       path: '/leads'
       fullPath: '/admin/leads'
       preLoaderRoute: typeof AuthenticatedAdminLeadsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/network': {
+      id: '/_authenticated/admin/network'
+      path: '/network'
+      fullPath: '/admin/network'
+      preLoaderRoute: typeof AuthenticatedAdminNetworkRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/payments': {
@@ -833,6 +853,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminChargersRoute: typeof AuthenticatedAdminChargersRoute
   AuthenticatedAdminGrowthRoute: typeof AuthenticatedAdminGrowthRoute
   AuthenticatedAdminLeadsRoute: typeof AuthenticatedAdminLeadsRoute
+  AuthenticatedAdminNetworkRoute: typeof AuthenticatedAdminNetworkRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
@@ -843,6 +864,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminChargersRoute: AuthenticatedAdminChargersRoute,
   AuthenticatedAdminGrowthRoute: AuthenticatedAdminGrowthRoute,
   AuthenticatedAdminLeadsRoute: AuthenticatedAdminLeadsRoute,
+  AuthenticatedAdminNetworkRoute: AuthenticatedAdminNetworkRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
