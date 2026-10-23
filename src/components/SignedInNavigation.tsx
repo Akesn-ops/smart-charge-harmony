@@ -28,7 +28,7 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
         <div className="min-w-0 lg:shrink-0"><Logo className="max-w-full" /></div>
         <nav aria-label={t("nav.explore")} className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
           {mainLinks.map(link => <Button asChild key={`${link.to}${link.hash ?? ""}`} variant={link.active ? "secondary" : "ghost"} className={`min-h-11 px-3 text-sm ${link.active ? "text-primary" : "text-muted-foreground"}`}>
-            <Link to={link.to} hash={link.hash} aria-current={link.active ? "page" : undefined}>{link.label}</Link>
+            <Link to={link.to} hash={link.hash} aria-current={link.active ? "page" : undefined}>{link.label}{(link.count ?? 0) > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{link.count}</span>}</Link>
           </Button>)}
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:ms-auto">
@@ -57,9 +57,9 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
         </div>
       </div>
     </header>
-    <nav className="app-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-background/95 px-2 backdrop-blur lg:hidden" aria-label={t("nav.explore")} dir={dir}>
+    <nav className={`app-bottom-nav fixed inset-x-0 bottom-0 z-40 grid ${mainLinks.length === 3 ? "grid-cols-3" : "grid-cols-4"} border-t border-border bg-background/95 px-2 backdrop-blur lg:hidden`} aria-label={t("nav.explore")} dir={dir}>
       {mainLinks.map(link => <Button asChild key={`${link.to}${link.hash ?? ""}`} variant="ghost" className={`h-16 min-w-0 flex-col gap-1 rounded-none px-1 py-2 ${link.active ? "text-primary" : "text-muted-foreground"}`}>
-        <Link to={link.to} hash={link.hash} aria-current={link.active ? "page" : undefined}><link.icon className="size-5 shrink-0" /><span className="flex min-h-7 w-full items-center justify-center whitespace-normal text-center text-[11px] leading-tight">{link.label}</span></Link>
+        <Link to={link.to} hash={link.hash} aria-current={link.active ? "page" : undefined}><span className="relative"><link.icon className="size-5 shrink-0" />{(link.count ?? 0) > 0 && <span className="absolute -end-4 -top-1 min-w-4 rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground">{link.count}</span>}</span><span className="flex min-h-7 w-full items-center justify-center whitespace-normal text-center text-[11px] leading-tight">{link.label}</span></Link>
       </Button>)}
     </nav>
   </>;
