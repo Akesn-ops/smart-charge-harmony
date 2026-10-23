@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AdminPreviewCheckRouteImport } from './routes/admin-preview-check'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeHostRouteImport } from './routes/become-host'
 import { Route as LegalRouteImport } from './routes/legal'
@@ -60,11 +59,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminPreviewCheckRoute = AdminPreviewCheckRouteImport.update({
-  id: '/admin-preview-check',
-  path: '/admin-preview-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -287,7 +281,6 @@ const AuthenticatedHostChargersIdStickerRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin-preview-check': typeof AdminPreviewCheckRoute
   '/auth': typeof AuthRoute
   '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
@@ -331,7 +324,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin-preview-check': typeof AdminPreviewCheckRoute
   '/auth': typeof AuthRoute
   '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
@@ -374,7 +366,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/admin-preview-check': typeof AdminPreviewCheckRoute
   '/auth': typeof AuthRoute
   '/become-host': typeof BecomeHostRoute
   '/legal': typeof LegalRoute
@@ -420,7 +411,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin-preview-check'
     | '/auth'
     | '/become-host'
     | '/legal'
@@ -464,7 +454,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin-preview-check'
     | '/auth'
     | '/become-host'
     | '/legal'
@@ -506,7 +495,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/admin-preview-check'
     | '/auth'
     | '/become-host'
     | '/legal'
@@ -552,7 +540,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AdminPreviewCheckRoute: typeof AdminPreviewCheckRoute
   AuthRoute: typeof AuthRoute
   BecomeHostRoute: typeof BecomeHostRoute
   LegalRoute: typeof LegalRoute
@@ -577,13 +564,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-preview-check': {
-      id: '/admin-preview-check'
-      path: '/admin-preview-check'
-      fullPath: '/admin-preview-check'
-      preLoaderRoute: typeof AdminPreviewCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -973,7 +953,6 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AdminPreviewCheckRoute: AdminPreviewCheckRoute,
   AuthRoute: AuthRoute,
   BecomeHostRoute: BecomeHostRoute,
   LegalRoute: LegalRoute,
