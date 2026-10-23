@@ -1,9 +1,9 @@
 # Visual update
-- [ ] Reorganize admin into guarded To do, read-only Network and Settings; preserve actions, legacy URLs and records; verify four languages, phones and build
+- [x] Admin three-tab redesign: admin-only layout and navigation, newest-first To do, read-only Network with one chart, Settings, legacy redirects retaining search, existing actions/history/exports; 375px and desktop en/fr/ar/es light/dark presentation checks passed, 50 tests and locales passed, build OK; no database or server-function changes
 - [ ] Clean signed-in header and account/Admin menus; four main desktop links and phone bottom links, map/booking clearance; verify 375px light/dark RTL and build
 - [ ] Signed-in navigation checks — blocked: no app account matches the requesting user's email; presentation checks cannot verify authenticated navigation
 - [x] Admin phone visual polish: all six screens checked with temporary presentation samples at 375px in English/French/Arabic light/dark; no page sideways overflow or browser errors, labelled phone tables and changed-after-approval photo grid; build OK
-- [ ] Signed-in admin action checks — blocked: no app account matches the requesting user's email; presentation checks do not verify live admin writes
+- [ ] Signed-in admin action checks — blocked: own-account session is non-admin; minting the separate admin account requires unavailable approval. Non-admin redirects verified with no admin content; presentation checks do not verify live admin writes
 - [x] Host dashboard visual polish: scannable charger/setup/share/hours/power/money and clear next actions; actual dashboard presentation samples checked at 375px in English/French/Arabic light/dark without overflow or browser errors; build OK
 - [ ] Signed-in host dashboard action checks — blocked: no app account matches the requesting user's email; presentation samples do not verify live writes
 - [ ] Booking-to-settlement visual polish: shared progress, 375px light/dark Arabic RTL, tap targets and clear existing amounts; verify presentation and app build
