@@ -8,6 +8,7 @@ import { adminListSupport, adminReplySupport, SUPPORT_STATUSES } from "@/lib/sup
 import { formatMoney } from "@/lib/country";
 import { formatDateTime } from "@/lib/format-date";
 import { friendlyError } from "@/lib/errors";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 type R = Awaited<ReturnType<typeof adminListSupport>>[number];
 type Status = (typeof SUPPORT_STATUSES)[number];
@@ -51,11 +52,13 @@ export function SupportReview({ r }: { r: R }) {
       ))}
       
       <textarea aria-label={t("contact.reply_placeholder")} value={body} maxLength={4000} rows={3} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-      <div className="admin-inbox-actions mt-3 grid grid-cols-2 gap-2">
-        <Button disabled={act.isPending || !body.trim()} onClick={() => act.mutate("answered")} variant="default" className="col-span-2">{t("contact.reply_answered")}</Button>
+      <div className="admin-inbox-actions mt-3">
+        <Button disabled={act.isPending || !body.trim()} onClick={() => act.mutate("answered")} variant="default" className="w-full">{t("contact.reply_answered")}</Button>
+        <Accordion type="single" collapsible><AccordionItem value="status" className="border-0"><AccordionTrigger className="text-start text-muted-foreground">{t("admin_space.details")}</AccordionTrigger><AccordionContent className="grid grid-cols-2 gap-2">
         {SUPPORT_STATUSES.filter((s) => s !== r.status).map((s) => (
           <Button key={s} disabled={act.isPending} onClick={() => act.mutate(s)} variant="outline" className="lg:inline-flex">{t("contact.mark")} {t(`contact.status_${s}`)}</Button>
         ))}
+        </AccordionContent></AccordionItem></Accordion>
       </div>
     </div>
   );

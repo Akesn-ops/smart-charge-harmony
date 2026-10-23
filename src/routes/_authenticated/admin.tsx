@@ -1,6 +1,8 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
+import { useMyRoles } from "@/hooks/useMyRoles";
+import { isAdminRole } from "@/lib/admin-navigation";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
@@ -12,5 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 function AdminLayout() {
+  const { data: roles } = useMyRoles();
+  if (!isAdminRole(roles)) return null;
   return <div className="admin-space flex min-h-screen flex-col bg-background"><AppHeader role="admin" /><Outlet /></div>;
 }

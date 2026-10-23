@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { listPendingChargers, listRereviewChargers, markChargerReviewed, reviewCharger } from "@/lib/chargers.functions";
-import { formatDateTime } from "@/lib/format-date";
 import { formatUsd } from "@/lib/country";
 import { Button } from "@/components/ui/button";
 import { friendlyError } from "@/lib/errors";
@@ -24,10 +23,9 @@ export function ChargerReview({ c, onDone }: { c: Awaited<ReturnType<typeof list
   });
   return (
     <div data-notification-id={c.id} className="grid gap-4 lg:grid-cols-[160px_1fr]">
-      {c.photo ? <img src={c.photo} alt={c.name} loading="lazy" decoding="async" width={640} height={320} className="h-40 w-full rounded-xl object-cover" /> : <div className="grid h-40 place-items-center rounded-xl bg-muted text-xs text-muted-foreground"></div>}
+      {c.photo && <img src={c.photo} alt={c.name} loading="lazy" decoding="async" width={640} height={320} className="h-40 w-full rounded-lg object-cover" />}
       <div className="min-w-0">
-        <div className="text-base font-semibold">{c.name}</div>
-        <div className="text-xs text-muted-foreground">{c.address} · {c.city}</div>
+        <div className="text-xs text-muted-foreground">{[c.address, c.city].filter(Boolean).join(" · ")}</div>
         <div className="mt-1 text-xs" dir="ltr">{c.power_kw} kW · {c.connector} · {formatUsd(c.price_per_kwh, c.currency)}/kWh</div>
         {c.description && <p className="mt-2 text-sm">{c.description}</p>}
         <a className="mt-1 inline-block text-xs text-primary underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${c.latitude},${c.longitude}`}>{t("admin.open_map")}</a>
@@ -57,7 +55,7 @@ export function RereviewRow({ c, onDone }: { c: RereviewCharger; onDone: () => v
   return (
     <div className="space-y-3">
       <div className="text-base font-semibold">{c.name}</div>
-      <div className="text-xs text-muted-foreground">{c.address} · {c.city}</div>
+      <div className="text-xs text-muted-foreground">{[c.address, c.city].filter(Boolean).join(" · ")}</div>
       <div className="mt-1 text-xs" dir="ltr">{c.power_kw} kW · {c.connector} · {formatUsd(c.price_per_kwh)}/kWh</div>
       {c.photos.length > 0 ? (
         <div className="admin-review-photos mt-3 grid grid-cols-2 gap-2">
