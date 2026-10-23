@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin/settings")({
 
 type RateRow = Awaited<ReturnType<typeof listCurrencyRates>>[number];
 
-function AdminSettings() {
+export function AdminSettings() {
   const { t, i18n } = useTranslation();
   const listFn = useServerFn(listCurrencyRates);
   const rates = useQuery({ queryKey: ["admin-currency-rates"], queryFn: () => listFn() });
@@ -45,7 +45,7 @@ function AdminSettings() {
           <AccordionTrigger className="min-h-16 text-start"><span className="flex min-w-0 items-center gap-3"><span className={`size-2 shrink-0 rounded-full ${c.is_open ? "bg-success" : "bg-no-power"}`} /><span>{c.names[i18n.language] ?? c.names.en}</span></span></AccordionTrigger>
           <AccordionContent><CountrySettingsEditor country={c} /><WalletCountryRow country={c} /></AccordionContent>
         </AccordionItem>)}
-        {withRate.length > 0 && <AccordionItem value="rates"><AccordionTrigger className="text-start">{t("admin_settings.rate_title")}</AccordionTrigger><AccordionContent>{rates.error && <p role="alert" className="text-destructive">{friendlyError(rates.error, t)}</p>}{withRate.map(r => <RateRowEditor key={r.code} row={r} />)}</AccordionContent></AccordionItem>}
+        {withRate.length > 0 && <AccordionItem value="rates"><AccordionTrigger className="text-start">{t("admin_settings.rate_title")}</AccordionTrigger><AccordionContent>{withRate.map(r => <RateRowEditor key={`${r.code}-${r.secondary?.ratePerPrimary}`} row={r} />)}</AccordionContent></AccordionItem>}
         <AccordionItem value="demo"><AccordionTrigger className="text-start">{t("admin_demo.title")}</AccordionTrigger><AccordionContent><Accordion type="single" collapsible>{countries.data?.map(c => <AccordionItem key={c.code} value={c.code}><AccordionTrigger className="text-start">{c.names[i18n.language] ?? c.names.en}</AccordionTrigger><AccordionContent><DemoCountryRow country={c} /></AccordionContent></AccordionItem>)}</Accordion></AccordionContent></AccordionItem>
       </Accordion>
       {rates.error && <p role="alert" className="mt-4 text-destructive">{friendlyError(rates.error, t)}</p>}

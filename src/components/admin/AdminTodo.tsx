@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Phone, PlugZap, MessageCircle, Users } from "lucide-react";
 import { toast } from "sonner";
 import { listPendingChargers, listRereviewChargers } from "@/lib/chargers.functions";
-import { adminListSupport } from "@/lib/support.functions";
+import { adminListSupport, SUPPORT_CATEGORIES } from "@/lib/support.functions";
 import { adminListHostLeads, adminUpdateHostLead, adminExportHostLeads } from "@/lib/host-leads.functions";
 import { HOST_LEAD_STATUSES, type HostLeadStatus } from "@/lib/host-leads";
 import { newestFirst } from "@/lib/admin-navigation";
@@ -17,6 +17,8 @@ import { LoadError } from "@/components/LoadError";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { ChargerReview, RereviewRow } from "./ChargerReview";
 import { SupportReview } from "./SupportReview";
+import { useCountry } from "@/components/CountryProvider";
+import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 
 type Charger = Awaited<ReturnType<typeof listPendingChargers>>[number];
 type Changed = Awaited<ReturnType<typeof listRereviewChargers>>[number];
@@ -41,6 +43,7 @@ export function AdminTodo() {
     ...(support.data ?? []).map(row => ({ id: row.id, date: row.created_at, kind: "support" as const, row })),
     ...(leads.data?.pages.flatMap(p => p.rows) ?? []).map(row => ({ id: row.id, date: row.created_at, kind: "lead" as const, row })),
   ]);
+  useNotificationTarget(tasks);
   const queries = [chargers, changed, support, leads];
   const ready = queries.every(q => q.isSuccess);
   const done = () => {
@@ -94,13 +97,16 @@ function AdminHistory() {
   const { t } = useTranslation();
   const [kind, setKind] = useState("support");
   const [status, setStatus] = useState("");
+  const [country, setCountry] = useState("");
+  const [category, setCategory] = useState("");
+  const { countries } = useCountry();
   const supportFn = useServerFn(adminListSupport);
   const leadFn = useServerFn(adminListHostLeads);
   const exportFn = useServerFn(adminExportHostLeads);
-  const support = useQuery({ queryKey: ["admin-support", "history", status], queryFn: () => supportFn({ data: { status: status === "open" || status === "answered" || status === "closed" ? status : undefined } }), enabled: kind === "support", retry: false });
-  const leads = useInfiniteQuery({ queryKey: ["admin-host-leads", "history", status], queryFn: ({ pageParam }) => leadFn({ data: { offset: pageParam, status: HOST_LEAD_STATUSES.includes(status as HostLeadStatus) ? status as HostLeadStatus : undefined } }), initialPageParam: 0, getNextPageParam: (last, pages) => last.hasMore ? pages.reduce((n, p) => n + p.rows.length, 0) : undefined, enabled: kind === "leads", retry: false });
-  const download = useMutation({ mutationFn: () => exportFn({ data: { status: HOST_LEAD_STATUSES.includes(status as HostLeadStatus) ? status as HostLeadStatus : undefined } }), onSuccess: ({ csv }) => { const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = "host-leads.csv"; a.click(); URL.revokeObjectURL(url); } });
-  return <div className="space-y-4"><div className="grid gap-2 lg:grid-cols-3"><select aria-label={t("admin_space.history")} value={kind} onChange={e => { setKind(e.target.value); setStatus(""); }} className="border border-input bg-background px-3"><option value="support">{t("contact.inbox")}</option><option value="leads">{t("host_lead.admin_title")}</option></select><select aria-label={t("contact.all_statuses")} value={status} onChange={e => setStatus(e.target.value)} className="border border-input bg-background px-3"><option value="">{t("contact.all_statuses")}</option>{(kind === "leads" ? HOST_LEAD_STATUSES : ["open", "answered", "closed"]).map(s => <option key={s} value={s}>{t(`${kind === "leads" ? "host_lead" : "contact"}.status_${s}`)}</option>)}</select>{kind === "leads" && <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate()}>{t("host_lead.csv")}</Button>}</div>
+  const support = useQuery({ queryKey: ["admin-support", "history", status, category], queryFn: () => supportFn({ data: { status: status === "open" || status === "answered" || status === "closed" ? status : undefined, category: SUPPORT_CATEGORIES.includes(category as typeof SUPPORT_CATEGORIES[number]) ? category as typeof SUPPORT_CATEGORIES[number] : undefined } }), enabled: kind === "support", retry: false });
+  const leads = useInfiniteQuery({ queryKey: ["admin-host-leads", "history", status, country], queryFn: ({ pageParam }) => leadFn({ data: { country: country || undefined, offset: pageParam, status: HOST_LEAD_STATUSES.includes(status as HostLeadStatus) ? status as HostLeadStatus : undefined } }), initialPageParam: 0, getNextPageParam: (last, pages) => last.hasMore ? pages.reduce((n, p) => n + p.rows.length, 0) : undefined, enabled: kind === "leads", retry: false });
+  const download = useMutation({ mutationFn: () => exportFn({ data: { country: country || undefined, status: HOST_LEAD_STATUSES.includes(status as HostLeadStatus) ? status as HostLeadStatus : undefined } }), onSuccess: ({ csv }) => { const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = "host-leads.csv"; a.click(); URL.revokeObjectURL(url); } });
+  return <div className="space-y-4"><div className="grid gap-2 lg:grid-cols-4"><select aria-label={t("admin_space.history")} value={kind} onChange={e => { setKind(e.target.value); setStatus(""); }} className="border border-input bg-background px-3"><option value="support">{t("contact.inbox")}</option><option value="leads">{t("host_lead.admin_title")}</option></select><select aria-label={t("contact.all_statuses")} value={status} onChange={e => setStatus(e.target.value)} className="border border-input bg-background px-3"><option value="">{t("contact.all_statuses")}</option>{(kind === "leads" ? HOST_LEAD_STATUSES : ["open", "answered", "closed"]).map(s => <option key={s} value={s}>{t(`${kind === "leads" ? "host_lead" : "contact"}.status_${s}`)}</option>)}</select>{kind === "leads" ? <select aria-label={t("host_lead.all_countries")} value={country} onChange={e => setCountry(e.target.value)} className="border border-input bg-background px-3"><option value="">{t("host_lead.all_countries")}</option>{countries.map(c => <option key={c.code} value={c.code}>{c.names.en}</option>)}</select> : <select aria-label={t("contact.all_categories")} value={category} onChange={e => setCategory(e.target.value)} className="border border-input bg-background px-3"><option value="">{t("contact.all_categories")}</option>{SUPPORT_CATEGORIES.map(c => <option key={c} value={c}>{t(`contact.cat_${c}`)}</option>)}</select>}{kind === "leads" && <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate()}>{t("host_lead.csv")}</Button>}</div>
     {(kind === "support" ? support : leads).isPending && <ListSkeleton />}
     {support.isError && kind === "support" && <LoadError error={support.error} onRetry={() => void support.refetch()} />}
     {leads.isError && kind === "leads" && <LoadError error={leads.error} onRetry={() => void leads.refetch()} />}
