@@ -7,7 +7,7 @@ import { SignedInNavigation } from '@/components/SignedInNavigation';
 import { AdminTodo } from '@/components/admin/AdminTodo';
 import { AdminNetwork } from '@/components/admin/AdminNetwork';
 import { AdminSettings } from './_authenticated/admin.settings';
-export const Route = createFileRoute('/admin-preview-check')({ component: Check });
+export const Route = createFileRoute('/admin-preview-check')({ ssr: false, component: Check });
 function Check() {
  const qc = useQueryClient(); const {t}=useTranslation();
  const mode = typeof window === 'undefined' ? 'todo' : new URLSearchParams(window.location.search).get('mode');

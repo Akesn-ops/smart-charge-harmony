@@ -54,7 +54,7 @@ export function SupportReview({ r }: { r: R }) {
       <div className="admin-inbox-actions mt-3 grid grid-cols-2 gap-2">
         <Button disabled={act.isPending || !body.trim()} onClick={() => act.mutate("answered")} variant="default" className="col-span-2">{t("contact.reply_answered")}</Button>
         {SUPPORT_STATUSES.filter((s) => s !== r.status).map((s) => (
-          <Button key={s} disabled={act.isPending} onClick={() => act.mutate(s)} variant="outline" className="hidden lg:inline-flex">{t("contact.mark")} {t(`contact.status_${s}`)}</Button>
+          <Button key={s} disabled={act.isPending} onClick={() => act.mutate(s)} variant="outline" className="lg:inline-flex">{t("contact.mark")} {t(`contact.status_${s}`)}</Button>
         ))}
       </div>
     </div>
