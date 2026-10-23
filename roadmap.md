@@ -1,4 +1,5 @@
 # Visual update
+- [ ] Reorganize admin into guarded To do, read-only Network and Settings; preserve actions, legacy URLs and records; verify four languages, phones and build
 - [ ] Clean signed-in header and account/Admin menus; four main desktop links and phone bottom links, map/booking clearance; verify 375px light/dark RTL and build
 - [ ] Signed-in navigation checks — blocked: no app account matches the requesting user's email; presentation checks cannot verify authenticated navigation
 - [x] Admin phone visual polish: all six screens checked with temporary presentation samples at 375px in English/French/Arabic light/dark; no page sideways overflow or browser errors, labelled phone tables and changed-after-approval photo grid; build OK
