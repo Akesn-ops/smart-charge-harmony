@@ -1,18 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { adminListSupport, adminReplySupport, SUPPORT_CATEGORIES, SUPPORT_STATUSES } from "@/lib/support.functions";
+import { adminListSupport, adminReplySupport, SUPPORT_STATUSES } from "@/lib/support.functions";
 import { formatMoney } from "@/lib/country";
-import { useNotificationTarget } from "@/hooks/useNotificationTarget";
 import { formatDateTime } from "@/lib/format-date";
 import { friendlyError } from "@/lib/errors";
-import { ListSkeleton } from "@/components/ListSkeleton";
-import { LoadError } from "@/components/LoadError";
 
 type R = Awaited<ReturnType<typeof adminListSupport>>[number];
+type Status = (typeof SUPPORT_STATUSES)[number];
 
 export function SupportReview({ r }: { r: R }) {
   const { t } = useTranslation();
