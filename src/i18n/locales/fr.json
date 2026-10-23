@@ -1,4 +1,18 @@
 {
+  "admin_space": {
+    "todo": "À faire",
+    "network": "Réseau",
+    "settings": "Paramètres",
+    "empty": "Rien à faire",
+    "review": "Examiner",
+    "reply": "Répondre",
+    "called": "Marquer comme appelé",
+    "help": "Aide",
+    "help_line": "Pendant le pilote, les paiements vont directement aux hôtes ; les chiffres suivent UTC, la vérification est gratuite et la visibilité des démos dépend du pays.",
+    "history": "Historique",
+    "details": "Détails",
+    "advanced": "Autres paramètres"
+},
   "power": {
     "title": "Alimentation électrique",
     "mains": "Sur le réseau",
