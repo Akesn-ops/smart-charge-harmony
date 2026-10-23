@@ -1,4 +1,18 @@
 {
+  "admin_space": {
+    "todo": "Pendientes",
+    "network": "Red",
+    "settings": "Ajustes",
+    "empty": "Nada pendiente",
+    "review": "Revisar",
+    "reply": "Responder",
+    "called": "Marcar como llamado",
+    "help": "Ayuda",
+    "help_line": "Durante el piloto, los pagos van directamente al anfitrión; las cifras usan UTC, la verificación es gratuita y cada país controla la visibilidad de las demos.",
+    "history": "Historial",
+    "details": "Detalles",
+    "advanced": "Más ajustes"
+},
   "power": {
     "title": "Estado de la energía",
     "mains": "Con red eléctrica",

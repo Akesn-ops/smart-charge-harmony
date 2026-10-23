@@ -530,24 +530,6 @@ export type Database = {
         }
         Relationships: []
       }
-      host_payment_methods: {
-        Row: {
-          host_id: string
-          methods: string[]
-          updated_at: string
-        }
-        Insert: {
-          host_id: string
-          methods?: string[]
-          updated_at?: string
-        }
-        Update: {
-          host_id?: string
-          methods?: string[]
-          updated_at?: string
-        }
-        Relationships: []
-      }
       notifications: {
         Row: {
           charger_id: string | null
@@ -639,51 +621,6 @@ export type Database = {
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "charging_sessions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      power_notifications: {
-        Row: {
-          charger_id: string
-          charger_name: string
-          created_at: string
-          id: string
-          read_at: string | null
-          reservation_id: string
-          user_id: string
-        }
-        Insert: {
-          charger_id: string
-          charger_name: string
-          created_at?: string
-          id?: string
-          read_at?: string | null
-          reservation_id: string
-          user_id: string
-        }
-        Update: {
-          charger_id?: string
-          charger_name?: string
-          created_at?: string
-          id?: string
-          read_at?: string | null
-          reservation_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "power_notifications_charger_id_fkey"
-            columns: ["charger_id"]
-            isOneToOne: false
-            referencedRelation: "chargers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "power_notifications_reservation_id_fkey"
-            columns: ["reservation_id"]
-            isOneToOne: false
-            referencedRelation: "reservations"
             referencedColumns: ["id"]
           },
         ]

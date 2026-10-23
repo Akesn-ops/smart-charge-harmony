@@ -316,6 +316,14 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 /* Host-only presentation; existing operational behavior is unchanged. */
 /* Admin-only phone presentation; all data and actions remain unchanged. */
 .admin-screen { min-width: 0; overflow-wrap: anywhere; }
+.admin-space :is(label, span, p, button, a, select, textarea, input, h2, h3, time) { font-family: var(--font-sans); text-transform: none; }
+html[dir="rtl"] .admin-space :is(label, span, p, button, a, select, textarea, input, h2, h3, time) { font-family: var(--font-arabic); }
+.admin-space .admin-screen h2, .admin-space .admin-screen h3 { font-weight: 600; }
+.admin-space .admin-screen article { min-width: 0; }
+.admin-space .admin-screen time { max-width: 100px; text-align: end; line-height: 1.5; }
+.admin-space .admin-screen [data-slot="chart"] { min-width: 0; }
+.admin-space .admin-screen textarea { resize: vertical; }
+.admin-space .app-header { box-shadow: none; }
 .admin-screen h1 { font-size: 26px; line-height: 1.35; text-transform: none; }
 .admin-screen :is(h2, h3) { line-height: 1.4; text-transform: none; }
 .admin-screen p { line-height: 1.65; }

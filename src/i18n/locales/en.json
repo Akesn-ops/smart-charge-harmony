@@ -1,4 +1,18 @@
 {
+  "admin_space": {
+    "todo": "To do",
+    "network": "Network",
+    "settings": "Settings",
+    "empty": "Nothing to do",
+    "review": "Review",
+    "reply": "Reply",
+    "called": "Mark called",
+    "help": "Help",
+    "help_line": "Pilot payments go directly to hosts; figures use UTC, verification is free, and demo visibility follows each country’s settings.",
+    "history": "History",
+    "details": "Details",
+    "advanced": "More settings"
+},
   "power": {
     "title": "Power status",
     "mains": "On mains",
