@@ -1,5 +1,6 @@
 # Visual update
-- [ ] Account intents: first-sign-in three choices, editable account intent, first-charger server host assignment, separate modes and notifications; preserve auth flows, verify languages/tests/build and signed-in flow.
+- [x] Account intents: three choices on first sign-in, saved Account preferences, server-triggered host role on successful charger insert, mode-scoped bell/counts/mark-read and silent refresh; signed-in choice/readback and switching verified, 375px/desktop light/dark/RTL checked, 59 tests and four locales pass.
+- [ ] New-host first charger end-to-end submission — blocked: available requesting-user test account already has host role; no new charger was added to the live network for testing. Atomic role trigger and restricted grants verified by migration regression tests and database reads.
 - [x] Admin three-tab redesign: admin-only layout and navigation, newest-first To do, read-only Network with one chart, Settings, legacy redirects retaining search, existing actions/history/exports; 375px and desktop en/fr/ar/es light/dark presentation checks passed, 50 tests and locales passed, build OK; no database or server-function changes
 - [ ] Clean signed-in header and account/Admin menus; four main desktop links and phone bottom links, map/booking clearance; verify 375px light/dark RTL and build
 - [ ] Signed-in navigation checks — blocked: no app account matches the requesting user's email; presentation checks cannot verify authenticated navigation

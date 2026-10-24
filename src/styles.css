@@ -453,6 +453,8 @@ html[dir="rtl"] .skeleton-brand::after { animation-direction: reverse; }
 
 /* Account and mode controls remain plain-language, without changing brand headings. */
 .account-screen :where(button, a, label, select, input, summary, h2, h3),
+.host-calm :where(button, a, label, select, input, summary, h2, h3),
+.host-flow :where(button, a, label, select, input, summary, h2, h3),
 .app-account-menu :where(button, a, p) {
   font-family: var(--font-sans);
   text-transform: none;

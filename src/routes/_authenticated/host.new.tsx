@@ -227,7 +227,7 @@ function NewCharger() {
           <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} />
           <Field label={t("charger_page.access_note")}>
             <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={4} className="w-full rounded-md border border-border bg-background px-3 py-3 text-base focus:border-primary focus:outline-none" />
-            <span className="mt-1 block text-sm text-muted-foreground">{t("charger_page.access_help")}</span>
+            <details className="mt-1 text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3">{t("admin_space.help")}</summary><p>{t("charger_page.access_help")}</p></details>
           </Field>
         </>}
 
@@ -264,7 +264,7 @@ function NewCharger() {
               <Field label={t("host_flow.opens")}><input type="time" value={opens} onChange={(e) => setOpens(e.target.value)} className={inputCls} /></Field>
               <Field label={t("host_flow.closes")}><input type="time" value={closes} onChange={(e) => setCloses(e.target.value)} className={inputCls} /></Field>
             </div>
-            <p className="text-sm text-muted-foreground">{t("hours.midnight_hint")}</p>
+            <details className="text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3">{t("admin_space.help")}</summary><p>{t("hours.midnight_hint")}</p></details>
           </>}
         </>}
 

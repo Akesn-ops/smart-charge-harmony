@@ -13,6 +13,11 @@ export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
       { title: `New password | ${APP_NAME}` },
+      { name: "description", content: "Choose a new password for your Wasla account." },
+      { property: "og:title", content: `New password | ${APP_NAME}` },
+      { property: "og:description", content: "Choose a new password for your Wasla account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
