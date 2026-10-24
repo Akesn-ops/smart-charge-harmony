@@ -68,7 +68,7 @@ export function AppHeader({ role }: { role: "driver" | "host" | "admin" }) {
   const accountLinks: NavigationItem[] = [
     { to: "/account", label: t("account_modes.account"), icon: UserRound },
     ...(role === "driver" ? [{ to: "/app/ai", label: t("driver.ask_ai"), icon: Sparkles }] : []),
-    { to: "/support", label: t("nav.contact"), icon: MessageCircle },
+    { to: role === "host" ? "/host/support" : "/support", label: t("nav.contact"), icon: MessageCircle },
   ];
   if (role === "driver" && !isHost) accountLinks.push({ to: "/host/new", label: t("account_modes.first_charger"), icon: Plus });
   if (role === "host") accountLinks.push({ to: "/host/new", label: t("host.add_charger"), icon: Plus });

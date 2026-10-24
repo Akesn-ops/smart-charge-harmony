@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/app/support")({
 
 export function MyRequests() {
   const { t } = useTranslation();
+  const hostMode = useRouterState({ select: s => s.location.pathname.startsWith("/host") });
   const fn = useServerFn(listMySupportRequests);
   const claim = useServerFn(claimMySupportRequests);
   const q = useQuery({
@@ -44,7 +45,7 @@ export function MyRequests() {
     <main className="friendly-form mx-auto w-full max-w-2xl px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-extrabold uppercase">{t("contact.my_requests")}</h1>
-        <Link to="/support" className="inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
+        <Link to="/support" search={hostMode ? { mode: "host" } : {}} className="inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
       </div>
       {q.isPending && <div className="mt-6"><ListSkeleton rows={2} /></div>}
       {q.isError && <LoadError className="mt-6" error={q.error} onRetry={() => void q.refetch()} />}

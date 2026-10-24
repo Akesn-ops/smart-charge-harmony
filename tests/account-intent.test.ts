@@ -20,6 +20,14 @@ describe("account intent rules", () => {
   it("host notifications exclude driver payment and power events", () => {
     expect(MODE_NOTIFICATION_KINDS.host).toEqual(["booking", "booking_cancelled", "charger_approved", "charger_rejected", "support_reply"]);
   });
+  it("hosting is assigned only by a successful charger insert, in the same transaction", () => {
+    const sql = readFileSync("drizzle/migrations/0013_account_intents_and_submitted_host_role.sql", "utf8");
+    expect(sql).toMatch(/AFTER INSERT ON public.chargers/);
+    expect(sql).toMatch(/VALUES \(NEW.host_id,'host'\)/);
+    expect(sql).toMatch(/REVOKE INSERT ON public.user_roles FROM anon, authenticated/);
+    expect(sql).toMatch(/REVOKE ALL ON public.account_intents FROM anon, authenticated/);
+    expect(sql).toMatch(/ALTER TABLE public.account_intents ENABLE ROW LEVEL SECURITY/);
+  });
   it("intent saving never assigns roles", () => {
     const source = readFileSync("src/lib/account-intent.functions.ts", "utf8");
     expect(source).not.toMatch(/from\(["']user_roles|chooseRole/);
