@@ -29,6 +29,24 @@ export type Database = {
         }
         Relationships: []
       }
+      account_intents: {
+        Row: {
+          intent: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          intent: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          intent?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       assistant_usage: {
         Row: {
           created_at: string
