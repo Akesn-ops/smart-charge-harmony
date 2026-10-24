@@ -121,7 +121,8 @@ export const exportMyData = createServerFn({ method: "POST" })
       : [];
     // Growth tables have no browser grants; read them server-side, filtered strictly by the caller's id.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [referralCodes, signupAttribution] = await Promise.all([
+    const [referralCodes, signupAttribution, accountIntent] = await Promise.all([
+      read("account intent", supabaseAdmin.from("account_intents").select("intent,updated_at").eq("user_id", userId)),
       read(
         "referral codes",
         supabaseAdmin.from("referral_codes").select("code,created_at").eq("user_id", userId),
