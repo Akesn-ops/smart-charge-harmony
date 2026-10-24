@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
@@ -53,6 +53,8 @@ function NewCharger() {
   const { t } = useTranslation();
   const { settings } = useCountry();
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [submittedId, setSubmittedId] = useState<string>();
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -125,8 +127,9 @@ function NewCharger() {
         const p = problemFor(i);
         if (p) { setStep(i); throw new Error(p); }
       }
-      const first = photos[0]!;
-      const charger = await createFn({
+      const first = photos[0];
+      if (!first) throw new Error(t("verify.photo_required"));
+      const charger = submittedId ? { id: submittedId } : await createFn({
         data: {
           name,
           description,
@@ -143,13 +146,16 @@ function NewCharger() {
           photo_path: first.path,
         },
       });
+      setSubmittedId(charger.id);
       await saveMethodsFn({ data: { chargerId: charger.id, methods } });
       await saveDetailsFn({ data: { id: charger.id, photoPaths: photos.map((p) => p.path), accessNote } });
       await saveHoursFn({ data: { id: charger.id, hours: ranges } });
       markHoursConfirmed(charger.id);
       return charger;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["my-roles"] });
+      await qc.invalidateQueries({ queryKey: ["host-chargers"] });
       toast.success(t("verify.submitted"));
       void navigate({ to: "/host/chargers" });
     },
