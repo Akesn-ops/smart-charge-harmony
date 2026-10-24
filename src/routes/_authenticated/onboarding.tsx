@@ -1,82 +1,63 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Car, Building2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { chooseRole } from "@/lib/roles.functions";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { HostProposal } from "@/components/HostProposal";
+import { AccountIntentChoices } from "@/components/AccountIntentChoices";
+import { useAccountIntent } from "@/hooks/useAccountIntent";
+import { useMyRoles } from "@/hooks/useMyRoles";
+import { saveAccountIntent } from "@/lib/account-intent.functions";
+import { intentDestination, type AccountIntent } from "@/lib/account-intent";
 import { APP_NAME } from "@/lib/brand";
 import { redirectSearch } from "@/lib/auth-redirect";
+import { LoadError } from "@/components/LoadError";
+import { friendlyError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   validateSearch: redirectSearch,
-  head: () => ({
-    meta: [
-      { title: `Choose your role | ${APP_NAME}` },
-      { name: "description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in your country." },
-      { property: "og:title", content: `Choose your role | ${APP_NAME}` },
-      { property: "og:description", content: "Start as a driver to charge your EV, or as a host to earn from your charging point in your country." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: `Your account | ${APP_NAME}` },
+    { name: "description", content: "Choose charging, hosting or both for your Wasla account." },
+    { property: "og:title", content: `Your account | ${APP_NAME}` },
+    { property: "og:description", content: "Choose charging, hosting or both for your Wasla account." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Onboarding,
 });
 
 function Onboarding() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const chooseRoleFn = useServerFn(chooseRole);
+  const qc = useQueryClient();
+  const account = useAccountIntent();
+  const roles = useMyRoles();
+  const saveFn = useServerFn(saveAccountIntent);
   const { redirect } = Route.useSearch();
-
-  const choose = async (role: "driver" | "host") => {
-    await chooseRoleFn({ data: { role } });
-    // Return to the page that asked for sign-in (e.g. a shared charger) when it fits the chosen role.
-    const home = role === "driver" ? "/app" : "/host";
-    if (redirect && (redirect.startsWith(home) || redirect.startsWith("/admin"))) void navigate({ href: redirect });
-    else void navigate({ to: home });
-  };
-
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <Logo />
-          <LanguageSwitcher />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-          {t("common.onboarding")}
-        </span>
-        <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tighter md:text-5xl">
-          {t("role.choose_title")}
-        </h1>
-        <p className="mt-2 text-muted-foreground">{t("role.choose_sub")}</p>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <button
-            onClick={() => choose("driver")}
-            className="group rounded-3xl border border-primary/50 bg-primary p-8 text-start shadow-lg shadow-primary/15 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/25"
-          >
-            <Car className="size-10 text-primary-foreground" strokeWidth={2.5} />
-            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase text-primary-foreground">{t("role.driver_title")}</h2>
-            <p className="mt-2 text-sm text-primary-foreground/80">{t("role.driver_desc")}</p>
-          </button>
-
-          <button
-            onClick={() => choose("host")}
-            className="group rounded-3xl border border-border bg-surface p-8 text-start transition-all hover:-translate-y-1 hover:border-primary/50 hover:bg-surface/80"
-          >
-            <Building2 className="size-10 text-primary" strokeWidth={2.5} />
-            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase text-foreground">{t("role.host_title")}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t("role.host_desc")}</p>
-          </button>
-        </div>
-        <HostProposal />
-      </main>
-    </div>
-  );
+  const isHost = roles.data?.includes("host") ?? false;
+  useEffect(() => {
+    if (!account.data?.intent || !roles.data) return;
+    const home = intentDestination(account.data.intent, isHost);
+    const compatible = redirect && (redirect.startsWith(home === "/app" ? "/app" : "/host") || (redirect.startsWith("/admin") && roles.data.includes("admin")));
+    void navigate({ href: compatible ? redirect : home, replace: true });
+  }, [account.data, roles.data, isHost, redirect, navigate]);
+  const save = useMutation({
+    mutationFn: (intent: AccountIntent) => saveFn({ data: { intent } }),
+    onSuccess: async ({ intent }) => {
+      await qc.invalidateQueries({ queryKey: ["account-intent"] });
+      void navigate({ to: intentDestination(intent, isHost), replace: true });
+    },
+  });
+  return <div className="min-h-screen bg-background">
+    <header className="border-b border-border"><div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3"><Logo /><LanguageSwitcher /></div></header>
+    <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
+      {account.isError || roles.isError ? <LoadError error={account.error ?? roles.error} onRetry={() => { void account.refetch(); void roles.refetch(); }} /> :
+        account.isPending || roles.isPending || account.data?.intent ? <p role="status" className="text-center text-muted-foreground">{t("common.loading")}</p> : <>
+          <h1 className="mb-7 font-display text-3xl font-bold">{t("account_modes.question")}</h1>
+          <AccountIntentChoices disabled={save.isPending} onChoose={intent => save.mutate(intent)} />
+          {save.error && <p role="alert" className="form-error mt-4">{friendlyError(save.error, t)}</p>}
+        </>}
+    </main>
+  </div>;
 }
