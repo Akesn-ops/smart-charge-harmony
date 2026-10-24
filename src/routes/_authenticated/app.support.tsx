@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/app/support")({
   component: MyRequests,
 });
 
-function MyRequests() {
+export function MyRequests() {
   const { t } = useTranslation();
   const fn = useServerFn(listMySupportRequests);
   const claim = useServerFn(claimMySupportRequests);

@@ -121,7 +121,7 @@ export const exportMyData = createServerFn({ method: "POST" })
       : [];
     // Growth tables have no browser grants; read them server-side, filtered strictly by the caller's id.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [referralCodes, signupAttribution, accountIntent] = await Promise.all([
+    const [accountIntent, referralCodes, signupAttribution] = await Promise.all([
       read("account intent", supabaseAdmin.from("account_intents").select("intent,updated_at").eq("user_id", userId)),
       read(
         "referral codes",
@@ -158,6 +158,7 @@ export const exportMyData = createServerFn({ method: "POST" })
       notifications,
       referral_codes: referralCodes,
       signup_attribution: signupAttribution,
+      account_intent: accountIntent[0] ?? null,
     };
   });
 
@@ -375,6 +376,8 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       "referrals",
       (await supabaseAdmin.from("signup_attribution").delete().eq("user_id", userId)).error,
     );
+
+    fail("account intent", (await supabaseAdmin.from("account_intents").delete().eq("user_id", userId)).error);
 
     // 11) Soft delete only: a hard delete would cascade into money records.
     const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(userId, true);

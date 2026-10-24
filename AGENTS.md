@@ -34,3 +34,5 @@
 - Account deletion clears personal data, cancels pending bookings, unpublishes chargers and logs only the deletion date before soft-deleting auth; never hard-delete (money-record cascades). Refuse during bookings/unsettled sessions; export only caller-owned rows.
 - Scope flow/host/admin polish; label phone tables. SignedInNavigation owns layout, AppHeader permissions/actions; clear bottom links on maps/booking bars to avoid overlap.
 - Admin routes share an admin layout that verifies has_role before rendering; AppHeader has a separate admin mode, and To do/Network components reuse existing protected functions without changing database state. Legacy admin routes redirect with their search parameters so stored notification links remain usable.
+- Account intent is persisted server-only separately from roles; charger-insert trigger assigns hosting atomically, so preferences never confer permissions and existing hosts remain unchanged.
+- Notifications list, unread counts and mark-read are recipient-and-mode scoped server-side with mode-keyed caches; account/support surfaces remain shared without mounting the other mode's operational data.
