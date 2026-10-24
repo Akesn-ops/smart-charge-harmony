@@ -1,4 +1,12 @@
 {
+  "account_modes": {
+    "question": "¿Qué quieres hacer?",
+    "driver": "Cargar mi coche",
+    "host": "Ganar con mi cargador",
+    "both": "Ambos",
+    "account": "Cuenta",
+    "first_charger": "Añadir tu primer cargador"
+},
   "admin_space": {
     "todo": "Pendientes",
     "network": "Red",

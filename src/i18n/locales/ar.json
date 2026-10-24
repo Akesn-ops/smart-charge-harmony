@@ -1,4 +1,12 @@
 {
+  "account_modes": {
+    "question": "ما الذي تريد فعله؟",
+    "driver": "شحن سيارتي",
+    "host": "الربح من شاحني",
+    "both": "كلاهما",
+    "account": "الحساب",
+    "first_charger": "أضف شاحنك الأول"
+},
   "admin_space": {
     "todo": "المهام",
     "network": "الشبكة",

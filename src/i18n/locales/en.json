@@ -1,4 +1,12 @@
 {
+  "account_modes": {
+    "question": "What brings you here?",
+    "driver": "Charge my car",
+    "host": "Earn with my charger",
+    "both": "Both",
+    "account": "Account",
+    "first_charger": "Add your first charger"
+},
   "admin_space": {
     "todo": "To do",
     "network": "Network",
