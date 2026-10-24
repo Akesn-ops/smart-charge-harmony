@@ -104,7 +104,7 @@ function AuthPage() {
     try {
       const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
       // Never reveal whether the address has an account; only a rate limit or network failure is shown.
-      if (err && (isRateLimit(err) || !(err as { status?: number }).status || (err as { status?: number }).status! >= 500)) throw err;
+      if (err && (isRateLimit(err) || !(err as { status?: number }).status || ((err as { status?: number }).status ?? 0) >= 500)) throw err;
       setNotice("reset_sent");
     } catch (err) {
       showError(err);
@@ -167,11 +167,7 @@ function AuthPage() {
 
       <main className="friendly-form mx-auto flex max-w-md flex-col gap-6 px-4 py-8 sm:py-12">
         <div>
-          <span className="inline-block rounded-full bg-secondary px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-            {mode === "signup" ? t("auth.sign_up") : t("auth.sign_in")}
-          </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tighter">{t("auth.welcome")}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t("auth.welcome_sub")}</p>
+          <h1 className="font-display text-3xl font-bold">{mode === "signup" ? t("auth.sign_up") : mode === "forgot" ? t("auth.forgot_title") : t("auth.sign_in")}</h1>
         </div>
 
         {notice === "check_email" && (
@@ -180,10 +176,10 @@ function AuthPage() {
             <p className="text-sm text-muted-foreground">{t("auth.check_email_sent", { email })}</p>
             <p className="text-sm">{t("auth.check_email_steps")}</p>
             {error && <div role="alert" className="form-error">{error}</div>}
-            <Button type="button" disabled={wait > 0 || loading} onClick={() => void resend()} className="w-full rounded-2xl py-3 font-display font-extrabold uppercase">
+            <Button type="button" disabled={wait > 0 || loading} onClick={() => void resend()} className="w-full rounded-2xl py-3 font-display font-extrabold">
               {resendLabel}
             </Button>
-            <Button type="button" variant="outline" onClick={() => switchMode("signin")} className="w-full rounded-2xl py-3 font-display font-extrabold uppercase">
+            <Button type="button" variant="outline" onClick={() => switchMode("signin")} className="w-full rounded-2xl py-3 font-display font-extrabold">
               {t("auth.confirmed_sign_in")}
             </Button>
             <button type="button" onClick={() => switchMode("signup")} className="block w-full text-center text-sm font-bold underline text-primary">
@@ -196,10 +192,10 @@ function AuthPage() {
           <section className="rounded-2xl border border-border bg-card p-6 space-y-4" role="alert">
             <h2 className="font-display text-2xl font-extrabold tracking-tight">{t("auth.exists_title")}</h2>
             <p className="text-sm text-muted-foreground">{t("auth.exists_body", { email })}</p>
-            <Button type="button" onClick={() => switchMode("signin")} className="w-full rounded-2xl py-3 font-display font-extrabold uppercase">
+            <Button type="button" onClick={() => switchMode("signin")} className="w-full rounded-2xl py-3 font-display font-extrabold">
               {t("auth.sign_in")}
             </Button>
-            <Button type="button" variant="outline" onClick={() => switchMode("forgot")} className="w-full rounded-2xl py-3 font-display font-extrabold uppercase">
+            <Button type="button" variant="outline" onClick={() => switchMode("forgot")} className="w-full rounded-2xl py-3 font-display font-extrabold">
               {t("auth.forgot")}
             </Button>
             <button type="button" onClick={() => switchMode("signup")} className="block w-full text-center text-sm font-bold underline text-primary">
@@ -212,7 +208,7 @@ function AuthPage() {
           <section className="rounded-2xl border border-border bg-card p-6 space-y-4" aria-live="polite">
             <h2 className="font-display text-2xl font-extrabold tracking-tight">{t("auth.reset_sent_title")}</h2>
             <p className="text-sm text-muted-foreground">{t("auth.reset_sent_body")}</p>
-            <Button type="button" onClick={() => switchMode("signin")} className="w-full rounded-2xl py-3 font-display font-extrabold uppercase">
+            <Button type="button" onClick={() => switchMode("signin")} className="w-full rounded-2xl py-3 font-display font-extrabold">
               {t("auth.back_to_sign_in")}
             </Button>
           </section>
@@ -233,7 +229,7 @@ function AuthPage() {
               />
             </Field>
             {error && <div role="alert" className="form-error">{error}</div>}
-            <Button type="submit" disabled={loading} className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors">
+            <Button type="submit" disabled={loading} className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors">
               {loading ? t("common.loading") : t("auth.send_reset")}
             </Button>
             <button type="button" onClick={() => switchMode("signin")} className="block w-full text-center text-sm font-bold underline text-primary">
@@ -312,7 +308,7 @@ function AuthPage() {
 
           <Button type="submit"
             disabled={loading || (mode === "signup" && countries.length === 0)}
-            className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
+            className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
             {loading ? t("common.loading") : mode === "signin" ? t("auth.sign_in") : t("auth.sign_up")}
           </Button>
@@ -347,7 +343,7 @@ function AuthPage() {
 
         {mode === "signup" && !notice && <Link to="/become-host" className="text-center text-sm font-semibold text-primary underline">{t("host_lead.title")}</Link>}
 
-        <Link to="/" className="text-center font-mono text-[11px] uppercase tracking-widest text-muted-foreground underline">
+        <Link to="/" className="text-center font-sans text-[11px] text-muted-foreground underline">
           ← {t("common.back")}
         </Link>
       </main>
@@ -358,7 +354,7 @@ function AuthPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
+      <span className="mb-1 block font-sans text-[10px] font-bold text-muted-foreground">{label}</span>
       {children}
     </label>
   );

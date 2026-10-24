@@ -19,11 +19,12 @@ import { parsePageLang, shareMeta, type PageLang } from "@/lib/share-meta";
 import { friendlyError } from "@/lib/errors";
 import { useCountry } from "@/components/CountryProvider";
 
-type Search = { lang?: PageLang; session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
+type Search = { mode?: "host"; lang?: PageLang; session?: string; charger?: string; category?: string; solution?: SolutionLine; country?: string };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
 
 export const Route = createFileRoute("/support")({
   validateSearch: (s: Record<string, unknown>): Search => ({
+    mode: s.mode === "host" ? "host" : undefined,
     lang: parsePageLang(s.lang),
     session: uuid(s.session),
     charger: uuid(s.charger),
@@ -88,7 +89,7 @@ function SupportPage() {
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Logo />
           <div className="flex items-center gap-3">
-            {signedIn && <Link to="/app/support" className="font-mono text-[10px] font-bold uppercase text-primary underline">{t("contact.my_requests")}</Link>}
+            {signedIn && <Link to={search.mode === "host" ? "/host/support" : "/app/support"} className="font-mono text-[10px] font-bold uppercase text-primary underline">{t("contact.my_requests")}</Link>}
             <LanguageSwitcher />
           </div>
         </div>
@@ -101,7 +102,7 @@ function SupportPage() {
           <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/10 p-5">
             <p className="font-semibold">{t("contact.sent_title")}</p>
             <p className="mt-1 text-sm text-muted-foreground">{signedIn ? t("contact.sent_body_signed") : t("contact.sent_body_anon")}</p>
-            {signedIn && <Link to="/app/support" className="mt-3 inline-block text-sm font-semibold text-primary underline">{t("contact.my_requests")}</Link>}
+            {signedIn && <Link to={search.mode === "host" ? "/host/support" : "/app/support"} className="mt-3 inline-block text-sm font-semibold text-primary underline">{t("contact.my_requests")}</Link>}
           </div>
         ) : (
           <form

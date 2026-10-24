@@ -1,60 +1,34 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useMyRoles } from "@/hooks/useMyRoles";
-import { chooseRole } from "@/lib/roles.functions";
 import { AppHeader } from "@/components/AppHeader";
-import { DemoBanner } from "@/components/DemoBanner";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
-import { HostProposal } from "@/components/HostProposal";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { LoadError } from "@/components/LoadError";
 
-export const Route = createFileRoute("/_authenticated/host")({
-  component: HostLayout,
-});
+export const Route = createFileRoute("/_authenticated/host")({ component: HostLayout });
 
 function HostLayout() {
-  const { data: roles } = useMyRoles();
-  if (roles && !roles.includes("host")) return <NotHost />;
-  return <HostShell />;
+  const roles = useMyRoles();
+  const path = useRouterState({ select: s => s.location.pathname });
+  const { t } = useTranslation();
+  if (roles.isError) return <LoadError error={roles.error} onRetry={() => void roles.refetch()} />;
+  if (!roles.data) return <p role="status" className="p-8 text-center">{t("common.loading")}</p>;
+  if (roles.data.includes("host")) return <HostShell />;
+  // First-time hosts can register, but no host dashboard/data mounts until the server grants hosting.
+  return <div className="flex min-h-screen flex-col bg-background">
+    <header className="border-b border-border"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4"><Logo /><LanguageSwitcher /></div></header>
+    {path.replace(/\/$/, "") === "/host/new" ? <Outlet /> : <main className="mx-auto w-full max-w-md space-y-6 px-4 py-10">
+      <h1 className="font-display text-3xl font-bold">{t("account_modes.first_charger")}</h1>
+      <Button asChild className="min-h-12 w-full"><Link to="/host/new">{t("account_modes.first_charger")}</Link></Button>
+      <Button asChild variant="outline" className="min-h-12 w-full"><Link to="/account">{t("account_modes.account")}</Link></Button>
+    </main>}
+  </div>;
 }
 
 function HostShell() {
   useRealtimeNotifications("host");
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader role="host" />
-      <DemoBanner />
-      <Outlet />
-    </div>
-  );
-}
-
-function NotHost() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const qc = useQueryClient();
-  const chooseFn = useServerFn(chooseRole);
-  const become = useMutation({
-    mutationFn: () => chooseFn({ data: { role: "host" } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["my-roles"] }),
-  });
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader role="driver" />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-16 text-center">
-        <h1 className="font-display text-2xl font-extrabold uppercase">{t("nav.become_host_title")}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">{t("nav.become_host_body")}</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => become.mutate()} disabled={become.isPending} className="rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50">
-            {t("nav.become_host")}
-          </button>
-          <button onClick={() => void navigate({ to: "/app" })} className="rounded-2xl border border-border px-4 py-2 font-mono text-xs font-bold uppercase">
-            {t("nav.switch_to_driver")}
-          </button>
-        </div>
-        <HostProposal />
-      </main>
-    </div>
-  );
+  return <div className="flex min-h-screen flex-col bg-background"><AppHeader role="host" /><Outlet /></div>;
 }

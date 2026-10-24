@@ -93,7 +93,7 @@ function HostDashboard() {
 
         {openSessions.length > 0 && <div className="mt-5">
           <h3 className="text-sm font-semibold text-muted-foreground">{t("pilot.host_sessions")} · {openSessions.length}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{t("pilot.host_sessions_help")}</p>
+          <details className="mt-1 text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3">{t("admin_space.help")}</summary><p>{t("pilot.host_sessions_help")}</p></details>
           <div className="mt-2 space-y-2">
             {openSessions.map((x) => (
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,6 +129,7 @@ function HostDashboard() {
 }
 
 function Summary({ label, value, to, highlight }: { label: string; value: string; to?: "/host/reservations" | "/host/earnings"; highlight?: boolean }) {
+  if (value === "—") return null;
   const body = <>
     <dt className="text-xs leading-snug text-muted-foreground">{label}</dt>
     <dd className="mt-1 break-words font-display text-xl font-bold" dir="ltr">{value}</dd>

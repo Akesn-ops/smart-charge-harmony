@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 export type NavigationItem = { to: string; label: string; icon: LucideIcon; hash?: string; count?: number; active?: boolean };
 
 /** Shared presentation only: authentication, permissions and actions stay in AppHeader. */
-export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, language, help, modeSwitch, signOut }: {
+export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, language, help, modeSwitch, signOut, modeLabel }: {
   mainLinks: NavigationItem[];
   adminLinks: NavigationItem[];
   accountLinks: NavigationItem[];
@@ -18,6 +18,7 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
   help: ReactNode;
   modeSwitch: ReactNode;
   signOut: ReactNode;
+  modeLabel?: string;
 }) {
   const { t, i18n } = useTranslation();
   const dir = i18n.language.startsWith("ar") ? "rtl" : "ltr";
@@ -45,7 +46,8 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
           <DropdownMenu dir={dir}>
             <DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="size-11 shrink-0 rounded-full bg-secondary" aria-label={t("contact.cat_account")} title={t("contact.cat_account")}><UserRound className="size-5" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} className="app-account-menu w-[min(288px,calc(100vw-24px))] p-2">
-              {accountLinks.map(link => <MenuLink key={link.to} link={link} />)}
+              {modeLabel && <p className="px-3 py-2 text-sm font-semibold text-primary">{modeLabel}</p>}
+               {accountLinks.map(link => <MenuLink key={link.to} link={link} />)}
               {help && <div className="app-menu-help">{help}</div>}
               <DropdownMenuSeparator />
               <div className="px-2 py-2"><p className="mb-2 text-xs font-medium text-muted-foreground">{t("common.language")}</p>{language}</div>

@@ -81,8 +81,8 @@ function ProfilePage() {
   });
 
   return (
-    <main className="friendly-form mx-auto w-full max-w-2xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("profile.title")}</h1>
+    <main className="account-screen friendly-form mx-auto w-full max-w-2xl px-4 py-6">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("profile.title")}</h1>
       <div className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-4">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">{appearance.title}</legend>
@@ -94,35 +94,35 @@ function ProfilePage() {
           </div>
         </fieldset>
         <Field label={t("profile.full_name")}>
-          <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+          <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-primary" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("profile.country")}>
-            <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm text-muted-foreground">
+            <div className="w-full rounded-xl border border-border bg-muted px-3 py-2 font-sans text-sm text-muted-foreground">
               {settings?.names[i18n.language] ?? settings?.name}
             </div>
           </Field>
           <Field label={t("profile.language")}>
-            <select value={lang} onChange={(e) => setLang(e.target.value as AppLang)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
+            <select value={lang} onChange={(e) => setLang(e.target.value as AppLang)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-primary">
               {settings?.languages.map(l => <option key={l} value={l}>{NATIVE_NAMES[l]}</option>)}
             </select>
           </Field>
         </div>
 
         <div className="mt-2 rounded-2xl border border-border bg-background p-4">
-          <h2 className="font-display text-lg font-extrabold uppercase">{t("profile.vehicle_title")}</h2>
+          <h2 className="font-display text-lg font-extrabold">{t("profile.vehicle_title")}</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <Field label={t("profile.vehicle_make")}>
-              <input value={vehicleMake} onChange={(e) => setVehicleMake(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+              <input value={vehicleMake} onChange={(e) => setVehicleMake(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-primary" />
             </Field>
             <Field label={t("profile.vehicle_model")}>
-              <input value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+              <input value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-primary" />
             </Field>
             <Field label={t("profile.battery_kwh")}>
-              <input type="number" min={1} value={battery} onChange={(e) => setBattery(e.target.value === "" ? "" : Number(e.target.value))} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+              <input type="number" min={1} value={battery} onChange={(e) => setBattery(e.target.value === "" ? "" : Number(e.target.value))} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-primary" />
             </Field>
             <Field label={t("profile.connector")}>
-              <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
+              <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-primary">
                 {(["type2", "ccs", "chademo", "nacs", "tesla", "schuko"] as ConnectorType[]).map((c) => (
                   <option key={c} value={c}>{c.toUpperCase()}</option>
                 ))}
@@ -133,7 +133,7 @@ function ProfilePage() {
 
         <Link
           to="/app/trip"
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-primary bg-background py-3 font-display font-extrabold uppercase text-primary hover:bg-primary/10 transition-colors"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-primary bg-background py-3 font-display font-extrabold text-primary hover:bg-primary/10 transition-colors"
         >
           <RouteIcon className="size-4" /> {t("nav.trip")}
         </Link>
@@ -141,15 +141,15 @@ function ProfilePage() {
         <Button
           onClick={() => save.mutate()}
           disabled={save.isPending}
-          className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
+          className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
         >
           {save.isPending ? t("profile.saving") : t("profile.save")}
         </Button>
       </div>
 
       <section className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-3">
-        <h2 className="font-display text-lg font-extrabold uppercase">{t("referral.invite_title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("referral.invite_body", { app: appName(i18n.language) })}</p>
+        <h2 className="font-display text-lg font-extrabold">{t("referral.invite_title")}</h2>
+
         {shareCode.data ? (
           <ShareLink url={inviteUrl(shareCode.data)} message={t("referral.invite_message", { app: appName(i18n.language) })} />
         ) : shareCode.isError ? (
@@ -166,7 +166,7 @@ function ProfilePage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[10px] font-bold uppercase text-muted-foreground">{label}</span>
+      <span className="mb-1 block font-sans text-[10px] font-bold text-muted-foreground">{label}</span>
       {children}
     </label>
   );

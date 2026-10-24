@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
@@ -53,6 +53,8 @@ function NewCharger() {
   const { t } = useTranslation();
   const { settings } = useCountry();
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [submittedId, setSubmittedId] = useState<string>();
   const [step, setStep] = useState(0);
   const [stepError, setStepError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -125,8 +127,9 @@ function NewCharger() {
         const p = problemFor(i);
         if (p) { setStep(i); throw new Error(p); }
       }
-      const first = photos[0]!;
-      const charger = await createFn({
+      const first = photos[0];
+      if (!first) throw new Error(t("verify.photo_required"));
+      const charger = submittedId ? { id: submittedId } : await createFn({
         data: {
           name,
           description,
@@ -143,13 +146,16 @@ function NewCharger() {
           photo_path: first.path,
         },
       });
+      setSubmittedId(charger.id);
       await saveMethodsFn({ data: { chargerId: charger.id, methods } });
       await saveDetailsFn({ data: { id: charger.id, photoPaths: photos.map((p) => p.path), accessNote } });
       await saveHoursFn({ data: { id: charger.id, hours: ranges } });
       markHoursConfirmed(charger.id);
       return charger;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["my-roles"] });
+      await qc.invalidateQueries({ queryKey: ["host-chargers"] });
       toast.success(t("verify.submitted"));
       void navigate({ to: "/host/chargers" });
     },
@@ -221,7 +227,7 @@ function NewCharger() {
           <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} />
           <Field label={t("charger_page.access_note")}>
             <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={4} className="w-full rounded-md border border-border bg-background px-3 py-3 text-base focus:border-primary focus:outline-none" />
-            <span className="mt-1 block text-sm text-muted-foreground">{t("charger_page.access_help")}</span>
+            <details className="mt-1 text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3">{t("admin_space.help")}</summary><p>{t("charger_page.access_help")}</p></details>
           </Field>
         </>}
 
@@ -258,7 +264,7 @@ function NewCharger() {
               <Field label={t("host_flow.opens")}><input type="time" value={opens} onChange={(e) => setOpens(e.target.value)} className={inputCls} /></Field>
               <Field label={t("host_flow.closes")}><input type="time" value={closes} onChange={(e) => setCloses(e.target.value)} className={inputCls} /></Field>
             </div>
-            <p className="text-sm text-muted-foreground">{t("hours.midnight_hint")}</p>
+            <details className="text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3">{t("admin_space.help")}</summary><p>{t("hours.midnight_hint")}</p></details>
           </>}
         </>}
 
@@ -274,7 +280,7 @@ function NewCharger() {
 
         <div className="host-flow-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-2">
-            <Button type="button" variant="outline" className="min-h-12" disabled={step === 0 || create.isPending} onClick={() => go(step - 1)}>
+            <Button type="button" variant="outline" className="min-h-12" disabled={create.isPending} onClick={() => step === 0 ? void navigate({ to: "/account" }) : go(step - 1)}>
               <ArrowLeft className="size-4 rtl:-scale-x-100" />{t("common.back")}
             </Button>
             <Button type="submit" className="min-h-12" disabled={create.isPending}>

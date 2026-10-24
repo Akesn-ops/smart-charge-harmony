@@ -11,8 +11,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { listNotifications, markNotificationsRead } from "@/lib/notifications.functions";
 import { notificationLink, notificationMessage, notificationsText } from "@/lib/notification-copy";
 import { formatDateTime } from "@/lib/format-date";
+import type { AccountMode } from "@/lib/account-intent";
 
-export function NotificationBell() {
+export function NotificationBell({ mode }: { mode: AccountMode }) {
   const { i18n } = useTranslation();
   const copy = notificationsText(i18n.language);
   const { userId } = useCountry();
@@ -21,14 +22,14 @@ export function NotificationBell() {
   const qc = useQueryClient();
   const listFn = useServerFn(listNotifications);
   const readFn = useServerFn(markNotificationsRead);
-  const queryKey = ["notifications", userId];
+  const queryKey = ["notifications", userId, mode];
   const query = useInfiniteQuery({
     queryKey, initialPageParam: 0, enabled: !!userId,
-    queryFn: ({ pageParam }) => listFn({ data: { offset: pageParam } }),
+    queryFn: ({ pageParam }) => listFn({ data: { offset: pageParam, mode } }),
     getNextPageParam: (last, pages) => last.rows.length === 30 ? pages.length * 30 : undefined,
     refetchInterval: 60000,
   });
-  const mark = useMutation({ mutationFn: (data: { id?: string; before?: string }) => readFn({ data }), onSuccess: () => qc.invalidateQueries({ queryKey }) });
+  const mark = useMutation({ mutationFn: (data: { id?: string; before?: string }) => readFn({ data: { ...data, mode } }), onSuccess: () => qc.invalidateQueries({ queryKey }) });
   useEffect(() => {
     if (!userId) return;
     const channel = supabase.channel(`notification-bell-${userId}`)
@@ -52,7 +53,8 @@ export function NotificationBell() {
         {rows.map(row => {
           const isUnread = !row.read_at;
           return <Button key={row.id} variant="ghost" aria-current={isUnread ? "true" : undefined} className={`grid h-auto w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 whitespace-normal rounded-none border-b border-border py-3.5 pe-3 ps-3 text-start ${isUnread ? "bg-primary/10" : ""}`} onClick={() => {
-            const link = notificationLink(row.link);
+            const storedLink = row.kind === "support_reply" ? row.link.replace("/app/support", mode === "host" ? "/host/support" : "/app/support") : row.link;
+            const link = notificationLink(storedLink);
             mark.mutate({ id: row.id });
             if (link) { setOpen(false); void navigate({ to: link }); }
           }}>

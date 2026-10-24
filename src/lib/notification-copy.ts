@@ -31,5 +31,5 @@ export function notificationMessage(language: string, key: string, parameters: u
 
 // Only internal, known destination paths may be opened from stored notifications.
 export function notificationLink(link: string) {
-  return /^\/(?:app\/reservations\/[a-f0-9-]+|app\/sessions\/[a-f0-9-]+\/pay|host\/chargers\/[a-f0-9-]+\/edit|host\/reservations|admin\/chargers|admin\/support|admin\/leads|app\/support)(?:\?notification=[a-f0-9-]+)?$/.test(link) ? link : null;
+  return /^\/(?:app\/reservations\/[a-f0-9-]+|app\/sessions\/[a-f0-9-]+\/pay|host\/chargers\/[a-f0-9-]+\/edit|host\/reservations|admin\/chargers|admin\/support|admin\/leads|app\/support|host\/support)(?:\?notification=[a-f0-9-]+)?$/.test(link) ? link : null;
 }

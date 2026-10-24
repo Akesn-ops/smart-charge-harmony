@@ -1,4 +1,12 @@
 {
+  "account_modes": {
+    "question": "Que souhaitez-vous faire ?",
+    "driver": "Recharger ma voiture",
+    "host": "Gagner avec ma borne",
+    "both": "Les deux",
+    "account": "Compte",
+    "first_charger": "Ajouter votre première borne"
+},
   "admin_space": {
     "todo": "À faire",
     "network": "Réseau",

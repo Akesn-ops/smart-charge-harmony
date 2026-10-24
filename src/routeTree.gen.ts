@@ -18,6 +18,7 @@ import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedHostRouteImport } from './routes/_authenticated/host'
@@ -42,6 +43,7 @@ import { Route as AuthenticatedHostIndexRouteImport } from './routes/_authentica
 import { Route as AuthenticatedHostEarningsRouteImport } from './routes/_authenticated/host.earnings'
 import { Route as AuthenticatedHostNewRouteImport } from './routes/_authenticated/host.new'
 import { Route as AuthenticatedHostReservationsRouteImport } from './routes/_authenticated/host.reservations'
+import { Route as AuthenticatedHostSupportRouteImport } from './routes/_authenticated/host.support'
 import { Route as AuthenticatedAppChargersIdRouteImport } from './routes/_authenticated/app.chargers.$id'
 import { Route as AuthenticatedAppReservationsIdRouteImport } from './routes/_authenticated/app.reservations.$id'
 import { Route as AuthenticatedAppSessionsIdRouteImport } from './routes/_authenticated/app.sessions.$id'
@@ -95,6 +97,11 @@ const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
@@ -224,6 +231,12 @@ const AuthenticatedHostReservationsRoute =
     path: '/reservations',
     getParentRoute: () => AuthenticatedHostRoute,
   } as any)
+const AuthenticatedHostSupportRoute =
+  AuthenticatedHostSupportRouteImport.update({
+    id: '/support',
+    path: '/support',
+    getParentRoute: () => AuthenticatedHostRoute,
+  } as any)
 const AuthenticatedAppChargersIdRoute =
   AuthenticatedAppChargersIdRouteImport.update({
     id: '/chargers/$id',
@@ -288,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/host': typeof AuthenticatedHostRouteWithChildren
@@ -309,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/host/new': typeof AuthenticatedHostNewRoute
   '/host/reservations': typeof AuthenticatedHostReservationsRoute
+  '/host/support': typeof AuthenticatedHostSupportRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/host/': typeof AuthenticatedHostIndexRoute
@@ -331,6 +346,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/chargers/$id': typeof ChargersIdRoute
   '/admin/chargers': typeof AuthenticatedAdminChargersRoute
@@ -349,6 +365,7 @@ export interface FileRoutesByTo {
   '/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/host/new': typeof AuthenticatedHostNewRoute
   '/host/reservations': typeof AuthenticatedHostReservationsRoute
+  '/host/support': typeof AuthenticatedHostSupportRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/host': typeof AuthenticatedHostIndexRoute
@@ -373,6 +390,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/solutions': typeof SolutionsRoute
   '/support': typeof SupportRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/host': typeof AuthenticatedHostRouteWithChildren
@@ -394,6 +412,7 @@ export interface FileRoutesById {
   '/_authenticated/host/earnings': typeof AuthenticatedHostEarningsRoute
   '/_authenticated/host/new': typeof AuthenticatedHostNewRoute
   '/_authenticated/host/reservations': typeof AuthenticatedHostReservationsRoute
+  '/_authenticated/host/support': typeof AuthenticatedHostSupportRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/host/': typeof AuthenticatedHostIndexRoute
@@ -418,6 +437,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/solutions'
     | '/support'
+    | '/account'
     | '/admin'
     | '/app'
     | '/host'
@@ -439,6 +459,7 @@ export interface FileRouteTypes {
     | '/host/earnings'
     | '/host/new'
     | '/host/reservations'
+    | '/host/support'
     | '/admin/'
     | '/app/'
     | '/host/'
@@ -461,6 +482,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/solutions'
     | '/support'
+    | '/account'
     | '/onboarding'
     | '/chargers/$id'
     | '/admin/chargers'
@@ -479,6 +501,7 @@ export interface FileRouteTypes {
     | '/host/earnings'
     | '/host/new'
     | '/host/reservations'
+    | '/host/support'
     | '/admin'
     | '/app'
     | '/host'
@@ -502,6 +525,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/solutions'
     | '/support'
+    | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/app'
     | '/_authenticated/host'
@@ -523,6 +547,7 @@ export interface FileRouteTypes {
     | '/_authenticated/host/earnings'
     | '/_authenticated/host/new'
     | '/_authenticated/host/reservations'
+    | '/_authenticated/host/support'
     | '/_authenticated/admin/'
     | '/_authenticated/app/'
     | '/_authenticated/host/'
@@ -614,6 +639,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/support'
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -783,6 +815,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHostReservationsRouteImport
       parentRoute: typeof AuthenticatedHostRoute
     }
+    '/_authenticated/host/support': {
+      id: '/_authenticated/host/support'
+      path: '/support'
+      fullPath: '/host/support'
+      preLoaderRoute: typeof AuthenticatedHostSupportRouteImport
+      parentRoute: typeof AuthenticatedHostRoute
+    }
     '/_authenticated/app/chargers/$id': {
       id: '/_authenticated/app/chargers/$id'
       path: '/chargers/$id'
@@ -909,6 +948,7 @@ interface AuthenticatedHostRouteChildren {
   AuthenticatedHostEarningsRoute: typeof AuthenticatedHostEarningsRoute
   AuthenticatedHostNewRoute: typeof AuthenticatedHostNewRoute
   AuthenticatedHostReservationsRoute: typeof AuthenticatedHostReservationsRoute
+  AuthenticatedHostSupportRoute: typeof AuthenticatedHostSupportRoute
   AuthenticatedHostIndexRoute: typeof AuthenticatedHostIndexRoute
   AuthenticatedHostChargersIndexRoute: typeof AuthenticatedHostChargersIndexRoute
   AuthenticatedHostChargersIdEditRoute: typeof AuthenticatedHostChargersIdEditRoute
@@ -921,6 +961,7 @@ const AuthenticatedHostRouteChildren: AuthenticatedHostRouteChildren = {
   AuthenticatedHostEarningsRoute: AuthenticatedHostEarningsRoute,
   AuthenticatedHostNewRoute: AuthenticatedHostNewRoute,
   AuthenticatedHostReservationsRoute: AuthenticatedHostReservationsRoute,
+  AuthenticatedHostSupportRoute: AuthenticatedHostSupportRoute,
   AuthenticatedHostIndexRoute: AuthenticatedHostIndexRoute,
   AuthenticatedHostChargersIndexRoute: AuthenticatedHostChargersIndexRoute,
   AuthenticatedHostChargersIdEditRoute: AuthenticatedHostChargersIdEditRoute,
@@ -934,6 +975,7 @@ const AuthenticatedHostRouteWithChildren =
   AuthenticatedHostRoute._addFileChildren(AuthenticatedHostRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
   AuthenticatedHostRoute: typeof AuthenticatedHostRouteWithChildren
@@ -941,6 +983,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
   AuthenticatedHostRoute: AuthenticatedHostRouteWithChildren,
