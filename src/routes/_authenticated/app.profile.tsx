@@ -81,7 +81,7 @@ function ProfilePage() {
   });
 
   return (
-    <main className="friendly-form mx-auto w-full max-w-2xl px-4 py-6">
+    <main className="account-screen friendly-form mx-auto w-full max-w-2xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("profile.title")}</h1>
       <div className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-4">
         <fieldset>

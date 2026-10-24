@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, CalendarDays, TrendingUp, UserRound, Sparkles, MessageCircle, ClipboardCheck, Inbox, Users, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
+import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, CalendarDays, TrendingUp, UserRound, Sparkles, MessageCircle, ClipboardCheck, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMyRoles } from "@/hooks/useMyRoles";

@@ -280,7 +280,7 @@ function NewCharger() {
 
         <div className="host-flow-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-2">
-            <Button type="button" variant="outline" className="min-h-12" disabled={step === 0 || create.isPending} onClick={() => go(step - 1)}>
+            <Button type="button" variant="outline" className="min-h-12" disabled={create.isPending} onClick={() => step === 0 ? void navigate({ to: "/account" }) : go(step - 1)}>
               <ArrowLeft className="size-4 rtl:-scale-x-100" />{t("common.back")}
             </Button>
             <Button type="submit" className="min-h-12" disabled={create.isPending}>

@@ -450,3 +450,11 @@ html[dir="rtl"] .skeleton-brand::after { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
   .skeleton-brand::after { animation: none; opacity: 0; }
 }
+
+/* Account and mode controls remain plain-language, without changing brand headings. */
+.account-screen :where(button, a, label, select, input, summary, h2, h3),
+.app-account-menu :where(button, a, p) {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}

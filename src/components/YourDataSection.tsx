@@ -52,13 +52,13 @@ export function YourDataSection() {
 
   return (
     <section
-      className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-4"
+      className="mt-6 space-y-4 border-t border-border py-6"
       aria-labelledby="your-data-title"
     >
-      <h2 id="your-data-title" className="font-display text-lg font-extrabold uppercase">
+      <h2 id="your-data-title" className="font-sans text-lg font-semibold">
         {t("your_data.title")}
       </h2>
-      <p className="text-sm text-muted-foreground">{t("your_data.download_body")}</p>
+      <details className="text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3 font-medium">{t("admin_space.help")}</summary><p>{t("your_data.download_body")}</p></details>
       <Button
         type="button"
         variant="outline"
@@ -69,10 +69,11 @@ export function YourDataSection() {
         <Download /> {download.isPending ? t("your_data.downloading") : t("your_data.download")}
       </Button>
 
-      <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 space-y-3">
-        <h3 className="font-display font-extrabold uppercase text-destructive">
+      <details className="border-t border-border pt-4">
+        <summary className="min-h-11 cursor-pointer py-3 font-sans font-semibold text-destructive">
           {t("your_data.delete_title")}
-        </h3>
+        </summary>
+        <div className="space-y-3 pb-4">
         <p className="text-sm leading-relaxed">{t("your_data.delete_warning")}</p>
         <label className="block">
           <span className="mb-1 block text-xs font-semibold">
@@ -83,7 +84,7 @@ export function YourDataSection() {
             onChange={(e) => setTyped(e.target.value)}
             autoComplete="off"
             spellCheck={false}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-destructive"
+            className="w-full rounded-xl border border-border bg-background px-3 py-2 font-sans text-sm focus:outline-none focus:border-destructive"
           />
         </label>
         <Button
@@ -95,7 +96,8 @@ export function YourDataSection() {
         >
           <Trash2 /> {remove.isPending ? t("your_data.deleting") : t("your_data.delete")}
         </Button>
-      </div>
+        </div>
+      </details>
       <Link to="/legal" className="inline-block text-sm font-semibold text-primary underline">
         {t("your_data.privacy_link")}
       </Link>

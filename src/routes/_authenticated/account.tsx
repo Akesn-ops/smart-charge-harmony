@@ -38,7 +38,7 @@ function AccountPage() {
   const isHost = roles.data?.includes("host") ?? false;
   return <div className="min-h-screen bg-background">
     <header className="border-b border-border"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4"><Logo /><LanguageSwitcher /></div></header>
-    <main className="mx-auto w-full max-w-md space-y-6 px-4 py-8">
+    <main className="account-screen mx-auto w-full max-w-md space-y-6 px-4 py-8">
       <h1 className="font-display text-3xl font-bold">{t("account_modes.account")}</h1>
       {account.isError ? <LoadError error={account.error} onRetry={() => void account.refetch()} /> : account.isPending ? <p role="status">{t("common.loading")}</p> :
         <AccountIntentChoices value={intent} disabled={save.isPending} onChoose={value => save.mutate(value)} />}
