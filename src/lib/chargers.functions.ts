@@ -127,8 +127,7 @@ export const createCharger = createServerFn({ method: "POST" })
     if (!photo_path.startsWith(`${userId}/`)) throw new Error("Upload a photo of the charger first.");
     const { accountCountry } = await import("./countries.server");
     const country = await accountCountry(supabase, userId);
-    const { data: host, error: roleError } = await supabase.rpc("has_role", { _user_id: userId, _role: "host" });
-    if (roleError || host !== true) throw new Error("Only hosts can create chargers");
+    // Hosting is earned atomically by the successful charger insert, not by choosing a mode.
     data.country = country.code;
     data.currency = country.currency;
     assertRealPosition(data.latitude, data.longitude, country);
