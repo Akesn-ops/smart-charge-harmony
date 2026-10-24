@@ -23,7 +23,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { CountryProvider } from "@/components/CountryProvider";
 import { APP_NAME } from "@/lib/brand";
-import { OG_IMAGE, THEME_COLOR } from "@/lib/share-meta";
+import { THEME_COLOR } from "@/lib/share-meta";
 import { registerServiceWorker } from "@/lib/service-worker";
 import { useTranslation } from "react-i18next";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -150,9 +150,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: `${APP_NAME} — EV charging marketplace` },
       { property: "og:description", content: "Shared EV charging: book and pay the host directly." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: OG_IMAGE },
       { name: "google-site-verification", content: "41KUMWoLnpViDG7WG0XmJsRI_AhLd3Ecx0T11iNAkEw" },
     ],
     links: [
