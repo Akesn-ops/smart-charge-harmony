@@ -88,6 +88,48 @@ export type Database = {
           },
         ]
       }
+      charge_reports: {
+        Row: {
+          charger_id: string
+          created_at: string
+          driver_id: string
+          power: string | null
+          session_id: string
+          worked: boolean
+        }
+        Insert: {
+          charger_id: string
+          created_at?: string
+          driver_id: string
+          power?: string | null
+          session_id: string
+          worked: boolean
+        }
+        Update: {
+          charger_id?: string
+          created_at?: string
+          driver_id?: string
+          power?: string | null
+          session_id?: string
+          worked?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charge_reports_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "charge_reports_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "charging_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       charger_checks: {
         Row: {
           charger_id: string
@@ -1163,6 +1205,14 @@ export type Database = {
         Returns: boolean
       }
       notification_safe_reason: { Args: { _text: string }; Returns: string }
+      last_worked_charges: {
+        Args: never
+        Returns: { charger_id: string; last_worked_at: string }[]
+      }
+      record_charge_report: {
+        Args: { _driver_id: string; _power: string | null; _session_id: string; _worked: boolean }
+        Returns: boolean
+      }
       report_charger_power: {
         Args: { _charger_id: string; _host_id: string; _status: string }
         Returns: undefined

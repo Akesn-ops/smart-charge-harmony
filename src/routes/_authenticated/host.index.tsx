@@ -17,6 +17,7 @@ import { LoadError } from "@/components/LoadError";
 import { SetupChecklist } from "@/components/HostKit";
 import { getHostSetup } from "@/lib/host-kit.functions";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
+import { PowerStatusEditor } from "@/components/PowerStatus";
 
 export const Route = createFileRoute("/_authenticated/host/")({
   head: () => ({
@@ -56,6 +57,7 @@ function HostDashboard() {
     const f = setup.find((x) => x.id === c.id);
     return c.approval_status !== "approved" || !f || f.photos === 0 || !f.accessNote || f.paymentMethods === 0;
   });
+  const approved = chargers.filter((c) => c.approval_status === "approved");
   const loading = bookingsQuery.isPending || openQuery.isPending || chargersQuery.isPending;
   const nothing = !loading && pending.length === 0 && openSessions.length === 0 && incomplete.length === 0;
 
@@ -117,6 +119,18 @@ function HostDashboard() {
           </div>
         </div>}
       </section>
+
+      {approved.length > 0 && <section className="mt-7" aria-labelledby="power-now">
+        <h2 id="power-now" className="font-display text-lg font-semibold">{t("power.today_title")}</h2>
+        <div className="mt-3 space-y-2">
+          {approved.map((c) => (
+            <div key={c.id} className="rounded-lg border border-border bg-card p-4">
+              <p className="mb-2 break-words text-sm font-semibold">{c.name}</p>
+              <PowerStatusEditor chargerId={c.id} timeZone={COUNTRIES[c.country]?.timeZone} bare />
+            </div>
+          ))}
+        </div>
+      </section>}
 
       <nav aria-label={t("host_flow.more")} className="mt-8 divide-y divide-border rounded-lg border border-border bg-card">
         <MoreLink to="/host/chargers" icon={<PlugZap className="size-5" />} label={t("host.my_chargers")} />

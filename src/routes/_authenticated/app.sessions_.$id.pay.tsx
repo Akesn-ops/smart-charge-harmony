@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Banknote, Clock, CheckCircle2 } from "lucide-react";
 import { getSession, paySessionWithWallet } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
+import { ChargeReportCard } from "@/components/ChargeReport";
 import { WhatsAppHelp } from "@/components/Support";
 import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
 import { getChargerPaymentMethods } from "@/lib/payment-methods.functions";
@@ -105,6 +106,8 @@ function SessionPay() {
           {!methods.data?.methods.includes("wallet") && t("pilot.no_processing")} <Link to="/legal" className="underline">{t("legal.link")}</Link>
         </p>
       </div>
+
+      {(s.status === "stopped" || s.status === "awaiting_payment" || settled) && <div className="mt-6"><ChargeReportCard sessionId={id} /></div>}
 
       {settled && (
         <div className="mt-6">

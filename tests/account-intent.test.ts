@@ -18,7 +18,7 @@ describe("account intent rules", () => {
     expect(MODE_NOTIFICATION_KINDS.driver).toEqual(["power", "payment_ready", "support_reply"]);
   });
   it("host notifications exclude driver payment and power events", () => {
-    expect(MODE_NOTIFICATION_KINDS.host).toEqual(["booking", "booking_cancelled", "charger_approved", "charger_rejected", "support_reply"]);
+    expect(MODE_NOTIFICATION_KINDS.host).toEqual(["booking", "booking_cancelled", "charger_approved", "charger_rejected", "charge_failed", "support_reply"]);
   });
   it("hosting is assigned only by a successful charger insert, in the same transaction", () => {
     const sql = readFileSync("drizzle/migrations/0013_account_intents_and_submitted_host_role.sql", "utf8");

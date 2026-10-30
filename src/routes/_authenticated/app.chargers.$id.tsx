@@ -12,6 +12,8 @@ import { ChargerGallery } from "@/components/ChargerGallery";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { OpenStatusLine, WeeklyHours } from "@/components/OpeningHours";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
+import { useLastWorked } from "@/hooks/useLastWorked";
+import { LastWorkedLine } from "@/components/ChargeReport";
 import { getProfile } from "@/lib/profiles.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -59,6 +61,7 @@ function ChargerDetail() {
 
   const [bookingOpen, setBookingOpen] = useState(false);
   const { reports, now } = usePowerStatuses();
+  const lastWorked = useLastWorked();
   const noPower = reports.get(id)?.status === "no_power";
   const detailsFn = useServerFn(getChargerDetails);
   const details = useQuery({ queryKey: ["charger-details", id], queryFn: () => detailsFn({ data: { id } }) });
@@ -155,6 +158,7 @@ function ChargerDetail() {
           <div className="mt-3 space-y-1.5 text-sm">
             <OpenStatusLine opening={c.opening} now={now} className="text-sm" />
             <PowerStatusLine report={reports.get(id)} now={now} timeZone={c.opening.time_zone} />
+            <LastWorkedLine at={lastWorked.get(id)} now={now} className="text-sm" />
             <p className={c.is_available ? "font-medium text-primary" : "font-medium text-muted-foreground"}>{c.is_available ? t("driver.available") : t("charger_detail.unavailable")}</p>
             {noPower && <p className="text-muted-foreground">{t("power.booking_blocked")}</p>}
           </div>

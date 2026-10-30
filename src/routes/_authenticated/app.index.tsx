@@ -8,6 +8,8 @@ import { MapSearch } from "@/components/MapSearch";
 import { EmptyState } from "@/components/EmptyState";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
+import { useLastWorked } from "@/hooks/useLastWorked";
+import { LastWorkedLine } from "@/components/ChargeReport";
 import { isPoweredNow } from "@/lib/power-status";
 import { isOpenNow } from "@/lib/opening-hours";
 import { OpenStatusLine } from "@/components/OpeningHours";
@@ -115,6 +117,7 @@ function DriverExplore() {
   const [poweredOnly, setPoweredOnly] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
   const { reports, now } = usePowerStatuses();
+  const lastWorked = useLastWorked();
   const openIds = useMemo(() => new Set(chargers.filter((c) => isOpenNow(c.opening, new Date(now))).map((c) => c.id)), [chargers, now]);
   
 
@@ -256,6 +259,7 @@ function DriverExplore() {
                   <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
                   {c.is_demo && <DemoTag className="explore-demo mt-1" />}
                   <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>
+                  {lastWorked.has(c.id) && <span className="mt-1 block"><LastWorkedLine at={lastWorked.get(c.id)} now={now} /></span>}
                   {!openIds.has(c.id) && <span className="explore-closed mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
                   <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
