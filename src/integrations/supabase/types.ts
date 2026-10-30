@@ -88,6 +88,35 @@ export type Database = {
           },
         ]
       }
+      charger_checks: {
+        Row: {
+          charger_id: string
+          plate_photo_path: string
+          power_photo_path: string | null
+          updated_at: string
+        }
+        Insert: {
+          charger_id: string
+          plate_photo_path: string
+          power_photo_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          charger_id?: string
+          plate_photo_path?: string
+          power_photo_path?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_checks_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: true
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       charger_details: {
         Row: {
           access_note: string

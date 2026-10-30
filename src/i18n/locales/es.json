@@ -58,6 +58,7 @@
   },
   "brand": "{{app}}",
   "nav": {
+    "admin": "Admin",
     "explore": "Explorar",
     "saved": "Guardados",
     "history": "Historial",
@@ -550,7 +551,7 @@
   "verify": {
     "badge": "Verificado",
     "status_pending": "Pendiente de aprobación",
-    "status_rejected": "No aprobado",
+    "status_rejected": "Cambios necesarios",
     "status_approved": "Aprobado",
     "reason": "Motivo",
     "photo_label": "Foto del cargador",
@@ -1063,6 +1064,24 @@
     "admin_hosts": "anfitriones"
   },
   "host_flow": {
+    "optional": "opcional",
+    "add_photo": "Añadir foto",
+    "replace_photo": "Cambiar foto",
+    "photos_public": "Fotos que ven los conductores",
+    "photos_public_help": "Primera foto: dónde se estaciona el auto, con el cargador a la vista.",
+    "photos_check": "Solo para nuestra revisión",
+    "plate_label": "Placa de datos",
+    "plate_hint": "La etiqueta del cargador con marca, modelo y kW",
+    "power_label": "Fuente de electricidad",
+    "power_hint": "El interruptor o el selector del generador que alimenta el cargador",
+    "err_name": "Ponle un nombre corto a tu cargador, por ejemplo «Cargador de casa».",
+    "err_power": "Indica la potencia en kW. Aparece en la placa de datos.",
+    "err_price": "Indica tu precio por kWh.",
+    "err_parking_photo": "Añade una foto de dónde se estaciona el auto.",
+    "err_plate_photo": "Añade una foto de la placa de datos del cargador.",
+    "warn_power_too_high": "{{kw}} kW es mucho para {{plug}}. Revisa la placa de datos y vuelve a tocar Siguiente.",
+    "warn_power_too_low": "{{kw}} kW es poco para {{plug}}. Revisa la placa de datos y vuelve a tocar Siguiente.",
+    "next_step": "Revisamos tus fotos, normalmente en un día. No hace falta visita.",
     "today_bookings": "Reservas de hoy",
     "to_settle": "Por cobrar",
     "this_month": "Este mes",
@@ -1097,5 +1116,25 @@
     "dismiss": "Cerrar",
     "ios_step1": "Toca Compartir en Safari",
     "ios_step2": "Luego «Añadir a pantalla de inicio»"
+  },
+  "plugs": {
+    "name_type2": "Type 2",
+    "name_ccs": "CCS2",
+    "name_chademo": "CHAdeMO",
+    "name_nacs": "NACS",
+    "name_tesla": "Tesla",
+    "name_schuko": "Enchufe de pared",
+    "ac": "AC",
+    "dc": "DC rápida",
+    "ac_dc": "AC o DC"
+  },
+  "admin_review": {
+    "parking": "Estacionamiento",
+    "no_plate": "Aún no hay foto de la placa de datos. Pide al anfitrión que la añada.",
+    "warn_too_high": "La potencia parece demasiado alta para este conector. Compárala con la placa de datos.",
+    "warn_too_low": "La potencia parece demasiado baja para este conector. Compárala con la placa de datos.",
+    "change_reason": "¿Qué debe cambiar el anfitrión? (lo verá)",
+    "ask_change": "Pedir un cambio",
+    "change_sent": "Enviado al anfitrión"
   }
 }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { friendlyError } from "@/lib/errors";
 
 export type EditablePhoto = { path: string; url: string | null };
-export function ChargerPhotosEditor({ photos, onChange, disabled }: { photos: EditablePhoto[]; onChange: (photos: EditablePhoto[]) => void; disabled?: boolean }) {
+export function ChargerPhotosEditor({ photos, onChange, disabled, title, help }: { photos: EditablePhoto[]; onChange: (photos: EditablePhoto[]) => void; disabled?: boolean; title?: string; help?: string }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -18,8 +18,8 @@ export function ChargerPhotosEditor({ photos, onChange, disabled }: { photos: Ed
     next.splice(index, 1); next.splice(index + delta, 0, photo); onChange(next);
   };
   return <section className="space-y-2" aria-label={t("charger_page.photos")}>
-    <h2 className="text-sm font-semibold">{t("charger_page.photos")} · {photos.length}/4</h2>
-    <p className="text-xs text-muted-foreground">{t("charger_page.photo_help")}</p>
+    <h2 className="text-sm font-semibold">{title ?? t("charger_page.photos")} · {photos.length}/4</h2>
+    <p className="text-xs text-muted-foreground">{help ?? t("charger_page.photo_help")}</p>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {photos.map((photo, index) => <div key={photo.path} className="min-w-0 overflow-hidden rounded-lg border border-border">
         {photo.url && <img src={photo.url} loading="lazy" decoding="async" width={240} height={240} alt={`${t("charger_page.photos")} ${index + 1}`} className="aspect-square w-full object-cover" />}

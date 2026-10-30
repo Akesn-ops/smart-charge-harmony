@@ -58,6 +58,7 @@
   },
   "brand": "{{app}}",
   "nav": {
+    "admin": "Admin",
     "explore": "Explore",
     "saved": "Saved",
     "history": "History",
@@ -550,7 +551,7 @@
   "verify": {
     "badge": "Verified",
     "status_pending": "Awaiting approval",
-    "status_rejected": "Not approved",
+    "status_rejected": "Changes needed",
     "status_approved": "Approved",
     "reason": "Reason",
     "photo_label": "Photo of the charger",
@@ -1063,6 +1064,24 @@
     "admin_hosts": "hosts"
   },
   "host_flow": {
+    "optional": "optional",
+    "add_photo": "Add photo",
+    "replace_photo": "Replace photo",
+    "photos_public": "Photos drivers see",
+    "photos_public_help": "First photo: where the car parks, with the charger in view.",
+    "photos_check": "For our check only",
+    "plate_label": "Label plate",
+    "plate_hint": "The sticker on the charger with brand, model and kW",
+    "power_label": "Power source",
+    "power_hint": "The breaker or generator switch that feeds the charger",
+    "err_name": "Give your charger a short name, like \"Home charger\".",
+    "err_power": "Enter the power in kW. It is on the label plate.",
+    "err_price": "Enter your price per kWh.",
+    "err_parking_photo": "Add a photo of where the car parks.",
+    "err_plate_photo": "Add a photo of the charger's label plate.",
+    "warn_power_too_high": "{{kw}} kW is a lot for {{plug}}. Check the label plate, then tap Next again.",
+    "warn_power_too_low": "{{kw}} kW is low for {{plug}}. Check the label plate, then tap Next again.",
+    "next_step": "We check your photos, usually within a day. No visit needed.",
     "today_bookings": "Today's bookings",
     "to_settle": "To settle",
     "this_month": "This month",
@@ -1097,5 +1116,25 @@
     "dismiss": "Close",
     "ios_step1": "Tap Share in Safari",
     "ios_step2": "Then tap “Add to Home Screen”"
+  },
+  "plugs": {
+    "name_type2": "Type 2",
+    "name_ccs": "CCS2",
+    "name_chademo": "CHAdeMO",
+    "name_nacs": "NACS",
+    "name_tesla": "Tesla",
+    "name_schuko": "Wall socket",
+    "ac": "AC",
+    "dc": "DC fast",
+    "ac_dc": "AC or DC"
+  },
+  "admin_review": {
+    "parking": "Parking spot",
+    "no_plate": "No label plate photo yet. Ask the host to add one.",
+    "warn_too_high": "Power looks too high for this plug. Compare with the label plate.",
+    "warn_too_low": "Power looks too low for this plug. Compare with the label plate.",
+    "change_reason": "What should the host change? (they see this)",
+    "ask_change": "Ask for a change",
+    "change_sent": "Sent to the host"
   }
 }

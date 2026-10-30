@@ -34,8 +34,8 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:ms-auto">
           {adminLinks.length > 0 && <DropdownMenu dir={dir}>
-            <DropdownMenuTrigger asChild><Button variant="ghost" className="relative min-h-11 gap-1 px-2 text-sm" aria-label="Admin">
-              <ShieldCheck className="size-4 shrink-0" /><span dir="ltr">Admin</span><ChevronDown className="hidden size-3 sm:block" />
+            <DropdownMenuTrigger asChild><Button variant="ghost" className="relative min-h-11 gap-1 px-2 text-sm" aria-label={t("nav.admin")}>
+              <ShieldCheck className="size-4 shrink-0" /><span>{t("nav.admin")}</span><ChevronDown className="hidden size-3 sm:block" />
               {adminCount > 0 && <span className="absolute end-0 top-0 size-2 rounded-full bg-destructive" aria-hidden />}
             </Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} className="w-[min(280px,calc(100vw-24px))] p-2">

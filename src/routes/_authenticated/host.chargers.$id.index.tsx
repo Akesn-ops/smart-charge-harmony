@@ -72,6 +72,7 @@ function HostChargerPage() {
           <h1 className="break-words font-display text-2xl font-bold leading-snug">{c.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground"><bdi dir="ltr">{c.power_kw} kW · {c.connector.toUpperCase()} · {formatUsd(c.price_per_kwh)}/kWh</bdi></p>
           <div className="mt-2"><ApprovalChip status={c.approval_status} /></div>
+          {c.approval_status === "pending" && <p className="mt-2 text-sm text-muted-foreground">{t("host_flow.next_step")}</p>}
         </div>
         <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
           <span>{c.is_available ? t("host.on") : t("host.off")}</span>
