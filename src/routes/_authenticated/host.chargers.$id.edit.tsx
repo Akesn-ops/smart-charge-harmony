@@ -9,6 +9,11 @@ import { getChargerDetails, saveChargerDetails } from "@/lib/charger-details.fun
 import { PaymentMethodsEditor } from "@/components/PaymentMethods";
 import { ChargerHoursEditor } from "@/components/OpeningHours";
 import { Button } from "@/components/ui/button";
+import { CheckPhotoSlot } from "@/components/CheckPhotoSlot";
+import { ConnectorPicker } from "@/components/ConnectorPicker";
+import { getMyChargerChecks, saveChargerChecks } from "@/lib/charger-checks.functions";
+import type { UploadedPhoto } from "@/lib/charger-photo-upload";
+import { Tag, Zap } from "lucide-react";
 import { getHostChargerLocation, updateChargerLocation, updateChargerBasics, resubmitCharger } from "@/lib/chargers.functions";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -52,6 +57,17 @@ function EditChargerLocation() {
       setAccessNote(details.data.accessNote);
     }
   }, [details.data, photos]);
+  const checksFn = useServerFn(getMyChargerChecks);
+  const saveChecksFn = useServerFn(saveChargerChecks);
+  const checks = useQuery({ queryKey: ["charger-checks", id], queryFn: () => checksFn({ data: { id } }), retry: false });
+  const [plate, setPlate] = useState<UploadedPhoto | null | undefined>(undefined);
+  const [powerPhoto, setPowerPhoto] = useState<UploadedPhoto | null>(null);
+  useEffect(() => {
+    if (checks.data && plate === undefined) {
+      setPlate(checks.data.plate);
+      setPowerPhoto(checks.data.power);
+    }
+  }, [checks.data, plate]);
   const formReady = !!loc && photos !== null;
   useEffect(() => {
     // Checklist links point at sections that render after loading; scroll once they exist.
@@ -85,6 +101,8 @@ function EditChargerLocation() {
       await saveFn({ data: { id, ...loc } });
       if (!photos?.length) throw new Error(t("verify.photo_required"));
       await saveDetailsFn({ data: { id, photoPaths: photos.map((p) => p.path), accessNote } });
+      if (plate) await saveChecksFn({ data: { id, platePath: plate.path, powerPath: powerPhoto?.path ?? null } });
+      else if (rejected) throw new Error(t("host_flow.err_plate_photo"));
       if (rejected) await resubmitFn({ data: { id } });
     },
     onSuccess: () => {
@@ -97,9 +115,9 @@ function EditChargerLocation() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tighter">{t("host.form.edit_location")}</h1>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.form.edit_location")}</h1>
       {q.data && <p className="mt-1 text-sm text-muted-foreground">{q.data.name} · {q.data.city}</p>}
-      {q.isError && <p className="mt-6 font-mono text-xs text-destructive">{friendlyError(q.error, t)}</p>}
+      {q.isError && <p className="mt-6 text-sm text-destructive">{friendlyError(q.error, t)}</p>}
       {loc && (
         <form
           onSubmit={(e) => {
@@ -117,34 +135,37 @@ function EditChargerLocation() {
           )}
           <label className="block space-y-1">
             <span className="text-sm font-semibold">{t("host.form.name")}</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base focus:outline-none focus:border-primary" />
           </label>
           <label className="block space-y-1">
             <span className="text-sm font-semibold">{t("host.form.description")}</span>
-            <input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+            <input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base focus:outline-none focus:border-primary" />
           </label>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block space-y-1">
-              <span className="text-sm font-semibold">{t("host.form.connector")}</span>
-              <select value={connector} onChange={(e) => setConnector(e.target.value as ConnectorType)} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary">
-                {(["type2", "ccs", "chademo", "nacs", "tesla", "schuko"] as ConnectorType[]).map((c) => (
-                  <option key={c} value={c}>{c.toUpperCase()}</option>
-                ))}
-              </select>
-            </label>
+          <div className="space-y-1">
+            <span className="text-sm font-semibold">{t("host.form.connector")}</span>
+            <ConnectorPicker value={connector} onChange={setConnector} disabled={save.isPending} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1">
               <span className="text-sm font-semibold">{t("host.form.power")}</span>
-              <input type="number" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+              <input type="number" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base focus:outline-none focus:border-primary" />
             </label>
             <label className="block space-y-1">
               <span className="text-sm font-semibold">{t("host.form.price")}</span>
-              <input type="number" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary" />
+              <input type="number" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} required className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base focus:outline-none focus:border-primary" />
             </label>
           </div>
           <PaymentMethodsEditor chargerId={id} />
           <LocationPicker value={loc} onChange={setLoc} />
           {details.isError && <p role="alert" className="text-sm text-destructive">{t("common.error_generic")}</p>}
-          <div id="charger-photos" className="scroll-mt-24">{photos && <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={save.isPending || !photos?.length} />}</div>
+          <div id="charger-photos" className="scroll-mt-24">{photos && <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={save.isPending || !photos?.length} title={t("host_flow.photos_public")} help={t("host_flow.photos_public_help")} />}</div>
+          {plate !== undefined && <section id="check-photos" className="scroll-mt-24 space-y-2" aria-label={t("host_flow.photos_check")}>
+            <h2 className="text-sm font-semibold">{t("host_flow.photos_check")}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <CheckPhotoSlot label={t("host_flow.plate_label")} hint={t("host_flow.plate_hint")} icon={Tag} photo={plate} onChange={setPlate} disabled={save.isPending} />
+              <CheckPhotoSlot label={t("host_flow.power_label")} hint={t("host_flow.power_hint")} icon={Zap} photo={powerPhoto} onChange={setPowerPhoto} optional disabled={save.isPending} />
+            </div>
+          </section>}
           <label id="access-note" className="block scroll-mt-24 space-y-1">
             <span className="text-sm font-semibold">{t("charger_page.access_note")}</span>
             <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
@@ -153,7 +174,7 @@ function EditChargerLocation() {
           <Button
             type="submit"
             disabled={save.isPending || !photos?.length}
-            className="w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="w-full rounded-2xl bg-primary py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {save.isPending ? t("host.form.saving") : rejected ? t("verify.fix_resubmit") : t("host.form.save_location")}
           </Button>

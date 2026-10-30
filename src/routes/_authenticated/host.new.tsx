@@ -12,6 +12,11 @@ import { setChargerHours } from "@/lib/charger-hours.functions";
 import { toast } from "sonner";
 import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
+import { CheckPhotoSlot } from "@/components/CheckPhotoSlot";
+import { ConnectorPicker } from "@/components/ConnectorPicker";
+import { plugPowerWarning } from "@/lib/charger-checks";
+import type { UploadedPhoto } from "@/lib/charger-photo-upload";
+import { Tag, Zap } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, formatUsd, isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
@@ -23,7 +28,6 @@ import { WEEKDAYS, hoursProblem, type HoursRange } from "@/lib/opening-hours";
 import { markHoursConfirmed } from "@/lib/host-kit";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
-const CONNECTORS: ConnectorType[] = ["type2", "ccs", "chademo", "nacs", "tesla", "schuko"];
 const STEPS = ["s_location", "s_charger", "s_photos", "s_price", "s_hours", "s_review"] as const;
 
 export const Route = createFileRoute("/_authenticated/host/new")({
@@ -68,6 +72,10 @@ function NewCharger() {
   const [price, setPrice] = useState(settings?.avgPricePerKwh ?? 0);
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<EditablePhoto[]>([]);
+  const [plate, setPlate] = useState<UploadedPhoto | null>(null);
+  const [powerPhoto, setPowerPhoto] = useState<UploadedPhoto | null>(null);
+  // A plug/power mismatch is shown once; tapping Next again with the same values goes on.
+  const [checkedPower, setCheckedPower] = useState("");
   const [accessNote, setAccessNote] = useState("");
   const [methods, setMethods] = useState<string[]>([]);
   const [always, setAlways] = useState(true);
@@ -95,11 +103,14 @@ function NewCharger() {
       if (isCityCentre(loc.latitude, loc.longitude)) return t("host.form.pin_required");
     }
     if (i === 1) {
-      if (!name.trim()) return `${t("host.form.name")}: ${t("common.error_generic")}`;
-      if (!(powerKw >= 1)) return `${t("host.form.power")}: ${t("common.error_generic")}`;
+      if (!(powerKw >= 1)) return t("host_flow.err_power");
+      if (!name.trim()) return t("host_flow.err_name");
     }
-    if (i === 2 && !photos[0]) return t("verify.photo_required");
-    if (i === 3 && !(price >= 0.01)) return `${t("host.form.price")}: ${t("common.error_generic")}`;
+    if (i === 2) {
+      if (!photos[0]) return t("host_flow.err_parking_photo");
+      if (!plate) return t("host_flow.err_plate_photo");
+    }
+    if (i === 3 && !(price >= 0.01)) return t("host_flow.err_price");
     if (i === 4 && !always) {
       if (openDays.length === 0) return t("hours.invalid");
       const p = hoursProblem(ranges);
@@ -108,11 +119,20 @@ function NewCharger() {
     return null;
   };
 
+  const powerKey = `${connector}:${powerKw}`;
+  const powerWarning = plugPowerWarning(connector, powerKw);
+
   const go = (to: number) => {
     if (to > step) {
       for (let i = step; i < to; i++) {
         const p = problemFor(i);
         if (p) { setStep(i); setStepError(p); return; }
+        if (i === 1 && powerWarning && checkedPower !== powerKey) {
+          setCheckedPower(powerKey);
+          setStep(1);
+          setStepError(t(`host_flow.warn_power_${powerWarning}`, { kw: powerKw, plug: t(`plugs.name_${connector}`) }));
+          return;
+        }
       }
     }
     setStepError(null);
@@ -144,6 +164,8 @@ function NewCharger() {
           currency: CURRENCY,
           visibility: "public",
           photo_path: first.path,
+          plate_photo_path: plate!.path,
+          power_photo_path: powerPhoto?.path ?? null,
         },
       });
       setSubmittedId(charger.id);
@@ -208,9 +230,7 @@ function NewCharger() {
 
         {step === 1 && <>
           <Field label={t("host.form.connector")}>
-            <div className="grid grid-cols-3 gap-2">
-              {CONNECTORS.map((c) => <Button key={c} type="button" variant={connector === c ? "default" : "outline"} aria-pressed={connector === c} onClick={() => setConnector(c)} className="min-h-12">{c.toUpperCase()}</Button>)}
-            </div>
+            <ConnectorPicker value={connector} onChange={setConnector} />
           </Field>
           <Field label={`${t("host.form.power")}`}>
             <input type="number" inputMode="decimal" min={1} value={powerKw} onChange={(e) => setPowerKw(Number(e.target.value))} className={inputCls} dir="ltr" />
@@ -224,7 +244,14 @@ function NewCharger() {
         </>}
 
         {step === 2 && <>
-          <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} />
+          <ChargerPhotosEditor photos={photos} onChange={setPhotos} disabled={create.isPending} title={t("host_flow.photos_public")} help={t("host_flow.photos_public_help")} />
+          <section className="space-y-2" aria-label={t("host_flow.photos_check")}>
+            <h2 className="text-sm font-semibold">{t("host_flow.photos_check")}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <CheckPhotoSlot label={t("host_flow.plate_label")} hint={t("host_flow.plate_hint")} icon={Tag} photo={plate} onChange={setPlate} disabled={create.isPending} />
+              <CheckPhotoSlot label={t("host_flow.power_label")} hint={t("host_flow.power_hint")} icon={Zap} photo={powerPhoto} onChange={setPowerPhoto} optional disabled={create.isPending} />
+            </div>
+          </section>
           <Field label={t("charger_page.access_note")}>
             <textarea value={accessNote} onChange={(e) => setAccessNote(e.target.value)} maxLength={500} rows={4} className="w-full rounded-md border border-border bg-background px-3 py-3 text-base focus:border-primary focus:outline-none" />
             <details className="mt-1 text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer py-3">{t("admin_space.help")}</summary><p>{t("charger_page.access_help")}</p></details>
@@ -271,10 +298,11 @@ function NewCharger() {
         {step === 5 && <dl className="divide-y divide-border">
           <Review label={t("host_flow.s_location")} value={`${loc.address || "—"} · ${city}`} onEdit={() => go(0)} />
           <Review label={t("host_flow.s_charger")} value={`${name || "—"} · ${connector.toUpperCase()} · ${powerKw} kW`} onEdit={() => go(1)} />
-          <Review label={t("host_flow.s_photos")} value={`${photos.length} / 4${accessNote ? ` · ${t("charger_page.access_note")}` : ""}`} onEdit={() => go(2)} />
+          <Review label={t("host_flow.s_photos")} value={`${photos.length} / 4 · ${t("host_flow.plate_label")}${powerPhoto ? ` · ${t("host_flow.power_label")}` : ""}${accessNote ? ` · ${t("charger_page.access_note")}` : ""}`} onEdit={() => go(2)} />
           <Review label={t("host_flow.s_price")} value={`${formatUsd(price)}/kWh${methods.length ? ` · ${methods.map((m) => t(`pay_methods.m_${m}`, { defaultValue: m })).join(", ")}` : ""}`} onEdit={() => go(3)} />
           <Review label={t("host_flow.s_hours")} value={always ? t("hours.open_24") : `${openDays.map((d) => t(`hours.days.${d}`)).join(", ")} · ${opens}–${closes}`} onEdit={() => go(4)} />
         </dl>}
+        {step === 5 && <p className="text-sm text-muted-foreground">{t("host_flow.next_step")}</p>}
 
         {(stepError || create.error) && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{stepError ?? friendlyError(create.error, t)}</p>}
 

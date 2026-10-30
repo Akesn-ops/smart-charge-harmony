@@ -118,13 +118,19 @@ export const createCharger = createServerFn({ method: "POST" })
         currency: z.string().length(3),
         visibility: z.enum(["public", "community", "private"]),
         photo_path: z.string().min(1).max(300),
+        plate_photo_path: z.string().min(1).max(300),
+        power_photo_path: z.string().min(1).max(300).nullable(),
       })
       .parse(raw),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
-    const { photo_path, ...data } = input;
+    const { photo_path, plate_photo_path, power_photo_path, ...data } = input;
     if (!photo_path.startsWith(`${userId}/`)) throw new Error("Upload a photo of the charger first.");
+    // Remote approval needs the label plate; check the uploads before anything is created.
+    const { assertOwnUpload } = await import("./photo-upload.server");
+    await assertOwnUpload(userId, plate_photo_path);
+    if (power_photo_path) await assertOwnUpload(userId, power_photo_path);
     const { accountCountry } = await import("./countries.server");
     const country = await accountCountry(supabase, userId);
     // Hosting is earned atomically by the successful charger insert, not by choosing a mode.
@@ -138,6 +144,12 @@ export const createCharger = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
+    const { error: checkError } = await supabaseAdmin.from("charger_checks").insert({
+      charger_id: inserted.id,
+      plate_photo_path,
+      power_photo_path,
+    });
+    if (checkError) throw new Error(checkError.message);
     return inserted;
   });
 
@@ -482,16 +494,38 @@ export const listPendingChargers = createServerFn({ method: "GET" })
       .order("created_at", { ascending: true })
       .limit(100);
     if (error) throw new Error(error.message);
-    return Promise.all(
-      (data ?? []).map(async (c) => {
-        let photo: string | null = null;
-        if (c.photo_url) {
-          const { data: signed } = await supabaseAdmin.storage.from("charger-photos").createSignedUrl(c.photo_url, 3600);
-          photo = signed?.signedUrl ?? null;
-        }
-        return { ...c, latitude: Number(c.latitude), longitude: Number(c.longitude), photo };
-      }),
-    );
+    const rows = data ?? [];
+    const ids = rows.map((c) => c.id);
+    const [{ data: details }, { data: checks }] = ids.length
+      ? await Promise.all([
+          supabaseAdmin.from("charger_details").select("charger_id,photo_paths,access_note").in("charger_id", ids),
+          supabaseAdmin.from("charger_checks").select("charger_id,plate_photo_path,power_photo_path").in("charger_id", ids),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const detailOf = new Map((details ?? []).map((d) => [d.charger_id, d]));
+    const checkOf = new Map((checks ?? []).map((d) => [d.charger_id, d]));
+    const { signPaths } = await import("./photo-upload.server");
+    const sign = await signPaths(rows.flatMap((c) => [
+      c.photo_url,
+      ...(detailOf.get(c.id)?.photo_paths ?? []),
+      checkOf.get(c.id)?.plate_photo_path,
+      checkOf.get(c.id)?.power_photo_path,
+    ]));
+    return rows.map((c) => {
+      const d = detailOf.get(c.id);
+      const k = checkOf.get(c.id);
+      const photos = (d?.photo_paths?.length ? d.photo_paths : c.photo_url ? [c.photo_url] : []).map(sign).filter((u): u is string => !!u);
+      return {
+        ...c,
+        latitude: Number(c.latitude),
+        longitude: Number(c.longitude),
+        photo: sign(c.photo_url),
+        photos,
+        accessNote: d?.access_note ?? "",
+        platePhoto: sign(k?.plate_photo_path),
+        powerPhoto: sign(k?.power_photo_path),
+      };
+    });
   });
 
 export const reviewCharger = createServerFn({ method: "POST" })
@@ -585,6 +619,11 @@ export const resubmitCharger = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!c || c.host_id !== context.userId) throw new Error("Not authorized");
     if (c.approval_status !== "rejected") throw new Error("Only a rejected charger can be resubmitted");
+    {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: check } = await supabaseAdmin.from("charger_checks").select("charger_id").eq("charger_id", data.id).maybeSingle();
+      if (!check) throw new Error("Add a photo of the charger's label plate first.");
+    }
     if (data.photo_path && !data.photo_path.startsWith(`${context.userId}/`)) throw new Error("Invalid photo");
     const photo = data.photo_path ?? c.photo_url;
     if (!photo) throw new Error("Upload a photo of the charger first.");

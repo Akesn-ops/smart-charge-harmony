@@ -58,6 +58,7 @@
   },
   "brand": "{{app}}",
   "nav": {
+    "admin": "Admin",
     "explore": "Explorer",
     "saved": "Favoris",
     "history": "Historique",
@@ -550,7 +551,7 @@
   "verify": {
     "badge": "Vérifié",
     "status_pending": "En attente d'approbation",
-    "status_rejected": "Non approuvé",
+    "status_rejected": "Modifications demandées",
     "status_approved": "Approuvé",
     "reason": "Motif",
     "photo_label": "Photo de la borne de recharge",
@@ -1063,6 +1064,24 @@
     "admin_hosts": "hôtes"
   },
   "host_flow": {
+    "optional": "facultatif",
+    "add_photo": "Ajouter une photo",
+    "replace_photo": "Remplacer la photo",
+    "photos_public": "Photos visibles par les conducteurs",
+    "photos_public_help": "Première photo : l'emplacement de la voiture, avec la borne visible.",
+    "photos_check": "Pour notre vérification uniquement",
+    "plate_label": "Plaque signalétique",
+    "plate_hint": "L'étiquette sur la borne avec la marque, le modèle et les kW",
+    "power_label": "Source d'électricité",
+    "power_hint": "Le disjoncteur ou l'inverseur du générateur qui alimente la borne",
+    "err_name": "Donnez un nom court à votre borne, par exemple « Borne maison ».",
+    "err_power": "Indiquez la puissance en kW. Elle figure sur la plaque signalétique.",
+    "err_price": "Indiquez votre prix par kWh.",
+    "err_parking_photo": "Ajoutez une photo de l'emplacement de la voiture.",
+    "err_plate_photo": "Ajoutez une photo de la plaque signalétique de la borne.",
+    "warn_power_too_high": "{{kw}} kW, c'est beaucoup pour {{plug}}. Vérifiez la plaque signalétique, puis appuyez de nouveau sur Suivant.",
+    "warn_power_too_low": "{{kw}} kW, c'est peu pour {{plug}}. Vérifiez la plaque signalétique, puis appuyez de nouveau sur Suivant.",
+    "next_step": "Nous vérifions vos photos, en général sous un jour. Aucune visite nécessaire.",
     "today_bookings": "Réservations du jour",
     "to_settle": "À régler",
     "this_month": "Ce mois-ci",
@@ -1097,5 +1116,25 @@
     "dismiss": "Fermer",
     "ios_step1": "Touchez Partager dans Safari",
     "ios_step2": "Puis « Sur l’écran d’accueil »"
+  },
+  "plugs": {
+    "name_type2": "Type 2",
+    "name_ccs": "CCS2",
+    "name_chademo": "CHAdeMO",
+    "name_nacs": "NACS",
+    "name_tesla": "Tesla",
+    "name_schuko": "Prise murale",
+    "ac": "AC",
+    "dc": "DC rapide",
+    "ac_dc": "AC ou DC"
+  },
+  "admin_review": {
+    "parking": "Emplacement",
+    "no_plate": "Pas encore de photo de la plaque signalétique. Demandez à l'hôte d'en ajouter une.",
+    "warn_too_high": "La puissance semble trop élevée pour cette prise. Comparez avec la plaque signalétique.",
+    "warn_too_low": "La puissance semble trop faible pour cette prise. Comparez avec la plaque signalétique.",
+    "change_reason": "Que doit modifier l'hôte ? (il verra ce message)",
+    "ask_change": "Demander une modification",
+    "change_sent": "Envoyé à l'hôte"
   }
 }
