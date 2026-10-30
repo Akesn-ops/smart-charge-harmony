@@ -8,12 +8,14 @@ import { LocateFixed } from "lucide-react";
 import { formatMoney, formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
 import type { MapCharger, MapPoint } from "@/lib/map-types";
 import { isPowerStale } from "@/lib/power-status";
+import { basemapConfig, MAP_STYLE } from "@/lib/map-style";
 
 const ROUTE_SRC = "cl-route";
-const STYLES = {
-  light: "mapbox://styles/mapbox/light-v11",
-  dark: "mapbox://styles/mapbox/dark-v11",
-};
+function applyBasemap(map: mapboxgl.Map, dark: boolean) {
+  for (const [key, value] of Object.entries(basemapConfig(dark))) {
+    map.setConfigProperty("basemap", key, value);
+  }
+}
 
 function isDarkTheme() {
   const root = document.documentElement;
@@ -42,17 +44,6 @@ function ensureRtlPlugin() {
   }
 }
 
-/** Calm, Uber-like basemap: drop POI/transit clutter, labels in the app language. */
-function calmStyle(map: mapboxgl.Map, lang: string) {
-  for (const layer of map.getStyle()?.layers ?? []) {
-    if (/poi|transit|airport|natural-point|water-point/.test(layer.id)) {
-      map.setLayoutProperty(layer.id, "visibility", "none");
-    } else if (layer.type === "symbol" && map.getLayoutProperty(layer.id, "text-field")) {
-      map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", `name_${lang}`], ["get", "name"]]);
-    }
-  }
-}
-
 function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   const data = {
     type: "Feature" as const,
@@ -68,6 +59,7 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   map.addLayer({
     id: "cl-route-casing",
     type: "line",
+    slot: "middle",
     source: ROUTE_SRC,
     layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": getComputedStyle(document.documentElement).getPropertyValue("--route-casing").trim(), "line-width": 9 },
@@ -75,6 +67,7 @@ function drawRoute(map: mapboxgl.Map, line?: [number, number][]) {
   map.addLayer({
     id: "cl-route-line",
     type: "line",
+    slot: "middle",
     source: ROUTE_SRC,
     layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": getComputedStyle(document.documentElement).getPropertyValue("--route-line").trim(), "line-width": 5 },
@@ -109,6 +102,7 @@ function drawChargerDots(map: mapboxgl.Map, chargers: MapCharger[]) {
   map.addLayer({
     id: DOT_LAYER,
     type: "circle",
+    slot: "top",
     source: CHARGER_SRC,
     maxzoom: PIN_ZOOM,
     paint: {
@@ -215,7 +209,9 @@ export default function MapboxMap({
     ensureRtlPlugin();
     const map = new mapboxgl.Map({
       container: box.current,
-      style: isDarkTheme() ? STYLES.dark : STYLES.light,
+      style: MAP_STYLE,
+      config: { basemap: basemapConfig(isDarkTheme()) },
+      language: lang,
       center: [center[1], center[0]],
       zoom: MAP_ZOOM,
       attributionControl: true,
@@ -255,7 +251,7 @@ export default function MapboxMap({
     map.on("mouseleave", DOT_LAYER, () => { map.getCanvas().style.cursor = ""; });
 
     const onStyle = () => {
-      calmStyle(map, lang);
+      applyBasemap(map, isDarkTheme());
       drawRoute(map, routeRef.current);
       drawChargerDots(map, chargersRef.current);
       setReady((n) => n + 1);
@@ -267,10 +263,13 @@ export default function MapboxMap({
     ro.observe(box.current);
 
     // Follow app theme changes.
-    let currentStyle = isDarkTheme() ? STYLES.dark : STYLES.light;
+    let currentDark = isDarkTheme();
     const obs = new MutationObserver(() => {
-      const want = isDarkTheme() ? STYLES.dark : STYLES.light;
-      if (want !== currentStyle) { currentStyle = want; map.setStyle(want); }
+      const dark = isDarkTheme();
+      if (dark === currentDark) return;
+      currentDark = dark;
+      // Before the style has loaded, style.load applies the current theme itself.
+      if (map.isStyleLoaded()) applyBasemap(map, dark);
     });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
@@ -286,7 +285,7 @@ export default function MapboxMap({
   // Language of labels.
   useEffect(() => {
     const map = mapRef.current;
-    if (map && ready) calmStyle(map, lang);
+    if (map && ready) map.setLanguage(lang);
   }, [lang, ready]);
 
   // Pins: switched by zoom level (CSS), thinned out on zoomend/moveend, never rebuilt on a move.
