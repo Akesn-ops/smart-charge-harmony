@@ -12,6 +12,6 @@ export function usesBothModes(intent: AccountIntent | null, roles: readonly stri
 
 export const MODE_NOTIFICATION_KINDS = {
   driver: ["power", "payment_ready", "support_reply"],
-  host: ["booking", "booking_cancelled", "charger_approved", "charger_rejected", "support_reply"],
+  host: ["booking", "booking_cancelled", "charger_approved", "charger_rejected", "charge_failed", "support_reply"],
   admin: ["charger_pending", "support_new", "host_lead_new", "support_reply"],
 } satisfies Record<AccountMode, string[]>;

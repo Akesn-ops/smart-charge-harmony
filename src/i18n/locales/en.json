@@ -1,4 +1,15 @@
 {
+  "charge_report": {
+    "question": "Did charging work?",
+    "yes": "Yes",
+    "no": "No",
+    "power_question": "Grid or generator?",
+    "grid": "Grid",
+    "generator": "Generator",
+    "not_sure": "Not sure",
+    "thanks": "Thanks. This helps the next driver.",
+    "worked_ago": "Charged fine {{ago}}"
+  },
   "account_modes": {
     "question": "What brings you here?",
     "driver": "Charge my car",
@@ -22,6 +33,7 @@
     "advanced": "More settings"
 },
   "power": {
+    "today_title": "Power now",
     "title": "Power status",
     "mains": "On mains",
     "generator": "On generator",

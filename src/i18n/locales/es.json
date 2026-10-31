@@ -1,4 +1,15 @@
 {
+  "charge_report": {
+    "question": "¿Funcionó la carga?",
+    "yes": "Sí",
+    "no": "No",
+    "power_question": "¿Red o generador?",
+    "grid": "Red",
+    "generator": "Generador",
+    "not_sure": "No sé",
+    "thanks": "Gracias. Esto ayuda al próximo conductor.",
+    "worked_ago": "Cargó bien {{ago}}"
+  },
   "account_modes": {
     "question": "¿Qué quieres hacer?",
     "driver": "Cargar mi coche",
@@ -22,6 +33,7 @@
     "advanced": "Más ajustes"
 },
   "power": {
+    "today_title": "Energía ahora",
     "title": "Estado de la energía",
     "mains": "Con red eléctrica",
     "generator": "Con generador",

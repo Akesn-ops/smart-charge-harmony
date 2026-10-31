@@ -1,4 +1,15 @@
 {
+  "charge_report": {
+    "question": "La recharge a-t-elle fonctionné ?",
+    "yes": "Oui",
+    "no": "Non",
+    "power_question": "Réseau ou générateur ?",
+    "grid": "Réseau",
+    "generator": "Générateur",
+    "not_sure": "Je ne sais pas",
+    "thanks": "Merci. Cela aide le prochain conducteur.",
+    "worked_ago": "Recharge réussie {{ago}}"
+  },
   "account_modes": {
     "question": "Que souhaitez-vous faire ?",
     "driver": "Recharger ma voiture",
@@ -22,6 +33,7 @@
     "advanced": "Autres paramètres"
 },
   "power": {
+    "today_title": "Courant maintenant",
     "title": "Alimentation électrique",
     "mains": "Sur le réseau",
     "generator": "Sur générateur",
