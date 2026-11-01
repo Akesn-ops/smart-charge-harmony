@@ -34,11 +34,11 @@ export const saveChargeReport = createServerFn({ method: "POST" })
       _worked: boolean;
       _power: string | null;
     };
-    const recordReport = supabaseAdmin.rpc<"record_charge_report", {
-      Args: ReportArgs;
-      Returns: undefined;
-    }>;
-    const { error } = await recordReport.call(supabaseAdmin, "record_charge_report", {
+    type ReportResult = ReturnType<typeof supabaseAdmin.rpc<"record_charge_report">>;
+    const recordReport = supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as (
+      name: "record_charge_report", args: ReportArgs,
+    ) => ReportResult;
+    const { error } = await recordReport("record_charge_report", {
       _session_id: data.sessionId,
       _driver_id: context.userId,
       _worked: data.worked,
