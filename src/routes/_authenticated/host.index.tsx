@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, ChevronRight, Plus, PlugZap, TrendingUp, CheckCircle2 } from "lucide-react";
+import { CalendarDays, ChevronRight, Plus, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getHostChargers, getHostStats } from "@/lib/chargers.functions";
 import { listHostReservations } from "@/lib/reservations.functions";
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/host/")({
 });
 
 function HostDashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const listFn = useServerFn(getHostChargers);
   const chargersQuery = useQuery({ queryKey: ["host-chargers"], queryFn: () => listFn() });
   const chargers = chargersQuery.data ?? [];
@@ -50,7 +50,11 @@ function HostDashboard() {
   const openQuery = useQuery({ queryKey: ["host-open-sessions"], queryFn: () => openFn(), refetchInterval: 10_000 });
   const openSessions = openQuery.data ?? [];
 
-  const today = new Date().toDateString();
+  const currentTime = new Date();
+  const today = currentTime.toDateString();
+  const nextBooking = bookings
+    .filter((r) => r.status === "confirmed" && new Date(r.start_at).getTime() > currentTime.getTime())
+    .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())[0];
   const todayCount = bookings.filter((r) => new Date(r.start_at).toDateString() === today && (r.status === "pending" || r.status === "confirmed")).length;
   const pending = bookings.filter((r) => r.status === "pending");
   const incomplete = chargers.filter((c) => {
@@ -63,7 +67,7 @@ function HostDashboard() {
 
   return (
     <main className="host-calm mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.dashboard_title")}</h1>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("nav.today")}</h1>
 
       <dl className="mt-4 grid grid-cols-3 gap-2">
         <Summary label={t("host_flow.today_bookings")} value={bookingsQuery.isSuccess ? String(todayCount) : "—"} to="/host/reservations" />
@@ -81,7 +85,17 @@ function HostDashboard() {
         {loading && <div className="mt-3"><ListSkeleton rows={2} /></div>}
         {bookingsQuery.isError && <div className="mt-3"><LoadError error={bookingsQuery.error} onRetry={() => void bookingsQuery.refetch()} /></div>}
         {openQuery.isError && <div className="mt-3"><LoadError error={openQuery.error} onRetry={() => void openQuery.refetch()} /></div>}
-        {nothing && <p className="mt-3 flex items-center gap-2 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground"><CheckCircle2 className="size-5 shrink-0 text-success" />{t("host_flow.all_clear")}</p>}
+        {nothing && <div className="mt-3">
+          <p className="flex items-center gap-2 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground"><CheckCircle2 className="size-5 shrink-0 text-success" />{t("host_flow.all_clear")}</p>
+          {nextBooking && <Link to="/host/reservations" className="mt-2 flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 text-sm hover:bg-muted">
+            <span className="min-w-0">
+              <time dateTime={nextBooking.start_at} className="block font-medium">{new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(nextBooking.start_at))}</time>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              {(nextBooking as any).chargers?.name && <span className="block break-words text-muted-foreground">{(nextBooking as any).chargers.name}</span>}
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden />
+          </Link>}
+        </div>}
 
         {pending.length > 0 && <div className="mt-4">
           <h3 className="text-sm font-semibold text-muted-foreground">{t("host_flow.bookings_to_confirm")} · {pending.length}</h3>
@@ -104,6 +118,18 @@ function HostDashboard() {
           </div>
         </div>}
 
+      {approved.length > 0 && <section className="mt-7" aria-labelledby="power-now">
+        <h2 id="power-now" className="font-display text-lg font-semibold">{t("power.today_title")}</h2>
+        <div className="mt-3 space-y-2">
+          {approved.map((c) => (
+            <div key={c.id} className="rounded-lg border border-border bg-card p-4">
+              <p className="mb-2 break-words text-sm font-semibold">{c.name}</p>
+              <PowerStatusEditor chargerId={c.id} timeZone={COUNTRIES[c.country]?.timeZone} bare />
+            </div>
+          ))}
+        </div>
+      </section>}
+
         {incomplete.length > 0 && <div className="mt-5">
           <h3 className="text-sm font-semibold text-muted-foreground">{t("host_flow.finish_setup")}</h3>
           <div className="mt-2 space-y-2">
@@ -120,23 +146,10 @@ function HostDashboard() {
         </div>}
       </section>
 
-      {approved.length > 0 && <section className="mt-7" aria-labelledby="power-now">
-        <h2 id="power-now" className="font-display text-lg font-semibold">{t("power.today_title")}</h2>
-        <div className="mt-3 space-y-2">
-          {approved.map((c) => (
-            <div key={c.id} className="rounded-lg border border-border bg-card p-4">
-              <p className="mb-2 break-words text-sm font-semibold">{c.name}</p>
-              <PowerStatusEditor chargerId={c.id} timeZone={COUNTRIES[c.country]?.timeZone} bare />
-            </div>
-          ))}
-        </div>
-      </section>}
 
-      <nav aria-label={t("host_flow.more")} className="mt-8 divide-y divide-border rounded-lg border border-border bg-card">
-        <MoreLink to="/host/chargers" icon={<PlugZap className="size-5" />} label={t("host.my_chargers")} />
-        <MoreLink to="/host/reservations" icon={<CalendarDays className="size-5" />} label={t("host.reservations_title")} />
-        <MoreLink to="/host/earnings" icon={<TrendingUp className="size-5" />} label={t("host.earnings_title")} />
-        <MoreLink to="/host/new" icon={<Plus className="size-5" />} label={t("host.add_charger")} />
+
+      <nav aria-label={t("host_flow.all_bookings")} className="mt-8 rounded-lg border border-border bg-card">
+        <MoreLink to="/host/reservations" icon={<CalendarDays className="size-5" />} label={t("host_flow.all_bookings")} />
       </nav>
     </main>
   );

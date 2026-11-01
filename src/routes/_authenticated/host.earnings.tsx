@@ -46,27 +46,41 @@ function HostEarnings() {
   const { data: stats } = useQuery({ queryKey: ["host-stats"], queryFn: () => statsFn() });
   const walletTotal = earnings.filter((e) => !isOffline(e)).reduce((s, e) => s + Number(e.amount), 0);
 
+  const currentTime = new Date();
+  const weekStart = new Date(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate());
+  weekStart.setDate(weekStart.getDate() - (weekStart.getDay() + 6) % 7);
+  const monthStart = new Date(currentTime.getFullYear(), currentTime.getMonth(), 1);
+  const paidTotalSince = (start: Date) => earnings.reduce((total, e) => {
+    const paidAt = new Date(e.created_at).getTime();
+    return paidAt >= start.getTime() && paidAt <= currentTime.getTime() ? total + Number(e.amount) : total;
+  }, 0);
+
   return (
     <main className="host-calm mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.earnings_title")}</h1>
 
+      <dl className="mt-4 grid grid-cols-2 gap-3">
+        <Stat label={t("host_flow.this_week")} value={formatUsd(paidTotalSince(weekStart))} />
+        <Stat label={t("host_flow.this_month")} value={formatUsd(paidTotalSince(monthStart))} />
+      </dl>
+
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {walletOn && (
         <div className="rounded-2xl border border-primary/50 bg-primary p-5">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("host.wallet_balance")}</div>
+          <div className="font-sans text-sm font-medium normal-case text-primary-foreground/70">{t("host.wallet_balance")}</div>
           <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
             {formatUsd(wallet?.balance ?? 0)}
           </div>
           <div className="mt-1 text-[11px] text-primary-foreground/80">{t("host.wallet_not_holding")}</div>
-          {walletTotal > 0 && <div className="mt-1 font-mono text-[10px] uppercase text-primary-foreground/70">{t("host.wallet_payouts_total")}: {formatUsd(walletTotal)}</div>}
+          {walletTotal > 0 && <div className="mt-1 font-sans text-sm normal-case text-primary-foreground/70">{t("host.wallet_payouts_total")}: {formatUsd(walletTotal)}</div>}
         </div>
         )}
         <div className="rounded-2xl border border-border bg-card p-5">
-          <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <div className="inline-flex items-center gap-1 font-sans text-sm font-medium normal-case text-muted-foreground">
             <TrendingUp className="size-3" /> {t("host.received_direct")}
           </div>
           <div className="mt-2 font-display text-3xl font-extrabold">{formatUsd(directTotal)}</div>
-          <div className="mt-1 font-mono text-[10px] uppercase text-muted-foreground">{t("host.sessions_count", { count: direct.length })}</div>
+          <div className="mt-1 font-sans text-sm normal-case text-muted-foreground">{t("host.sessions_count", { count: direct.length })}</div>
           <div className="mt-1 text-[11px] text-muted-foreground">{t("host.received_direct_note")}</div>
         </div>
       </div>
@@ -104,7 +118,7 @@ function HostEarnings() {
           <span>{t("host.dash_payments")}</span><span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none">⌄</span>
         </summary>
         <div className="space-y-2 px-3 pb-3">
-          {money!.payments.map((p) => (
+          {money?.payments.map((p) => (
             <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-md bg-muted p-3">
               <div className="min-w-0">
                 <div className="break-words text-sm font-medium">{p.charger} · {p.payment_method ? t(`pay_methods.m_${p.payment_method}`, { defaultValue: p.payment_method }) : t("pay_methods.direct")}</div>

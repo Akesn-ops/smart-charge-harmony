@@ -26,7 +26,19 @@ export const saveChargeReport = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.rpc("record_charge_report", {
+    // The generated RPC type omits SQL argument nullability. Keep the nullable
+    // power value on the wire while correcting only this call's argument type.
+    type ReportArgs = {
+      _session_id: string;
+      _driver_id: string;
+      _worked: boolean;
+      _power: string | null;
+    };
+    type ReportResult = ReturnType<typeof supabaseAdmin.rpc<"record_charge_report">>;
+    const recordReport = supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as (
+      name: "record_charge_report", args: ReportArgs,
+    ) => ReportResult;
+    const { error } = await recordReport("record_charge_report", {
       _session_id: data.sessionId,
       _driver_id: context.userId,
       _worked: data.worked,

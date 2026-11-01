@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, CalendarDays, TrendingUp, UserRound, Sparkles, MessageCircle, ClipboardCheck, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
+import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, TrendingUp, UserRound, Sparkles, MessageCircle, ClipboardCheck, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMyRoles } from "@/hooks/useMyRoles";
@@ -58,9 +58,8 @@ export function AppHeader({ role }: { role: "driver" | "host" | "admin" }) {
     { to: "/app/history", label: t("nav.history"), icon: History },
     { to: "/app/wallet", label: t("nav.wallet"), icon: Wallet },
   ] : [
-    { to: "/host", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { to: "/host", label: t("nav.today"), icon: LayoutDashboard },
     { to: "/host/chargers", label: t("nav.chargers"), icon: PlugZap },
-    { to: "/host/reservations", label: t("nav.reservations"), icon: CalendarDays },
     { to: "/host/earnings", label: t("nav.earnings"), icon: TrendingUp },
   ];
   const activeMain = mainLinks.map(link => ({ ...link, active: link.to === "/host" || link.to === "/app" || link.to === "/admin" ? pathname.replace(/\/$/, "") === link.to : pathname.startsWith(link.to) }));
