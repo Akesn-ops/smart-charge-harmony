@@ -45,10 +45,8 @@ function HostChargers() {
 
   return (
     <main className="host-calm mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.my_chargers")}</h1>
-        <Button asChild className="min-h-11"><Link to="/host/new"><Plus className="size-4" /><span className="max-sm:sr-only">{t("host.add_charger")}</span></Link></Button>
-      </div>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("host.my_chargers")}</h1>
+      <Button asChild className="mt-4 min-h-12 w-full"><Link to="/host/new"><Plus className="size-4" />{t("host.add_charger")}</Link></Button>
       <div className="mt-5">
         {q.isPending ? <ListSkeleton rows={2} /> : q.isError ? <LoadError error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
           <EmptyState icon={<PlugZap className="size-6" />} title={t("host.no_chargers")} actionLabel={t("host.add_charger")} actionTo="/host/new" />
