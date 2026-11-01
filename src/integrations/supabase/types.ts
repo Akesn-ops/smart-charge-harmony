@@ -65,29 +65,6 @@ export type Database = {
         }
         Relationships: []
       }
-      charger_closures: {
-        Row: {
-          charger_id: string
-          closed_on: string
-        }
-        Insert: {
-          charger_id: string
-          closed_on: string
-        }
-        Update: {
-          charger_id?: string
-          closed_on?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "charger_closures_charger_id_fkey"
-            columns: ["charger_id"]
-            isOneToOne: false
-            referencedRelation: "chargers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       charge_reports: {
         Row: {
           charger_id: string
@@ -154,6 +131,29 @@ export type Database = {
             foreignKeyName: "charger_checks_charger_id_fkey"
             columns: ["charger_id"]
             isOneToOne: true
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      charger_closures: {
+        Row: {
+          charger_id: string
+          closed_on: string
+        }
+        Insert: {
+          charger_id: string
+          closed_on: string
+        }
+        Update: {
+          charger_id?: string
+          closed_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charger_closures_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
             referencedRelation: "chargers"
             referencedColumns: ["id"]
           },
@@ -1204,13 +1204,21 @@ export type Database = {
         }
         Returns: boolean
       }
-      notification_safe_reason: { Args: { _text: string }; Returns: string }
       last_worked_charges: {
         Args: never
-        Returns: { charger_id: string; last_worked_at: string }[]
+        Returns: {
+          charger_id: string
+          last_worked_at: string
+        }[]
       }
+      notification_safe_reason: { Args: { _text: string }; Returns: string }
       record_charge_report: {
-        Args: { _driver_id: string; _power: string | null; _session_id: string; _worked: boolean }
+        Args: {
+          _driver_id: string
+          _power: string
+          _session_id: string
+          _worked: boolean
+        }
         Returns: boolean
       }
       report_charger_power: {
