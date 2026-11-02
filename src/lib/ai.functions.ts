@@ -166,6 +166,7 @@ const ESCALATE_PATTERNS: { category: "payment" | "charging" | "account" | "other
   { category: "payment", re: /refund|reimburs|money back|overcharg|charged me|dispute|rembours|litige|factur|استرداد|استرجاع|ارجاع|إرجاع|مصاري|فلوس|نزاع|خلاف|\$\s?\d|\d+\s?(usd|lbp|\$|dollars?|ل\.ل|ليرة)/i },
   { category: "other", re: /shock|spark|fire|smoke|burn|electrocut|wiring|cable.*(damag|hot)|danger|unsafe|choc|étincel|incendie|fumée|danger|câblage|كهربني|صعقة|شرار|حريق|دخان|خطر|تمديد/i },
   { category: "account", re: /password|can'?t log|cannot log|hacked|delete my account|my account|mot de passe|mon compte|كلمة السر|كلمة المرور|حسابي|حذف الحساب/i },
+  { category: "other", re: /\b(human|real person|a person|agent|representative|operator|ahmad|support team)\b|parler à (une personne|quelqu|un humain)|un humain|conseiller|hablar con (alguien|una persona)|persona real|agente|موظف|شخص حقيقي|انسان|إنسان|أحمد|احمد|بدي حدا|التحدث مع شخص/i },
   { category: "charging", re: /my (session|booking|reservation|charge)|this (session|charge)|ma (session|réservation|recharge)|جلستي|حجزي|شحنتي/i },
 ];
 

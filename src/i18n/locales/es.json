@@ -696,7 +696,11 @@
     "unavailable": "El asistente no está disponible por ahora. Usa el formulario de abajo.",
     "sign_in": "Inicia sesión para usar el asistente.",
     "via_badge": "Vía asistente",
-    "restart": "Nueva conversación"
+    "restart": "Nueva conversación",
+    "chip_1": "¿Cómo funcionan las reservas?",
+    "chip_2": "¿Cómo publico mi cargador?",
+    "chip_3": "¿Qué significa el estado de la energía?",
+    "chip_4": "Hablar con una persona"
   },
   "demo_charger": {
     "tag": "Demo",

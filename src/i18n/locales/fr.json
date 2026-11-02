@@ -696,7 +696,11 @@
     "unavailable": "L'assistant est indisponible. Utilisez le formulaire ci-dessous.",
     "sign_in": "Connectez-vous pour utiliser l'assistant.",
     "via_badge": "Via l'assistant",
-    "restart": "Nouvelle conversation"
+    "restart": "Nouvelle conversation",
+    "chip_1": "Comment fonctionne la réservation ?",
+    "chip_2": "Comment proposer ma borne ?",
+    "chip_3": "Que signifie l'état de l'alimentation ?",
+    "chip_4": "Parler à une personne"
   },
   "demo_charger": {
     "tag": "Démo",
