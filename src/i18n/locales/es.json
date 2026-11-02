@@ -17,7 +17,7 @@
     "both": "Ambos",
     "account": "Cuenta",
     "first_charger": "Añadir tu primer cargador"
-},
+  },
   "admin_space": {
     "todo": "Pendientes",
     "network": "Red",
@@ -31,7 +31,7 @@
     "history": "Historial",
     "details": "Detalles",
     "advanced": "Más ajustes"
-},
+  },
   "power": {
     "today_title": "Energía ahora",
     "title": "Estado de la energía",
@@ -140,7 +140,10 @@
     "reset_done": "Contraseña cambiada",
     "reset_done_sub": "Has iniciado sesión. Te llevamos a la app…",
     "reset_expired": "Este enlace caducó o ya se usó. Envíate uno nuevo.",
-    "reset_send_new": "Enviar un nuevo enlace"
+    "reset_send_new": "Enviar un nuevo enlace",
+    "continue_google": "Continuar con Google",
+    "continue_apple": "Continuar con Apple",
+    "or_email": "o con correo"
   },
   "role": {
     "choose_title": "¿Cómo quieres empezar?",
