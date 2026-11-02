@@ -82,7 +82,6 @@ function StickerPage() {
           </span>
           <span className="flex flex-col leading-tight">
             <span className="font-display text-[16pt] font-extrabold">{APP_NAME}</span>
-            <span className="text-[7pt] font-medium opacity-80">by AKESN</span>
           </span>
         </header>
 
