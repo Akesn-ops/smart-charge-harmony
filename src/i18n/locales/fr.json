@@ -17,7 +17,7 @@
     "both": "Les deux",
     "account": "Compte",
     "first_charger": "Ajouter votre première borne"
-},
+  },
   "admin_space": {
     "todo": "À faire",
     "network": "Réseau",
@@ -31,7 +31,7 @@
     "history": "Historique",
     "details": "Détails",
     "advanced": "Autres paramètres"
-},
+  },
   "power": {
     "today_title": "Courant maintenant",
     "title": "Alimentation électrique",
@@ -140,7 +140,10 @@
     "reset_done": "Mot de passe modifié",
     "reset_done_sub": "Vous êtes connecté. Nous vous emmenons dans l'application…",
     "reset_expired": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
-    "reset_send_new": "Envoyer un nouveau lien"
+    "reset_send_new": "Envoyer un nouveau lien",
+    "continue_google": "Continuer avec Google",
+    "continue_apple": "Continuer avec Apple",
+    "or_email": "ou par e-mail"
   },
   "role": {
     "choose_title": "Comment voulez-vous commencer ?",

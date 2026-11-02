@@ -17,7 +17,7 @@
     "both": "Both",
     "account": "Account",
     "first_charger": "Add your first charger"
-},
+  },
   "admin_space": {
     "todo": "To do",
     "network": "Network",
@@ -31,7 +31,7 @@
     "history": "History",
     "details": "Details",
     "advanced": "More settings"
-},
+  },
   "power": {
     "today_title": "Power now",
     "title": "Power status",
@@ -140,7 +140,10 @@
     "reset_done": "Password changed",
     "reset_done_sub": "You are signed in. Taking you to the app…",
     "reset_expired": "This link has expired or was already used. Send yourself a new one.",
-    "reset_send_new": "Send a new link"
+    "reset_send_new": "Send a new link",
+    "continue_google": "Continue with Google",
+    "continue_apple": "Continue with Apple",
+    "or_email": "or with email"
   },
   "role": {
     "choose_title": "How do you want to start?",
