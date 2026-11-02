@@ -109,12 +109,6 @@ function StickerPage() {
           ))}
         </div>
 
-        {s.supportWhatsapp && (
-          <footer className="mt-[2mm] flex items-center justify-between gap-[2mm] bg-[var(--brand-cyan)] px-[6mm] py-[2.5mm] text-[var(--brand-charcoal)]">
-            <span dir="auto" className="text-[7pt] font-semibold">{steps.map((b) => b.help).filter((v, i, a) => a.indexOf(v) === i).join(" · ")}</span>
-            <span className="font-mono text-[10pt] font-bold">{whatsappDisplay(s.supportWhatsapp)}</span>
-          </footer>
-        )}
       </article>
     </main>
   );

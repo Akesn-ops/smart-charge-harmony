@@ -9,7 +9,6 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Mail } from "lucide-react";
 import { supportEmailUrl } from "@/lib/support";
-import { WhatsAppHelp } from "@/components/Support";
 import { SupportAssistant } from "@/components/SupportAssistant";
 import { createPublicSupportRequest, createSupportRequest, SUPPORT_CATEGORIES } from "@/lib/support.functions";
 import { SOLUTION_LINES, type SolutionLine } from "@/lib/solutions";
@@ -151,7 +150,7 @@ function SupportPage() {
         {signedIn ? <SupportAssistant /> : signedIn === false ? <p className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary underline">{t("assistant.sign_in")}</Link></p> : null}
         <section className="mt-6 flex flex-wrap items-center gap-3">
           <a href={supportEmailUrl()} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"><Mail className="size-4" /> {t("support.email_us")}</a>
-          {settings?.supportWhatsapp && <WhatsAppHelp />}
+          
         </section>
       </main>
     </div>
