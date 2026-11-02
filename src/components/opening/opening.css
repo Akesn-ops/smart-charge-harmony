@@ -205,5 +205,5 @@
  .host-landing-hero-img { border-radius: 10px; }
 }
 .opening-akesn { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
-.opening-akesn-mark { width: 34px; height: 21px; color: var(--opening-cyan); flex-shrink: 0; }
+.opening-akesn-mark { width: 34px; height: 24px; color: var(--opening-cyan); flex-shrink: 0; }
 .opening-akesn .opening-brand-name { font-size: 15px; letter-spacing: 0.04em; }
