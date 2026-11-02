@@ -9,7 +9,6 @@ import { APP_NAME, appName } from "@/lib/brand";
 import { parsePageLang, shareMeta, SITE_URL, type PageLang } from "@/lib/share-meta";
 import { SUPPORTED_LANGS, applyLanguage, applyPageLanguage, isRTL, readStoredLanguage } from "@/i18n";
 import { NATIVE_NAMES } from "@/lib/languages";
-import { whatsappUrl } from "@/lib/support";
 import { useCountry } from "@/components/CountryProvider";
 import heroImage from "@/assets/become-host-hero.jpg";
 import "@/components/opening/opening.css";
