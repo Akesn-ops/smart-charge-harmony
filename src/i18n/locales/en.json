@@ -696,7 +696,11 @@
     "unavailable": "The assistant is unavailable right now. Use the form below.",
     "sign_in": "Sign in to use the assistant.",
     "via_badge": "Via assistant",
-    "restart": "New conversation"
+    "restart": "New conversation",
+    "chip_1": "How do bookings work?",
+    "chip_2": "How do I list my charger?",
+    "chip_3": "What does power status mean?",
+    "chip_4": "Talk to a person"
   },
   "demo_charger": {
     "tag": "Demo",

@@ -29,9 +29,8 @@ export function SupportAssistant() {
     },
     onError: () => setNotice(t("assistant.unavailable")),
   });
-  const send = (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = input.trim();
+  const submit = (raw: string) => {
+    const text = raw.trim();
     if (!text || ask.isPending || stopped) return;
     const next = [...messages, { role: "user" as const, text }];
     setMessages(next);
@@ -39,10 +38,18 @@ export function SupportAssistant() {
     setNotice(null);
     ask.mutate(next);
   };
+  const send = (e: React.FormEvent) => { e.preventDefault(); submit(input); };
   return (
     <section className="mt-6 rounded-2xl border border-border bg-card p-5">
       <h2 className="flex items-center gap-2 font-display text-xl font-extrabold"><LifeBuoy className="size-5 text-primary" /> {t("assistant.title")}</h2>
       <p className="mt-1 text-xs text-muted-foreground">{t("assistant.intro")}</p>
+      {messages.length === 0 && !stopped && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[1, 2, 3, 4].map((n) => (
+            <button key={n} type="button" disabled={ask.isPending} onClick={() => submit(t(`assistant.chip_${n}`))} className="min-h-11 rounded-full border border-primary/40 px-4 py-2 text-start text-sm font-semibold text-primary transition-colors hover:bg-primary/10">{t(`assistant.chip_${n}`)}</button>
+          ))}
+        </div>
+      )}
       <div className="mt-4 max-h-80 space-y-2 overflow-y-auto" aria-live="polite">
         {messages.map((m, i) => (
           <div key={i} dir="auto" className={`whitespace-pre-line rounded-xl p-3 text-sm ${m.role === "user" ? "ms-auto max-w-[85%] bg-primary text-primary-foreground" : "max-w-[90%] bg-surface text-foreground"}`}>{m.text}</div>
@@ -59,8 +66,8 @@ export function SupportAssistant() {
         <Button variant="outline" className="mt-3" onClick={() => { setMessages([]); setNotice(null); setStopped(false); }}>{t("assistant.restart")}</Button>
       ) : (
         <form onSubmit={send} className="mt-3 flex gap-2">
-          <input value={input} maxLength={1500} onChange={(e) => setInput(e.target.value)} placeholder={t("assistant.placeholder")} aria-label={t("assistant.placeholder")} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-          <Button type="submit" disabled={ask.isPending || !input.trim()}>{t("assistant.send")}</Button>
+          <input value={input} maxLength={1500} onChange={(e) => setInput(e.target.value)} placeholder={t("assistant.placeholder")} aria-label={t("assistant.placeholder")} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+          <Button type="submit" className="min-h-11" disabled={ask.isPending || !input.trim()}>{t("assistant.send")}</Button>
         </form>
       )}
     </section>

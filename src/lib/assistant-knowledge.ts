@@ -26,7 +26,6 @@ const LANGUAGE_NAMES: Record<AssistantLang, Record<string, string>> = {
 export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts): string {
   const languages = f.languages.map((l) => LANGUAGE_NAMES[lang][l] ?? l).join(", ");
   const methods = f.paymentMethods.join(", ");
-  const wa = "";
   if (lang === "fr") {
     return `${f.app} est une plateforme pilote de recharge de véhicules électriques, exploitée par AKESN, qui fournit aussi des bornes et des solutions solaires. Pays du compte : ${f.country}. Monnaie : ${f.currency}.
 - Réservation : ouvrez la carte, choisissez une borne approuvée, vérifiez l'état de l'alimentation, le prix par kWh et les moyens de paiement acceptés, puis demandez une réservation. L'hôte l'accepte ou la refuse ; vous recevez une notification.
@@ -42,7 +41,7 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - Liens de partage : vous pouvez partager le lien d'une borne ; il s'ouvre sur la page publique de la borne.
 - Devenir hôte : choisissez « Devenir hôte », ajoutez votre borne avec une photo, l'emplacement, le prix et les moyens de paiement. L'équipe ${f.app} la vérifie gratuitement. Pas encore de borne ? Nous pouvons la fournir et l'installer — demandez une proposition sur la page Solutions.
 - Langues dans ${f.country} : ${languages}, via le sélecteur ou votre profil.
-- Aide : le formulaire de contact (« Mes demandes »)${wa ? ` ou WhatsApp (${wa})` : ""}.`;
+- Aide : le formulaire de contact (« Mes demandes »).`;
   }
   if (lang === "es") {
     return `${f.app} es un mercado piloto de carga de vehículos eléctricos, operado por AKESN, que también suministra cargadores y soluciones solares. País de la cuenta: ${f.country}. Moneda: ${f.currency}.
@@ -59,7 +58,7 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - Enlaces para compartir: puedes compartir el enlace de un cargador; abre la página pública del cargador.
 - Ser anfitrión: elige «Ser anfitrión», agrega tu cargador con una foto, la ubicación en el mapa, el precio y los métodos de pago. El equipo de ${f.app} lo revisa; la verificación es gratuita. ¿Aún sin cargador? Podemos suministrarlo e instalarlo: pide una propuesta en la página Soluciones.
 - Idiomas en ${f.country}: ${languages}, desde el selector de idioma o tu perfil.
-- Ayuda: el formulario de contacto («Mis solicitudes»)${wa ? ` o WhatsApp (${wa})` : ""}.`;
+- Ayuda: el formulario de contacto («Mis solicitudes»).`;
   }
   if (lang === "ar") {
     return `${f.app} منصة تجريبية لشحن السيارات الكهربائية، تشغّلها AKESN التي توفّر أيضاً الشواحن والحلول الشمسية. بلد الحساب: ${f.country}. العملة: ${f.currency}.
@@ -76,7 +75,7 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - روابط المشاركة: يمكنك مشاركة رابط شاحن، ويفتح صفحة الشاحن العامة.
 - كن مضيفاً: اختر "كن مضيفاً" وأضف شاحنك مع صورة وموقع وسعر وطرق الدفع. يراجعه فريق ${f.app} والتحقق مجاني. ليس لديك شاحن؟ يمكننا توريده وتركيبه — اطلب عرضاً من صفحة الحلول.
 - اللغات في ${f.country}: ${languages}، من مبدّل اللغة أو ملفك الشخصي.
-- المساعدة: نموذج التواصل ("طلباتي")${wa ? ` أو واتساب (${wa})` : ""}.`;
+- المساعدة: نموذج التواصل ("طلباتي").`;
   }
   return `${f.app} is a pilot EV charging marketplace operated by AKESN, which also supplies chargers and solar solutions. Account country: ${f.country}. Currency: ${f.currency}.
 - Booking: open the map, pick an approved charger, check power status, price per kWh and accepted payment methods, then request a booking. The host accepts or rejects it; you get a notification.
@@ -92,5 +91,5 @@ export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts):
 - Sharing links: you can share a charger's link; it opens the public charger page.
 - Becoming a host: choose "Become a host", add your charger with a photo, location pin, price and payment methods. The ${f.app} team reviews it; verification is free. No charger yet? We can supply and install one — ask for a proposal on the Solutions page.
 - Languages in ${f.country}: ${languages}, from the language switcher or your profile.
-- Help: the contact form ("My requests")${wa ? ` or WhatsApp (${wa})` : ""}.`;
+- Help: the contact form ("My requests").`;
 }
