@@ -29,7 +29,7 @@ export const Route = createFileRoute("/become-host")({
 });
 
 function HostBrand() {
-  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span><span className="opening-by" dir="ltr">by AKESN</span></span></Link>;
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span></Link>;
 }
 
 function BecomeHostPage() {
@@ -125,6 +125,6 @@ function BecomeHostPage() {
       </div>
     </section>
 
-    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><HostBrand /><nav aria-label={t("host_page.nav_contact")}><Link to="/solutions">{t("host_page.nav_solutions")}</Link><Link to="/support">{t("host_page.nav_contact")}</Link><Link to="/legal">{t("host_page.nav_terms")}</Link></nav></div></div></footer>
+    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><span className="opening-brand-name" dir="ltr">AKESN</span><nav aria-label={t("host_page.nav_contact")}><Link to="/solutions">{t("host_page.nav_solutions")}</Link><Link to="/support">{t("host_page.nav_contact")}</Link><Link to="/legal">{t("host_page.nav_terms")}</Link></nav></div></div></footer>
   </div>;
 }

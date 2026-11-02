@@ -26,8 +26,8 @@ export const Route = createFileRoute('/')({
 });
 
 const languageNames = NATIVE_NAMES;
-function OpeningBrand({ showMaker = true }: { showMaker?: boolean }) {
-  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span>{showMaker && <span className="opening-by" dir="ltr">by AKESN</span>}</span></Link>;
+function OpeningBrand() {
+  return <Link to="/" className="opening-brand"><span className="opening-brand-icon"><WaslaMark /></span><span className="opening-brand-name" dir="ltr">{APP_NAME}</span></Link>;
 }
 function OpeningPage() {
   const { visitor, countries, userId, settings } = useCountry();
@@ -63,6 +63,6 @@ function OpeningPage() {
     <section className="opening-host opening-container"><div><h2>{copy.hostTitle}</h2><p>{copy.hostBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to="/auth">{copy.become}<ArrowRight /></Link></Button><Link to="/become-host" search={{ lang: language }}>{copy.callMe}</Link><a href="/solutions?solution=ev">{copy.noCharger}</a></div></section>
     <section className="opening-solutions opening-container"><div className="opening-section-heading"><h2>{copy.solutions}</h2><span className="opening-section-note">{copy.solutionNote}</span></div><div>{lines.map((line,index) => { const Icon = solutionIcons[index]; return <a key={line} href={`/solutions?solution=${line}`} className="opening-solution-row">{Icon && <Icon />}<strong>{copy.lines[index]}</strong><ArrowUpRight /></a>; })}</div></section>
     <section className="opening-trust opening-container"><article className="opening-trust-tile"><ShieldCheck /><div><h3>{copy.verified}</h3><p>{copy.verifiedBody}</p></div></article><Link to="/support" className="opening-trust-tile"><MessageCircle /><div><h3>{copy.support}</h3><p>{copy.supportBody}</p></div></Link></section>
-    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><OpeningBrand showMaker={false} /><nav aria-label={copy.contact}><Link to="/become-host" search={{ lang: language }}>{copy.become}</Link><Link to="/solutions">{copy.solutionsLink}</Link><Link to="/support">{copy.contact}</Link><Link to="/legal">{copy.terms}</Link></nav></div><p className="opening-footer-note" dir={language === 'ar' ? 'rtl' : 'ltr'}>{copy.footer}</p></div></footer>
+    <footer className="opening-footer"><div className="opening-container"><div className="opening-footer-top"><span className="opening-brand-name" dir="ltr">AKESN</span><nav aria-label={copy.contact}><Link to="/become-host" search={{ lang: language }}>{copy.become}</Link><Link to="/solutions">{copy.solutionsLink}</Link><Link to="/support">{copy.contact}</Link><Link to="/legal">{copy.terms}</Link></nav></div><p className="opening-footer-note" dir={language === 'ar' ? 'rtl' : 'ltr'}>{copy.footer}</p></div></footer>
   </div>;
 }

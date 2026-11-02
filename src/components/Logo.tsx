@@ -8,10 +8,7 @@ export function Logo({ className = "" }: { className?: string }) {
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent">
         <WaslaMark className="size-5 text-accent-foreground" />
       </span>
-      <span className="flex flex-col text-start">
-        <span className="font-display text-lg font-bold leading-tight text-foreground">{APP_NAME}</span>
-        <span className="text-[10px] font-medium leading-tight text-muted-foreground">by AKESN</span>
-      </span>
+      <span className="font-display text-lg font-bold leading-tight text-foreground">{APP_NAME}</span>
     </Link>
   );
 }
