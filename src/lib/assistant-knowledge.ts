@@ -26,7 +26,7 @@ const LANGUAGE_NAMES: Record<AssistantLang, Record<string, string>> = {
 export function buildAssistantKnowledge(lang: AssistantLang, f: AssistantFacts): string {
   const languages = f.languages.map((l) => LANGUAGE_NAMES[lang][l] ?? l).join(", ");
   const methods = f.paymentMethods.join(", ");
-  const wa = f.whatsapp ? `+${f.whatsapp}` : "";
+  const wa = "";
   if (lang === "fr") {
     return `${f.app} est une plateforme pilote de recharge de véhicules électriques, exploitée par AKESN, qui fournit aussi des bornes et des solutions solaires. Pays du compte : ${f.country}. Monnaie : ${f.currency}.
 - Réservation : ouvrez la carte, choisissez une borne approuvée, vérifiez l'état de l'alimentation, le prix par kWh et les moyens de paiement acceptés, puis demandez une réservation. L'hôte l'accepte ou la refuse ; vous recevez une notification.
