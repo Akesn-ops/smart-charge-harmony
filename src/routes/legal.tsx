@@ -43,7 +43,7 @@ function LegalPage() {
         {SECTIONS.map((k) => (
           <section key={k} className="mt-8">
             <h2 className="font-display text-xl font-extrabold">{t(`legal.${k}_title`)}</h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{t(`legal.${k}_body`, { phone: supportPhoneDisplay() })}</p>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{t(`legal.${k}_body`, { phone: "" })}</p>
             
             {k === "contact" && (
               <Link to="/support" className="ms-4 mt-2 inline-block text-sm font-semibold text-primary underline">{t("contact.legal_link")}</Link>
