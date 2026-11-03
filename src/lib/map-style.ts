@@ -4,7 +4,7 @@ export const MAP_STYLE = "mapbox://styles/mapbox/standard";
 /** Basemap settings for the Standard style: day or night, and no shop/transit icon clutter. */
 export function basemapConfig(dark: boolean) {
   return {
-    lightPreset: dark ? "night" : "day",
+    lightPreset: dark ? "dusk" : "day",
     showPointOfInterestLabels: false,
     showTransitLabels: false,
   };

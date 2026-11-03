@@ -97,7 +97,6 @@ function drawChargerDots(map: mapboxgl.Map, chargers: MapCharger[]) {
     src.setData(data);
     return;
   }
-  const css = getComputedStyle(document.documentElement);
   map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: false });
   map.addLayer({
     id: DOT_LAYER,
@@ -106,11 +105,12 @@ function drawChargerDots(map: mapboxgl.Map, chargers: MapCharger[]) {
     source: CHARGER_SRC,
     maxzoom: PIN_ZOOM,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 5, PIN_ZOOM, 7],
-      "circle-color": css.getPropertyValue("--accent").trim() || "#6BFFFF",
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 6, PIN_ZOOM, 8],
+      // Mapbox cannot read CSS variables; use the AKESN cyan directly.
+      "circle-color": "#6BFFFF",
       "circle-opacity": 1,
       "circle-stroke-width": 2.5,
-      "circle-stroke-color": css.getPropertyValue("--pin-fill").trim() || "#FFFFFF",
+      "circle-stroke-color": "#FFFFFF",
       "circle-stroke-opacity": 1,
     },
   });
