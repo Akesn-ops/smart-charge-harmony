@@ -39,6 +39,8 @@ function OpeningPage() {
   useEffect(() => { setPicked(readStoredLanguage()); }, []);
   const language: OpeningLanguage = requestedLang ?? picked ?? visitor.language;
   const navigate = useNavigate();
+  // Signed-in visitors go straight to the map, like the installed app.
+  useEffect(() => { if (userId) void navigate({ to: '/app', replace: true }); }, [userId, navigate]);
   const place = userId ? undefined : countries.find(c => c.code === visitor.country);
   const coming = place && !place.is_open ? place : undefined;
   const copy = openingCopy[language];

@@ -106,12 +106,12 @@ function drawChargerDots(map: mapboxgl.Map, chargers: MapCharger[]) {
     source: CHARGER_SRC,
     maxzoom: PIN_ZOOM,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3.5, PIN_ZOOM, 5],
-      "circle-color": css.getPropertyValue("--accent").trim() || "#00B7C7",
-      "circle-opacity": 0.7,
-      "circle-stroke-width": 1,
-      "circle-stroke-color": css.getPropertyValue("--pin-border").trim() || "#1a1a1a",
-      "circle-stroke-opacity": 0.8,
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 5, PIN_ZOOM, 7],
+      "circle-color": css.getPropertyValue("--accent").trim() || "#6BFFFF",
+      "circle-opacity": 1,
+      "circle-stroke-width": 2.5,
+      "circle-stroke-color": css.getPropertyValue("--pin-fill").trim() || "#FFFFFF",
+      "circle-stroke-opacity": 1,
     },
   });
 }
