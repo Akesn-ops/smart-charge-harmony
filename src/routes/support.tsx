@@ -92,6 +92,7 @@ function SupportPage() {
         </div>
       </header>
       <main className="friendly-form mx-auto max-w-xl px-4 py-8 sm:py-10">
+        {signedIn && <Link to={search.mode === "host" ? "/host" : "/app"} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {search.mode === "host" ? t("common.back") : t("charger_detail.back")}</Link>}
         <h1 className="font-display text-3xl font-extrabold">{t("contact.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("contact.subtitle")}</p>
 
