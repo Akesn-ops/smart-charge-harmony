@@ -97,7 +97,6 @@ function drawChargerDots(map: mapboxgl.Map, chargers: MapCharger[]) {
     src.setData(data);
     return;
   }
-  const css = getComputedStyle(document.documentElement);
   map.addSource(CHARGER_SRC, { type: "geojson", data, cluster: false });
   map.addLayer({
     id: DOT_LAYER,
