@@ -214,8 +214,6 @@ export default function MapboxMap({
       language: lang,
       center: [center[1], center[0]],
       zoom: MAP_ZOOM,
-      maxBounds: [[34.6, 32.75], [37.1, 35.0]],
-      minZoom: 7.3,
       attributionControl: true,
     });
     mapRef.current = map;
