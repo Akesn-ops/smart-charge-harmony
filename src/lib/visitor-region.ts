@@ -61,11 +61,8 @@ export function detectCountry(signals: VisitorSignals, countries: readonly Detec
  * only appears where a country offers it.
  */
 export function pickLanguage(languages: readonly string[], country: DetectionCountry | undefined): AppLang {
-  const preferred = languages.map(baseOf);
-  if (country) {
-    const offered = preferred.find(code => country.languages.includes(code) && appLang(code));
-    return appLang(offered) ?? appLang(country.default_language) ?? "en";
-  }
+  // The country's designated language always wins over browser language (Chile → es, Lebanon → ar, Morocco → fr).
+  if (country) return appLang(country.default_language) ?? appLang(languages.map(baseOf).find(code => country.languages.includes(code))) ?? "en";
   return "en";
 }
 
