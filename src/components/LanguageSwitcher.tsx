@@ -19,10 +19,13 @@ const LANGS = [
 
 export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const { t, i18n } = useTranslation();
-  const { settings, userId } = useCountry();
+  const { settings, userId, countries, visitor } = useCountry();
+  const visitorCountry = countries.find(c => c.code === visitor.country);
   const update = useServerFn(updateProfile);
   const qc = useQueryClient();
-  const offered = userId && settings ? settings.languages.flatMap(code => { const language = LANGS.find(l => l.code === code); return language ? [language] : []; }) : LANGS;
+  const allowed = userId && settings ? settings.languages : visitorCountry?.languages;
+  const filtered = allowed ? LANGS.filter(l => allowed.includes(l.code)) : [];
+  const offered = filtered.length ? filtered : LANGS;
   const [current, setCurrent] = useState(i18n.language);
   const [mounted, setMounted] = useState(false);
 
