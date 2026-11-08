@@ -35,10 +35,10 @@ describe("country detection", () => {
 describe("first language", () => {
   const cl = countries[0];
   const ma = countries[2];
-  it("uses the first browser language the country offers", () => {
-    expect(pickLanguage(["fr", "es"], ma)).toBe("fr");
-    expect(pickLanguage(["fr", "es"], cl)).toBe("es");
-    expect(pickLanguage(["en-US"], cl)).toBe("en");
+  it("always opens in the country's language, ignoring the browser", () => {
+    expect(pickLanguage(["en-US"], cl)).toBe("es");
+    expect(pickLanguage(["en", "fr"], countries[1])).toBe("ar");
+    expect(pickLanguage(["en"], { ...ma, default_language: "fr" })).toBe("fr");
   });
   it("falls back to the country default, and to English when no country is known", () => {
     expect(pickLanguage(["de", "it"], cl)).toBe("es");
