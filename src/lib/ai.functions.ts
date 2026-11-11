@@ -84,11 +84,6 @@ Pick the BEST charger considering availability, connector compatibility, power m
     }
   });
 
-const ChatInput = z.object({
-  message: z.string().min(1),
-  lang: z.enum(["en", "ar", "fr", "es"]).default("ar"),
-});
-
 const PriceInput = z.object({
   city: z.string(),
   power_kw: z.number(),
