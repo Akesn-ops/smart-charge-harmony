@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, TrendingUp, UserRound, Sparkles, MessageCircle, ClipboardCheck, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
+import { LogOut, MapPin, Route, History, Wallet, LayoutDashboard, PlugZap, TrendingUp, UserRound, MessageCircle, LifeBuoy, ClipboardCheck, Settings, ArrowLeftRight, Plus, Lightbulb } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMyRoles } from "@/hooks/useMyRoles";
@@ -66,7 +66,6 @@ export function AppHeader({ role }: { role: "driver" | "host" | "admin" }) {
   const adminLinks: NavigationItem[] = isAdmin && role !== "admin" ? adminTabs : [];
   const accountLinks: NavigationItem[] = [
     { to: "/account", label: t("account_modes.account"), icon: UserRound },
-    ...(role === "driver" ? [{ to: "/app/ai", label: t("driver.ask_ai"), icon: Sparkles }] : []),
     { to: role === "host" ? "/host/support" : "/support", label: t("nav.contact"), icon: MessageCircle },
   ];
   if (role === "driver" && !isHost) accountLinks.push({ to: "/host/new", label: t("account_modes.first_charger"), icon: Plus });
@@ -77,7 +76,7 @@ export function AppHeader({ role }: { role: "driver" | "host" | "admin" }) {
 
   return <>
     <SignedInNavigation modeLabel={role === "admin" ? undefined : t(role === "driver" ? "nav.switch_to_driver" : "nav.switch_to_host")} mainLinks={activeMain} adminLinks={adminLinks.map(link => ({ ...link, active: pathname === link.to }))} accountLinks={accountLinks}
-      bell={<NotificationBell mode={role} />} language={<LanguageSwitcher />} help={role === "admin" ? <Button variant="ghost" className="w-full justify-start" onClick={() => setHelpOpen(true)}><MessageCircle />{t("admin_space.help")}</Button> : <WhatsAppHelp compact />}
+      bell={<>{role !== "admin" && <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 rounded-full" aria-label={t("nav.contact")} title={t("nav.contact")}><Link to={role === "host" ? "/host/support" : "/support"}><LifeBuoy className="size-5" /></Link></Button>}<NotificationBell mode={role} /></>} language={<LanguageSwitcher />} help={role === "admin" ? <Button variant="ghost" className="w-full justify-start" onClick={() => setHelpOpen(true)}><MessageCircle />{t("admin_space.help")}</Button> : <WhatsAppHelp compact />}
       modeSwitch={role === "admin" ? <><DropdownMenuItem asChild className="min-h-11 gap-3 px-3"><Link to="/app"><ArrowLeftRight />{t("nav.switch_to_driver")}</Link></DropdownMenuItem><DropdownMenuItem asChild className="min-h-11 gap-3 px-3"><Link to={isHost ? "/host" : "/host/new"}><PlugZap />{isHost ? t("nav.switch_to_host") : t("account_modes.first_charger")}</Link></DropdownMenuItem></> : both ? <DropdownMenuItem asChild className="min-h-11 gap-3 px-3"><Link to={role === "driver" ? (isHost ? "/host" : "/host/new") : "/app"}><ArrowLeftRight />{role === "driver" ? t("nav.switch_to_host") : t("nav.switch_to_driver")}</Link></DropdownMenuItem> : null}
       signOut={<DropdownMenuItem onSelect={() => void signOut()} className="min-h-11 gap-3 px-3 text-destructive focus:text-destructive"><LogOut />{t("auth.sign_out")}</DropdownMenuItem>}
     />

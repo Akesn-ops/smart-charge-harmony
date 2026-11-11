@@ -84,39 +84,6 @@ Pick the BEST charger considering availability, connector compatibility, power m
     }
   });
 
-const ChatInput = z.object({
-  message: z.string().min(1),
-  lang: z.enum(["en", "ar", "fr", "es"]).default("ar"),
-});
-
-export const chatAssistant = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => ChatInput.parse(raw))
-  .handler(async ({ data, context }) => {
-    const { accountCountry } = await import("./countries.server");
-    const country = await accountCountry(context.supabase, context.userId);
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY missing");
-    const gateway = createLovableAiGatewayProvider(key);
-
-    const langInstruction = `Respond in ${LANG_NAMES[data.lang]}.`;
-
-    try {
-      const { text } = await generateText({
-        model: gateway("openai/gpt-5.5"),
-        prompt: `You are ${APP_NAME}'s EV charging assistant for drivers in ${country.name} (prices in ${country.currency}). Be concise (max 4 sentences). Help with charging planning, connector compatibility, route suggestions, and price estimates. ${langInstruction}
-
-User: ${data.message}`,
-      });
-      return { text };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "AI unavailable";
-      if (msg.includes("429")) return { text: "High traffic. Try again." };
-      if (msg.includes("402")) return { text: "No AI credits left." };
-      return { text: "AI is unavailable right now." };
-    }
-  });
-
 const PriceInput = z.object({
   city: z.string(),
   power_kw: z.number(),
