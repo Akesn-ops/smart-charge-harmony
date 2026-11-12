@@ -806,6 +806,11 @@
     "map_label": "Carte des bornes"
   },
   "explore": {
+    "map": "Carte",
+    "list": "Liste",
+    "view": "Vue",
+    "no_chargers": "Aucune borne trouvée.",
+    "clear_filters": "Effacer les filtres",
     "nearby": "Bornes à proximité",
     "distance": "Distance à vol d’oiseau",
     "all": "Toutes",

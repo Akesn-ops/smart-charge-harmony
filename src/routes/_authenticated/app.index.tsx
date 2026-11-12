@@ -3,9 +3,8 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, ChevronUp, ChevronDown, Clock, Route as RouteIcon, LocateFixed, MapPin, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Sparkles, Zap, Clock, Route as RouteIcon, Map as MapIcon, List, LocateFixed, MapPin, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
-import { EmptyState } from "@/components/EmptyState";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { useLastWorked } from "@/hooks/useLastWorked";
@@ -14,7 +13,6 @@ import { isPoweredNow } from "@/lib/power-status";
 import { isOpenNow } from "@/lib/opening-hours";
 import { OpenStatusLine } from "@/components/OpeningHours";
 import { listPublicChargers } from "@/lib/chargers.functions";
-import { VerifiedBadge } from "@/components/Support";
 import { recommendCharger } from "@/lib/ai.functions";
 import { getProfile } from "@/lib/profiles.functions";
 import { Input } from "@/components/ui/input";
@@ -72,33 +70,18 @@ function haversine(a: [number, number], b: [number, number]) {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
-type SheetState = "collapsed" | "half" | "full";
-
 function DriverExplore() {
   const { t } = useTranslation();
   const { settings } = useCountry();
-  const copy = { nearby: t("explore.nearby"), distance: t("explore.distance"), all: t("explore.all"), details: t("explore.details"), expand: t("explore.expand"), collapse: t("explore.collapse") };
+  const copy = { nearby: t("explore.nearby"), all: t("explore.all"), details: t("explore.details") };
   const [center, setCenter] = useState<[number, number]>(settings?.mapCenter ?? MAP_CENTER);
   // Map centre the driver chose (search or pan); null until they do, so the AI never uses a country default.
   const [viewCenter, setViewCenter] = useState<[number, number] | null>(null);
   useEffect(() => { if (settings) { setCenter(settings.mapCenter); setViewCenter(null); } }, [settings?.code]);
-  // The list never covers the middle of the map: it starts as a small bar at the bottom.
-  const [sheet, setSheet] = useState<SheetState>("collapsed");
-  const [panelHidden, setPanelHidden] = useState(false);
+  const [view, setView] = useState<"map" | "list">("map");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLElement>(null);
-  const dragStart = useRef<number | null>(null);
-  const [sheetPadding, setSheetPadding] = useState(64);
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    if (!sheet) return;
-    const observer = new ResizeObserver(() => setSheetPadding(sheet.getBoundingClientRect().height + 20));
-    observer.observe(sheet);
-    return () => observer.disconnect();
-  }, []);
-  const stepSheet = (dir: "up" | "down") => setSheet((s) => dir === "up" ? (s === "collapsed" ? "half" : "full") : (s === "full" ? "half" : "collapsed"));
   useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
@@ -161,12 +144,11 @@ function DriverExplore() {
   // The card shows only after the driver taps a pin or a list row.
   const selected = filtered.find((c) => c.id === selectedId);
 
-  // One overlay at a time: opening the list or the filters closes the card.
-  useEffect(() => {
-    if (sheet !== "collapsed" || filtersOpen || aiOpen) setSelectedId(undefined);
-  }, [sheet, filtersOpen, aiOpen]);
-  const selectCharger = useCallback((id: string) => { setSelectedId(id); setSheet("collapsed"); setFiltersOpen(false); setAiOpen(false); }, []);
-  const closeOverlays = useCallback(() => { setSheet("collapsed"); setFiltersOpen(false); setAiOpen(false); }, []);
+  // A charger opens only on an explicit tap, with no competing panel.
+  const selectCharger = useCallback((id: string) => { setSelectedId(id); setView("map"); setFiltersOpen(false); setAiOpen(false); }, []);
+  const closeOverlays = useCallback(() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen(false); }, []);
+  const switchView = (next: "map" | "list") => { setView(next); closeOverlays(); };
+  const clearFilters = () => { setPoweredOnly(false); setOpenOnly(false); setConnectorFilter("all"); };
 
   const activeFilters = (poweredOnly ? 1 : 0) + (openOnly ? 1 : 0) + (connectorFilter !== "all" ? 1 : 0);
 
@@ -175,22 +157,20 @@ function DriverExplore() {
       <h1 className="sr-only">{t("driver.explore_title")}</h1>
       <div className="absolute inset-0">
         <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={sheetPadding} onViewChange={setViewCenter} onMapClick={closeOverlays} />
+          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} />
         </Suspense>
       </div>
       <div className="explore-search absolute inset-x-3 top-3 z-30 mx-auto max-w-2xl sm:inset-x-5">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); setFiltersOpen(false); setAiOpen(false); setSelectedId(result.chargerId); }}>
-              <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("nav.trip")} title={t("nav.trip")}><Link to="/app/trip"><RouteIcon /></Link></Button>
-            </MapSearch>
+        <div className="explore-toolbar">
+          <div className="explore-search-input min-w-0">
+            <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); closeOverlays(); setView("map"); }} />
           </div>
-          <Button variant="outline" onClick={() => { setAiOpen(false); setFiltersOpen((v) => !v); }} aria-expanded={filtersOpen} aria-label={t("explore.filters")} className="explore-floating relative min-h-12 shrink-0 gap-2 rounded-lg bg-card px-3">
-            <SlidersHorizontal className="size-4" /><span className="hidden sm:inline">{t("explore.filters")}</span>
+          <Button variant="outline" onClick={() => { setSelectedId(undefined); setAiOpen(false); setFiltersOpen((v) => !v); }} aria-expanded={filtersOpen} className="explore-floating relative min-h-11 gap-2 rounded-lg bg-card px-3">
+            <SlidersHorizontal className="size-4 shrink-0" /><span>{t("explore.filters")}</span>
             {activeFilters > 0 && <span className="explore-filter-badge" aria-label={t("driver.filter")}>{activeFilters}</span>}
           </Button>
-          <Button variant="outline" onClick={() => { setFiltersOpen(false); setSheet("collapsed"); setAiOpen((v) => !v); }} aria-expanded={aiOpen} aria-label={t("driver.ai_pick")} className="explore-floating min-h-12 shrink-0 gap-2 rounded-lg bg-card px-3">
-            <Sparkles className="size-4" /><span className="hidden sm:inline">{t("driver.ai_pick")}</span>
+          <Button asChild variant="outline" className="explore-floating min-h-11 gap-2 rounded-lg bg-card px-3">
+            <Link to="/app/trip"><RouteIcon className="size-4 shrink-0" /><span>{t("nav.trip")}</span></Link>
           </Button>
         </div>
         {filtersOpen && (
@@ -200,57 +180,49 @@ function DriverExplore() {
               <Button size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)} className="min-h-11 rounded-full px-4"><Clock className="size-4" />{t("hours.open_filter")}</Button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="min-h-11 rounded-full px-4">{c === "all" ? copy.all : c.toUpperCase()}</Button>)}
+              {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="min-h-11 rounded-full px-4">{c === "all" ? copy.all : ({ type2: "Type 2", ccs: "Ccs", chademo: "Chademo", nacs: "Nacs" }[c])}</Button>)}
             </div>
           </div>
         )}
       </div>
       {selected && (
-        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" style={{ bottom: panelHidden ? 68 : sheetPadding }}>
+        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className={`truncate text-sm font-semibold ${selected.is_available ? "" : "line-through"}`}>{selected.name}</p>
+              <p className="break-words text-sm font-semibold">{selected.name}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                <bdi dir="ltr" className="font-semibold text-primary">{formatUsd(selected.price_per_kwh, selected.currency)}</bdi>/kWh · {selected.power_kw} kW · {haversine(center, [Number(selected.latitude), Number(selected.longitude)]).toFixed(1)} km
+                <bdi dir="ltr" className="font-semibold text-primary">{formatUsd(selected.price_per_kwh, selected.currency)}</bdi>/kWh · {haversine(center, [Number(selected.latitude), Number(selected.longitude)]).toFixed(1)} km
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{selected.is_available ? t("driver.available") : t("driver.busy")}{!openIds.has(selected.id) ? ` · ${t("hours.closed")}` : ""}{selected.is_demo ? ` · ${t("demo_charger.tag")}` : ""}</p>
+              {reports.has(selected.id) && <div className="mt-1"><PowerStatusLine report={reports.get(selected.id)} now={now} timeZone={selected.opening.time_zone} /></div>}
             </div>
-            <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t("common.clear")} onClick={() => setSelectedId(undefined)}><X className="size-4" /></Button>
+            <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t("common.close")} onClick={() => setSelectedId(undefined)}><X className="size-4" /></Button>
           </div>
-          <Button variant={selected.is_demo ? "outline" : "default"} onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="mt-2 min-h-11 w-full">{copy.details}</Button>
+          <Button variant={selected.is_demo ? "outline" : "default"} onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="mt-2 min-h-11 w-full">{selected.is_demo ? copy.details : t("driver.book")}</Button>
         </div>
       )}
-      <div hidden={!aiOpen} role="dialog" aria-label={t("driver.ai_pick")} className="explore-floating absolute inset-x-0 bottom-0 z-30 max-h-[80%] overflow-y-auto rounded-t-lg border border-border bg-card p-4 text-xs text-muted-foreground">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">{t("driver.ai_pick")}</h2>
-          <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("common.close")} onClick={() => setAiOpen(false)}><X className="size-4" /></Button>
-        </div>
-        <AiPick chargers={filtered} viewCenter={viewCenter} />
-      </div>
-      <section ref={sheetRef} data-state={sheet} data-hidden={panelHidden} aria-label={copy.nearby} className="explore-sheet explore-floating absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-lg border border-border bg-card">
-        <Button variant="ghost" className="explore-sheet-handle w-full shrink-0 rounded-none" aria-label={sheet === "collapsed" ? copy.expand : copy.collapse} aria-expanded={sheet !== "collapsed"}
-          onPointerDown={(event) => { dragStart.current = event.clientY; event.currentTarget.setPointerCapture(event.pointerId); }}
-          onPointerUp={(event) => { const start = dragStart.current; dragStart.current = null; if (start !== null && Math.abs(event.clientY - start) > 24) { stepSheet(event.clientY < start ? "up" : "down"); event.preventDefault(); } else setSheet((s) => s === "collapsed" ? "half" : "collapsed"); }}
-          onPointerCancel={() => { dragStart.current = null; }}
-          onClick={(event) => { if (event.detail === 0) setSheet((s) => s === "collapsed" ? "half" : "collapsed"); }}>
-          <span aria-hidden="true" className="h-1 w-10 rounded-full bg-border" />
-          <span className="text-xs font-semibold text-muted-foreground">{t("explore.count", { count: filtered.length })}</span>
-        </Button>
-        <div className="explore-sheet-body flex min-h-0 flex-1 flex-col">
-          <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 pb-2">
-            <div className="min-w-0"><h2 className="text-base font-semibold">{copy.nearby}</h2><p className="text-xs text-muted-foreground">{filtered.length} · {copy.distance}</p></div>
-            <Button variant="ghost" size="icon" className="min-h-11 min-w-11" onClick={() => { setSheet("collapsed"); setPanelHidden(true); }} aria-label={t("explore.hide_list")}><ChevronDown /></Button>
+      {view === "list" && (
+        <section aria-label={copy.nearby} className="explore-list absolute inset-x-0 bottom-0 z-10 flex flex-col bg-background">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
+            <h2 className="text-base font-semibold">{t("explore.list")}</h2>
+            <Button variant="outline" onClick={() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen((v) => !v); }} aria-expanded={aiOpen} className="min-h-11 gap-2">
+              <Sparkles className="size-4" />{t("driver.ai_pick")}
+            </Button>
           </div>
-          <div className="explore-sheet-list min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {aiOpen ? (
+            <div role="region" aria-label={t("driver.ai_pick")} className="min-h-0 flex-1 overflow-y-auto p-4 text-sm text-muted-foreground">
+              <div className="mb-2 flex justify-end">
+                <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("common.close")} onClick={() => setAiOpen(false)}><X className="size-4" /></Button>
+              </div>
+              <AiPick chargers={filtered} viewCenter={viewCenter} />
+            </div>
+          ) : (
+          <div className="explore-list-rows min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {filtered.length === 0 && (seed.isFetching ? <div className="p-4"><Skeleton className="h-12 w-full" /></div> : (
-              <EmptyState
-                compact
-                className="m-3"
-                icon={<SearchX className="size-5" strokeWidth={2.2} />}
-                title={t("driver.no_results")}
-                actionLabel={t("common.clear")}
-                onAction={() => { setPoweredOnly(false); setOpenOnly(false); setConnectorFilter("all"); }}
-              />
+              <div className="flex flex-col items-center gap-3 p-6 text-center" role="status">
+                <SearchX className="size-5 text-muted-foreground" />
+                <p className="text-sm">{t("explore.no_chargers")}</p>
+                <Button variant="outline" className="min-h-11" onClick={clearFilters}>{t("explore.clear_filters")}</Button>
+              </div>
             ))}
             {filtered.map((c) => (
               <Button key={c.id} variant="ghost" onClick={() => selectCharger(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
@@ -258,24 +230,23 @@ function DriverExplore() {
                 <span className="min-w-0 flex-1">
                   <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
                   {c.is_demo && <DemoTag className="explore-demo mt-1" />}
-                  <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>
+                  {reports.has(c.id) && <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>}
                   {lastWorked.has(c.id) && <span className="mt-1 block"><LastWorkedLine at={lastWorked.get(c.id)} now={now} /></span>}
                   {!openIds.has(c.id) && <span className="explore-closed mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
-                  <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {c.power_kw} kW · {c.connector.toUpperCase()}</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{c.city} · {haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
-                  {selected?.id === c.id && <VerifiedBadge status={c.approval_status} className="mt-1" />}
+                  <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {Number(c.power_kw) > 0 && <>{c.power_kw} kW · </>}{({ type2: "Type 2", ccs: "Ccs", chademo: "Chademo", nacs: "Nacs" }[c.connector as "type2" | "ccs" | "chademo" | "nacs"] ?? "")}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{c.city && <>{c.city} · </>}{haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
                 </span>
                 <span className="explore-price min-w-0 self-start text-end text-base font-bold text-primary"><bdi dir="ltr" className={c.is_available ? "" : "line-through"}>{formatUsd(c.price_per_kwh, c.currency)}</bdi><span className="block text-xs font-normal text-muted-foreground">/kWh</span></span>
               </Button>
             ))}
           </div>
-        </div>
-      </section>
-      {panelHidden && (
-        <Button variant="outline" onClick={() => { setPanelHidden(false); setAiOpen(false); setSheet("half"); }} className="explore-floating absolute bottom-3 start-3 z-20 min-h-11 gap-2 rounded-full bg-card px-4 text-xs font-semibold">
-          <ChevronUp className="size-4" />{t("explore.show_list")}
-        </Button>
+          )}
+        </section>
       )}
+      <div className="explore-view-switch explore-floating absolute bottom-3 start-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label={t("explore.view")}>
+        <Button variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => switchView("map")} className="min-h-11 min-w-24 gap-2"><MapIcon className="size-4" />{t("explore.map")}</Button>
+        <Button variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => switchView("list")} className="min-h-11 min-w-24 gap-2"><List className="size-4" />{t("explore.list")}</Button>
+      </div>
     </div>
   );
 }
@@ -357,23 +328,21 @@ function AiPick({ chargers, viewCenter }: { chargers: PublicCharger[]; viewCente
 
   return (
     <div className="space-y-3">
-      <p>{t("driver.ai_pick_reason")}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("ai_pick.location")}>
         <Button type="button" size="sm" variant={source === "map" ? "default" : "outline"} aria-pressed={source === "map"} onClick={() => setSource("map")} className="min-h-11"><MapPin />{t("ai_pick.use_map")}</Button>
         <Button type="button" size="sm" variant={source === "device" ? "default" : "outline"} aria-pressed={source === "device"} onClick={askDevice} className="min-h-11"><LocateFixed />{device.status === "asking" ? t("ai_pick.locating") : t("ai_pick.use_device")}</Button>
       </div>
       <label className="block">
         <span className="text-xs text-muted-foreground">{t("ai_pick.charge_level")}</span>
-        <Input type="number" inputMode="numeric" min={0} max={100} step={1} value={percent} onChange={(e) => setPercent(e.target.value)} placeholder="%" className="mt-1 w-28" dir="ltr" />
+        <Input type="number" inputMode="numeric" min={0} max={100} step={1} value={percent} onChange={(e) => setPercent(e.target.value)} placeholder="%" className="mt-1 min-h-11 w-28" dir="ltr" />
       </label>
-      {batteryKwh > 0 && <p>{t("ai_pick.battery_from_profile", { kwh: batteryKwh })}</p>}
       {missing.length > 0 && (
         <ul role="status" className="space-y-1 text-muted-foreground">
           {missing.map((m) => <li key={m}>{m}</li>)}
         </ul>
       )}
       {!(batteryKwh > 0) && !profileLoading && <Link to="/app/profile" className="inline-block text-primary underline">{t("ai_pick.open_profile")}</Link>}
-      <Button variant="outline" size="sm" disabled={rec.isPending || chargers.length === 0 || !point || !levelOk || !(batteryKwh > 0)} onClick={() => { if (point) rec.mutate(point); }}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button>
+      <Button variant="outline" size="sm" className="min-h-11" disabled={rec.isPending || chargers.length === 0 || !point || !levelOk || !(batteryKwh > 0)} onClick={() => { if (point) rec.mutate(point); }}><Sparkles />{rec.isPending ? t("driver.asking") : t("driver.run_ai")}</Button>
       {source && point && !levelOk && <p className="text-muted-foreground">{t("ai_pick.need_level")}</p>}
       {answer && <p role="status" className="text-foreground">{answer}</p>}
       {rec.error && <p role="alert" className="text-destructive">{t("ai_pick.unavailable")}</p>}
