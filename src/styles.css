@@ -256,7 +256,7 @@ html[dir="rtl"] .map-pin-tags { font-family: var(--font-arabic); }
 .explore-card { bottom: 80px; max-width: calc(100% - 24px); max-height: calc(100% - 212px); overflow-y: auto; }
 .explore-screen :is(h1, h2, h3, p, span, button, a, input, label, li) { font-family: var(--font-sans); text-transform: none; }
 html[dir="rtl"] .explore-screen :is(h1, h2, h3, p, span, button, a, input, label, li) { font-family: var(--font-arabic); }
-html[dir="rtl"] .explore-view-switch { transform: translateX(50%); }
+.explore-view-switch { inset-inline-start: auto; left: 50%; translate: -50% 0; transform: none; }
 @media (min-width: 768px) {
   .explore-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; }
   .explore-search-input { grid-column: auto; }
