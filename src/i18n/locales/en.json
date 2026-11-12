@@ -156,7 +156,7 @@
   "driver": {
     "search_placeholder": "Search towns, streets or chargers…",
     "filter": "Filter",
-    "ai_pick": "AI Pick",
+    "ai_pick": "AI pick",
     "ai_pick_reason": "The best charger for you right now",
     "run_ai": "Run AI",
     "book": "Book",
@@ -806,6 +806,11 @@
     "map_label": "Charger map"
   },
   "explore": {
+    "map": "Map",
+    "list": "List",
+    "view": "View",
+    "no_chargers": "No chargers found.",
+    "clear_filters": "Clear filters",
     "nearby": "Nearby chargers",
     "distance": "Straight-line distance",
     "all": "All",

@@ -806,6 +806,11 @@
     "map_label": "Mapa de cargadores"
   },
   "explore": {
+    "map": "Mapa",
+    "list": "Lista",
+    "view": "Vista",
+    "no_chargers": "No hay cargadores.",
+    "clear_filters": "Borrar filtros",
     "nearby": "Cargadores cercanos",
     "distance": "Distancia en línea recta",
     "all": "Todos",
