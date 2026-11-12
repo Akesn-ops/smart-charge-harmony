@@ -9,6 +9,7 @@ import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
 import { useLastWorked } from "@/hooks/useLastWorked";
 import { LastWorkedLine } from "@/components/ChargeReport";
+import { PLUGS } from "@/lib/charger-checks";
 import { isPoweredNow } from "@/lib/power-status";
 import { isOpenNow } from "@/lib/opening-hours";
 import { OpenStatusLine } from "@/components/OpeningHours";
@@ -59,7 +60,7 @@ function ExplorePending() {
 }
 
 
-const CONNECTORS = ["all", "type2", "ccs", "chademo", "nacs"] as const;
+const CONNECTORS = ["all", ...PLUGS] as const;
 
 function haversine(a: [number, number], b: [number, number]) {
   const R = 6371;
@@ -180,7 +181,7 @@ function DriverExplore() {
               <Button size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)} className="min-h-11 rounded-full px-4"><Clock className="size-4" />{t("hours.open_filter")}</Button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="min-h-11 rounded-full px-4">{c === "all" ? copy.all : ({ type2: "Type 2", ccs: "Ccs", chademo: "Chademo", nacs: "Nacs" }[c])}</Button>)}
+              {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="min-h-11 rounded-full px-4">{c === "all" ? copy.all : t(`plugs.name_${c}`)}</Button>)}
             </div>
           </div>
         )}
@@ -233,7 +234,7 @@ function DriverExplore() {
                   {reports.has(c.id) && <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>}
                   {lastWorked.has(c.id) && <span className="mt-1 block"><LastWorkedLine at={lastWorked.get(c.id)} now={now} /></span>}
                   {!openIds.has(c.id) && <span className="explore-closed mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
-                  <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {Number(c.power_kw) > 0 && <>{c.power_kw} kW · </>}{({ type2: "Type 2", ccs: "Ccs", chademo: "Chademo", nacs: "Nacs" }[c.connector as "type2" | "ccs" | "chademo" | "nacs"] ?? "")}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {Number(c.power_kw) > 0 && <>{c.power_kw} kW · </>}{t(`plugs.name_${c.connector}`)}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">{c.city && <>{c.city} · </>}{haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
                 </span>
                 <span className="explore-price min-w-0 self-start text-end text-base font-bold text-primary"><bdi dir="ltr" className={c.is_available ? "" : "line-through"}>{formatUsd(c.price_per_kwh, c.currency)}</bdi><span className="block text-xs font-normal text-muted-foreground">/kWh</span></span>
