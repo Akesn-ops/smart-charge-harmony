@@ -6,7 +6,6 @@ import { Banknote, Clock, CheckCircle2 } from "lucide-react";
 import { getSession, paySessionWithWallet } from "@/lib/sessions.functions";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ChargeReportCard } from "@/components/ChargeReport";
-import { WhatsAppHelp } from "@/components/Support";
 import { AcceptedPaymentMethods } from "@/components/PaymentMethods";
 import { getChargerPaymentMethods } from "@/lib/payment-methods.functions";
 import { Button } from "@/components/ui/button";
@@ -46,7 +45,7 @@ function SessionPay() {
 
   const methods = useQuery({ queryKey: ["pay-methods", s?.charger_id], enabled: !!s, queryFn: () => s ? methodsFn({ data: { chargerId: s.charger_id } }) : Promise.resolve({ methods: [] as string[], allowed: [] as string[] }) });
 
-  if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
+  if (!s) return <div className="p-10 text-center text-sm text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const c = (s as any).chargers as { name: string; currency: string; price_per_kwh: number; country?: string };
   const metered = s.metered_kwh != null ? Number(s.metered_kwh) : null;
@@ -57,25 +56,25 @@ function SessionPay() {
     <main className="charging-flow mx-auto w-full max-w-2xl px-5 py-8">
       <ChargingProgress step={4} />
       <div className="flow-panel">
-        <h1 className="font-display text-2xl font-extrabold uppercase">{t("session.summary")}</h1>
-        <p className="mt-1 font-mono text-xs text-muted-foreground">{c.name}</p>
+        <h1 className="font-display text-2xl font-bold">{t("session.summary")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{c.name}</p>
 
         {metered == null ? (
           <div className="flow-note mt-5 flex items-start gap-3 border border-border bg-secondary">
             <Clock className="mt-0.5 size-5 shrink-0 text-primary" />
             <div>
               <p className="font-semibold">{t("pilot.awaiting_reading_title")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t("pilot.awaiting_reading_body")}</p>
+              <p className="mt-1 hidden text-sm text-muted-foreground lg:block">{t("pilot.awaiting_reading_body")}</p>
             </div>
           </div>
         ) : (
           <>
-            <div className="mt-4 space-y-2 font-mono text-sm">
+            <div className="mt-4 space-y-2 text-sm">
               <Row label={t("pilot.meter_reading")} value={`${metered.toFixed(2)} kWh`} />
               <Row label={t("session.price")} value={`${formatUsd(c.price_per_kwh, c.currency)}/kWh`} />
               <Row label={t("session.total")} value={formatMoney(amount, c.currency, c.country)} bold />
             </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">{t("pilot.reading_by_host")}</p>
+            <p className="mt-2 hidden text-xs text-muted-foreground lg:block">{t("pilot.reading_by_host")}</p>
             {settled && <p className="mt-3 text-sm">{t("pay_methods.used")}: {s.payment_method ? t(`pay_methods.m_${s.payment_method}`, { defaultValue: s.payment_method }) : t("pay_methods.direct")}</p>}
             {!settled && s.status === "awaiting_payment" && methods.data?.methods.includes("wallet") && <Button className="mt-4 w-full" disabled={walletPay.isPending} onClick={() => walletPay.mutate()}>{t("wallet.pay")}</Button>}
             {!settled && <div className="mt-4"><AcceptedPaymentMethods chargerId={s.charger_id} /></div>}
@@ -88,22 +87,18 @@ function SessionPay() {
                 <Banknote className="mt-0.5 size-5 shrink-0 text-primary" />
                 <div>
                   <p className="font-semibold">{t("pilot.pay_host_title", { amount: formatUsd(amount, c.currency) })}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{t("pilot.pay_host_body")}</p>
-                  <p className="mt-2 font-mono text-[10px] uppercase text-primary">{t("pilot.awaiting_payment")}</p>
+                  <p className="mt-1 hidden text-sm text-muted-foreground lg:block">{t("pilot.pay_host_body")}</p>
                 </div>
               </div>
             ) : null}
           </>
         )}
         <div className="mt-8 border-t border-border pt-5">
-          <p className="text-sm">{t("support.dispute")}</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <WhatsAppHelp context={`${APP_NAME} session ${id}`} />
-            <Button asChild variant="outline"><Link to="/support" search={{ session: id, category: "payment" }}>{t("contact.write_us")}</Link></Button>
-          </div>
+          <p className="mb-3 hidden text-sm lg:block">{t("support.dispute")}</p>
+          <Button asChild variant="outline" className="w-full"><Link to="/support" hash="write" search={{ session: id, category: "payment" }}>{t("contact.write_us")}</Link></Button>
         </div>
-        <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          {!methods.data?.methods.includes("wallet") && t("pilot.no_processing")} <Link to="/legal" className="underline">{t("legal.link")}</Link>
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          {!methods.data?.methods.includes("wallet") && <span className="hidden lg:inline">{t("pilot.no_processing")} </span>}<Link to="/legal" className="inline-flex min-h-11 items-center underline">{t("legal.link")}</Link>
         </p>
       </div>
 
@@ -112,9 +107,7 @@ function SessionPay() {
       {settled && (
         <div className="mt-6">
           <ReviewForm sessionId={id} authorRole="driver" />
-          <Link to="/app/history" className="mt-4 block text-center font-mono text-xs underline text-primary">
-            {t("session.view_history")}
-          </Link>
+          <Button asChild variant="outline" className="mt-4 w-full"><Link to="/app/history">{t("nav.bookings")}</Link></Button>
         </div>
       )}
     </main>

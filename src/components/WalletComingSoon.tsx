@@ -36,12 +36,12 @@ export function WalletComingSoon({ role }: { role: "driver" | "host" }) {
     <section className="mt-6 rounded-2xl border border-border bg-card p-6">
       <div className="flex items-center gap-2">
         <Wallet className="size-5 text-primary" strokeWidth={2.5} />
-        <h2 className="font-display text-xl font-extrabold uppercase">{t("wallet_soon.title")}</h2>
+        <h2 className="font-display text-xl font-bold">{t("wallet_soon.title")}</h2>
       </div>
-      <ul className="mt-4 list-disc space-y-2 ps-5 text-sm">
+      <ul className="mt-4 hidden list-disc space-y-2 ps-5 text-sm lg:block">
         {benefits.map((b) => <li key={b}>{b}</li>)}
       </ul>
-      <p className="mt-4 text-sm text-muted-foreground">
+      <p className="mt-4 hidden text-sm text-muted-foreground lg:block">
         {t("wallet_soon.today")} <Link to="/legal" className="underline">{t("wallet_soon.how")}</Link>
       </p>
       {registered ? (
@@ -51,7 +51,7 @@ export function WalletComingSoon({ role }: { role: "driver" | "host" }) {
           type="button"
           onClick={() => notify.mutate()}
           disabled={notify.isPending || interest.isPending}
-          className="mt-4 min-h-11 rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+          className="mt-4 min-h-11 rounded-2xl bg-primary px-4 py-2 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
         >
           {t("wallet_soon.notify")}
         </button>

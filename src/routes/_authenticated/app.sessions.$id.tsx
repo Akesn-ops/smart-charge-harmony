@@ -51,7 +51,7 @@ function SessionLive() {
     onSuccess: () => navigate({ to: "/app/sessions/$id/pay", params: { id } }),
   });
 
-  if (!s) return <div className="p-10 text-center font-mono text-xs text-muted-foreground">{t("common.loading")}</div>;
+  if (!s) return <div className="p-10 text-center text-sm text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const c = (s as any).chargers as { name: string; power_kw: number; price_per_kwh: number; currency: string };
   const kwh = Number(s.live_kwh ?? 0);
@@ -63,14 +63,14 @@ function SessionLive() {
       <ChargingProgress step={s.status === "active" ? 3 : 4} />
       <div className="flow-panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded-lg bg-primary px-3 py-1 font-mono text-[10px] font-bold uppercase text-primary-foreground">
+          <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
             {s.status === "active" ? t("session.charging") : t(`pilot.status_${s.status}`)}
           </span>
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-primary">
+          <span dir="ltr" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
             <Zap className="size-3" strokeWidth={3} /> {c.power_kw} kW
           </span>
         </div>
-        <h1 className="mt-3 font-display text-2xl font-extrabold uppercase">{c.name}</h1>
+        <h1 className="mt-3 font-display text-2xl font-bold">{c.name}</h1>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
           <Big label={t("pilot.energy_estimate")} value={`${kwh.toFixed(1)} kWh`} />
@@ -79,7 +79,7 @@ function SessionLive() {
           <Big label={t("session.price")} value={`${formatUsd(c.price_per_kwh)}/kWh`} />
         </div>
 
-        <p className="mt-3 text-[11px] text-muted-foreground">{t("pilot.estimate_note")}</p>
+        <p className="mt-3 hidden text-xs text-muted-foreground lg:block">{t("pilot.estimate_note")}</p>
 
         <div className="mt-6 h-3 overflow-hidden rounded-full border border-primary bg-surface/50">
           <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, pct)}%` }} />
@@ -89,7 +89,7 @@ function SessionLive() {
           <Button
             onClick={() => stop.mutate()}
             disabled={stop.isPending}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-3 font-display font-extrabold uppercase text-destructive-foreground disabled:opacity-50 hover:bg-destructive/90 transition-colors"
+            variant="destructive" className="mt-6 inline-flex w-full items-center justify-center gap-2"
           >
             <Square className="size-4" strokeWidth={3} fill="currentColor" />
             {stop.isPending ? t("session.stopping") : t("session.stop")}
@@ -98,7 +98,7 @@ function SessionLive() {
         {(s.status === "stopped" || s.status === "awaiting_payment" || s.status === "settled") && (
           <Button
             onClick={() => navigate({ to: "/app/sessions/$id/pay", params: { id } })}
-            className="mt-6 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="mt-6 w-full"
           >
             {t("session.go_to_pay")}
           </Button>

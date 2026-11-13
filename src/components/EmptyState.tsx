@@ -39,7 +39,7 @@ export function EmptyState({
         </div>
       )}
       <p
-        className={`font-display font-extrabold uppercase tracking-tight ${
+        className={`font-display font-bold ${
           icon ? (compact ? "mt-3" : "mt-4") : ""
         } ${compact ? "text-sm" : "text-base"}`}
       >
@@ -47,7 +47,7 @@ export function EmptyState({
       </p>
       {description && <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted-foreground">{description}</p>}
       {actionLabel && actionTo && (
-        <Button asChild className="mt-4 min-h-12 w-full rounded-xl font-display text-sm font-extrabold uppercase">
+        <Button asChild className="mt-4 min-h-12 w-full rounded-xl">
           <Link to={actionTo}>{actionLabel}</Link>
         </Button>
       )}
@@ -55,7 +55,7 @@ export function EmptyState({
         <Button
           type="button"
           onClick={onAction}
-          className="mt-4 min-h-12 w-full rounded-xl font-display text-sm font-extrabold uppercase"
+          className="mt-4 min-h-12 w-full rounded-xl"
         >
           {actionLabel}
         </Button>

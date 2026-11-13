@@ -224,17 +224,17 @@ function ChargerDetail() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="book-start" className="mb-1 block text-xs font-medium text-muted-foreground">{t("charger_detail.start")}</label>
-                <input id="book-start" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="min-h-12 w-full rounded-md border border-border bg-background px-3 font-mono text-base focus:border-primary focus:outline-none" />
+                <input id="book-start" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="min-h-12 w-full rounded-md border border-border bg-background px-3 text-base focus:border-primary focus:outline-none" />
               </div>
               <div>
                 <label htmlFor="book-end" className="mb-1 block text-xs font-medium text-muted-foreground">{t("charger_detail.end")}</label>
-                <input id="book-end" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="min-h-12 w-full rounded-md border border-border bg-background px-3 font-mono text-base focus:border-primary focus:outline-none" />
+                <input id="book-end" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="min-h-12 w-full rounded-md border border-border bg-background px-3 text-base focus:border-primary focus:outline-none" />
               </div>
             </div>
             <div className="rounded-lg border border-border bg-muted p-3">
               <div className="grid grid-cols-[minmax(0,1fr)_96px] items-center gap-3">
                 <label htmlFor="book-kwh" className="text-sm text-muted-foreground">{t("charger_detail.estimated_kwh")}</label>
-                <input id="book-kwh" type="number" min={5} max={200} value={kwh} onChange={(e) => setKwh(Number(e.target.value) || 20)} className="min-h-11 w-24 rounded-md border border-border bg-background px-3 font-mono text-base focus:border-primary focus:outline-none" />
+                <input id="book-kwh" type="number" min={5} max={200} value={kwh} onChange={(e) => setKwh(Number(e.target.value) || 20)} className="min-h-11 w-24 rounded-md border border-border bg-background px-3 text-base focus:border-primary focus:outline-none" />
               </div>
               <p className="flow-amount mt-3 border-t border-border pt-3"><bdi dir="ltr">= {formatMoney(estCost, c.currency, c.country)}</bdi></p>
             </div>

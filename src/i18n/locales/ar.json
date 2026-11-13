@@ -87,7 +87,10 @@
     "become_host": "كن مضيفاً",
     "become_host_title": "وضع المضيف لأصحاب الشواحن",
     "become_host_body": "حسابك حساب سائق. كن مضيفاً لإدراج شاحن وتلقي الأرباح.",
-    "contact": "تواصل"
+    "contact": "تواصل",
+    "map": "الخريطة",
+    "bookings": "الحجوزات",
+    "more": "المزيد"
   },
   "day": {
     "mon": "ن",
@@ -350,7 +353,11 @@
     "connector": "الموصل",
     "saved": "تم حفظ الحساب",
     "saving": "جارٍ الحفظ…",
-    "save": "حفظ الحساب"
+    "save": "حفظ الحساب",
+    "appearance": "المظهر",
+    "appearance_automatic": "تلقائي",
+    "appearance_light": "فاتح",
+    "appearance_dark": "داكن"
   },
   "wallet": {
     "title": "المحفظة",
@@ -366,7 +373,10 @@
     "no_top_ups": "لا طلبات شحن رصيد بعد.",
     "lbp_note": "المبالغ بالعملة الثانوية تقريبية فقط.",
     "coming_soon": "المحفظة داخل التطبيق قريباً.",
-    "pay": "الدفع بالمحفظة داخل التطبيق"
+    "pay": "الدفع بالمحفظة داخل التطبيق",
+    "status_pending": "قيد المراجعة",
+    "status_approved": "مقبول",
+    "status_rejected": "مرفوض"
   },
   "common": {
     "loading": "جارٍ التحميل…",
@@ -1163,5 +1173,17 @@
     "change_reason": "ما الذي يجب أن يغيّره المضيف؟ (يظهر له)",
     "ask_change": "اطلب تعديلاً",
     "change_sent": "أُرسل إلى المضيف"
+  },
+  "bookings": {
+    "find_charger": "ابحث عن شاحن",
+    "past": "الحجوزات السابقة",
+    "details": "تفاصيل الحجز",
+    "step_directions": "الاتجاهات",
+    "step_arrived": "لقد وصلت",
+    "step_reading": "تأكيد القراءة",
+    "step_pay": "ادفع للمضيف"
+  },
+  "account": {
+    "help": "المساعدة"
   }
 }

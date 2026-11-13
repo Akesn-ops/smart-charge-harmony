@@ -49,7 +49,7 @@ function ReservationView() {
     onSuccess: (res) => navigate({ to: "/app/sessions/$id", params: { id: res.session_id } }),
   });
 
-  if (isLoading || !r) return <div className="p-10 text-center font-mono text-xs uppercase text-muted-foreground">{t("common.loading")}</div>;
+  if (isLoading || !r) return <div className="p-10 text-center text-sm text-muted-foreground">{t("common.loading")}</div>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const charger = (r as any).chargers as {
     name: string; address: string; latitude: number; longitude: number;
@@ -61,17 +61,17 @@ function ReservationView() {
   return (
     <main className="charging-flow mx-auto w-full max-w-2xl px-5 py-8">
       <ChargingProgress step={canCheckIn ? 2 : 1} />
-      <Link to="/app" className="mb-4 inline-block font-mono text-[10px] font-bold uppercase text-muted-foreground hover:text-foreground transition-colors">{t("reservation.back_to_map")}</Link>
+      <Link to="/app/history" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {t("nav.bookings")}</Link>
       <div className="flow-panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className={`rounded-lg border border-border px-3 py-1 font-mono text-[10px] font-bold uppercase ${statusColor(r.status)}`}>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor(r.status)}`}>
             {t(`reservation.status_${r.status}`) ?? r.status}
           </span>
-          <span className="font-mono text-[10px] uppercase text-muted-foreground">{t("reservation.id_short", { id: id.slice(0, 8) })}</span>
+          <span className="hidden text-xs text-muted-foreground lg:inline">{t("reservation.id_short", { id: id.slice(0, 8) })}</span>
         </div>
-        <h1 className="mt-3 font-display text-2xl font-extrabold uppercase">{charger.name}</h1>
-        <p className="mt-1 font-mono text-xs text-muted-foreground">{charger.address}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
+        <h1 className="mt-3 font-display text-2xl font-bold">{charger.name}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{charger.address}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1">
             <Clock className="size-3" /> {formatDateTime(r.start_at)} → {formatDateTime(r.end_at)}
           </span>
@@ -79,7 +79,7 @@ function ReservationView() {
         <p className="mt-5 text-sm text-muted-foreground">{t("reservation.estimated_cost")}<b className="flow-amount mt-1"><bdi dir="ltr">{formatMoney(r.estimated_cost)}</bdi></b></p>
 
         {r.status === "pending" && (
-          <div className="flow-note mt-5 border border-border bg-secondary text-sm">
+          <div className="flow-note mt-5 hidden border border-border bg-secondary text-sm lg:block">
             {t("reservation.pending_note")}
           </div>
         )}
@@ -89,7 +89,7 @@ function ReservationView() {
             href={mapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-background py-3 font-display font-extrabold uppercase text-sm hover:border-primary/50 transition-colors"
+            className="inline-flex items-center justify-center gap-2"
           >
             <Navigation className="size-4" strokeWidth={3} /> {t("reservation.navigate")}
           </a></Button>
@@ -97,7 +97,7 @@ function ReservationView() {
             <Button variant="outline"
               onClick={() => cancel.mutate()}
               disabled={cancel.isPending}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-background py-3 font-display font-extrabold uppercase text-sm hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-colors"
+              className="inline-flex items-center justify-center gap-2 hover:border-destructive hover:bg-destructive hover:text-destructive-foreground"
             >
               <X className="size-4" strokeWidth={3} /> {t("reservation.cancel")}
             </Button>
@@ -107,24 +107,24 @@ function ReservationView() {
         {canCheckIn && (
           <div className="mt-8 border-t border-border pt-6">
             <div className="mb-3 inline-flex items-center gap-2 text-base font-semibold">
-              <QrIcon className="size-3" /> {t("reservation.checkin_title")}
+              <QrIcon className="size-4" /> {t("reservation.checkin_title")}
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">{t("reservation.checkin_desc")}</p>
+            <p className="hidden text-sm leading-relaxed text-muted-foreground lg:block">{t("reservation.checkin_desc")}</p>
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={t("reservation.code_placeholder")}
               aria-label={t("reservation.checkin_title")}
-              className="mt-3 block w-full rounded-2xl border border-border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              className="mt-3 block w-full rounded-2xl border border-border bg-background px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
             <Button
               onClick={() => check.mutate()}
               disabled={!code || check.isPending}
-              className="mt-3 w-full rounded-2xl bg-primary py-3 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
+              className="mt-3 w-full"
             >
               {check.isPending ? t("reservation.validating") : t("reservation.start_charging")}
             </Button>
-            {check.error && <p className="mt-2 font-mono text-xs text-destructive">{friendlyError(check.error, t)}</p>}
+            {check.error && <p role="alert" className="mt-2 text-sm text-destructive">{friendlyError(check.error, t)}</p>}
           </div>
         )}
       </div>

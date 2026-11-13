@@ -87,7 +87,10 @@
     "become_host": "Ser anfitrión",
     "become_host_title": "El modo anfitrión es para dueños de cargadores",
     "become_host_body": "Tu cuenta es de conductor. Hazte anfitrión para publicar un cargador y recibir pagos.",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "map": "Mapa",
+    "bookings": "Reservas",
+    "more": "Más"
   },
   "day": {
     "mon": "Lun",
@@ -297,7 +300,7 @@
     "open_in_maps": "Abrir en Google Maps"
   },
   "session": {
-    "charging": "CARGANDO",
+    "charging": "Cargando",
     "energy": "Energía",
     "battery": "Batería",
     "estimated_cost": "Costo estimado",
@@ -350,7 +353,11 @@
     "connector": "Conector",
     "saved": "Perfil guardado",
     "saving": "Guardando…",
-    "save": "Guardar perfil"
+    "save": "Guardar perfil",
+    "appearance": "Apariencia",
+    "appearance_automatic": "Automático",
+    "appearance_light": "Claro",
+    "appearance_dark": "Oscuro"
   },
   "wallet": {
     "title": "Billetera",
@@ -366,7 +373,10 @@
     "no_top_ups": "Aún no hay solicitudes de recarga.",
     "lbp_note": "Los montos en la moneda secundaria son solo referenciales.",
     "coming_soon": "La billetera en la app llegará pronto.",
-    "pay": "Pagar con la billetera de la app"
+    "pay": "Pagar con la billetera de la app",
+    "status_pending": "Pendiente",
+    "status_approved": "Aprobada",
+    "status_rejected": "Rechazada"
   },
   "common": {
     "loading": "Cargando…",
@@ -1163,5 +1173,17 @@
     "change_reason": "¿Qué debe cambiar el anfitrión? (lo verá)",
     "ask_change": "Pedir un cambio",
     "change_sent": "Enviado al anfitrión"
+  },
+  "bookings": {
+    "find_charger": "Buscar un cargador",
+    "past": "Reservas anteriores",
+    "details": "Detalles de la reserva",
+    "step_directions": "Cómo llegar",
+    "step_arrived": "Ya llegué",
+    "step_reading": "Confirmar la lectura",
+    "step_pay": "Pagar al anfitrión"
+  },
+  "account": {
+    "help": "Ayuda"
   }
 }
