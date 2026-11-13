@@ -107,7 +107,7 @@ export const listMyReservations = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("reservations")
-      .select("*, chargers(name,city,country)")
+      .select("*, chargers(name,city,country,latitude,longitude)")
       .eq("driver_id", context.userId)
       .order("created_at", { ascending: false })
       .limit(50);

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { APP_LANGUAGES, NATIVE_NAMES, type AppLang } from "@/lib/languages";
-import { Route as RouteIcon } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -11,7 +10,11 @@ import { useCountry } from "@/components/CountryProvider";
 import type { Database } from "@/integrations/supabase/types";
 import { useThemePreference } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
-import { Monitor, Sun, Moon } from "lucide-react";
+import { Monitor, Sun, Moon, Wallet, LifeBuoy, MessageCircle, Inbox, Mail, ArrowLeftRight, LogOut, ChevronRight, type LucideIcon } from "lucide-react";
+import { useMyRoles } from "@/hooks/useMyRoles";
+import { useSignOut } from "@/hooks/useSignOut";
+import { InstallAppButton } from "@/components/InstallPrompt";
+import { supportEmailUrl, whatsappUrl } from "@/lib/support";
 import { APP_NAME, appName } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { ShareLink, inviteUrl, useMyReferralCode } from "@/components/ShareLink";
@@ -22,9 +25,9 @@ type ConnectorType = Database["public"]["Enums"]["connector_type"];
 export const Route = createFileRoute("/_authenticated/app/profile")({
   head: () => ({
     meta: [
-      { title: `My profile and vehicle | ${APP_NAME}` },
+      { title: `Account | ${APP_NAME}` },
       { name: "description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
-      { property: "og:title", content: `My profile and vehicle | ${APP_NAME}` },
+      { property: "og:title", content: `Account | ${APP_NAME}` },
       { property: "og:description", content: "Set up your electric vehicle and preferences to get better charging recommendations in your country." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,7 +40,9 @@ function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { settings } = useCountry();
   const { preference, setPreference } = useThemePreference();
-  const appearance = i18n.language.startsWith("ar") ? { title: "المظهر", automatic: "تلقائي", light: "فاتح", dark: "داكن" } : i18n.language.startsWith("fr") ? { title: "Apparence", automatic: "Automatique", light: "Clair", dark: "Sombre" } : i18n.language.startsWith("es") ? { title: "Apariencia", automatic: "Automático", light: "Claro", dark: "Oscuro" } : { title: "Appearance", automatic: "Automatic", light: "Light", dark: "Dark" };
+  const { data: roles } = useMyRoles();
+  const isHost = roles?.includes("host") ?? false;
+  const signOut = useSignOut();
   const getFn = useServerFn(getProfile);
   const updateFn = useServerFn(updateProfile);
   const { data: profile, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => getFn() });
@@ -82,14 +87,14 @@ function ProfilePage() {
 
   return (
     <main className="account-screen friendly-form mx-auto w-full max-w-2xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("profile.title")}</h1>
+      <h1 className="font-display text-2xl font-bold">{t("account_modes.account")}</h1>
       <div className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-4">
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">{appearance.title}</legend>
+          <legend className="mb-2 text-sm font-semibold">{t("profile.appearance")}</legend>
           <div className="grid grid-cols-3 gap-2">
             {(["automatic", "light", "dark"] as const).map((value) => {
               const Icon = value === "automatic" ? Monitor : value === "light" ? Sun : Moon;
-              return <Button key={value} type="button" variant={preference === value ? "default" : "outline"} aria-pressed={preference === value} onClick={() => setPreference(value)} className="h-auto min-h-11 flex-col gap-1 px-1 py-2 text-xs sm:flex-row"><Icon />{appearance[value]}</Button>;
+              return <Button key={value} type="button" variant={preference === value ? "default" : "outline"} aria-pressed={preference === value} onClick={() => setPreference(value)} className="h-auto min-h-11 flex-col gap-1 px-1 py-2 text-xs sm:flex-row"><Icon />{t(`profile.appearance_${value}`)}</Button>;
             })}
           </div>
         </fieldset>
@@ -131,13 +136,6 @@ function ProfilePage() {
           </div>
         </div>
 
-        <Link
-          to="/app/trip"
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-primary bg-background py-3 font-display font-extrabold text-primary hover:bg-primary/10 transition-colors"
-        >
-          <RouteIcon className="size-4" /> {t("nav.trip")}
-        </Link>
-
         <Button
           onClick={() => save.mutate()}
           disabled={save.isPending}
@@ -145,6 +143,24 @@ function ProfilePage() {
         >
           {save.isPending ? t("profile.saving") : t("profile.save")}
         </Button>
+      </div>
+
+      <nav aria-label={t("account_modes.account")} className="mt-6 space-y-2">
+        <RowLink to="/app/wallet" icon={Wallet} label={settings?.walletEnabled ? t("nav.wallet") : t("wallet_soon.title")} />
+      </nav>
+
+      <section className="mt-6 space-y-2">
+        <h2 className="font-display text-lg font-bold">{t("account.help")}</h2>
+        <RowLink to="/support" icon={LifeBuoy} label={t("assistant.title")} />
+        <RowLink to="/support" hash="write" icon={MessageCircle} label={t("contact.write_us")} />
+        <RowLink to="/app/support" icon={Inbox} label={t("contact.my_requests")} />
+        <RowLink href={supportEmailUrl()} icon={Mail} label={t("support.email_us")} />
+        {settings?.supportWhatsapp && <RowLink href={whatsappUrl()} icon={MessageCircle} label={t("support.whatsapp")} />}
+      </section>
+
+      <div className="mt-6 space-y-2">
+        <InstallAppButton />
+        {isHost && <RowLink to="/host" icon={ArrowLeftRight} label={t("nav.switch_to_host")} />}
       </div>
 
       <section className="mt-6 rounded-2xl border border-border bg-card p-6 space-y-3">
@@ -159,6 +175,9 @@ function ProfilePage() {
         )}
       </section>
       <YourDataSection />
+      <Button type="button" variant="outline" onClick={() => void signOut()} className="mt-6 min-h-12 w-full gap-2 text-destructive hover:text-destructive">
+        <LogOut className="size-4" />{t("auth.sign_out")}
+      </Button>
     </main>
   );
 }
@@ -166,8 +185,18 @@ function ProfilePage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-sans text-[10px] font-bold text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-sm font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
+  );
+}
+
+/** One full-width row, at least 48 px tall: an in-app screen (to) or an outside link such as email (href). */
+function RowLink({ to, hash, href, icon: Icon, label }: { to?: string; hash?: string; href?: string; icon: LucideIcon; label: string }) {
+  const inner = <><Icon className="size-4 shrink-0 text-primary" /><span className="min-w-0 flex-1 whitespace-normal text-start">{label}</span><ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden /></>;
+  return (
+    <Button asChild variant="outline" className="h-auto min-h-12 w-full justify-start gap-3 py-3">
+      {href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{inner}</a> : <Link to={to} hash={hash}>{inner}</Link>}
+    </Button>
   );
 }

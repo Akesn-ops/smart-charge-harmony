@@ -86,15 +86,15 @@ function SupportPage() {
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Logo />
           <div className="flex items-center gap-3">
-            {signedIn && <Link to={search.mode === "host" ? "/host/support" : "/app/support"} className="font-mono text-[10px] font-bold uppercase text-primary underline">{t("contact.my_requests")}</Link>}
+            {signedIn && <Link to={search.mode === "host" ? "/host/support" : "/app/support"} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{t("contact.my_requests")}</Link>}
             <LanguageSwitcher />
           </div>
         </div>
       </header>
       <main className="friendly-form mx-auto max-w-xl px-4 py-8 sm:py-10">
-        {signedIn && <Link to={search.mode === "host" ? "/host" : "/app"} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {search.mode === "host" ? t("common.back") : t("charger_detail.back")}</Link>}
+        {signedIn && <Link to={search.mode === "host" ? "/host" : "/app/profile"} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {t("common.back")}</Link>}
         <h1 className="font-display text-3xl font-extrabold">{t("contact.title")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("contact.subtitle")}</p>
+        <p className="mt-2 hidden text-sm text-muted-foreground lg:block">{t("contact.subtitle")}</p>
 
         {signedIn ? <SupportAssistant /> : signedIn === false ? <p className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary underline">{t("assistant.sign_in")}</Link></p> : null}
         {send.isSuccess ? (
@@ -105,7 +105,8 @@ function SupportPage() {
           </div>
         ) : (
           <form
-            className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-5"
+            id="write"
+            className="mt-6 scroll-mt-20 space-y-4 rounded-2xl border border-border bg-card p-5"
             onSubmit={(e) => {
               e.preventDefault();
               send.mutate();
@@ -117,7 +118,7 @@ function SupportPage() {
               </p>
             )}
             <label className="block">
-              <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.category")}</span>
+              <span className="text-sm font-medium text-muted-foreground">{t("contact.category")}</span>
               <select value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm">
                 {SUPPORT_CATEGORIES.map((c) => <option key={c} value={c}>{t(`contact.cat_${c}`)}</option>)}
               </select>
@@ -131,18 +132,18 @@ function SupportPage() {
             </label>}
             {signedIn === false && (
               <label className="block">
-                <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.email")}</span>
+                <span className="text-sm font-medium text-muted-foreground">{t("contact.email")}</span>
                 <input type="email" required maxLength={255} dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
                 <span className="mt-1 block text-[11px] text-muted-foreground">{t("contact.email_hint")}</span>
               </label>
             )}
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" name="website" />
             <label className="block">
-              <span className="font-mono text-[10px] font-bold uppercase text-muted-foreground">{t("contact.message")}</span>
+              <span className="text-sm font-medium text-muted-foreground">{t("contact.message")}</span>
               <textarea required minLength={5} maxLength={4000} rows={6} value={message} onChange={(e) => { edited.current = true; setMessage(e.target.value); }} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
             </label>
             {errText && <p role="alert" className="form-error">{errText}</p>}
-            <Button type="submit" disabled={signedIn === null || send.isPending} className="h-auto w-full py-3 font-display font-extrabold uppercase">
+            <Button type="submit" disabled={signedIn === null || send.isPending} className="h-auto min-h-12 w-full py-3">
               {send.isPending ? t("contact.sending") : t("contact.send")}
             </Button>
           </form>

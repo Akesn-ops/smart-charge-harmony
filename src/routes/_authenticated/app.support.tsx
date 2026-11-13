@@ -43,10 +43,10 @@ export function MyRequests() {
   useNotificationTarget(q.data);
   return (
     <main className="friendly-form mx-auto w-full max-w-2xl px-4 py-6">
-      <Link to={hostMode ? "/host" : "/app"} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {hostMode ? t("common.back") : t("charger_detail.back")}</Link>
+      <Link to={hostMode ? "/host" : "/app/profile"} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {t("common.back")}</Link>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-extrabold uppercase">{t("contact.my_requests")}</h1>
-        <Link to="/support" search={hostMode ? { mode: "host" } : {}} className="inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground">{t("contact.new_request")}</Link>
+        <h1 className="font-display text-2xl font-bold">{t("contact.my_requests")}</h1>
+        <Link to="/support" search={hostMode ? { mode: "host" } : {}} className="inline-flex min-h-11 items-center rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t("contact.new_request")}</Link>
       </div>
       {q.isPending && <div className="mt-6"><ListSkeleton rows={2} /></div>}
       {q.isError && <LoadError className="mt-6" error={q.error} onRetry={() => void q.refetch()} />}
@@ -81,19 +81,19 @@ function RequestCard({ r, onDone }: { r: R; onDone: () => void }) {
         <span className="font-display font-extrabold">{t(`contact.cat_${r.category}`)}</span>
         <StatusPill status={r.status} />
       </div>
-      <div className="mt-1 font-mono text-[10px] text-muted-foreground" dir="auto">{formatDateTime(r.created_at)}{chargerName ? ` · ${chargerName}` : ""}{r.session_id ? ` · #${r.session_id.slice(0, 8)}` : ""}</div>
+      <div className="mt-1 text-xs text-muted-foreground" dir="auto">{formatDateTime(r.created_at)}{chargerName ? ` · ${chargerName}` : ""}{r.session_id ? ` · #${r.session_id.slice(0, 8)}` : ""}</div>
       {r.solution_line && <p className="mt-3 text-sm font-semibold text-primary">{t(`solutions.${r.solution_line}_title`)}</p>}
       <p className="mt-3 whitespace-pre-line text-sm">{r.message}</p>
       {r.support_replies.map((x) => (
         <div key={x.id} className={`mt-3 rounded-xl p-3 text-sm ${x.is_admin ? "border border-primary/40 bg-primary/10" : "bg-surface"}`}>
-          <div className="font-mono text-[10px] uppercase text-muted-foreground">{x.is_admin ? t("contact.team") : t("contact.you")} · <bdi>{formatDateTime(x.created_at)}</bdi></div>
+          <div className="text-xs text-muted-foreground">{x.is_admin ? t("contact.team") : t("contact.you")} · <bdi>{formatDateTime(x.created_at)}</bdi></div>
           <p className="mt-1 whitespace-pre-line">{x.body}</p>
         </div>
       ))}
       {r.status !== "closed" && (
         <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (body.trim()) reply.mutate(); }}>
           <input aria-label={t("contact.reply_placeholder")} value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} placeholder={t("contact.reply_placeholder")} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-          <button disabled={reply.isPending || !body.trim()} className="min-h-11 shrink-0 rounded-xl bg-primary px-3 py-2 font-mono text-[10px] font-bold uppercase text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
+          <button disabled={reply.isPending || !body.trim()} className="min-h-11 shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t("contact.reply")}</button>
         </form>
       )}
       {reply.error && <p role="alert" className="form-error mt-2">{(reply.error as Error).message.startsWith("rate_limited") ? t("contact.rate_limited_day") : friendlyError(reply.error, t)}</p>}

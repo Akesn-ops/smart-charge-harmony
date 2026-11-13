@@ -87,7 +87,10 @@
     "become_host": "Devenir un hôte",
     "become_host_title": "Le mode hôte est pour les propriétaires de bornes de recharge",
     "become_host_body": "Votre compte est un compte conducteur. Devenez un hôte pour lister une borne de recharge et recevoir des paiements.",
-    "contact": "Contact"
+    "contact": "Contact",
+    "map": "Carte",
+    "bookings": "Réservations",
+    "more": "Plus"
   },
   "day": {
     "mon": "Lun",
@@ -297,7 +300,7 @@
     "open_in_maps": "Ouvrir dans Google Maps"
   },
   "session": {
-    "charging": "RECHARGE EN COURS",
+    "charging": "Recharge en cours",
     "energy": "Énergie",
     "battery": "Batterie",
     "estimated_cost": "Coût estimé",
@@ -350,7 +353,11 @@
     "connector": "Connecteur",
     "saved": "Profil enregistré",
     "saving": "Enregistrement en cours…",
-    "save": "Enregistrer le profil"
+    "save": "Enregistrer le profil",
+    "appearance": "Apparence",
+    "appearance_automatic": "Automatique",
+    "appearance_light": "Clair",
+    "appearance_dark": "Sombre"
   },
   "wallet": {
     "title": "Portefeuille",
@@ -366,7 +373,10 @@
     "no_top_ups": "Aucune demande de recharge de solde pour le moment.",
     "lbp_note": "Les montants en devise secondaire sont indicatifs uniquement.",
     "coming_soon": "Le portefeuille intégré arrive bientôt.",
-    "pay": "Payer avec le portefeuille intégré"
+    "pay": "Payer avec le portefeuille intégré",
+    "status_pending": "En attente",
+    "status_approved": "Approuvée",
+    "status_rejected": "Refusée"
   },
   "common": {
     "loading": "Chargement…",
@@ -1163,5 +1173,17 @@
     "change_reason": "Que doit modifier l'hôte ? (il verra ce message)",
     "ask_change": "Demander une modification",
     "change_sent": "Envoyé à l'hôte"
+  },
+  "bookings": {
+    "find_charger": "Trouver une borne",
+    "past": "Réservations passées",
+    "details": "Détails de la réservation",
+    "step_directions": "Itinéraire",
+    "step_arrived": "Je suis sur place",
+    "step_reading": "Confirmer le relevé",
+    "step_pay": "Payer l'hôte"
+  },
+  "account": {
+    "help": "Aide"
   }
 }

@@ -87,7 +87,10 @@
     "become_host": "Become a host",
     "become_host_title": "Host mode is for chargers owners",
     "become_host_body": "Your account is a driver account. Become a host to list a charger and receive payouts.",
-    "contact": "Contact"
+    "contact": "Contact",
+    "map": "Map",
+    "bookings": "Bookings",
+    "more": "More"
   },
   "day": {
     "mon": "Mon",
@@ -297,7 +300,7 @@
     "open_in_maps": "Open in Google Maps"
   },
   "session": {
-    "charging": "CHARGING",
+    "charging": "Charging",
     "energy": "Energy",
     "battery": "Battery",
     "estimated_cost": "Estimated cost",
@@ -350,7 +353,11 @@
     "connector": "Connector",
     "saved": "Profile saved",
     "saving": "Saving…",
-    "save": "Save profile"
+    "save": "Save profile",
+    "appearance": "Appearance",
+    "appearance_automatic": "Automatic",
+    "appearance_light": "Light",
+    "appearance_dark": "Dark"
   },
   "wallet": {
     "title": "Wallet",
@@ -366,7 +373,10 @@
     "no_top_ups": "No top-up requests yet.",
     "lbp_note": "Secondary currency amounts are indicative only.",
     "coming_soon": "In-app wallet is coming soon.",
-    "pay": "Pay with in-app wallet"
+    "pay": "Pay with in-app wallet",
+    "status_pending": "Pending",
+    "status_approved": "Approved",
+    "status_rejected": "Rejected"
   },
   "common": {
     "loading": "Loading…",
@@ -1163,5 +1173,17 @@
     "change_reason": "What should the host change? (they see this)",
     "ask_change": "Ask for a change",
     "change_sent": "Sent to the host"
+  },
+  "bookings": {
+    "find_charger": "Find a charger",
+    "past": "Past bookings",
+    "details": "Booking details",
+    "step_directions": "Directions",
+    "step_arrived": "I've arrived",
+    "step_reading": "Confirm the reading",
+    "step_pay": "Pay the host"
+  },
+  "account": {
+    "help": "Help"
   }
 }

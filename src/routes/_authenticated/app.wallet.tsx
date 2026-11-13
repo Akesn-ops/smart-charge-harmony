@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -35,7 +35,7 @@ function WalletPage() {
   if (!settings?.walletEnabled) {
     return (
       <main className="mx-auto w-full max-w-2xl px-4 py-6">
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("wallet.title")}</h1>
+        <BackToAccount />
         <WalletComingSoon role="driver" />
       </main>
     );
@@ -68,18 +68,19 @@ function WalletEnabled() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">{t("wallet.title")}</h1>
+      <BackToAccount />
+      <h1 className="font-display text-2xl font-bold">{t("wallet.title")}</h1>
 
       <div className="mt-6 rounded-2xl border border-primary/50 bg-primary p-5">
-        <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary-foreground/70">{t("wallet.balance")}</div>
+        <div className="text-sm font-medium text-primary-foreground/70">{t("wallet.balance")}</div>
         <div className="mt-2 font-display text-3xl font-extrabold text-primary-foreground">
           {formatUsd(wallet?.balance ?? 0, wallet?.currency)}
         </div>
-        <div className="mt-1 font-mono text-[11px] text-primary-foreground/70">{formatLbp(wallet?.balance ?? 0)}</div>
+        <div className="mt-1 text-xs text-primary-foreground/70">{formatLbp(wallet?.balance ?? 0)}</div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-border bg-card p-6">
-        <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.request_top_up")}</h2>
+        <h2 className="font-display text-lg font-bold">{t("wallet.request_top_up")}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
             aria-label={t("wallet.request_top_up")}
@@ -89,22 +90,22 @@ function WalletEnabled() {
             step={0.01}
             value={amount}
             onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
-            className="w-40 rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
+            className="w-40 rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:border-primary"
           />
-          <span className="font-mono text-sm text-muted-foreground">{CURRENCY}</span>
+          <span className="text-sm text-muted-foreground">{CURRENCY}</span>
           <button
             onClick={() => request.mutate()}
             disabled={request.isPending || amount === "" || Number(amount) < MIN_TOP_UP || Number(amount) > 5000}
-            className="rounded-2xl bg-primary px-4 py-2 font-display font-extrabold uppercase text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
+            className="rounded-2xl bg-primary px-4 py-2 min-h-11 font-semibold text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors"
           >
             {request.isPending ? t("wallet.requesting") : t("wallet.request")}
           </button>
         </div>
-        <p className="mt-2 font-mono text-[10px] uppercase text-muted-foreground">{t("wallet.top_up_note")}</p>
+        <p className="mt-2 hidden text-xs text-muted-foreground lg:block">{t("wallet.top_up_note")}</p>
       </div>
 
       <div className="mt-6 space-y-2">
-        <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.transactions")}</h2>
+        <h2 className="font-display text-lg font-bold">{t("wallet.transactions")}</h2>
         {txs.length === 0 && (
           <EmptyState
             icon={<ArrowLeftRight className="size-5" strokeWidth={2.5} />}
@@ -115,8 +116,8 @@ function WalletEnabled() {
         {txs.map((tx) => (
           <div key={tx.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
-              <div className="font-mono text-xs">{tx.description}</div>
-              <div className="font-mono text-[10px] uppercase text-muted-foreground">{formatDateTime(tx.created_at)}</div>
+              <div className="text-xs">{tx.description}</div>
+              <div className="text-xs text-muted-foreground">{formatDateTime(tx.created_at)}</div>
             </div>
             <div className={`font-display text-lg font-extrabold ${tx.amount > 0 ? "text-success" : "text-destructive"}`}>
               {tx.amount > 0 ? "+" : ""}{formatUsd(tx.amount, tx.currency)}
@@ -126,7 +127,7 @@ function WalletEnabled() {
       </div>
 
       <div className="mt-6 space-y-2">
-        <h2 className="font-display text-lg font-extrabold uppercase">{t("wallet.top_up_requests")}</h2>
+        <h2 className="font-display text-lg font-bold">{t("wallet.top_up_requests")}</h2>
         {topUps.length === 0 && (
           <EmptyState
             icon={<Wallet className="size-5" strokeWidth={2.5} />}
@@ -137,15 +138,20 @@ function WalletEnabled() {
         {topUps.map((r) => (
           <div key={r.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <div>
-              <div className="font-mono text-xs">{formatUsd(r.amount, r.currency)}</div>
-              <div className="font-mono text-[10px] uppercase text-muted-foreground">{formatDateTime(r.created_at)}</div>
+              <div className="text-xs">{formatUsd(r.amount, r.currency)}</div>
+              <div className="text-xs text-muted-foreground">{formatDateTime(r.created_at)}</div>
             </div>
-            <span className={`rounded-lg border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${r.status === "approved" ? "border-success/50 bg-success/15 text-success" : "border-warning/50 bg-warning/15 text-warning"}`}>
-              {r.status}
+            <span className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${r.status === "approved" ? "border-success/50 bg-success/15 text-success" : "border-warning/50 bg-warning/15 text-warning"}`}>
+              {t(`wallet.status_${r.status}`, { defaultValue: r.status })}
             </span>
           </div>
         ))}
       </div>
     </main>
   );
+}
+
+function BackToAccount() {
+  const { t } = useTranslation();
+  return <Link to="/app/profile" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">← {t("account_modes.account")}</Link>;
 }

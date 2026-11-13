@@ -47,7 +47,7 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const activeCode = mounted ? current : "ar";
 
   return (
-    <div className={`inline-flex gap-0.5 rounded-2xl border border-primary/30 p-0.5 font-mono text-[11px] font-bold uppercase tracking-tight ${dark ? "text-background" : "text-foreground"}`}>
+    <div className={`inline-flex gap-0.5 rounded-2xl border border-primary/30 p-0.5 text-xs font-semibold ${dark ? "text-background" : "text-foreground"}`}>
       {offered.map((l) => (
         <Button variant="ghost" size="sm"
           key={l.code}
