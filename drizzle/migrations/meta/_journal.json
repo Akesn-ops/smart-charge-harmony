@@ -99,6 +99,13 @@
       "when": 1792817810804,
       "tag": "0013_account_intents_and_submitted_host_role",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794692916381,
+      "tag": "0014_profiles_allow_spanish_language",
+      "breakpoints": true
     }
   ]
 }
