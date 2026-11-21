@@ -168,6 +168,8 @@ export default function MapboxMap({
   stopIds = [],
   onViewChange,
   onMapClick,
+  locateOnOpen,
+  onLocate,
 }: {
   chargers: MapCharger[];
   center?: [number, number];
@@ -182,6 +184,13 @@ export default function MapboxMap({
   onViewChange?: (center: [number, number]) => void;
   /** Called when the driver taps the map itself (not a pin), e.g. to collapse the sheet. */
   onMapClick?: () => void;
+  /**
+   * Open on the driver's position when location is already allowed and it falls inside this
+   * [minLng, minLat, maxLng, maxLat] box. Never asks for permission by itself.
+   */
+  locateOnOpen?: [number, number, number, number];
+  /** Called with [lat, lng] whenever the driver's position is found (on open or after tapping "Near me"). */
+  onLocate?: (point: [number, number]) => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = serviceLang(i18n.language);
@@ -198,6 +207,10 @@ export default function MapboxMap({
   viewRef.current = onViewChange;
   const mapClickRef = useRef(onMapClick);
   mapClickRef.current = onMapClick;
+  const locateRef = useRef(onLocate);
+  locateRef.current = onLocate;
+  const openBoxRef = useRef(locateOnOpen);
+  openBoxRef.current = locateOnOpen;
   const [ready, setReady] = useState(0);
   const [geoError, setGeoError] = useState(false);
   const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as string | undefined;
@@ -227,7 +240,10 @@ export default function MapboxMap({
       fitBoundsOptions: { maxZoom: 14 },
     });
     geo.on("error", () => setGeoError(true));
-    geo.on("geolocate", () => setGeoError(false));
+    geo.on("geolocate", (e: GeolocationPosition) => {
+      setGeoError(false);
+      locateRef.current?.([e.coords.latitude, e.coords.longitude]);
+    });
     map.addControl(geo, side);
     geoRef.current = geo;
     map.on("moveend", (e) => {
@@ -257,6 +273,27 @@ export default function MapboxMap({
       setReady((n) => n + 1);
     };
     map.on("style.load", onStyle);
+
+    // Open on the driver only when location is already allowed: nothing is asked by itself.
+    map.once("load", () => {
+      const box = openBoxRef.current;
+      if (!box || !("geolocation" in navigator) || !navigator.permissions?.query) return;
+      navigator.permissions
+        .query({ name: "geolocation" })
+        .then((status) => {
+          if (status.state !== "granted") return;
+          navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+              const [minLng, minLat, maxLng, maxLat] = box;
+              const inside = coords.latitude >= minLat && coords.latitude <= maxLat && coords.longitude >= minLng && coords.longitude <= maxLng;
+              if (inside && mapRef.current === map) geo.trigger();
+            },
+            () => {},
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+          );
+        })
+        .catch(() => {});
+    });
 
     // Keep the canvas sized to its container (mobile/desktop layout changes).
     const ro = new ResizeObserver(() => map.resize());
