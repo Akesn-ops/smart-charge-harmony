@@ -26,6 +26,7 @@ import { DemoTag } from "@/components/DemoTag";
 import { useCountry } from "@/components/CountryProvider";
 import { APP_NAME } from "@/lib/brand";
 import { MapSkeleton } from "@/components/ListSkeleton";
+import { chargersInCountry } from "@/lib/country-chargers";
 
 const ChargerMap = lazy(() => import("@/components/MapboxMap"));
 
@@ -95,7 +96,9 @@ function DriverExplore() {
   }, []);
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: chargers } = useSuspenseQuery(chargersQuery());
+  const { data: allChargers } = useSuspenseQuery(chargersQuery());
+  // Only the account country's chargers reach the map, list, search and AI pick.
+  const chargers = useMemo(() => chargersInCountry(allChargers, settings?.code), [allChargers, settings?.code]);
   const [connectorFilter, setConnectorFilter] = useState<(typeof CONNECTORS)[number]>("all");
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [poweredOnly, setPoweredOnly] = useState(false);
@@ -221,8 +224,8 @@ function DriverExplore() {
             {filtered.length === 0 && (seed.isFetching ? <div className="p-4"><Skeleton className="h-12 w-full" /></div> : (
               <div className="flex flex-col items-center gap-3 p-6 text-center" role="status">
                 <SearchX className="size-5 text-muted-foreground" />
-                <p className="text-sm">{t("explore.no_chargers")}</p>
-                <Button variant="outline" className="min-h-11" onClick={clearFilters}>{t("explore.clear_filters")}</Button>
+                <p className="text-sm">{chargers.length === 0 ? t("explore.none_in_country") : t("explore.no_chargers")}</p>
+                {chargers.length === 0 ? <Button asChild variant="outline" className="min-h-11"><Link to="/become-host">{t("nav.become_host")}</Link></Button> : <Button variant="outline" className="min-h-11" onClick={clearFilters}>{t("explore.clear_filters")}</Button>}
               </div>
             ))}
             {filtered.map((c) => (
@@ -243,6 +246,12 @@ function DriverExplore() {
           </div>
           )}
         </section>
+      )}
+      {chargers.length === 0 && !seed.isFetching && view === "map" && (
+        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" role="status">
+          <p className="text-sm font-semibold">{t("explore.none_in_country")}</p>
+          <Button asChild className="mt-2 min-h-11 w-full"><Link to="/become-host">{t("nav.become_host")}</Link></Button>
+        </div>
       )}
       <div className="explore-view-switch explore-floating absolute bottom-3 start-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label={t("explore.view")}>
         <Button variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => switchView("map")} className="min-h-11 min-w-24 gap-2"><MapIcon className="size-4" />{t("explore.map")}</Button>

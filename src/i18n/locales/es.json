@@ -821,6 +821,7 @@
     "view": "Vista",
     "no_chargers": "No hay cargadores.",
     "clear_filters": "Borrar filtros",
+    "none_in_country": "Aún no hay cargadores aquí",
     "nearby": "Cargadores cercanos",
     "distance": "Distancia en línea recta",
     "all": "Todos",
