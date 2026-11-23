@@ -510,7 +510,7 @@
     "place_not_found": "No encontramos ese lugar en tu país. Prueba con el nombre de una ciudad o calle, o elige uno de la lista."
   },
   "map": {
-    "recentre": "Centrar en mí",
+    "recentre": "Cerca de mí",
     "location_denied": "Ubicación no disponible. Permite el acceso a la ubicación en la configuración de tu navegador.",
     "no_token": "El mapa aún no está configurado."
   },

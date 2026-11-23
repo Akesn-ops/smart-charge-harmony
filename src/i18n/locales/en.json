@@ -510,7 +510,7 @@
     "place_not_found": "We could not find that place in your country. Try a town or street name, or pick one from the list."
   },
   "map": {
-    "recentre": "Recentre on me",
+    "recentre": "Near me",
     "location_denied": "Location unavailable. Allow location access in your browser settings.",
     "no_token": "The map isn't configured yet."
   },

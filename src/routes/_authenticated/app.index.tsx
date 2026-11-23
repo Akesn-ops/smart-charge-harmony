@@ -151,6 +151,8 @@ function DriverExplore() {
   // A charger opens only on an explicit tap, with no competing panel.
   const selectCharger = useCallback((id: string) => { setSelectedId(id); setView("map"); setFiltersOpen(false); setAiOpen(false); }, []);
   const closeOverlays = useCallback(() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen(false); }, []);
+  // The driver's position sorts the list by distance; the map itself already flew there.
+  const onLocate = useCallback((point: [number, number]) => { setCenter(point); setViewCenter(point); }, []);
   const switchView = (next: "map" | "list") => { setView(next); closeOverlays(); };
   const clearFilters = () => { setPoweredOnly(false); setOpenOnly(false); setConnectorFilter("all"); };
 
@@ -161,7 +163,7 @@ function DriverExplore() {
       <h1 className="sr-only">{t("driver.explore_title")}</h1>
       <div className="absolute inset-0">
         <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} />
+          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} locateOnOpen={settings?.bbox} onLocate={onLocate} />
         </Suspense>
       </div>
       <div className="explore-search absolute inset-x-3 top-3 z-30 mx-auto max-w-2xl sm:inset-x-5">
