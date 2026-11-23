@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRouterState } from "@tanstack/react-router";
@@ -8,7 +8,7 @@ import { getProfile, confirmCountry } from "@/lib/profiles.functions";
 import { installCountryCatalog, countrySettings, type CountrySettings } from "@/lib/country";
 import type { CountryRecord } from "@/lib/country-schema";
 import { SUPPORTED_LANGS, applyLanguage, applyPageLanguage, readStoredLanguage, urlLanguage } from "@/i18n";
-import { resolveVisitor, type VisitorGuess } from "@/lib/visitor-region";
+import { resolveVisitor, suggestedCountry, type VisitorGuess } from "@/lib/visitor-region";
 import type { VisitorHints } from "@/lib/visitor.functions";
 import { CountryPicker } from "./CountryPicker";
 import { Logo } from "./Logo";
@@ -47,8 +47,15 @@ export function CountryProvider({ children, userId, identityReady, hints }: { ch
     applyPageLanguage(visitor.language);
   }, [userId, identityReady, browser, catalog.data, visitor.language, hints.saved, hints.requested]);
   const [readyCode, setReadyCode] = useState("");
-  const [selected, setSelected] = useState("LB");
-  useEffect(() => { if (profile.data?.country) setSelected(profile.data.country); }, [profile.data?.country, userId]);
+  const [selected, setSelected] = useState(code);
+  // Until the person picks a country themselves, suggest the detected open country over a default one.
+  const picked = useRef(false);
+  const pick = (next: string) => { picked.current = true; setSelected(next); };
+  useEffect(() => { picked.current = false; }, [userId]);
+  useEffect(() => {
+    if (picked.current || !profile.data?.country || !catalog.data) return;
+    setSelected(suggestedCountry({ accountCountry: profile.data.country, confirmed: !!profile.data.country_confirmed_at, detectedCountry: visitor.country, countries: catalog.data }));
+  }, [profile.data?.country, profile.data?.country_confirmed_at, visitor.country, catalog.data, userId]);
   useEffect(() => {
     if (!catalog.data || (userId && !profile.data)) return;
     installCountryCatalog(catalog.data, code); setReadyCode(`${userId}:${code}`);
@@ -63,7 +70,7 @@ export function CountryProvider({ children, userId, identityReady, hints }: { ch
   if (protectedPage && userId) {
     if (catalog.error || profile.error) content = <main className="mx-auto max-w-md space-y-4 p-6"><p role="alert">{t("country_gate.load_failed")}</p><Button onClick={() => { void catalog.refetch(); void profile.refetch(); }}>{t("common.retry")}</Button></main>;
     else if (loading) content = <main className="p-8 text-center text-muted-foreground" role="status">{t("common.loading")}</main>;
-    else if (!profile.data?.country_confirmed_at || !settings?.isOpen) content = <main className="mx-auto min-h-screen max-w-md space-y-6 px-4 py-10"><Logo /><CountryPicker countries={catalog.data ?? []} value={selected} onChange={setSelected} locationKey={userId} /><Button className="min-h-11 w-full" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{t("country_gate.confirm")}</Button>{confirm.error && <p role="alert" className="text-sm text-destructive">{friendlyError(confirm.error, t)}</p>}</main>;
+    else if (!profile.data?.country_confirmed_at || !settings?.isOpen) content = <main className="mx-auto min-h-screen max-w-md space-y-6 px-4 py-10"><Logo /><CountryPicker countries={catalog.data ?? []} value={selected} onChange={pick} locationKey={userId} /><Button className="min-h-11 w-full" disabled={confirm.isPending} onClick={() => confirm.mutate()}>{t("country_gate.confirm")}</Button>{confirm.error && <p role="alert" className="text-sm text-destructive">{friendlyError(confirm.error, t)}</p>}</main>;
   }
   return <CountryContext.Provider value={{ countries: catalog.data ?? [], settings, userId, visitor }}>{content}</CountryContext.Provider>;
 }

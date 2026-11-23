@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryFromHeaders, detectCountry, parseAcceptLanguage, pickLanguage, resolveVisitor } from "../src/lib/visitor-region";
+import { countryFromHeaders, detectCountry, parseAcceptLanguage, pickLanguage, resolveVisitor, suggestedCountry } from "../src/lib/visitor-region";
 
 const countries = [
   { code: "CL", languages: ["es", "en"], default_language: "es", time_zone: "America/Santiago" },
@@ -48,5 +48,23 @@ describe("first language", () => {
   it("resolves both together", () => {
     expect(resolveVisitor({ headerCountry: "CL", languages: ["es-CL"] }, countries)).toEqual({ country: "CL", language: "es" });
     expect(resolveVisitor({ languages: [] }, countries)).toEqual({ country: undefined, language: "en" });
+  });
+});
+
+describe("suggested country on the confirm screen", () => {
+  const catalog = [{ code: "CL", is_open: true }, { code: "LB", is_open: true }, { code: "MA", is_open: false }];
+  it("suggests the detected open country for an unconfirmed account stored as Lebanon", () => {
+    expect(suggestedCountry({ accountCountry: "LB", confirmed: false, detectedCountry: "CL", countries: catalog })).toBe("CL");
+  });
+  it("keeps a confirmed open account country whatever is detected", () => {
+    expect(suggestedCountry({ accountCountry: "LB", confirmed: true, detectedCountry: "CL", countries: catalog })).toBe("LB");
+  });
+  it("ignores a detected country that is closed or unknown", () => {
+    expect(suggestedCountry({ accountCountry: "LB", confirmed: false, detectedCountry: "MA", countries: catalog })).toBe("LB");
+    expect(suggestedCountry({ accountCountry: "LB", confirmed: false, detectedCountry: "US", countries: catalog })).toBe("LB");
+    expect(suggestedCountry({ accountCountry: "LB", confirmed: false, countries: catalog })).toBe("LB");
+  });
+  it("moves a confirmed account in a closed country to the detected open one", () => {
+    expect(suggestedCountry({ accountCountry: "MA", confirmed: true, detectedCountry: "CL", countries: catalog })).toBe("CL");
   });
 });

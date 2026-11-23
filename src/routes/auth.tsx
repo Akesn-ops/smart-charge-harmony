@@ -13,6 +13,8 @@ import { APP_NAME } from "@/lib/brand";
 import { SITE_URL } from "@/lib/share-meta";
 import { friendlyError } from "@/lib/errors";
 import { redirectSearch } from "@/lib/auth-redirect";
+import { suggestedCountry } from "@/lib/visitor-region";
+import { DEFAULT_COUNTRY } from "@/lib/country";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: redirectSearch,
@@ -59,7 +61,7 @@ function AuthPage() {
   const { countries, visitor } = useCountry();
   // The country suggested from where the visitor is; one tap confirms it and the list changes it.
   const [chosen, setCountry] = useState<string>();
-  const country = chosen ?? (countries.some(c => c.code === visitor.country) ? visitor.country : undefined) ?? "LB";
+  const country = chosen ?? suggestedCountry({ accountCountry: DEFAULT_COUNTRY, confirmed: false, detectedCountry: visitor.country, countries });
 
   useEffect(() => {
     if (wait <= 0) return;

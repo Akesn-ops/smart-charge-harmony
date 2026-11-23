@@ -73,6 +73,22 @@ export function effectiveLanguage(hints: { requested?: AppLang; saved?: AppLang;
 
 export type VisitorGuess = { country?: string; language: AppLang };
 
+/**
+ * Country preselected on "Confirm your country": a confirmed open account country stays;
+ * otherwise the detected country when it is open; otherwise the account's stored country.
+ */
+export function suggestedCountry(input: {
+  accountCountry: string;
+  confirmed: boolean;
+  detectedCountry?: string;
+  countries: readonly { code: string; is_open: boolean }[];
+}): string {
+  const isOpen = (code?: string) => !!code && input.countries.some(c => c.code === code && c.is_open);
+  if (input.confirmed && isOpen(input.accountCountry)) return input.accountCountry;
+  if (isOpen(input.detectedCountry)) return input.detectedCountry!;
+  return input.accountCountry;
+}
+
 /** Country and first language for a visitor from whatever signals are available. */
 export function resolveVisitor(signals: VisitorSignals, countries: readonly DetectionCountry[]): VisitorGuess {
   const country = detectCountry(signals, countries);
