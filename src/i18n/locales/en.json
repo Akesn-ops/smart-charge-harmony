@@ -821,6 +821,7 @@
     "view": "View",
     "no_chargers": "No chargers found.",
     "clear_filters": "Clear filters",
+    "none_in_country": "No chargers here yet",
     "nearby": "Nearby chargers",
     "distance": "Straight-line distance",
     "all": "All",
