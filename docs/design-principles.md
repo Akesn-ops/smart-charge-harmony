@@ -32,4 +32,18 @@ Approved by Raúl (4Vision) on 21 Nov 2026. These rules apply to every screen, w
 
 ## Planned tasks
 
-Briefs in `docs/tasks/`: UX-01, UX-02, UX-03 (sign-in lands in the right country) and BR-01 (co-branding). UX-04 to UX-08 are described in the review document and will get briefs once these land.
+Briefs in `docs/tasks/`:
+
+| Task | What it fixes | Status |
+| --- | --- | --- |
+| UX-01 | Confirm-country screen suggests the detected country | Merged (PR #45) |
+| UX-02 | Driver map opens where the driver is | Merged (PR #46) |
+| UX-03 | Only chargers of the account country | Merged (PR #47) |
+| UX-04 | Change country from Account; hint when location and country disagree | Brief ready |
+| UX-05 | Calmer driver map on phones | Brief ready |
+| UX-06 | Opening page per country; driver/host choice carried into sign-up | Brief ready; one part needs a `countries` column |
+| UX-07 | No text below 12 px; one style for sign-in and onboarding | Brief ready |
+| UX-08 | Charger page shows estimated cost and time before booking | Brief ready |
+| BR-01 | 4Vision and AKESN co-branding | Waiting for a flat, transparent 4Vision logo |
+
+Suggested order: UX-07 (small, touches the first screens everyone sees), UX-06, UX-04, UX-08, UX-05.
