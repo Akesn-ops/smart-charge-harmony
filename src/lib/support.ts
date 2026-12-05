@@ -1,11 +1,17 @@
 import { settingsFor } from "./country";
 import { APP_NAME } from "./brand";
 
-/** Temporary: Ahmad's own address until support@ is created at launch. Change only here. */
+/** Fallback only, for countries without their own support email (countries.support_email). */
 export const SUPPORT_EMAIL = "ahmad.homaidan@akesn.com";
 
+/** The support inbox of the user's country (each region has its own team), else the fallback. */
+export function supportEmail() {
+  if (typeof window === "undefined") return SUPPORT_EMAIL;
+  try { return settingsFor().supportEmail || SUPPORT_EMAIL; } catch { return SUPPORT_EMAIL; }
+}
+
 export function supportEmailUrl(subject: string = `${APP_NAME} help`) {
-  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+  return `mailto:${supportEmail()}?subject=${encodeURIComponent(subject)}`;
 }
 
 function supportNumber() {
