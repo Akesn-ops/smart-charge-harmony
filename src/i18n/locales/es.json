@@ -1187,5 +1187,13 @@
   },
   "account": {
     "help": "Ayuda"
+  },
+  "for_you": {
+    "hello": "Hola, {{name}}",
+    "hello_plain": "Hola",
+    "current_session": "Tu carga en curso",
+    "next_booking": "Tu próxima reserva",
+    "nearby": "Cargadores cerca de ti",
+    "see_map": "Ver el mapa"
   }
 }

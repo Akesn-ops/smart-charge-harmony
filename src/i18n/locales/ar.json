@@ -1187,5 +1187,13 @@
   },
   "account": {
     "help": "المساعدة"
+  },
+  "for_you": {
+    "hello": "مرحباً، {{name}}",
+    "hello_plain": "مرحباً",
+    "current_session": "شحنك الجاري",
+    "next_booking": "حجزك القادم",
+    "nearby": "شواحن قريبة منك",
+    "see_map": "عرض الخريطة"
   }
 }

@@ -16,6 +16,7 @@ import { PhonePreview } from '@/components/opening/PhonePreview';
 import '@/components/opening/opening.css';
 import { useCountry } from '@/components/CountryProvider';
 import { AccountMenu } from '@/components/AccountMenu';
+import { ForYou } from '@/components/home/ForYou';
 import { useMyRoles } from '@/hooks/useMyRoles';
 import { MapPin as MapPinIcon, CalendarCheck } from 'lucide-react';
 
@@ -73,6 +74,7 @@ function OpeningPage() {
       </main>
       <svg className="opening-edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15C400 90 1040-30 1440 15V60H0Z" /></svg>
     </section>
+    {signedIn && <ForYou />}
     {coming && <section className="opening-host opening-container opening-coming" aria-live="polite"><div><h2>{copy.comingTitle.replace('{app}', appName(language)).replace('{country}', coming.names[language] ?? coming.names.en ?? coming.code)}</h2><p>{copy.comingBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to="/become-host" search={{ lang: language, country: coming.code }}>{copy.callMe}<ArrowRight /></Link></Button><Link to="/support" search={{ lang: language, country: coming.code, category: 'other' }}>{copy.notifyOpen}</Link></div></section>}
     <section className="opening-section opening-container"><div className="opening-section-heading"><h2>{copy.how}</h2><p className="opening-section-note">{copy.howNote}</p></div><div className="opening-steps">{copy.steps.map(([title, body], index) => <article className="opening-step" key={index}><span className="opening-number">0{index + 1}</span><h3>{title}</h3><p>{body}</p>{index === 1 && <div className="opening-statuses"><span><i className="opening-dot opening-dot-mains" />{copy.grid}</span><span><i className="opening-dot opening-dot-generator" />{copy.generator}</span><span><i className="opening-dot" />{copy.noPower}</span></div>}</article>)}</div></section>
     <section className="opening-host opening-container"><div><h2>{copy.hostTitle}</h2><p>{copy.hostBody}</p></div><div className="opening-host-actions"><Button asChild className="opening-button opening-button-cyan"><Link to={hostLink}>{copy.become}<ArrowRight /></Link></Button><Link to="/become-host" search={{ lang: language }}>{copy.callMe}</Link><a href="/solutions?solution=ev">{copy.noCharger}</a></div></section>

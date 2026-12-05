@@ -1187,5 +1187,13 @@
   },
   "account": {
     "help": "Aide"
+  },
+  "for_you": {
+    "hello": "Bonjour, {{name}}",
+    "hello_plain": "Bonjour",
+    "current_session": "Votre recharge en cours",
+    "next_booking": "Votre prochaine réservation",
+    "nearby": "Bornes près de vous",
+    "see_map": "Voir la carte"
   }
 }
