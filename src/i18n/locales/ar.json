@@ -1187,5 +1187,8 @@
   },
   "account": {
     "help": "المساعدة"
+  },
+  "cobrand": {
+    "production_by": "من إنتاج"
   }
 }

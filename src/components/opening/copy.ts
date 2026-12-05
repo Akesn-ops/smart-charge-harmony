@@ -1,5 +1,6 @@
 export const openingCopy = {
   en: {
+    production: 'A production by',
     headline: 'Charge wherever you are.', subtitle: 'A charger nearby, power right now, booked in one tap. Pay the host directly.',
     driver: 'I drive an EV', host: 'I have a charger', signIn: 'Sign in', live: 'chargers live now', firstHosts: 'Be one of the first hosts', loading: 'Checking live chargers', unavailable: 'Live count unavailable', retry: 'Retry',
     how: 'How it works', howNote: 'Less guessing. More going.',
@@ -10,6 +11,7 @@ export const openingCopy = {
     whatsapp: 'WhatsApp support', solutionsLink: 'Solutions', contact: 'Contact', terms: 'Terms', footer: 'Better energy. More possibilities.', preview: 'Charging map preview', nearby: 'Chargers nearby', charger: 'Nearby charger', book: 'Book', power: 'Power reported', search: 'Find a charger', perKwh: 'per kWh', language: 'Language',
   },
   fr: {
+    production: 'Une production de',
     headline: 'Rechargez où que vous soyez.', subtitle: 'Une borne à proximité, du courant maintenant, une réservation en un geste. Payez directement l’hôte.',
     driver: 'Je conduis un véhicule électrique', host: 'J’ai une borne', signIn: 'Connexion', live: 'bornes disponibles maintenant', firstHosts: 'Soyez parmi les premiers hôtes', loading: 'Vérification des bornes', unavailable: 'Nombre de bornes indisponible', retry: 'Réessayer',
     how: 'Comment ça marche', howNote: 'Moins d’incertitude. Plus de liberté.',
@@ -20,6 +22,7 @@ export const openingCopy = {
     whatsapp: 'Assistance WhatsApp', solutionsLink: 'Solutions', contact: 'Contact', terms: 'Conditions', footer: 'Une meilleure énergie. Plus de possibilités.', preview: 'Aperçu de la carte de recharge', nearby: 'Bornes à proximité', charger: 'Borne à proximité', book: 'Réserver', power: 'Alimentation signalée', search: 'Trouver une borne', perKwh: 'par kWh', language: 'Langue',
   },
   es: {
+    production: 'Una producción de',
     headline: 'Carga donde estés.', subtitle: 'Un cargador cerca, energía ahora mismo, reservado en un toque. Paga directamente al anfitrión.',
     driver: 'Manejo un vehículo eléctrico', host: 'Tengo un cargador', signIn: 'Iniciar sesión', live: 'cargadores disponibles ahora', firstHosts: 'Sé uno de los primeros anfitriones', loading: 'Revisando cargadores disponibles', unavailable: 'Conteo no disponible', retry: 'Reintentar',
     how: 'Cómo funciona', howNote: 'Menos incertidumbre. Más viajes.',
@@ -30,6 +33,7 @@ export const openingCopy = {
     whatsapp: 'Soporte por WhatsApp', solutionsLink: 'Soluciones', contact: 'Contacto', terms: 'Términos', footer: 'Mejor energía. Más posibilidades.', preview: 'Vista previa del mapa de carga', nearby: 'Cargadores cercanos', charger: 'Cargador cercano', book: 'Reservar', power: 'Energía informada', search: 'Buscar un cargador', perKwh: 'por kWh', language: 'Idioma',
   },
   ar: {
+    production: 'من إنتاج',
     headline: 'اشحن سيارتك أينما كنت.', subtitle: 'شاحن قريب، كهرباء متوفرة الآن، وحجز بلمسة واحدة. ادفع للمضيف مباشرةً.',
     driver: 'أقود سيارة كهربائية', host: 'لديّ شاحن', signIn: 'تسجيل الدخول', live: 'شواحن متاحة الآن', firstHosts: 'كن من أوائل المضيفين', loading: 'جارٍ التحقق من الشواحن', unavailable: 'عدد الشواحن غير متاح', retry: 'إعادة المحاولة',
     how: 'كيف يعمل التطبيق', howNote: 'حيرة أقل. انطلق بثقة.',

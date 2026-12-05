@@ -5,7 +5,10 @@ Follow `CLAUDE.md` and `docs/design-principles.md` (rule 8). Branch + pull reque
 ## Decision
 Wasla is a joint production of 4Vision and AKESN (Raúl, 21 Nov 2026). Both marks appear together, at equal visual weight. Wasla stays the product name and the only logo in the app header.
 
-## Blocker before coding
+## Status (5 Dec 2026)
+Done with a flat, single-colour 4Vision mark drawn in SVG from the source artwork (`src/components/brand/FourVisionMark.tsx`), shown beside AKESN in the public footers. When 4Vision provides an official vector logo, swap it into that one component.
+
+## Blocker before coding (original)
 `docs/brand/4vision-logo-source.png` is a 1024 × 1024 glossy raster on a solid dark background (1.2 MB). It cannot sit on a footer as is. Needed from 4Vision: a flat, transparent version, ideally SVG, in a light and a dark variant, plus the wordmark spelling to use in alt text ("4Vision").
 
 ## What to change (once the asset exists)
