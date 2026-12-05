@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { inScope, requireAdmin, restrictToScope } from "./admin-scope";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { CountrySchema } from "./country-schema";
@@ -49,8 +50,8 @@ export const updateCountrySettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => CountrySettingsInput.parse(raw))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
+    const scope = await requireAdmin(context.supabase, context.userId);
+    if (!inScope(scope, data.code)) throw new Error("Not authorized");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: before, error: readError } = await supabaseAdmin.from("countries").select("is_open,secondary_currency").eq("code", data.code).maybeSingle();
     if (readError) throw new Error(readError.message);
@@ -73,8 +74,8 @@ export const setCountryWallet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ code: z.string().regex(/^[A-Z]{2}$/), enabled: z.boolean() }).parse(raw))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
+    const scope = await requireAdmin(context.supabase, context.userId);
+    if (!inScope(scope, data.code)) throw new Error("Not authorized");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("countries").update({ wallet_enabled: data.enabled }).eq("code", data.code);
     if (error) throw new Error(error.message);
@@ -84,8 +85,8 @@ export const setCountryDemo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ code: z.string().regex(/^[A-Z]{2}$/), hidden: z.boolean(), threshold: z.number().int().min(0).max(10000) }).parse(raw))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
+    const scope = await requireAdmin(context.supabase, context.userId);
+    if (!inScope(scope, data.code)) throw new Error("Not authorized");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("countries").update({ demo_hidden: data.hidden, demo_hide_threshold: data.threshold }).eq("code", data.code);
     if (error) throw new Error(error.message);
@@ -98,12 +99,11 @@ const SecondaryCurrency = z.object({ code: z.string(), ratePerPrimary: z.number(
 export const listCurrencyRates = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
+    const scope = await requireAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await restrictToScope(supabaseAdmin
       .from("countries")
-      .select("code,names,currency,secondary_currency,secondary_rate_updated_at,secondary_rate_updated_by")
+      .select("code,names,currency,secondary_currency,secondary_rate_updated_at,secondary_rate_updated_by"), scope, "code")
       .order("code");
     if (error) throw new Error(error.message);
     const ids = [...new Set((data ?? []).flatMap(r => (r.secondary_rate_updated_by ? [r.secondary_rate_updated_by] : [])))];
@@ -131,8 +131,8 @@ export const setCurrencyRate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ code: z.string().regex(/^[A-Z]{2}$/), ratePerPrimary: z.number().positive().max(1e9) }).parse(raw))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
+    const scope = await requireAdmin(context.supabase, context.userId);
+    if (!inScope(scope, data.code)) throw new Error("Not authorized");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error: readError } = await supabaseAdmin.from("countries").select("secondary_currency").eq("code", data.code).single();
     if (readError) throw new Error(readError.message);
@@ -149,3 +149,8 @@ export const setCurrencyRate = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/** The signed-in admin's countries (`null` = all), so admin screens show only what the admin may manage. */
+export const getMyAdminScope = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => ({ countries: await requireAdmin(context.supabase, context.userId) }));

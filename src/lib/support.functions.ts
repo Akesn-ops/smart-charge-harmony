@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SOLUTION_LINES } from "@/lib/solutions";
+import { inScope, requireAdmin, restrictToScope } from "./admin-scope";
 
 export const SUPPORT_CATEGORIES = ["charging", "payment", "host", "account", "other", "solutions"] as const;
 export const SUPPORT_STATUSES = ["open", "answered", "closed"] as const;
@@ -19,11 +20,8 @@ const base = {
   solution_line: z.enum(SOLUTION_LINES).optional(),
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function assertAdmin(supabase: any, userId: string) {
-  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error || data !== true) throw new Error("Not authorized");
-}
+/** Admin check for this file; returns the admin's countries (null = all). Requests carry the sender's country. */
+const assertAdmin = requireAdmin;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function checkSenderLimit(admin: any, column: "user_id" | "contact_email", value: string) {
@@ -151,8 +149,8 @@ export const replyMySupportRequest = createServerFn({ method: "POST" })
 export const adminSupportCounts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
-    const { count } = await context.supabase.from("support_requests").select("id", { count: "exact", head: true }).eq("status", "open");
+    const scope = await assertAdmin(context.supabase, context.userId);
+    const { count } = await restrictToScope(context.supabase.from("support_requests").select("id", { count: "exact", head: true }).eq("status", "open"), scope);
     return { open: count ?? 0 };
   });
 
@@ -162,11 +160,11 @@ export const adminListSupport = createServerFn({ method: "POST" })
     z.object({ status: z.enum(SUPPORT_STATUSES).optional(), category: z.enum(SUPPORT_CATEGORIES).optional() }).parse(raw),
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let q = supabaseAdmin
+    let q = restrictToScope(supabaseAdmin
       .from("support_requests")
-      .select("id,user_id,contact_email,category,solution_line,message,status,created_at,updated_at,session_id,charger_id,via_assistant,support_replies(id,is_admin,body,created_at)")
+      .select("id,user_id,contact_email,category,solution_line,message,status,created_at,updated_at,session_id,charger_id,via_assistant,support_replies(id,is_admin,body,created_at)"), scope)
       .order("created_at", { ascending: false })
       .limit(100);
     if (data.status) q = q.eq("status", data.status);
@@ -224,8 +222,13 @@ export const adminReplySupport = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), body: z.string().trim().max(4000).optional(), status: z.enum(SUPPORT_STATUSES) }).parse(raw),
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (scope !== null) {
+      const { data: target, error: targetError } = await supabaseAdmin.from("support_requests").select("country").eq("id", data.id).maybeSingle();
+      if (targetError) throw new Error(targetError.message);
+      if (!target || !inScope(scope, (target as { country?: string | null }).country)) throw new Error("Not authorized");
+    }
     if (data.body) {
       const { error } = await supabaseAdmin.from("support_replies").insert({ request_id: data.id, author_id: context.userId, is_admin: true, body: data.body });
       if (error) throw new Error(error.message);
