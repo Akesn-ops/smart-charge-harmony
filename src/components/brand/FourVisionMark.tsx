@@ -5,13 +5,13 @@
  */
 export function FourVisionMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 102" role="img" aria-label="4Vision" className={className} fill="none">
-      <circle cx="60" cy="38" r="31" stroke="currentColor" strokeWidth="2.5" />
-      <path d="M86.8 22.5 A31 31 0 0 1 86.8 53.5" stroke="#E8763A" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="86.8" cy="22.5" r="2.6" fill="#E8763A" />
-      <circle cx="33.2" cy="53.5" r="2.6" fill="currentColor" />
-      <text x="60" y="48" textAnchor="middle" fill="currentColor" fontSize="29" fontWeight="700" fontFamily="var(--font-display, sans-serif)" letterSpacing="-0.5">4V</text>
-      <text x="60" y="97" textAnchor="middle" fill="currentColor" fontSize="20" fontWeight="600" fontFamily="var(--font-sans, sans-serif)" letterSpacing="0.5">4Vision</text>
+    <svg viewBox="0 0 120 108" role="img" aria-label="4Vision" className={className} fill="none">
+      <circle cx="60" cy="40" r="37" stroke="currentColor" strokeWidth="3" />
+      <path d="M92 21.5 A37 37 0 0 1 92 58.5" stroke="#E8763A" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="92" cy="21.5" r="3.2" fill="#E8763A" />
+      <circle cx="28" cy="58.5" r="3.2" fill="currentColor" />
+      <text x="60" y="52" textAnchor="middle" fill="currentColor" fontSize="32" fontWeight="700" fontFamily="var(--font-display, sans-serif)" letterSpacing="-0.5">4V</text>
+      <text x="60" y="104" textAnchor="middle" fill="currentColor" fontSize="21" fontWeight="700" fontFamily="var(--font-sans, sans-serif)" letterSpacing="0.3">4Vision</text>
     </svg>
   );
 }
