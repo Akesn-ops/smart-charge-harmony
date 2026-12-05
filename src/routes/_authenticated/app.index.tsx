@@ -158,106 +158,137 @@ function DriverExplore() {
 
   const activeFilters = (poweredOnly ? 1 : 0) + (openOnly ? 1 : 0) + (connectorFilter !== "all" ? 1 : 0);
 
-  return (
-    <div ref={screenRef} className="explore-screen explore-map relative isolate w-full overflow-hidden">
-      <h1 className="sr-only">{t("driver.explore_title")}</h1>
-      <div className="absolute inset-0">
-        <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-          <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} locateOnOpen={settings?.bbox} onLocate={onLocate} />
-        </Suspense>
+  const searchBox = <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); closeOverlays(); setView("map"); }} />;
+  const filtersButton = (
+    <Button variant="outline" onClick={() => { setSelectedId(undefined); setAiOpen(false); setFiltersOpen((v) => !v); }} aria-expanded={filtersOpen} className="explore-floating relative min-h-11 gap-2 rounded-lg bg-card px-3">
+      <SlidersHorizontal className="size-4 shrink-0" /><span>{t("explore.filters")}</span>
+      {activeFilters > 0 && <span className="explore-filter-badge" aria-label={t("driver.filter")}>{activeFilters}</span>}
+    </Button>
+  );
+  const tripButton = (
+    <Button asChild variant="outline" className="explore-floating min-h-11 gap-2 rounded-lg bg-card px-3">
+      <Link to="/app/trip"><RouteIcon className="size-4 shrink-0" /><span>{t("nav.trip")}</span></Link>
+    </Button>
+  );
+  const filterControls = (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant={poweredOnly ? "default" : "outline"} aria-pressed={poweredOnly} onClick={() => setPoweredOnly((value) => !value)} className="min-h-11 rounded-full px-4"><Zap className="size-4" />{t("power.powered_filter")}</Button>
+        <Button size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)} className="min-h-11 rounded-full px-4"><Clock className="size-4" />{t("hours.open_filter")}</Button>
       </div>
-      <div className="explore-search absolute inset-x-3 top-3 z-30 mx-auto max-w-2xl sm:inset-x-5">
-        <div className="explore-toolbar">
-          <div className="explore-search-input min-w-0">
-            <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); closeOverlays(); setView("map"); }} />
-          </div>
-          <Button variant="outline" onClick={() => { setSelectedId(undefined); setAiOpen(false); setFiltersOpen((v) => !v); }} aria-expanded={filtersOpen} className="explore-floating relative min-h-11 gap-2 rounded-lg bg-card px-3">
-            <SlidersHorizontal className="size-4 shrink-0" /><span>{t("explore.filters")}</span>
-            {activeFilters > 0 && <span className="explore-filter-badge" aria-label={t("driver.filter")}>{activeFilters}</span>}
-          </Button>
-          <Button asChild variant="outline" className="explore-floating min-h-11 gap-2 rounded-lg bg-card px-3">
-            <Link to="/app/trip"><RouteIcon className="size-4 shrink-0" /><span>{t("nav.trip")}</span></Link>
-          </Button>
+      <div className="flex flex-wrap gap-2">
+        {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="min-h-11 rounded-full px-4">{c === "all" ? copy.all : t(`plugs.name_${c}`)}</Button>)}
+      </div>
+    </>
+  );
+  const aiButton = (
+    <Button variant="outline" onClick={() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen((v) => !v); }} aria-expanded={aiOpen} className="min-h-11 gap-2">
+      <Sparkles className="size-4" />{t("driver.ai_pick")}
+    </Button>
+  );
+  // The list of nearby chargers, shared by the phone's List view and the laptop's side panel.
+  const listBody = aiOpen ? (
+    <div role="region" aria-label={t("driver.ai_pick")} className="min-h-0 flex-1 overflow-y-auto p-4 text-sm text-muted-foreground">
+      <div className="mb-2 flex justify-end">
+        <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("common.close")} onClick={() => setAiOpen(false)}><X className="size-4" /></Button>
+      </div>
+      <AiPick chargers={filtered} viewCenter={viewCenter} />
+    </div>
+  ) : (
+    <div className="explore-list-rows min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      {filtered.length === 0 && (seed.isFetching ? <div className="p-4"><Skeleton className="h-12 w-full" /></div> : (
+        <div className="flex flex-col items-center gap-3 p-6 text-center" role="status">
+          <SearchX className="size-5 text-muted-foreground" />
+          <p className="text-sm">{chargers.length === 0 ? t("explore.none_in_country") : t("explore.no_chargers")}</p>
+          {chargers.length === 0 ? <Button asChild className="min-h-11"><Link to="/become-host">{t("nav.become_host")}</Link></Button> : <Button variant="outline" className="min-h-11" onClick={clearFilters}>{t("explore.clear_filters")}</Button>}
         </div>
-        {filtersOpen && (
-          <div className="explore-filter-sheet explore-floating mt-2 space-y-3 rounded-lg border border-border bg-card p-3" role="group" aria-label={t("driver.filter")}>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant={poweredOnly ? "default" : "outline"} aria-pressed={poweredOnly} onClick={() => setPoweredOnly((value) => !value)} className="min-h-11 rounded-full px-4"><Zap className="size-4" />{t("power.powered_filter")}</Button>
-              <Button size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)} className="min-h-11 rounded-full px-4"><Clock className="size-4" />{t("hours.open_filter")}</Button>
+      ))}
+      {filtered.map((c) => (
+        <Button key={c.id} variant="ghost" onClick={() => selectCharger(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
+          {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
+          <span className="min-w-0 flex-1">
+            <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
+            {c.is_demo && <DemoTag className="explore-demo mt-1" />}
+            {reports.has(c.id) && <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>}
+            {lastWorked.has(c.id) && <span className="mt-1 block"><LastWorkedLine at={lastWorked.get(c.id)} now={now} /></span>}
+            {!openIds.has(c.id) && <span className="explore-closed mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
+            <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {Number(c.power_kw) > 0 && <>{c.power_kw} kW · </>}{t(`plugs.name_${c.connector}`)}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{c.city && <>{c.city} · </>}{haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
+          </span>
+          <span className="explore-price min-w-0 self-start text-end text-base font-bold text-primary"><bdi dir="ltr" className={c.is_available ? "" : "line-through"}>{formatUsd(c.price_per_kwh, c.currency)}</bdi><span className="block text-xs font-normal text-muted-foreground">/kWh</span></span>
+        </Button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div ref={screenRef} className="explore-screen relative isolate w-full overflow-hidden lg:grid lg:grid-cols-[minmax(340px,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-4 lg:bg-muted/40 lg:p-4">
+      <h1 className="sr-only">{t("driver.explore_title")}</h1>
+      {/* Laptop: a side panel with search, filters and the list, next to the map. */}
+      <aside aria-label={copy.nearby} className="explore-panel hidden min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card lg:flex">
+        <div className="shrink-0 space-y-3 border-b border-border p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{copy.nearby}</h2>
+            {aiButton}
+          </div>
+          <div className="min-w-0">{searchBox}</div>
+          <div className="flex flex-wrap gap-2">{filtersButton}{tripButton}</div>
+          {filtersOpen && <div className="space-y-3" role="group" aria-label={t("driver.filter")}>{filterControls}</div>}
+        </div>
+        {listBody}
+      </aside>
+      <div className="explore-map relative h-full min-h-0 overflow-hidden lg:rounded-xl lg:border lg:border-border">
+        <div className="absolute inset-0">
+          <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
+            <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} locateOnOpen={settings?.bbox} onLocate={onLocate} />
+          </Suspense>
+        </div>
+        {/* Phone and tablet: search and filters float over the map. */}
+        <div className="explore-search absolute inset-x-3 top-3 z-30 mx-auto max-w-2xl sm:inset-x-5 lg:hidden">
+          <div className="explore-toolbar">
+            <div className="explore-search-input min-w-0">{searchBox}</div>
+            {filtersButton}
+            {tripButton}
+          </div>
+          {filtersOpen && (
+            <div className="explore-filter-sheet explore-floating mt-2 space-y-3 rounded-lg border border-border bg-card p-3" role="group" aria-label={t("driver.filter")}>{filterControls}</div>
+          )}
+        </div>
+        {selected && (
+          <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="break-words text-sm font-semibold">{selected.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  <bdi dir="ltr" className="font-semibold text-primary">{formatUsd(selected.price_per_kwh, selected.currency)}</bdi>/kWh · {haversine(center, [Number(selected.latitude), Number(selected.longitude)]).toFixed(1)} km
+                </p>
+                {reports.has(selected.id) && <div className="mt-1"><PowerStatusLine report={reports.get(selected.id)} now={now} timeZone={selected.opening.time_zone} /></div>}
+              </div>
+              <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t("common.close")} onClick={() => setSelectedId(undefined)}><X className="size-4" /></Button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {CONNECTORS.map((c) => <Button key={c} size="sm" variant={connectorFilter === c ? "default" : "outline"} aria-pressed={connectorFilter === c} onClick={() => setConnectorFilter(c)} className="min-h-11 rounded-full px-4">{c === "all" ? copy.all : t(`plugs.name_${c}`)}</Button>)}
-            </div>
+            <Button variant={selected.is_demo ? "outline" : "default"} onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="mt-2 min-h-11 w-full">{selected.is_demo ? copy.details : t("driver.book")}</Button>
           </div>
         )}
-      </div>
-      {selected && (
-        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="break-words text-sm font-semibold">{selected.name}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                <bdi dir="ltr" className="font-semibold text-primary">{formatUsd(selected.price_per_kwh, selected.currency)}</bdi>/kWh · {haversine(center, [Number(selected.latitude), Number(selected.longitude)]).toFixed(1)} km
-              </p>
-              {reports.has(selected.id) && <div className="mt-1"><PowerStatusLine report={reports.get(selected.id)} now={now} timeZone={selected.opening.time_zone} /></div>}
+        {view === "list" && (
+          <section aria-label={copy.nearby} className="explore-list absolute inset-x-0 bottom-0 z-10 flex flex-col bg-background lg:hidden">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
+              <h2 className="text-base font-semibold">{t("explore.list")}</h2>
+              {aiButton}
             </div>
-            <Button variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0" aria-label={t("common.close")} onClick={() => setSelectedId(undefined)}><X className="size-4" /></Button>
+            {listBody}
+          </section>
+        )}
+        {/* No chargers in the country yet: on phones a card under the search bar, clear of "Near me"; on laptops the side panel says it. */}
+        {chargers.length === 0 && !seed.isFetching && view === "map" && (
+          <div className="explore-empty explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:start-5 sm:w-80 lg:hidden" role="status">
+            <p className="text-sm font-semibold">{t("explore.none_in_country")}</p>
+            <Button asChild className="mt-2 min-h-11 w-full"><Link to="/become-host">{t("nav.become_host")}</Link></Button>
           </div>
-          <Button variant={selected.is_demo ? "outline" : "default"} onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="mt-2 min-h-11 w-full">{selected.is_demo ? copy.details : t("driver.book")}</Button>
+        )}
+        <div className="explore-view-switch explore-floating absolute bottom-3 start-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-lg border border-border bg-card p-1 lg:hidden" role="group" aria-label={t("explore.view")}>
+          <Button variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => switchView("map")} className="min-h-11 min-w-24 gap-2"><MapIcon className="size-4" />{t("explore.map")}</Button>
+          <Button variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => switchView("list")} className="min-h-11 min-w-24 gap-2"><List className="size-4" />{t("explore.list")}</Button>
         </div>
-      )}
-      {view === "list" && (
-        <section aria-label={copy.nearby} className="explore-list absolute inset-x-0 bottom-0 z-10 flex flex-col bg-background">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
-            <h2 className="text-base font-semibold">{t("explore.list")}</h2>
-            <Button variant="outline" onClick={() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen((v) => !v); }} aria-expanded={aiOpen} className="min-h-11 gap-2">
-              <Sparkles className="size-4" />{t("driver.ai_pick")}
-            </Button>
-          </div>
-          {aiOpen ? (
-            <div role="region" aria-label={t("driver.ai_pick")} className="min-h-0 flex-1 overflow-y-auto p-4 text-sm text-muted-foreground">
-              <div className="mb-2 flex justify-end">
-                <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={t("common.close")} onClick={() => setAiOpen(false)}><X className="size-4" /></Button>
-              </div>
-              <AiPick chargers={filtered} viewCenter={viewCenter} />
-            </div>
-          ) : (
-          <div className="explore-list-rows min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            {filtered.length === 0 && (seed.isFetching ? <div className="p-4"><Skeleton className="h-12 w-full" /></div> : (
-              <div className="flex flex-col items-center gap-3 p-6 text-center" role="status">
-                <SearchX className="size-5 text-muted-foreground" />
-                <p className="text-sm">{chargers.length === 0 ? t("explore.none_in_country") : t("explore.no_chargers")}</p>
-                {chargers.length === 0 ? <Button asChild variant="outline" className="min-h-11"><Link to="/become-host">{t("nav.become_host")}</Link></Button> : <Button variant="outline" className="min-h-11" onClick={clearFilters}>{t("explore.clear_filters")}</Button>}
-              </div>
-            ))}
-            {filtered.map((c) => (
-              <Button key={c.id} variant="ghost" onClick={() => selectCharger(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
-                {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
-                <span className="min-w-0 flex-1">
-                  <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
-                  {c.is_demo && <DemoTag className="explore-demo mt-1" />}
-                  {reports.has(c.id) && <span className="mt-1 block"><PowerStatusLine report={reports.get(c.id)} now={now} timeZone={c.opening.time_zone} /></span>}
-                  {lastWorked.has(c.id) && <span className="mt-1 block"><LastWorkedLine at={lastWorked.get(c.id)} now={now} /></span>}
-                  {!openIds.has(c.id) && <span className="explore-closed mt-1 block"><OpenStatusLine opening={c.opening} now={now} /></span>}
-                  <span className="mt-1 block text-xs text-muted-foreground">{c.is_available ? t("driver.available") : t("driver.busy")} · {Number(c.power_kw) > 0 && <>{c.power_kw} kW · </>}{t(`plugs.name_${c.connector}`)}</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{c.city && <>{c.city} · </>}{haversine(center, [Number(c.latitude), Number(c.longitude)]).toFixed(1)} km</span>
-                </span>
-                <span className="explore-price min-w-0 self-start text-end text-base font-bold text-primary"><bdi dir="ltr" className={c.is_available ? "" : "line-through"}>{formatUsd(c.price_per_kwh, c.currency)}</bdi><span className="block text-xs font-normal text-muted-foreground">/kWh</span></span>
-              </Button>
-            ))}
-          </div>
-          )}
-        </section>
-      )}
-      {chargers.length === 0 && !seed.isFetching && view === "map" && (
-        <div className="explore-card explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:end-5 sm:w-80" role="status">
-          <p className="text-sm font-semibold">{t("explore.none_in_country")}</p>
-          <Button asChild className="mt-2 min-h-11 w-full"><Link to="/become-host">{t("nav.become_host")}</Link></Button>
-        </div>
-      )}
-      <div className="explore-view-switch explore-floating absolute bottom-3 start-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label={t("explore.view")}>
-        <Button variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => switchView("map")} className="min-h-11 min-w-24 gap-2"><MapIcon className="size-4" />{t("explore.map")}</Button>
-        <Button variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => switchView("list")} className="min-h-11 min-w-24 gap-2"><List className="size-4" />{t("explore.list")}</Button>
       </div>
     </div>
   );
