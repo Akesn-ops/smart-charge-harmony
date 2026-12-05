@@ -13,7 +13,7 @@ export const Route = createFileRoute("/manifest.webmanifest")({
             name: APP_NAME,
             short_name: APP_NAME,
             description: "Find, book and pay for shared EV charging.",
-            start_url: "/app",
+            start_url: "/",
             scope: "/",
             display: "standalone",
             orientation: "portrait",

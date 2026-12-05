@@ -10,6 +10,6 @@ export function useSignOut() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    void navigate({ to: "/auth", replace: true });
+    void navigate({ to: "/", replace: true });
   };
 }
