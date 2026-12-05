@@ -1187,5 +1187,8 @@
   },
   "account": {
     "help": "Ayuda"
+  },
+  "cobrand": {
+    "production_by": "Una producción de"
   }
 }
