@@ -69,6 +69,14 @@
     "typical_charge": "Carga típica · 30 kWh"
   },
   "brand": "{{app}}",
+  "for_you": {
+    "hello": "Hola, {{name}}",
+    "hello_plain": "Hola",
+    "current_session": "Tu carga en curso",
+    "next_booking": "Tu próxima reserva",
+    "nearby": "Cargadores cerca de ti",
+    "see_map": "Ver el mapa"
+  },
   "nav": {
     "admin": "Admin",
     "explore": "Explorar",
