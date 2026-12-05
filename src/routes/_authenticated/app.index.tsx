@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Zap, Clock, Route as RouteIcon, Map as MapIcon, List, LocateFixed, MapPin, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Sparkles, Zap, Clock, Route as RouteIcon, ChevronUp, LocateFixed, MapPin, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { MapSearch } from "@/components/MapSearch";
 import { PowerStatusLine } from "@/components/PowerStatus";
 import { usePowerStatuses } from "@/hooks/usePowerStatuses";
@@ -80,7 +80,10 @@ function DriverExplore() {
   // Map centre the driver chose (search or pan); null until they do, so the AI never uses a country default.
   const [viewCenter, setViewCenter] = useState<[number, number] | null>(null);
   useEffect(() => { if (settings) { setCenter(settings.mapCenter); setViewCenter(null); } }, [settings?.code]);
-  const [view, setView] = useState<"map" | "list">("map");
+  // Phones: the list is a sheet over the map, collapsed to its header until opened.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Laptops: the charger under the pointer in the side list, lifted on the map.
+  const [hoveredId, setHoveredId] = useState<string>();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -149,16 +152,15 @@ function DriverExplore() {
   const selected = filtered.find((c) => c.id === selectedId);
 
   // A charger opens only on an explicit tap, with no competing panel.
-  const selectCharger = useCallback((id: string) => { setSelectedId(id); setView("map"); setFiltersOpen(false); setAiOpen(false); }, []);
-  const closeOverlays = useCallback(() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen(false); }, []);
+  const selectCharger = useCallback((id: string) => { setSelectedId(id); setSheetOpen(false); setFiltersOpen(false); setAiOpen(false); }, []);
+  const closeOverlays = useCallback(() => { setSelectedId(undefined); setFiltersOpen(false); setAiOpen(false); setSheetOpen(false); }, []);
   // The driver's position sorts the list by distance; the map itself already flew there.
   const onLocate = useCallback((point: [number, number]) => { setCenter(point); setViewCenter(point); }, []);
-  const switchView = (next: "map" | "list") => { setView(next); closeOverlays(); };
   const clearFilters = () => { setPoweredOnly(false); setOpenOnly(false); setConnectorFilter("all"); };
 
   const activeFilters = (poweredOnly ? 1 : 0) + (openOnly ? 1 : 0) + (connectorFilter !== "all" ? 1 : 0);
 
-  const searchBox = <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); closeOverlays(); setView("map"); }} />;
+  const searchBox = <MapSearch chargers={chargers} onSelect={(result) => { setCenter([result.latitude, result.longitude]); setViewCenter([result.latitude, result.longitude]); closeOverlays(); }} />;
   const filtersButton = (
     <Button variant="outline" onClick={() => { setSelectedId(undefined); setAiOpen(false); setFiltersOpen((v) => !v); }} aria-expanded={filtersOpen} className="explore-floating relative min-h-11 gap-2 rounded-lg bg-card px-3">
       <SlidersHorizontal className="size-4 shrink-0" /><span>{t("explore.filters")}</span>
@@ -204,7 +206,7 @@ function DriverExplore() {
         </div>
       ))}
       {filtered.map((c) => (
-        <Button key={c.id} variant="ghost" onClick={() => selectCharger(c.id)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
+        <Button key={c.id} variant="ghost" onClick={() => selectCharger(c.id)} onMouseEnter={() => setHoveredId(c.id)} onMouseLeave={() => setHoveredId(undefined)} onFocus={() => setHoveredId(c.id)} onBlur={() => setHoveredId(undefined)} aria-pressed={selected?.id === c.id} className={`explore-charger-row h-auto min-h-24 w-full gap-3 whitespace-normal rounded-none border-b border-border px-4 py-4 text-start hover:bg-muted ${selected?.id === c.id ? "bg-secondary" : "bg-card"}`}>
           {c.photo_url ? <img src={c.photo_url} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-md object-cover" /> : <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted"><Zap className="text-muted-foreground" /></span>}
           <span className="min-w-0 flex-1">
             <span className={`block break-words text-sm font-semibold ${c.is_available ? "" : "line-through"}`}>{c.name}</span>
@@ -240,7 +242,7 @@ function DriverExplore() {
       <div className="explore-map relative h-full min-h-0 overflow-hidden lg:rounded-xl lg:border lg:border-border">
         <div className="absolute inset-0">
           <Suspense fallback={<MapSkeleton label={t("driver.loading_map")} />}>
-            <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} locateOnOpen={settings?.bbox} onLocate={onLocate} />
+            <ChargerMap chargers={mapChargers} center={center} selectedId={selected?.id} onSelect={selectCharger} bottomPadding={80} onViewChange={setViewCenter} onMapClick={closeOverlays} locateOnOpen={settings?.bbox} onLocate={onLocate} highlightId={hoveredId} />
           </Suspense>
         </div>
         {/* Phone and tablet: search and filters float over the map. */}
@@ -269,26 +271,28 @@ function DriverExplore() {
             <Button variant={selected.is_demo ? "outline" : "default"} onClick={() => void navigate({ to: "/app/chargers/$id", params: { id: selected.id } })} className="mt-2 min-h-11 w-full">{selected.is_demo ? copy.details : t("driver.book")}</Button>
           </div>
         )}
-        {view === "list" && (
-          <section aria-label={copy.nearby} className="explore-list absolute inset-x-0 bottom-0 z-10 flex flex-col bg-background lg:hidden">
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
-              <h2 className="text-base font-semibold">{t("explore.list")}</h2>
-              {aiButton}
-            </div>
-            {listBody}
-          </section>
-        )}
-        {/* No chargers in the country yet: on phones a card under the search bar, clear of "Near me"; on laptops the side panel says it. */}
-        {chargers.length === 0 && !seed.isFetching && view === "map" && (
-          <div className="explore-empty explore-floating absolute inset-x-3 z-20 rounded-lg border border-border bg-card p-3 sm:inset-x-auto sm:start-5 sm:w-80 lg:hidden" role="status">
-            <p className="text-sm font-semibold">{t("explore.none_in_country")}</p>
-            <Button asChild className="mt-2 min-h-11 w-full"><Link to="/become-host">{t("nav.become_host")}</Link></Button>
+        {/* Phones and tablets: the list is a sheet over the map (Google Maps style); its header says how many chargers are near. */}
+        <section aria-label={copy.nearby} className={`explore-sheet absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl border-t border-border bg-background lg:hidden ${sheetOpen ? "explore-sheet-open" : ""}`}>
+          <span className="explore-sheet-grip" aria-hidden />
+          <div className="flex shrink-0 items-center gap-3 px-4 pb-2 pt-3">
+            {chargers.length === 0 && !seed.isFetching ? (
+              <>
+                <p className="min-w-0 flex-1 text-base font-semibold" role="status">{t("explore.none_in_country")}</p>
+                <Button asChild className="min-h-11"><Link to="/become-host">{t("nav.become_host")}</Link></Button>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={() => { setSelectedId(undefined); setFiltersOpen(false); setSheetOpen((v) => !v); }} aria-expanded={sheetOpen} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-start text-base font-semibold">
+                  <span className="truncate">{copy.nearby}</span>
+                  <span className="rounded-full bg-muted px-2 text-sm font-medium">{filtered.length}</span>
+                  <ChevronUp className={`ms-auto size-5 shrink-0 transition-transform ${sheetOpen ? "rotate-180" : ""}`} aria-hidden />
+                </button>
+                {sheetOpen && aiButton}
+              </>
+            )}
           </div>
-        )}
-        <div className="explore-view-switch explore-floating absolute bottom-3 start-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-lg border border-border bg-card p-1 lg:hidden" role="group" aria-label={t("explore.view")}>
-          <Button variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => switchView("map")} className="min-h-11 min-w-24 gap-2"><MapIcon className="size-4" />{t("explore.map")}</Button>
-          <Button variant={view === "list" ? "default" : "ghost"} aria-pressed={view === "list"} onClick={() => switchView("list")} className="min-h-11 min-w-24 gap-2"><List className="size-4" />{t("explore.list")}</Button>
-        </div>
+          {sheetOpen && listBody}
+        </section>
       </div>
     </div>
   );

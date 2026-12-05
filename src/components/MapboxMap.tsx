@@ -170,6 +170,7 @@ export default function MapboxMap({
   onMapClick,
   locateOnOpen,
   onLocate,
+  highlightId,
 }: {
   chargers: MapCharger[];
   center?: [number, number];
@@ -191,6 +192,8 @@ export default function MapboxMap({
   locateOnOpen?: [number, number, number, number];
   /** Called with [lat, lng] whenever the driver's position is found (on open or after tapping "Near me"). */
   onLocate?: (point: [number, number]) => void;
+  /** Charger the driver is pointing at in the list: its pin is lifted and shown even when zoomed out. */
+  highlightId?: string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = serviceLang(i18n.language);
@@ -376,6 +379,22 @@ export default function MapboxMap({
     };
       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargers, selectedId, onSelect, start, end, ready, stopIds.join(",")]);
+
+  // List hover: lift the matching pin without rebuilding the markers.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const far = map.getContainer().dataset.zoomLevel === "far";
+    for (const m of markersRef.current) {
+      const el = m.getElement() as HTMLElement;
+      if (!el.dataset.charger) continue;
+      const on = !!highlightId && el.dataset.charger === highlightId;
+      el.dataset.hovered = String(on);
+      el.style.zIndex = on ? "6" : "2";
+      if (on) el.style.visibility = "";
+      else if (far && el.dataset.selected !== "true" && el.dataset.stop !== "true") el.style.visibility = "hidden";
+    }
+  }, [highlightId, chargers, ready]);
 
   // Route + camera.
   useEffect(() => {
