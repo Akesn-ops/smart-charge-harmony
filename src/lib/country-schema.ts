@@ -14,6 +14,8 @@ export const CountrySchema = z.object({
   search_bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
   mapbox_country_filter: z.string().regex(/^[a-z]{2}(,[a-z]{2})*$/),
   support_whatsapp: z.string().regex(/^\d{6,15}$|^$/),
+  // Support inbox for the country (SUP-01); missing until that column exists.
+  support_email: z.string().max(254).optional(),
   secondary_currency: z.object({ code: z.string(), ratePerPrimary: z.number().positive() }).nullable(),
   cities: z.array(z.object({ name: z.string(), coords: z.tuple([z.number(), z.number()]) })),
   platform_fee_rate: z.number().min(0).max(1),

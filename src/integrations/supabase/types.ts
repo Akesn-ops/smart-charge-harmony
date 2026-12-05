@@ -465,6 +465,7 @@ export type Database = {
           secondary_rate_updated_at: string | null
           secondary_rate_updated_by: string | null
           support_whatsapp: string
+          support_email?: string
           time_zone: string
           wallet_enabled: boolean
         }
@@ -489,6 +490,7 @@ export type Database = {
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
           support_whatsapp?: string
+          support_email?: string
           time_zone?: string
           wallet_enabled?: boolean
         }
@@ -513,6 +515,7 @@ export type Database = {
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
           support_whatsapp?: string
+          support_email?: string
           time_zone?: string
           wallet_enabled?: boolean
         }
