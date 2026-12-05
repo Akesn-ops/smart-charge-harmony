@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { inScope, requireAdmin, restrictToScope } from "./admin-scope";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { withinCountry, type CountrySettings } from "./country";
@@ -451,32 +452,26 @@ export const getHostMoney = createServerFn({ method: "GET" })
     return { payments, payouts };
   });
 
-async function assertAdmin(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  supabase: any,
-  userId: string,
-) {
-  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error || data !== true) throw new Error("Not authorized");
-}
+/** Admin check for this file; returns the admin's countries (null = all). */
+const assertAdmin = requireAdmin;
 
 /** Admin badge count: chargers waiting for approval. */
 export const adminPendingChargerCount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
-    const { count, error } = await context.supabase
+    const scope = await assertAdmin(context.supabase, context.userId);
+    const { count, error } = await restrictToScope(context.supabase
       .from("chargers")
       .select("id", { count: "exact", head: true })
-      .eq("approval_status", "pending");
+      .eq("approval_status", "pending"), scope);
     if (error) throw new Error(error.message);
     // needs_rereview_at has no browser grant, so it is counted with the service client after the admin check.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { count: changed, error: changedError } = await supabaseAdmin
+    const { count: changed, error: changedError } = await restrictToScope(supabaseAdmin
       .from("chargers")
       .select("id", { count: "exact", head: true })
       .eq("approval_status", "approved")
-      .not("needs_rereview_at", "is", null);
+      .not("needs_rereview_at", "is", null), scope);
     if (changedError) throw new Error(changedError.message);
     return { pending: (count ?? 0) + (changed ?? 0) };
   });
@@ -485,12 +480,12 @@ export const adminPendingChargerCount = createServerFn({ method: "GET" })
 export const listPendingChargers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await restrictToScope(supabaseAdmin
       .from("chargers")
       .select("id,host_id,name,description,address,city,country,latitude,longitude,connector,power_kw,price_per_kwh,currency,photo_url,created_at")
-      .eq("approval_status", "pending")
+      .eq("approval_status", "pending"), scope)
       .order("created_at", { ascending: true })
       .limit(100);
     if (error) throw new Error(error.message);
@@ -541,8 +536,11 @@ export const reviewCharger = createServerFn({ method: "POST" })
       .parse(raw),
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: target, error: targetError } = await supabaseAdmin.from("chargers").select("country").eq("id", data.id).maybeSingle();
+    if (targetError) throw new Error(targetError.message);
+    if (!target || !inScope(scope, target.country)) throw new Error("Not authorized");
     const { data: row, error } = await supabaseAdmin
       .from("chargers")
       .update({
@@ -564,13 +562,13 @@ export const reviewCharger = createServerFn({ method: "POST" })
 export const listRereviewChargers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await restrictToScope(supabaseAdmin
       .from("chargers")
       .select("id,name,address,city,country,photo_url,connector,power_kw,price_per_kwh,needs_rereview_at")
       .eq("approval_status", "approved")
-      .not("needs_rereview_at", "is", null)
+      .not("needs_rereview_at", "is", null), scope)
       .order("needs_rereview_at", { ascending: true })
       .limit(100);
     if (error) throw new Error(error.message);
@@ -603,9 +601,9 @@ export const markChargerReviewed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("chargers").update({ needs_rereview_at: null }).eq("id", data.id);
+    const { error } = await restrictToScope(supabaseAdmin.from("chargers").update({ needs_rereview_at: null }).eq("id", data.id), scope);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

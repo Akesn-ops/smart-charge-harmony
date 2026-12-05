@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CountrySettingsEditor } from "@/components/CountrySettingsEditor";
-import { getAccountCountries, listCurrencyRates, setCurrencyRate } from "@/lib/countries.functions";
+import { getAccountCountries, getMyAdminScope, listCurrencyRates, setCurrencyRate } from "@/lib/countries.functions";
+import { visibleCountries } from "@/lib/admin-scope";
 import { APP_NAME } from "@/lib/brand";
 import { friendlyError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format-date";
@@ -34,7 +35,13 @@ export function AdminSettings() {
   const listFn = useServerFn(listCurrencyRates);
   const rates = useQuery({ queryKey: ["admin-currency-rates"], queryFn: () => listFn() });
   const countriesFn = useServerFn(getAccountCountries);
-  const countries = useQuery({ queryKey: ["admin-countries"], queryFn: () => countriesFn() });
+  const scopeFn = useServerFn(getMyAdminScope);
+  // A regional admin manages only their own countries; a global admin sees all.
+  const countries = useQuery({ queryKey: ["admin-countries"], queryFn: async () => {
+    const [rows, { countries: scope }] = await Promise.all([countriesFn(), scopeFn()]);
+    const allowed = new Set(visibleCountries(scope, rows.map(r => r.code)));
+    return rows.filter(r => allowed.has(r.code));
+  } });
   const withRate = rates.data?.filter((r) => r.secondary) ?? [];
   return (
     <main className="admin-screen mx-auto w-full max-w-4xl flex-1 px-4 py-6 lg:py-10">
