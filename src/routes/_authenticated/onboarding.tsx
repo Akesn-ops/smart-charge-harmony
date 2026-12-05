@@ -38,9 +38,10 @@ function Onboarding() {
   const isHost = roles.data?.includes("host") ?? false;
   useEffect(() => {
     if (!account.data?.intent || !roles.data) return;
-    const home = intentDestination(account.data.intent, isHost);
-    const compatible = redirect && (redirect.startsWith(home === "/app" ? "/app" : "/host") || (redirect.startsWith("/admin") && roles.data.includes("admin")));
-    void navigate({ href: compatible ? redirect : home, replace: true });
+    // Returning people land on Home and go on from there; a link they were following still wins.
+    const mode = intentDestination(account.data.intent, isHost);
+    const compatible = redirect && (redirect.startsWith(mode === "/app" ? "/app" : "/host") || (redirect.startsWith("/admin") && roles.data.includes("admin")));
+    void navigate({ href: compatible ? redirect : "/", replace: true });
   }, [account.data, roles.data, isHost, redirect, navigate]);
   const save = useMutation({
     mutationFn: (intent: AccountIntent) => saveFn({ data: { intent } }),

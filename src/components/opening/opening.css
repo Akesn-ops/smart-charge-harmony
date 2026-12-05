@@ -18,6 +18,8 @@
 .opening-page .opening-language { background: transparent; color: var(--opening-hero-text); box-shadow: none; font-size: 11px; padding: 4px 7px; height: 30px; border-radius: 5px; }
 .opening-page .opening-language[aria-pressed=true] { background: var(--opening-hero-heading); color: var(--opening-hero-bg); }
 .opening-signin { font-size: 13px; font-weight: 600; }
+.opening-signed-in { display: flex; align-items: center; gap: 16px; }
+.opening-signed-in .opening-signin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .opening-hero-content { position: relative; z-index: 2; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; min-height: 560px; gap: 50px; padding-block: 35px 25px; }
 .opening-live { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--opening-dark); color: var(--opening-white); padding: 9px 15px; border-radius: 30px; font-size: 12px; }
 .opening-dot { display: inline-block; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--opening-grey); }
@@ -119,7 +121,7 @@
  .opening-container { width: calc(100% - 40px); }
  .opening-header { padding-block: 18px; gap: 8px; }
  .opening-header-actions { gap: 0; }
- .opening-signin { display: none; }
+ .opening-signin, .opening-signed-in .opening-signin { display: none; }
  .opening-brand { gap: 5px; }
  .opening-brand-name { font-size: 20px; }
  .opening-brand-icon { width: 30px; flex-shrink: 0; }

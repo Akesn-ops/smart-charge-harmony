@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 export type NavigationItem = { to: string; label: string; icon: LucideIcon; hash?: string; count?: number; active?: boolean };
 
 /** Shared presentation only: authentication, permissions and actions stay in AppHeader. */
-export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, language, help, modeSwitch, signOut, modeLabel, menuIcon: MenuIcon = UserRound, menuLabel }: {
+export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, language, help, modeSwitch, signOut, modeLabel, menuIcon: MenuIcon = UserRound, menuLabel, menuName, menuInitials }: {
   mainLinks: NavigationItem[];
   adminLinks: NavigationItem[];
   accountLinks: NavigationItem[];
@@ -21,6 +21,10 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
   modeLabel?: string;
   menuIcon?: LucideIcon;
   menuLabel?: string;
+  /** The signed-in person's name, shown at the top of the menu. */
+  menuName?: string;
+  /** Their initials, shown on the menu button instead of an icon. */
+  menuInitials?: string;
 }) {
   const { t, i18n } = useTranslation();
   const dir = i18n.language.startsWith("ar") ? "rtl" : "ltr";
@@ -46,8 +50,9 @@ export function SignedInNavigation({ mainLinks, adminLinks, accountLinks, bell, 
           </DropdownMenu>}
           {bell}
           <DropdownMenu dir={dir}>
-            <DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="size-11 shrink-0 rounded-full bg-secondary" aria-label={menuLabel ?? t("contact.cat_account")} title={menuLabel ?? t("contact.cat_account")}><MenuIcon className="size-5" /></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="size-11 shrink-0 rounded-full bg-secondary text-sm font-semibold" aria-label={menuLabel ?? t("contact.cat_account")} title={menuName || menuLabel || t("contact.cat_account")}>{menuInitials ? menuInitials : <MenuIcon className="size-5" />}</Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} className="app-account-menu w-[min(288px,calc(100vw-24px))] p-2">
+              {menuName && <p className="truncate px-3 pt-2 text-sm font-semibold">{menuName}</p>}
               {modeLabel && <p className="px-3 py-2 text-sm font-semibold text-primary">{modeLabel}</p>}
                {accountLinks.map(link => <MenuLink key={link.to} link={link} />)}
               {help && <div className="app-menu-help">{help}</div>}
