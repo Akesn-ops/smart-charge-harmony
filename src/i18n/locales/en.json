@@ -69,6 +69,14 @@
     "typical_charge": "Typical charge · 30 kWh"
   },
   "brand": "{{app}}",
+  "for_you": {
+    "hello": "Hi, {{name}}",
+    "hello_plain": "Hi",
+    "current_session": "Your charge in progress",
+    "next_booking": "Your next booking",
+    "nearby": "Chargers near you",
+    "see_map": "See the map"
+  },
   "nav": {
     "admin": "Admin",
     "explore": "Explore",
@@ -1187,13 +1195,5 @@
   },
   "account": {
     "help": "Help"
-  },
-  "for_you": {
-    "hello": "Hi, {{name}}",
-    "hello_plain": "Hi",
-    "current_session": "Your charge in progress",
-    "next_booking": "Your next booking",
-    "nearby": "Chargers near you",
-    "see_map": "See the map"
   }
 }

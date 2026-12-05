@@ -20,6 +20,25 @@
 .opening-signin { font-size: 13px; font-weight: 600; }
 .opening-signed-in { display: flex; align-items: center; gap: 16px; }
 .opening-signed-in .opening-signin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+/* Signed-in Home: greeting, booking in progress, nearest chargers. */
+.for-you { display: grid; gap: 18px; }
+.for-you-title { font-size: 30px; }
+.for-you-next { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: var(--opening-dark); color: var(--opening-white); }
+.for-you-next svg { color: var(--opening-cyan); }
+.for-you-next strong { font-size: 15px; }
+.for-you-next span span { font-size: 13px; opacity: .8; }
+.for-you-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.for-you-heading h3 { font-size: 20px; }
+.for-you-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; }
+.for-you-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
+.for-you-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--card); transition: box-shadow .15s ease; }
+.for-you-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, .08); }
+.for-you-card img, .for-you-card-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.for-you-card-art { display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); }
+.for-you-card-body { display: grid; gap: 4px; padding: 14px 16px 16px; font-size: 13px; color: var(--muted-foreground); }
+.for-you-card-body strong { font-size: 15px; color: var(--foreground); }
+.for-you-price { color: var(--foreground); font-weight: 600; }
+.for-you-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border: 1px dashed var(--border); border-radius: 14px; }
 .opening-hero-content { position: relative; z-index: 2; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; min-height: 560px; gap: 50px; padding-block: 35px 25px; }
 .opening-live { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--opening-dark); color: var(--opening-white); padding: 9px 15px; border-radius: 30px; font-size: 12px; }
 .opening-dot { display: inline-block; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--opening-grey); }
@@ -209,22 +228,3 @@
 .opening-akesn { display: inline-flex; align-items: center; }
 .opening-akesn-logo { width: 72px; height: auto; display: block; }
 
-/* Signed-in Home: greeting, booking in progress, nearest chargers. */
-.for-you { display: grid; gap: 18px; }
-.for-you-title { font-size: 30px; }
-.for-you-next { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: var(--opening-dark); color: var(--opening-white); }
-.for-you-next svg { color: var(--opening-cyan); }
-.for-you-next strong { font-size: 15px; }
-.for-you-next span span { font-size: 13px; opacity: .8; }
-.for-you-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.for-you-heading h3 { font-size: 20px; }
-.for-you-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; }
-.for-you-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
-.for-you-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--card); transition: box-shadow .15s ease; }
-.for-you-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, .08); }
-.for-you-card img, .for-you-card-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.for-you-card-art { display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); }
-.for-you-card-body { display: grid; gap: 4px; padding: 14px 16px 16px; font-size: 13px; color: var(--muted-foreground); }
-.for-you-card-body strong { font-size: 15px; color: var(--foreground); }
-.for-you-price { color: var(--foreground); font-weight: 600; }
-.for-you-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border: 1px dashed var(--border); border-radius: 14px; }
