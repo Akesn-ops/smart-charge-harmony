@@ -1,12 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { restrictToScope, requireAdmin } from "./admin-scope";
 export const listAdminPaymentSessions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("Not authorized");
+    // Regional admins see only sessions on chargers of their countries.
+    const scope = await requireAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("charging_sessions").select("id,payment_method,final_cost,currency,status,created_at,chargers(name)").eq("status", "settled").order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await restrictToScope(
+      supabaseAdmin.from("charging_sessions").select(scope === null ? "id,payment_method,final_cost,currency,status,created_at,chargers(name)" : "id,payment_method,final_cost,currency,status,created_at,chargers!inner(name,country)").eq("status", "settled"),
+      scope,
+      "chargers.country",
+    ).order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return (data ?? []) as unknown as { id: string; payment_method: string | null; final_cost: number | null; currency: string; status: string; created_at: string; chargers: { name: string } | null }[];
   });

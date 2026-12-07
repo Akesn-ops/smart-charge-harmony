@@ -1,14 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "./admin-scope";
 import { z } from "zod";
 import { MIN_TOP_UP, roundMoney } from "@/lib/country";
 
 export const MAX_TOP_UP = 5000;
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+/** Wallet top-ups have no country yet, so only global admins handle them (the wallet is off everywhere today). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function assertAdmin(supabase: any, userId: string) {
-  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error || data !== true) throw new Error("Not authorized");
+  const scope = await requireAdmin(supabase, userId);
+  if (scope !== null) throw new Error("Not authorized");
 }
 
 export const requestTopUp = createServerFn({ method: "POST" })

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { inScope, requireAdmin } from "./admin-scope";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { POWER_FRESHNESS_MS } from "@/lib/power-status";
 
@@ -83,11 +84,8 @@ export function utcDay(ms: number) {
 export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleError || isAdmin !== true) throw new Error("Not authorized");
+    // Regional admins see only their countries' rows and totals.
+    const scope = await requireAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const nowMs = Date.now();
@@ -328,12 +326,25 @@ export const getAdminOverview = createServerFn({ method: "GET" })
           ? -1
           : a.code.localeCompare(b.code),
     );
+    const shown = scope === null ? list : list.filter((c) => inScope(scope, c.code));
+    const shownDaily =
+      scope === null
+        ? series(daily)
+        : series(
+            shown.reduce((sum, c) => {
+              for (const [d, p] of dailyByCountry.get(c.code) ?? []) {
+                const cur = sum.get(d) ?? { bookings: 0, sessions: 0 };
+                sum.set(d, { bookings: cur.bookings + p.bookings, sessions: cur.sessions + p.sessions });
+              }
+              return sum;
+            }, new Map<string, { bookings: number; sessions: number }>()),
+          );
     return {
       generatedAt: new Date(nowMs).toISOString(),
-      countries: list,
-      daily: series(daily),
+      countries: shown,
+      daily: shownDaily,
       dailyByCountry: Object.fromEntries(
-        list.map((c) => [c.code, series(dailyByCountry.get(c.code))]),
+        shown.map((c) => [c.code, series(dailyByCountry.get(c.code))]),
       ) as Record<string, DailyPoint[]>,
       skipped: (Object.keys(source) as (WindowMetric | NowMetric)[]).filter((k) => !ready(k)),
     };
