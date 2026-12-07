@@ -26,6 +26,7 @@ export function CountrySettingsEditor({ country }: { country: CountryRecord & { 
   const [secRate, setSecRate] = useState(country.secondary_currency ? String(country.secondary_currency.ratePerPrimary) : "");
   const [timeZone, setTimeZone] = useState(country.time_zone ?? "");
   const [whatsapp, setWhatsapp] = useState(country.support_whatsapp);
+  const [email, setEmail] = useState(country.support_email ?? "");
   const [methods, setMethods] = useState(country.payment_methods.join(", "));
   const [center, setCenter] = useState(country.map_center.join(", "));
   const [zoom, setZoom] = useState(String(country.map_zoom));
@@ -48,6 +49,8 @@ export function CountrySettingsEditor({ country }: { country: CountryRecord & { 
         secondary_currency: secCode.trim() ? { code: secCode.trim().toUpperCase(), ratePerPrimary: Number(secRate) } : null,
         time_zone: timeZone.trim(),
         support_whatsapp: whatsapp.trim(),
+        // Sent only once the column exists (SUP-01 SQL), so saving keeps working before it.
+        ...(country.support_email !== undefined ? { support_email: email.trim() } : {}),
         payment_methods: methods.split(",").map((m) => m.trim()).filter(Boolean),
         map_center: nums(center),
         map_zoom: Number(zoom),
@@ -83,6 +86,7 @@ export function CountrySettingsEditor({ country }: { country: CountryRecord & { 
       <label className="flex min-h-12 items-center gap-3 text-sm font-medium"><input type="checkbox" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />{t("admin_country.is_open")}</label>
       <div className="grid gap-3 lg:grid-cols-2">
         {field("wa", t("admin_country.whatsapp"), whatsapp, setWhatsapp, "ltr")}
+        {country.support_email !== undefined && field("email", t("admin_country.support_email"), email, setEmail, "ltr")}
         {field("methods", t("admin_country.payment_methods"), methods, setMethods)}
       </div>
       <Accordion type="single" collapsible><AccordionItem value="advanced" className="border-0"><AccordionTrigger className="text-start">{t("admin_space.advanced")}</AccordionTrigger><AccordionContent className="space-y-4">

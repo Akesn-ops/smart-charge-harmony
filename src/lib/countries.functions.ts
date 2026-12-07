@@ -32,6 +32,7 @@ export const CountrySettingsInput = z.object({
   secondary_currency: z.object({ code: z.string().regex(/^[A-Z]{3}$/), ratePerPrimary: z.number().positive().max(1e9) }).nullable(),
   time_zone: z.string().trim().min(1).max(64).refine(isIanaZone, "Invalid time zone"),
   support_whatsapp: z.string().regex(/^\d{6,15}$|^$/),
+  support_email: z.union([z.literal(""), z.string().trim().email().max(254)]).optional(),
   payment_methods: z.array(z.string().trim().min(1).max(60)).max(20),
   map_center: z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)]),
   map_zoom: z.number().min(0).max(20),

@@ -7,7 +7,7 @@ export type CountrySettings = {
   code: string; name: string; names: Record<string, string>; isOpen: boolean; walletEnabled: boolean;
   currency: string; secondaryCurrency?: { code: string; ratePerPrimary: number };
   mapCenter: [number, number]; mapZoom: number; bbox: [number, number, number, number];
-  mapboxCountryFilter: string; supportWhatsapp: string;
+  mapboxCountryFilter: string; supportWhatsapp: string; supportEmail: string;
   cities: { name: string; coords: [number, number] }[];
   defaultLanguage: AppLanguage; languages: AppLanguage[];
   platformFeeRate: number; avgPricePerKwh: number; paymentMethods: string[];
@@ -17,7 +17,7 @@ export function countrySettings(row: CountryRecord): CountrySettings {
   return { code: row.code, name: row.names.en ?? row.code, names: row.names, isOpen: row.is_open,
     currency: row.currency, secondaryCurrency: row.secondary_currency ?? undefined,
     mapCenter: row.map_center, mapZoom: row.map_zoom, bbox: row.search_bbox,
-    mapboxCountryFilter: row.mapbox_country_filter, supportWhatsapp: row.support_whatsapp,
+    mapboxCountryFilter: row.mapbox_country_filter, supportWhatsapp: row.support_whatsapp, supportEmail: row.support_email ?? "",
     cities: row.cities, defaultLanguage: row.default_language, languages: row.languages,
     platformFeeRate: row.platform_fee_rate, avgPricePerKwh: row.avg_price_per_kwh,
     walletEnabled: row.wallet_enabled, timeZone: row.time_zone, paymentMethods: [...row.payment_methods.filter(m => m !== "wallet"), ...(row.wallet_enabled ? ["wallet"] : [])] };
