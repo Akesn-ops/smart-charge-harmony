@@ -56,12 +56,6 @@ export default function LocationPicker({
           <PinMap lat={value.latitude} lng={value.longitude} onDrag={onDrag} />
         </Suspense>
       </ClientOnly>
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-        <span className="text-muted-foreground">{t("host.form.coords")}</span>
-        <span dir="ltr" className="font-bold">
-          {value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}
-        </span>
-      </div>
       {centre && (
         <p role="alert" className="rounded-xl border border-warning/50 bg-warning/15 p-2 text-xs text-warning">
           {t("host.form.pin_required")}

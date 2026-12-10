@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PaymentMethodsChoices } from "@/components/PaymentMethods";
 import { useServerFn } from "@tanstack/react-start";
 import { ChargerPhotosEditor, type EditablePhoto } from "@/components/ChargerPhotosEditor";
@@ -10,7 +10,6 @@ import { saveChargerDetails } from "@/lib/charger-details.functions";
 import { setChargerPaymentMethods } from "@/lib/payment-methods.functions";
 import { setChargerHours } from "@/lib/charger-hours.functions";
 import { toast } from "sonner";
-import { suggestDynamicPrice } from "@/lib/ai.functions";
 import { createCharger } from "@/lib/chargers.functions";
 import { CheckPhotoSlot } from "@/components/CheckPhotoSlot";
 import { ConnectorPicker } from "@/components/ConnectorPicker";
@@ -18,7 +17,7 @@ import { plugPowerWarning } from "@/lib/charger-checks";
 import type { UploadedPhoto } from "@/lib/charger-photo-upload";
 import { Tag, Zap } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
-import { AVG_LOCAL_PRICE_PER_KWH, CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, formatUsd, isCityCentre } from "@/lib/country";
+import { CITIES, CITY_COORDS, COUNTRY_CODE, COUNTRY_NAME, CURRENCY, formatUsd, isCityCentre } from "@/lib/country";
 import LocationPicker, { type PickedLocation } from "@/components/LocationPicker";
 import { useCountry } from "@/components/CountryProvider";
 import { APP_NAME } from "@/lib/brand";
@@ -26,6 +25,7 @@ import { friendlyError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { WEEKDAYS, hoursProblem, type HoursRange } from "@/lib/opening-hours";
 import { markHoursConfirmed } from "@/lib/host-kit";
+import { priceStep } from "@/lib/price-step";
 
 type ConnectorType = Database["public"]["Enums"]["connector_type"];
 const STEPS = ["s_location", "s_charger", "s_photos", "s_price", "s_hours", "s_review"] as const;
@@ -44,12 +44,6 @@ export const Route = createFileRoute("/_authenticated/host/new")({
   component: NewCharger,
 });
 
-function parsePrice(text: string): number | null {
-  const match = text.match(/[\d.,]+/);
-  if (!match) return null;
-  const num = Number(match[0].replace(/,/g, ""));
-  return Number.isFinite(num) && num > 0 ? num : null;
-}
 
 const inputCls = "min-h-12 w-full rounded-md border border-border bg-background px-3 text-base focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -78,7 +72,8 @@ function NewCharger() {
   const [checkedPower, setCheckedPower] = useState("");
   const [accessNote, setAccessNote] = useState("");
   const [methods, setMethods] = useState<string[]>([]);
-  const [always, setAlways] = useState(true);
+  // Most home chargers are not open all night, so the host starts from set hours and can switch to 24 h.
+  const [always, setAlways] = useState(false);
   const [openDays, setOpenDays] = useState<number[]>([...WEEKDAYS]);
   const [opens, setOpens] = useState("08:00");
   const [closes, setCloses] = useState("22:00");
@@ -88,14 +83,8 @@ function NewCharger() {
 
   const ranges: HoursRange[] = always ? [] : openDays.map((weekday) => ({ weekday, opens, closes }));
 
-  const priceFn = useServerFn(suggestDynamicPrice);
-  const priceSuggestion = useMutation({
-    mutationFn: () => priceFn({ data: { city, power_kw: powerKw, connector, avgLocalPrice: AVG_LOCAL_PRICE_PER_KWH } }),
-    onSuccess: (data) => {
-      const parsed = parsePrice(data.text);
-      if (parsed) setPrice(parsed);
-    },
-  });
+  const priceUnit = priceStep(CURRENCY);
+  const usualPrice = settings?.avgPricePerKwh ?? 0;
 
   const problemFor = (i: number): string | null => {
     if (i === 0) {
@@ -110,7 +99,7 @@ function NewCharger() {
       if (!photos[0]) return t("host_flow.err_parking_photo");
       if (!plate) return t("host_flow.err_plate_photo");
     }
-    if (i === 3 && !(price >= 0.01)) return t("host_flow.err_price");
+    if (i === 3 && !(price >= priceUnit)) return t("host_flow.err_price");
     if (i === 4 && !always) {
       if (openDays.length === 0) return t("hours.invalid");
       const p = hoursProblem(ranges);
@@ -207,8 +196,7 @@ function NewCharger() {
         noValidate
       >
         {step === 0 && <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("host.form.city")}>
+          <Field label={t("host.form.city")}>
               <select value={city} onChange={(e) => {
                 const next = e.target.value;
                 setCity(next);
@@ -220,11 +208,7 @@ function NewCharger() {
               }} className={inputCls}>
                 {CITIES.map((c) => <option key={c.name}>{c.name}</option>)}
               </select>
-            </Field>
-            <Field label={t("host.form.country")}>
-              <div className="flex min-h-12 items-center rounded-md border border-border bg-muted px-3 text-base text-muted-foreground">{COUNTRY_NAME}</div>
-            </Field>
-          </div>
+          </Field>
           <LocationPicker value={loc} onChange={setLoc} />
         </>}
 
@@ -259,16 +243,10 @@ function NewCharger() {
         </>}
 
         {step === 3 && <>
-          <Field label={t("host.form.price")}>
-            <input type="number" inputMode="decimal" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(Number(e.target.value))} className={inputCls} dir="ltr" />
+          <Field label={t("host.form.price_in", { currency: CURRENCY })}>
+            <input type="number" inputMode={priceUnit < 1 ? "decimal" : "numeric"} min={priceUnit} step={priceUnit} value={price} onChange={(e) => setPrice(Number(e.target.value))} className={inputCls} dir="ltr" />
           </Field>
-          <div className="rounded-lg border border-border bg-muted p-4">
-            <Button type="button" variant="outline" onClick={() => priceSuggestion.mutate()} disabled={priceSuggestion.isPending} className="min-h-12 w-full">
-              <Sparkles className="size-4" />{priceSuggestion.isPending ? t("host.form.calculating") : t("host.form.ai_suggested")}
-            </Button>
-            {priceSuggestion.data?.text && <p className="mt-3 text-sm font-semibold text-primary">{priceSuggestion.data.text}</p>}
-            {priceSuggestion.error && <p role="alert" className="mt-3 text-sm text-destructive">{friendlyError(priceSuggestion.error, t)}</p>}
-          </div>
+          {usualPrice > 0 && <p className="text-sm text-muted-foreground">{t("host.form.usual_price", { country: COUNTRY_NAME, price: formatUsd(usualPrice) })}</p>}
           <PaymentMethodsChoices methods={methods} allowed={settings?.paymentMethods ?? []} onChange={setMethods} disabled={create.isPending} />
         </>}
 
