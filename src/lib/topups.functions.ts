@@ -1,17 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAdmin } from "./admin-scope";
+import { topUpInScope, topUpOwners } from "./topup-scope";
 import { z } from "zod";
 import { MIN_TOP_UP, roundMoney } from "@/lib/country";
 
 export const MAX_TOP_UP = 5000;
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-/** Wallet top-ups have no country yet, so only global admins handle them (the wallet is off everywhere today). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function assertAdmin(supabase: any, userId: string) {
-  const scope = await requireAdmin(supabase, userId);
-  if (scope !== null) throw new Error("Not authorized");
-}
 
 export const requestTopUp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -64,7 +58,7 @@ export const approveTopUp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await requireAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: req, error: rErr } = await supabaseAdmin
       .from("top_up_requests")
@@ -72,6 +66,8 @@ export const approveTopUp = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
     if (rErr || !req) throw new Error("Top-up request not found");
+    const owners = await topUpOwners(supabaseAdmin, scope, [req.user_id]);
+    if (!topUpInScope(scope, owners.get(req.user_id), req.currency)) throw new Error("Not authorized");
     if (req.status !== "pending") throw new Error("Top-up request is not pending");
 
     const { data: wallet, error: wErr } = await supabaseAdmin
@@ -121,14 +117,23 @@ export const approveTopUp = createServerFn({ method: "POST" })
 export const listPendingTopUps = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
+    const scope = await requireAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("top_up_requests")
       .select("id,user_id,amount,currency,notes,status,created_at")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(200);
+    if (scope !== null) {
+      // Narrow by currency before the limit, so requests elsewhere cannot crowd out this admin's own.
+      const { data: countries, error: countryError } = await supabaseAdmin.from("countries").select("currency").in("code", [...scope]);
+      if (countryError) throw new Error(countryError.message);
+      query = query.in("currency", (countries ?? []).map((c) => c.currency));
+    }
+    const { data, error } = await query;
     if (error) throw new Error(error.message);
-    return data ?? [];
+    const rows = data ?? [];
+    const owners = await topUpOwners(supabaseAdmin, scope, rows.map((r) => r.user_id));
+    return rows.filter((r) => topUpInScope(scope, owners.get(r.user_id), r.currency));
   });
