@@ -106,6 +106,20 @@
       "when": 1794692916381,
       "tag": "0014_profiles_allow_spanish_language",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798054399466,
+      "tag": "0015_sup_01_support_email_by_country",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798054423171,
+      "tag": "0016_pay_01_mercadopago_sandbox",
+      "breakpoints": true
     }
   ]
 }

@@ -503,6 +503,7 @@ export type Database = {
           secondary_currency: Json | null
           secondary_rate_updated_at: string | null
           secondary_rate_updated_by: string | null
+          support_email: string
           support_whatsapp: string
           time_zone: string
           wallet_enabled: boolean
@@ -528,6 +529,7 @@ export type Database = {
           secondary_currency?: Json | null
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
+          support_email?: string
           support_whatsapp?: string
           time_zone?: string
           wallet_enabled?: boolean
@@ -552,6 +554,7 @@ export type Database = {
           secondary_currency?: Json | null
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
+          support_email?: string
           support_whatsapp?: string
           time_zone?: string
           wallet_enabled?: boolean
@@ -660,6 +663,154 @@ export type Database = {
           utm_source?: string | null
         }
         Relationships: []
+      }
+      mp_oauth_states: {
+        Row: {
+          country: string
+          created_at: string
+          state: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          country: string
+          created_at?: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_oauth_states_country_fkey"
+            columns: ["country"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      mp_payments: {
+        Row: {
+          amount: number
+          charger_id: string | null
+          country: string
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          live_mode: boolean
+          marketplace_fee: number
+          payment_id: string | null
+          preference_id: string | null
+          seller_id: string
+          status: string
+          status_detail: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          charger_id?: string | null
+          country: string
+          created_at?: string
+          created_by: string
+          currency: string
+          id?: string
+          live_mode?: boolean
+          marketplace_fee?: number
+          payment_id?: string | null
+          preference_id?: string | null
+          seller_id: string
+          status?: string
+          status_detail?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          charger_id?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          live_mode?: boolean
+          marketplace_fee?: number
+          payment_id?: string | null
+          preference_id?: string | null
+          seller_id?: string
+          status?: string
+          status_detail?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_payments_charger_id_fkey"
+            columns: ["charger_id"]
+            isOneToOne: false
+            referencedRelation: "chargers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mp_payments_country_fkey"
+            columns: ["country"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      mp_seller_accounts: {
+        Row: {
+          access_token: string
+          country: string
+          created_at: string
+          expires_at: string | null
+          live_mode: boolean
+          mp_user_id: number
+          public_key: string | null
+          refresh_token: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_token: string
+          country: string
+          created_at?: string
+          expires_at?: string | null
+          live_mode?: boolean
+          mp_user_id: number
+          public_key?: string | null
+          refresh_token?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          country?: string
+          created_at?: string
+          expires_at?: string | null
+          live_mode?: boolean
+          mp_user_id?: number
+          public_key?: string | null
+          refresh_token?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_seller_accounts_country_fkey"
+            columns: ["country"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -1256,6 +1407,7 @@ export type Database = {
           secondary_currency: Json | null
           secondary_rate_updated_at: string | null
           secondary_rate_updated_by: string | null
+          support_email: string
           support_whatsapp: string
           time_zone: string
           wallet_enabled: boolean
