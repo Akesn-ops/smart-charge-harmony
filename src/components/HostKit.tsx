@@ -87,7 +87,7 @@ export function SetupChecklist({
         approvalStatus === "rejected" ? (
           edit("", t("host_kit.approval_rejected"))
         ) : (
-          <span className="shrink-0 font-mono text-[10px] uppercase text-muted-foreground">{t("host_kit.approval_pending")}</span>
+          <span className="shrink-0 text-sm text-muted-foreground">{t("host_kit.approval_pending")}</span>
         ),
     },
   ];
