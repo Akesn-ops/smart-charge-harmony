@@ -19,6 +19,7 @@ export type Database = {
           deleted_on: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           deleted_on?: string
           id?: string
@@ -35,6 +36,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           intent: string
           updated_at?: string
@@ -47,12 +49,40 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_countries: {
+        Row: {
+          country: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          country: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_countries_country_fkey"
+            columns: ["country"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       assistant_usage: {
         Row: {
           created_at: string
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -74,6 +104,7 @@ export type Database = {
           session_id: string
           worked: boolean
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           created_at?: string
@@ -114,6 +145,7 @@ export type Database = {
           power_photo_path: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           plate_photo_path: string
@@ -141,6 +173,7 @@ export type Database = {
           charger_id: string
           closed_on: string
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           closed_on: string
@@ -166,6 +199,7 @@ export type Database = {
           photo_paths: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_note?: string
           charger_id: string
@@ -196,6 +230,7 @@ export type Database = {
           opens: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           closes: string
@@ -226,6 +261,7 @@ export type Database = {
           methods: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           methods?: string[]
@@ -253,6 +289,7 @@ export type Database = {
           reported_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           charger_id: string
@@ -305,6 +342,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["charger_visibility"]
         }
+        ComputedFields: never
         Insert: {
           address: string
           approval_status?: string
@@ -386,6 +424,7 @@ export type Database = {
           status: string
           total_cost: number | null
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           created_at?: string
@@ -446,7 +485,7 @@ export type Database = {
       countries: {
         Row: {
           avg_price_per_kwh: number
-          cities: Json
+          cities: NonNullable<Json>
           code: string
           currency: string
           default_language: string
@@ -454,24 +493,24 @@ export type Database = {
           demo_hide_threshold: number
           is_open: boolean
           languages: string[]
-          map_center: Json
+          map_center: NonNullable<Json>
           map_zoom: number
           mapbox_country_filter: string
-          names: Json
+          names: NonNullable<Json>
           payment_methods: string[]
           platform_fee_rate: number
-          search_bbox: Json
+          search_bbox: NonNullable<Json>
           secondary_currency: Json | null
           secondary_rate_updated_at: string | null
           secondary_rate_updated_by: string | null
           support_whatsapp: string
-          support_email?: string
           time_zone: string
           wallet_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           avg_price_per_kwh?: number
-          cities?: Json
+          cities?: NonNullable<Json>
           code: string
           currency: string
           default_language: string
@@ -479,24 +518,23 @@ export type Database = {
           demo_hide_threshold?: number
           is_open?: boolean
           languages: string[]
-          map_center: Json
+          map_center: NonNullable<Json>
           map_zoom?: number
           mapbox_country_filter: string
-          names: Json
+          names: NonNullable<Json>
           payment_methods?: string[]
           platform_fee_rate?: number
-          search_bbox: Json
+          search_bbox: NonNullable<Json>
           secondary_currency?: Json | null
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
           support_whatsapp?: string
-          support_email?: string
           time_zone?: string
           wallet_enabled?: boolean
         }
         Update: {
           avg_price_per_kwh?: number
-          cities?: Json
+          cities?: NonNullable<Json>
           code?: string
           currency?: string
           default_language?: string
@@ -504,18 +542,17 @@ export type Database = {
           demo_hide_threshold?: number
           is_open?: boolean
           languages?: string[]
-          map_center?: Json
+          map_center?: NonNullable<Json>
           map_zoom?: number
           mapbox_country_filter?: string
-          names?: Json
+          names?: NonNullable<Json>
           payment_methods?: string[]
           platform_fee_rate?: number
-          search_bbox?: Json
+          search_bbox?: NonNullable<Json>
           secondary_currency?: Json | null
           secondary_rate_updated_at?: string | null
           secondary_rate_updated_by?: string | null
           support_whatsapp?: string
-          support_email?: string
           time_zone?: string
           wallet_enabled?: boolean
         }
@@ -527,6 +564,7 @@ export type Database = {
           created_at: string
           driver_id: string
         }
+        ComputedFields: never
         Insert: {
           charger_id: string
           created_at?: string
@@ -572,6 +610,7 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           charger_details?: string | null
@@ -629,19 +668,20 @@ export type Database = {
           id: string
           kind: string
           link: string
-          parameters: Json
+          parameters: NonNullable<Json>
           read_at: string | null
           reservation_id: string | null
           text_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           charger_id?: string | null
           created_at?: string
           id?: string
           kind: string
           link: string
-          parameters?: Json
+          parameters?: NonNullable<Json>
           read_at?: string | null
           reservation_id?: string | null
           text_key: string
@@ -653,7 +693,7 @@ export type Database = {
           id?: string
           kind?: string
           link?: string
-          parameters?: Json
+          parameters?: NonNullable<Json>
           read_at?: string | null
           reservation_id?: string | null
           text_key?: string
@@ -687,6 +727,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payment_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -734,6 +775,7 @@ export type Database = {
           vehicle_make: string | null
           vehicle_model: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           country?: string | null
@@ -774,6 +816,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -801,6 +844,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancelled_by?: string | null
           charger_id: string
@@ -852,6 +896,7 @@ export type Database = {
           session_id: string | null
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_role?: string | null
@@ -904,6 +949,7 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           first_seen_at?: string | null
@@ -935,6 +981,7 @@ export type Database = {
           is_admin: boolean
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -966,6 +1013,7 @@ export type Database = {
           category: string
           charger_id: string | null
           contact_email: string | null
+          country: string | null
           created_at: string
           id: string
           message: string
@@ -976,10 +1024,12 @@ export type Database = {
           user_id: string | null
           via_assistant: boolean
         }
+        ComputedFields: never
         Insert: {
           category: string
           charger_id?: string | null
           contact_email?: string | null
+          country?: string | null
           created_at?: string
           id?: string
           message: string
@@ -994,6 +1044,7 @@ export type Database = {
           category?: string
           charger_id?: string | null
           contact_email?: string | null
+          country?: string | null
           created_at?: string
           id?: string
           message?: string
@@ -1011,6 +1062,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "chargers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_requests_country_fkey"
+            columns: ["country"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
           },
           {
             foreignKeyName: "support_requests_session_id_fkey"
@@ -1032,6 +1090,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1061,6 +1120,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1082,6 +1142,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
@@ -1107,6 +1168,7 @@ export type Database = {
           session_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1144,6 +1206,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           currency?: string
@@ -1163,15 +1226,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_for_country: {
+        Args: { _country: string; _user: string }
+        Returns: boolean
+      }
       charger_open_between: {
         Args: { p_charger: string; p_end: string; p_start: string }
         Returns: boolean
       }
       country_catalog: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_price_per_kwh: number
-          cities: Json
+          cities: NonNullable<Json>
           code: string
           currency: string
           default_language: string
@@ -1179,13 +1246,13 @@ export type Database = {
           demo_hide_threshold: number
           is_open: boolean
           languages: string[]
-          map_center: Json
+          map_center: NonNullable<Json>
           map_zoom: number
           mapbox_country_filter: string
-          names: Json
+          names: NonNullable<Json>
           payment_methods: string[]
           platform_fee_rate: number
-          search_bbox: Json
+          search_bbox: NonNullable<Json>
           secondary_currency: Json | null
           secondary_rate_updated_at: string | null
           secondary_rate_updated_by: string | null
@@ -1207,13 +1274,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin_for_country: { Args: { _country: string }; Returns: boolean }
       last_worked_charges: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           charger_id: string
           last_worked_at: string
         }[]
       }
+      my_admin_scope: { Args: Record<PropertyKey, never>; Returns: Json }
       notification_safe_reason: { Args: { _text: string }; Returns: string }
       record_charge_report: {
         Args: {
@@ -1228,7 +1297,7 @@ export type Database = {
         Args: { _charger_id: string; _host_id: string; _status: string }
         Returns: undefined
       }
-      seed_demo_chargers: { Args: never; Returns: number }
+      seed_demo_chargers: { Args: Record<PropertyKey, never>; Returns: number }
       settle_session: {
         Args: { _fee_rate: number; _host_id: string; _session_id: string }
         Returns: Json
