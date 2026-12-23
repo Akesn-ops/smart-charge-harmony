@@ -13,6 +13,7 @@ import { friendlyError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format-date";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { DemoCountryRow, WalletCountryRow } from "@/components/admin/DemoCountryRow";
+import { MercadoPagoTestBench } from "@/components/admin/MercadoPagoTestBench";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
@@ -53,6 +54,7 @@ export function AdminSettings() {
           <AccordionContent><CountrySettingsEditor country={c} /><WalletCountryRow country={c} /></AccordionContent>
         </AccordionItem>)}
         {withRate.length > 0 && <AccordionItem value="rates"><AccordionTrigger className="text-start">{t("admin_settings.rate_title")}</AccordionTrigger><AccordionContent>{withRate.map(r => <RateRowEditor key={`${r.code}-${r.secondary?.ratePerPrimary}`} row={r} />)}</AccordionContent></AccordionItem>}
+        <AccordionItem value="mp-test"><AccordionTrigger className="text-start">{t("mp.bench_title")}</AccordionTrigger><AccordionContent><MercadoPagoTestBench /></AccordionContent></AccordionItem>
         <AccordionItem value="demo"><AccordionTrigger className="text-start">{t("admin_demo.title")}</AccordionTrigger><AccordionContent><Accordion type="single" collapsible>{countries.data?.map(c => <AccordionItem key={c.code} value={c.code}><AccordionTrigger className="text-start">{c.names[i18n.language] ?? c.names.en}</AccordionTrigger><AccordionContent><DemoCountryRow country={c} /></AccordionContent></AccordionItem>)}</Accordion></AccordionContent></AccordionItem>
       </Accordion>
       {rates.error && <p role="alert" className="mt-4 text-destructive">{friendlyError(rates.error, t)}</p>}

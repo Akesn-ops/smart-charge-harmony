@@ -1202,5 +1202,27 @@
   },
   "cobrand": {
     "production_by": "A production by"
+  },
+  "mp": {
+    "title": "Get paid with Mercado Pago",
+    "connect": "Connect Mercado Pago",
+    "connected": "Mercado Pago connected",
+    "disconnect": "Disconnect",
+    "test_badge": "Test mode",
+    "connect_error": "Could not connect. Please try again.",
+    "bench_title": "Test payments",
+    "bench_empty": "No host has connected Mercado Pago yet.",
+    "bench_charger": "Charger",
+    "bench_amount": "Amount",
+    "bench_fee": "{{app}} commission (%)",
+    "bench_create": "Create test payment",
+    "bench_open": "Open payment",
+    "bench_open_sandbox": "Open in sandbox",
+    "status_created": "Created",
+    "status_pending": "Pending",
+    "status_approved": "Approved",
+    "status_rejected": "Rejected",
+    "status_refunded": "Refunded",
+    "status_cancelled": "Cancelled"
   }
 }

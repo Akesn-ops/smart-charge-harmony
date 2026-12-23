@@ -1202,5 +1202,27 @@
   },
   "cobrand": {
     "production_by": "Une production de"
+  },
+  "mp": {
+    "title": "Encaissez avec Mercado Pago",
+    "connect": "Connecter Mercado Pago",
+    "connected": "Mercado Pago connecté",
+    "disconnect": "Déconnecter",
+    "test_badge": "Mode test",
+    "connect_error": "Connexion impossible. Réessayez.",
+    "bench_title": "Paiements de test",
+    "bench_empty": "Aucun hôte n’a encore connecté Mercado Pago.",
+    "bench_charger": "Borne",
+    "bench_amount": "Montant",
+    "bench_fee": "Commission {{app}} (%)",
+    "bench_create": "Créer un paiement de test",
+    "bench_open": "Ouvrir le paiement",
+    "bench_open_sandbox": "Ouvrir dans la sandbox",
+    "status_created": "Créé",
+    "status_pending": "En attente",
+    "status_approved": "Approuvé",
+    "status_rejected": "Refusé",
+    "status_refunded": "Remboursé",
+    "status_cancelled": "Annulé"
   }
 }

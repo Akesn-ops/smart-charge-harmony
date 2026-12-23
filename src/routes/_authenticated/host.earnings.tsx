@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { MercadoPagoConnect } from "@/components/MercadoPagoConnect";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
@@ -86,6 +87,8 @@ function HostEarnings() {
       </div>
 
       {!walletOn && <WalletComingSoon role="host" />}
+
+      <MercadoPagoConnect />
 
       {stats && <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
         <Stat label={t("host.sessions_month")} value={stats.sessions != null ? String(stats.sessions) : "—"} />
