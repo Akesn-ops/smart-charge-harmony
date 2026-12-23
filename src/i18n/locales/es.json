@@ -1202,5 +1202,27 @@
   },
   "cobrand": {
     "production_by": "Una producción de"
+  },
+  "mp": {
+    "title": "Cobra con Mercado Pago",
+    "connect": "Conectar Mercado Pago",
+    "connected": "Mercado Pago conectado",
+    "disconnect": "Desconectar",
+    "test_badge": "Modo de prueba",
+    "connect_error": "No se pudo conectar. Inténtalo de nuevo.",
+    "bench_title": "Pagos de prueba",
+    "bench_empty": "Ningún anfitrión ha conectado Mercado Pago todavía.",
+    "bench_charger": "Cargador",
+    "bench_amount": "Monto",
+    "bench_fee": "Comisión de {{app}} (%)",
+    "bench_create": "Crear pago de prueba",
+    "bench_open": "Abrir pago",
+    "bench_open_sandbox": "Abrir en sandbox",
+    "status_created": "Creado",
+    "status_pending": "Pendiente",
+    "status_approved": "Aprobado",
+    "status_rejected": "Rechazado",
+    "status_refunded": "Devuelto",
+    "status_cancelled": "Cancelado"
   }
 }

@@ -44,6 +44,8 @@ import { Route as AuthenticatedHostEarningsRouteImport } from './routes/_authent
 import { Route as AuthenticatedHostNewRouteImport } from './routes/_authenticated/host.new'
 import { Route as AuthenticatedHostReservationsRouteImport } from './routes/_authenticated/host.reservations'
 import { Route as AuthenticatedHostSupportRouteImport } from './routes/_authenticated/host.support'
+import { Route as ApiMpOauthCallbackRouteImport } from './routes/api.mp.oauth-callback'
+import { Route as ApiMpWebhookRouteImport } from './routes/api.mp.webhook'
 import { Route as AuthenticatedAppChargersIdRouteImport } from './routes/_authenticated/app.chargers.$id'
 import { Route as AuthenticatedAppReservationsIdRouteImport } from './routes/_authenticated/app.reservations.$id'
 import { Route as AuthenticatedAppSessionsIdRouteImport } from './routes/_authenticated/app.sessions.$id'
@@ -237,6 +239,16 @@ const AuthenticatedHostSupportRoute =
     path: '/support',
     getParentRoute: () => AuthenticatedHostRoute,
   } as any)
+const ApiMpOauthCallbackRoute = ApiMpOauthCallbackRouteImport.update({
+  id: '/api/mp/oauth-callback',
+  path: '/api/mp/oauth-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMpWebhookRoute = ApiMpWebhookRouteImport.update({
+  id: '/api/mp/webhook',
+  path: '/api/mp/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppChargersIdRoute =
   AuthenticatedAppChargersIdRouteImport.update({
     id: '/chargers/$id',
@@ -324,6 +336,8 @@ export interface FileRoutesByFullPath {
   '/host/new': typeof AuthenticatedHostNewRoute
   '/host/reservations': typeof AuthenticatedHostReservationsRoute
   '/host/support': typeof AuthenticatedHostSupportRoute
+  '/api/mp/oauth-callback': typeof ApiMpOauthCallbackRoute
+  '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/host/': typeof AuthenticatedHostIndexRoute
@@ -366,6 +380,8 @@ export interface FileRoutesByTo {
   '/host/new': typeof AuthenticatedHostNewRoute
   '/host/reservations': typeof AuthenticatedHostReservationsRoute
   '/host/support': typeof AuthenticatedHostSupportRoute
+  '/api/mp/oauth-callback': typeof ApiMpOauthCallbackRoute
+  '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/host': typeof AuthenticatedHostIndexRoute
@@ -413,6 +429,8 @@ export interface FileRoutesById {
   '/_authenticated/host/new': typeof AuthenticatedHostNewRoute
   '/_authenticated/host/reservations': typeof AuthenticatedHostReservationsRoute
   '/_authenticated/host/support': typeof AuthenticatedHostSupportRoute
+  '/api/mp/oauth-callback': typeof ApiMpOauthCallbackRoute
+  '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/host/': typeof AuthenticatedHostIndexRoute
@@ -460,6 +478,8 @@ export interface FileRouteTypes {
     | '/host/new'
     | '/host/reservations'
     | '/host/support'
+    | '/api/mp/oauth-callback'
+    | '/api/mp/webhook'
     | '/admin/'
     | '/app/'
     | '/host/'
@@ -502,6 +522,8 @@ export interface FileRouteTypes {
     | '/host/new'
     | '/host/reservations'
     | '/host/support'
+    | '/api/mp/oauth-callback'
+    | '/api/mp/webhook'
     | '/admin'
     | '/app'
     | '/host'
@@ -548,6 +570,8 @@ export interface FileRouteTypes {
     | '/_authenticated/host/new'
     | '/_authenticated/host/reservations'
     | '/_authenticated/host/support'
+    | '/api/mp/oauth-callback'
+    | '/api/mp/webhook'
     | '/_authenticated/admin/'
     | '/_authenticated/app/'
     | '/_authenticated/host/'
@@ -573,6 +597,8 @@ export interface RootRouteChildren {
   SolutionsRoute: typeof SolutionsRoute
   SupportRoute: typeof SupportRoute
   ChargersIdRoute: typeof ChargersIdRoute
+  ApiMpOauthCallbackRoute: typeof ApiMpOauthCallbackRoute
+  ApiMpWebhookRoute: typeof ApiMpWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -822,6 +848,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHostSupportRouteImport
       parentRoute: typeof AuthenticatedHostRoute
     }
+    '/api/mp/oauth-callback': {
+      id: '/api/mp/oauth-callback'
+      path: '/api/mp/oauth-callback'
+      fullPath: '/api/mp/oauth-callback'
+      preLoaderRoute: typeof ApiMpOauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mp/webhook': {
+      id: '/api/mp/webhook'
+      path: '/api/mp/webhook'
+      fullPath: '/api/mp/webhook'
+      preLoaderRoute: typeof ApiMpWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/app/chargers/$id': {
       id: '/_authenticated/app/chargers/$id'
       path: '/chargers/$id'
@@ -1004,6 +1044,8 @@ const rootRouteChildren: RootRouteChildren = {
   SolutionsRoute: SolutionsRoute,
   SupportRoute: SupportRoute,
   ChargersIdRoute: ChargersIdRoute,
+  ApiMpOauthCallbackRoute: ApiMpOauthCallbackRoute,
+  ApiMpWebhookRoute: ApiMpWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

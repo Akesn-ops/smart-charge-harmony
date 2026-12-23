@@ -1202,5 +1202,27 @@
   },
   "cobrand": {
     "production_by": "من إنتاج"
+  },
+  "mp": {
+    "title": "استلم المدفوعات عبر Mercado Pago",
+    "connect": "ربط Mercado Pago",
+    "connected": "تم ربط Mercado Pago",
+    "disconnect": "إلغاء الربط",
+    "test_badge": "وضع الاختبار",
+    "connect_error": "تعذّر الربط. حاول مرة أخرى.",
+    "bench_title": "مدفوعات تجريبية",
+    "bench_empty": "لم يربط أي مضيف Mercado Pago بعد.",
+    "bench_charger": "الشاحن",
+    "bench_amount": "المبلغ",
+    "bench_fee": "عمولة {{app}} (%)",
+    "bench_create": "إنشاء دفعة تجريبية",
+    "bench_open": "فتح الدفعة",
+    "bench_open_sandbox": "فتح في بيئة الاختبار",
+    "status_created": "تم الإنشاء",
+    "status_pending": "قيد الانتظار",
+    "status_approved": "مقبولة",
+    "status_rejected": "مرفوضة",
+    "status_refunded": "مستردة",
+    "status_cancelled": "ملغاة"
   }
 }
