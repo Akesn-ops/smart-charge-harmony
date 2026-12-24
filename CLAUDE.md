@@ -2,12 +2,21 @@
 
 Wasla (wasla.akesn.com) is built in Lovable. This repo is two-way synced with Lovable on `main`: anything merged into `main` appears in Lovable within a minute. Read `AGENTS.md` too; it holds the project's technical decisions.
 
+## Who decides
+- AKESN owns the platform (code, brand, domain, cloud). 4Vision operates Chile under an exclusive, zero-fee licence (agreed December 2026; written agreement in progress).
+- Regional admins (`admin_countries`): AKESN for the Middle East, Africa and Europe; 4Vision (`wasla@4vision.cl`) for Chile and the Americas. Never hard-code a region or person; use the admin scope helpers in `src/lib/admin-scope.ts`.
+- Chile launches with commercial hosts whose chargers are declared public with the SEC (DS 12/2022 forbids selling charging from a private charger). Do not build flows that invite home hosts in Chile to charge for energy.
+
 ## How changes get in
-- Never push to `main`. Work on a new branch and open a pull request into `main`. Ahmad reviews and merges.
+- Never push to `main`. Work on a new branch and open a pull request into `main`. Ahmad (AKESN) or Raúl (4Vision) reviews and merges.
 - Never rewrite pushed history (no force push, no rebase or squash of pushed commits) — it breaks Lovable's history.
-- Do not use Lovable at all: no Lovable messages, builds or credits. Do not publish; Ahmad's Claude publishes after review.
-- No database changes from this repo. If a task needs one, stop and describe the exact SQL in the pull request; Ahmad's Claude applies it after review.
+- Code changes go through pull requests, not Lovable chat. Lovable is used only to publish and to apply reviewed database migrations, within a budget of 5 credits a day (AKESN covers the credits).
+- No database changes from this repo. If a task needs one, put the exact SQL in `docs/sql/<TASK>.sql`, describe it in the pull request and stop: it is applied as a recorded migration before the pull request is merged.
 - One task per pull request; keep it small enough to review on a phone.
+
+## Payments
+- Chile uses Mercado Pago Split de Pagos 1:1: each host connects their own account (OAuth) and Wasla's commission travels as `marketplace_fee`. The platform never holds hosts' money.
+- Secrets are per country (`MP_<CC>_*`, `MP_TOKEN_KEY`) and live only in Lovable Cloud; never in the repo, chat or email. Real charges stay off until a country's `MP_<CC>_MODE` is `live`.
 
 ## Before opening the pull request
 Run and make sure all pass:
