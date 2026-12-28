@@ -303,7 +303,7 @@ export default function MapboxMap({
       if (dark === currentDark) return;
       currentDark = dark;
       // Swapping the style fires style.load again, which redraws the route and charger dots.
-      map.setStyle(mapStyle(dark), { diff: false } as mapboxgl.SetStyleOptions);
+      map.setStyle(mapStyle(dark), { diff: false } as Parameters<mapboxgl.Map["setStyle"]>[1]);
     });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
