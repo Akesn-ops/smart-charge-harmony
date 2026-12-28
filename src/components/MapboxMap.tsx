@@ -8,14 +8,9 @@ import { LocateFixed } from "lucide-react";
 import { formatMoney, formatUsd, MAP_CENTER, MAP_ZOOM } from "@/lib/country";
 import type { MapCharger, MapPoint } from "@/lib/map-types";
 import { isPowerStale } from "@/lib/power-status";
-import { basemapConfig, MAP_STYLE } from "@/lib/map-style";
+import { mapStyle, tidyBasemap } from "@/lib/map-style";
 
 const ROUTE_SRC = "cl-route";
-function applyBasemap(map: mapboxgl.Map, dark: boolean) {
-  for (const [key, value] of Object.entries(basemapConfig(dark))) {
-    map.setConfigProperty("basemap", key, value);
-  }
-}
 
 function isDarkTheme() {
   const root = document.documentElement;
@@ -225,8 +220,7 @@ export default function MapboxMap({
     ensureRtlPlugin();
     const map = new mapboxgl.Map({
       container: box.current,
-      style: MAP_STYLE,
-      config: { basemap: basemapConfig(isDarkTheme()) },
+      style: mapStyle(isDarkTheme()),
       language: lang,
       center: [center[1], center[0]],
       zoom: MAP_ZOOM,
@@ -270,7 +264,7 @@ export default function MapboxMap({
     map.on("mouseleave", DOT_LAYER, () => { map.getCanvas().style.cursor = ""; });
 
     const onStyle = () => {
-      applyBasemap(map, isDarkTheme());
+      tidyBasemap(map);
       drawRoute(map, routeRef.current);
       drawChargerDots(map, chargersRef.current);
       setReady((n) => n + 1);
@@ -308,8 +302,8 @@ export default function MapboxMap({
       const dark = isDarkTheme();
       if (dark === currentDark) return;
       currentDark = dark;
-      // Before the style has loaded, style.load applies the current theme itself.
-      if (map.isStyleLoaded()) applyBasemap(map, dark);
+      // Swapping the style fires style.load again, which redraws the route and charger dots.
+      map.setStyle(mapStyle(dark), { diff: false });
     });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
