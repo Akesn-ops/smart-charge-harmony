@@ -8,6 +8,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { listMySessions } from "@/lib/sessions.functions";
 import { listMyReservations } from "@/lib/reservations.functions";
 import { listPublicChargers } from "@/lib/chargers.functions";
+import { preloadMap } from "@/lib/map-style";
 import { splitBookings } from "@/lib/bookings";
 import { chargersInCountry } from "@/lib/country-chargers";
 import { nearestFirst } from "@/lib/nearest";
@@ -25,6 +26,12 @@ export function ForYou() {
   const sessionsFn = useServerFn(listMySessions);
   const reservationsFn = useServerFn(listMyReservations);
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: () => profileFn() });
+  // Signed-in people usually open the map next: fetch its code while the home screen is idle.
+  useEffect(() => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (idle) idle(preloadMap);
+    else window.setTimeout(preloadMap, 1500);
+  }, []);
   const sessions = useQuery({ queryKey: ["my-sessions"], queryFn: () => sessionsFn() });
   const reservations = useQuery({ queryKey: ["my-reservations"], queryFn: () => reservationsFn() });
   const chargers = useQuery({ queryKey: ["chargers", "public"], queryFn: () => listPublicChargers(), staleTime: 60_000 });

@@ -2,7 +2,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { basemapConfig, MAP_STYLE } from "@/lib/map-style";
+import { mapStyle, tidyBasemap } from "@/lib/map-style";
 import { serviceLang } from "@/lib/languages";
 
 /** Small map with one draggable pin. The pin position is the authority. */
@@ -30,12 +30,12 @@ export default function PinMap({
     const dark = document.documentElement.classList.contains("dark");
     const map = new mapboxgl.Map({
       container: box.current,
-      style: MAP_STYLE,
-      config: { basemap: basemapConfig(dark) },
+      style: mapStyle(dark),
       language: serviceLang(i18n.language),
       center: [lng, lat],
       zoom: 15,
     });
+    map.on("style.load", () => tidyBasemap(map));
     map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), rtl ? "top-left" : "top-right");
     const pin = new mapboxgl.Marker({ draggable: true, color: "#14b8a6" }).setLngLat([lng, lat]).addTo(map);
     pin.on("dragend", () => {
